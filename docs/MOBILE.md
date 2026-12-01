@@ -160,6 +160,6 @@ Because the phone layout lives in this repository, the next board must be based 
 | 3 | Scan policy / New enquiry do nothing | Already fixed | Both open Add policy (live after the next deploy). |
 | 4 | Callback vs follow-up | Explained | Callback = the customer gave a time (a promise, can be late). Follow-up = we decided to try again, no time promised. |
 | 5 | A 2nd renewal can't expire OD and TP together | Valid, real bug | A new car has 1 yr OD + 3 yr TP, so the 1st and 2nd renewals are OD only. Sample data fixed; OD-only quotes no longer charge third party (₹3,416) or PA cover (₹375). |
-| 6 | A call script or flow | Owner's call | Not built. The earlier direction was no guidance text on screen. |
+| 6 | A call script or flow | Not doing | Owner decided to leave it out (no guidance text on screen). |
 | 7 | Manager's rail "Leads" can't be clicked | Valid | Dead link removed. The Stats tab "Leads" is now **Lead funnel**. |
-| 8 | Split "Still open" by expiring in 7 days | Valid | New row under Still open: **Expire in 7 days** (phone and desktop). Sample leads now arrive 12–45 days before expiry, as they do in practice. |
+| 8 | Split "Still open" by expiring in 7 days | Valid | Under Still open: pick **This week / 2 weeks / 1 month**, or drag a 0–90 day slider over a small chart of when the open leads expire; the row under Still open follows the choice (phone and desktop). Sample leads now arrive 12–45 days before expiry, as they do in practice. |

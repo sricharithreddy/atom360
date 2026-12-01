@@ -87,6 +87,15 @@
 <ul class="m-stats-bars">
 <sc-for list="{{ st.exits }}" as="exi"><li><span class="m-stats-bar-top"><span class="m-stats-bar-k" style="color: {{ exi.fg }}">{{ exi.label }}</span><span class="m-stats-bar-n m-num"><strong style="color: {{ exi.fg }}">{{ exi.n }}</strong> · {{ exi.pct }}</span></span><span class="m-stats-bar" aria-hidden="true"><span style="width: {{ exi.w }}; background: {{ exi.bg }}"></span></span></li></sc-for>
 </ul>
+<div class="m-expwin" role="group" aria-labelledby="mexwH">
+<div class="m-inline -between"><p class="m-expwin-h" id="mexwH">Still open · expiring within</p><strong class="m-num m-expwin-d">{{ st.expWin.daysTxt }}</strong></div>
+<div class="m-expwin-chips"><sc-for list="{{ st.expWin.opts }}" as="xwo"><button type="button" class="m-chip" aria-pressed="{{ xwo.press }}" onClick="{{ xwo.pick }}">{{ xwo.label }}</button></sc-for></div>
+<div class="m-expwin-graph" aria-hidden="true"><sc-for list="{{ st.expWin.bars }}" as="xwb"><span title="{{ xwb.tip }}" style="height: {{ xwb.h }}; background: {{ xwb.bg }}"></span></sc-for></div>
+<label for="mexw" class="m-sr">Expiring within this many days, 0 to 90</label>
+<input id="mexw" class="m-expwin-range" type="range" min="0" max="90" step="1" value="{{ st.expWin.days }}" onChange="{{ st.expWin.onDrag }}">
+<div class="m-expwin-ends m-tiny" aria-hidden="true"><span>Today</span><span>30</span><span>60</span><span>90 days</span></div>
+<p class="m-small">{{ st.expWin.note }}</p>
+</div>
 <p class="m-tiny">Policy issued + Lost + Still open = Leads allotted.</p>
 </sc-if>
 </section>

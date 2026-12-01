@@ -11,6 +11,7 @@ import managerCoupons from '../mobile/tpl/manager-coupons.html?raw';
 import addPolicy from '../mobile/tpl/add-policy.html?raw';
 import quoteCard from '../mobile/tpl/quote-card.html?raw';
 import datacheck from '../mobile/tpl/datacheck.html?raw';
+import stats from '../mobile/tpl/stats.html?raw';
 
 /** The text between `start` (included) and the matching end tag of its element. */
 function cut(src: string, start: string, tag: string): string {
@@ -29,6 +30,7 @@ const wrap = (cls: string, html: string) => '<div class="m-app m-desk ' + cls + 
 
 const card = cut(today, '<li class="m-card -nopad m-today-card', 'li').replace('<li ', '<div ').replace(/<\/li>$/, '</div>');
 const shared = cut(leadQuotes, '<section class="m-card -nopad m-qshare"', 'section');
+const expWin = cut(stats, '<div class="m-expwin"', 'div').replace(/mexw/g, 'dexw');
 const profile = cut(leadCustomer, '<section class="m-card -nopad m-cust-card" aria-labelledby="mcuP">', 'section');
 const CHEV = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M6 17l1.5-5.5A2 2 0 0 1 9.4 10h5.2a2 2 0 0 1 1.9 1.5L18 17"></path></svg>';
 
@@ -52,6 +54,7 @@ const RULES: Rule[] = [
   { name: 'rail: remove dead Leads link', anchor: /<a href="#" style="[^"]*"><svg[^>]*><path d="M4 6h16M4 12h16M4 18h10"><\/path><\/svg>Leads<\/a>\n?/, at: 'replace', html: '' },
   // Shruthi: the group caption ("promised callbacks first, then AI qualified, ...") read as noise; the order speaks for itself
   { name: 'queue: drop group caption', anchor: '{{ g.count }} · {{ g.caption }}', at: 'replace', html: '{{ g.count }}' },
+  { name: 'stats: still open by expiry', anchor: '<sc-for list="{{ st.exits }}" as="ex"', at: 'afterLine', html: wrap('dk-inline dk-expwin', expWin) + '\n' },
   { name: 'stats: coupons by caller', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', managerCoupons) + '</sc-if>\n' },
 ];
 RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ m.dk.onStage }}"><sc-for list="{{ m.dk.stageOpts }}" as="so"><option value="{{ so.val }}" selected="{{ so.on }}">{{ so.label }}</option></sc-for></select></label>\n';

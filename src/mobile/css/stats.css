@@ -144,3 +144,13 @@
 @media (prefers-reduced-motion: reduce) { .m-stats-rank-chev { transition: none; } }
 .m-stats-more { min-height: 44px; font-size: 14px; }
 .m-app .m-stats-fsum .m-link { color: var(--primary); }
+
+/* Still open, by days to expiry: presets + a 0–90 day slider over a small bar chart */
+.m-expwin { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; padding: 12px; border: 1px solid var(--line-soft); border-radius: var(--r); background: #FFFFFF; }
+.m-expwin-h { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink); }
+.m-expwin-d { font-size: 15px; color: var(--orange); }
+.m-expwin-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.m-expwin-graph { display: flex; align-items: flex-end; gap: 2px; height: 56px; padding: 0 10px; }
+.m-expwin-graph > span { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; transition: background-color 120ms ease; }
+.m-app .m-expwin input.m-expwin-range { height: 28px; margin: -4px 0 0; accent-color: #E8772E; }
+.m-expwin-ends { display: flex; justify-content: space-between; margin-top: -6px; padding: 0 4px; }
