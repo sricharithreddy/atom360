@@ -150,3 +150,16 @@ The phone shares the desktop's logic on purpose, so these behave the same on bot
 3. New desktop features do not appear on the phone by themselves. Each needs a place in the phone template.
 
 Because the phone layout lives in this repository, the next board must be based on the current `main`, or it will overwrite these files.
+
+## Shruthi's questions (Dec 2026)
+
+| # | Question | Verdict | What changed |
+|---|---|---|---|
+| 1 | "Due now" vs "Today" | Naming problem | The desktop tab is now **Call now**, the same name as the group it filters. "Today" is the whole screen. |
+| 2 | "Call now · promised callbacks first, then AI qualified…" caption | Valid | Caption removed on desktop (the phone never showed it). The order still applies. |
+| 3 | Scan policy / New enquiry do nothing | Already fixed | Both open Add policy (live after the next deploy). |
+| 4 | Callback vs follow-up | Explained | Callback = the customer gave a time (a promise, can be late). Follow-up = we decided to try again, no time promised. |
+| 5 | A 2nd renewal can't expire OD and TP together | Valid, real bug | A new car has 1 yr OD + 3 yr TP, so the 1st and 2nd renewals are OD only. Sample data fixed; OD-only quotes no longer charge third party (₹3,416) or PA cover (₹375). |
+| 6 | A call script or flow | Owner's call | Not built. The earlier direction was no guidance text on screen. |
+| 7 | Manager's rail "Leads" can't be clicked | Valid | Dead link removed. The Stats tab "Leads" is now **Lead funnel**. |
+| 8 | Split "Still open" by expiring in 7 days | Valid | New row under Still open: **Expire in 7 days** (phone and desktop). Sample leads now arrive 12–45 days before expiry, as they do in practice. |

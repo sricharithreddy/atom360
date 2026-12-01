@@ -914,7 +914,7 @@ class Component extends DCLogic {
     const aiKind = (k) => aiOff(k) ? 'none' : (aiqOf(k) ? 'q' : (pdOf(k) > AI_D ? 'with' : (pdOf(k) === AI_D ? 'soon' : 'none')));
     leads.forEach((l, k) => { if (aiKind(k) === 'q' && l.tags.indexOf('due') < 0) l.tags.push('due'); });
     const tc = (t) => leads.filter((l, k) => inQ(k) && l.tags.indexOf(t) >= 0).length;
-    const tabDefs = [{ id: 'due', label: 'Due now', count: tc('due') }, { id: 'hot', label: 'Hot', count: tc('hot') }, { id: 'fu', label: 'Follow-ups', count: tc('fu') }, { id: 'all', label: 'All', count: qIdx.length }];
+    const tabDefs = [{ id: 'due', label: 'Call now', count: tc('due') }, { id: 'hot', label: 'Hot', count: tc('hot') }, { id: 'fu', label: 'Follow-ups', count: tc('fu') }, { id: 'all', label: 'All', count: qIdx.length }];
     const tab = this.state.tab, i = this.state.sel;
     const tabs = tabDefs.map(t => ({ ...t, selected: t.id === tab ? 'true' : 'false', bg: t.id === tab ? '#FFFFFF' : 'transparent', fw: t.id === tab ? 700 : 500, shadow: t.id === tab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', countBg: t.id === 'due' ? '#E2531F' : (t.id === tab ? '#0B1A47' : '#C9CEE0'), countFg: t.id === 'due' || t.id === tab ? '#FFFFFF' : '#0B1A47', pick: () => this.setState({ tab: t.id }) }));
     const rows = leads.map((l, k) => ({ l, k })).filter(x => tab === 'all' || x.l.tags.indexOf(tab) >= 0).map(({ l, k }) => ({
@@ -928,22 +928,25 @@ class Component extends DCLogic {
     const fmt = n => '₹' + Math.round(n).toLocaleString('en-IN');
     const lakh = n => '₹' + (n / 100000).toFixed(2) + ' L';
     const isEV = (k) => /electric|ioniq|kona/i.test(leads[k].vehicle);
+    // Policy type per lead, needed early: a new car's first policy carries 3 years of TP, so the 1st and 2nd renewals are OD only.
+    const PTYPES = ['OD only', 'OD only', 'OD+TP', 'OD+TP', 'OD+TP', 'OD+TP', 'OD only', 'OD only', 'OD only', 'OD+TP', 'OD+TP', 'Not known'];
+    const odOnly = (k) => k != null && PTYPES[k] === 'OD only';
     const ADDONS = [[/zero[- ]?dep/, 'Zero dep', 2526], [/rsa|roadside/, 'RSA', 199], [/engine|battery/, 'Engine / battery protect', 842], [/consumable/, 'Consumables', 421], [/tyre/, 'Tyre protect', 610], [/return to invoice|rti/, 'Return to invoice', 1180], [/ncb protect/, 'NCB protect', 505], [/key/, 'Key & lock', 299]];
     const pickAdd = (txt) => { const t = String(txt || '').toLowerCase(); const hit = ADDONS.filter(a => a[0].test(t)); return { names: hit.map(a => a[1]), sum: hit.reduce((n, a) => n + a[2], 0) }; };
-    const comps = (total, idv, ncbStr, addTxt) => {
-      const net = Math.round(total / 1.18), gst = total - net, tp = 3416, pa = 375;
+    const comps = (total, idv, ncbStr, addTxt, od) => {
+      const net = Math.round(total / 1.18), gst = total - net, tp = od ? 0 : 3416, pa = od ? 0 : 375;
       let ad = pickAdd(addTxt), basicNet = net - tp - pa - ad.sum;
       if (basicNet < 1500) { ad = { names: [], sum: 0 }; basicNet = net - tp - pa; }
       const pct = Number(String(ncbStr).replace('%', '')) || 0, basic = Math.round(basicNet / (1 - pct / 100)), ncbAmt = basic - basicNet;
       return { net, gst, tp, pa, ad, pct, basic, ncbAmt };
     };
-    const breakup = (total, idv, ncbStr, addTxt) => {
+    const breakup = (total, idv, ncbStr, addTxt, od) => {
       if (!total) return { lines: [], total: '—', note: 'Enter the premium to see the split.' };
-      const c = comps(total, idv, ncbStr, addTxt), ad = c.ad;
+      const c = comps(total, idv, ncbStr, addTxt, od), ad = c.ad;
       return { total: fmt(total), note: '', lines: [
         { k: 'Basic own damage · IDV ' + lakh(idv), v: fmt(c.basic) }, { k: 'NCB discount ' + c.pct + '%', v: '− ' + fmt(c.ncbAmt) },
         { k: 'Add-ons' + (ad.names.length ? ' · ' + ad.names.join(', ') : ''), v: ad.sum ? '+ ' + fmt(ad.sum) : 'None' },
-        { k: 'Third party', v: fmt(c.tp) }, { k: 'PA owner-driver cover', v: fmt(c.pa) }, { k: 'GST 18%', v: fmt(c.gst) }] };
+        ...(od ? [] : [{ k: 'Third party', v: fmt(c.tp) }, { k: 'PA owner-driver cover', v: fmt(c.pa) }]), { k: 'GST 18%', v: fmt(c.gst) }] };
     };
     const NOW = 13 * 60 + 10; // demo clock: 1:10 pm
     const fmtTime = (m) => { const d = Math.floor(m / 1440), r = m % 1440, h = Math.floor(r / 60), mi = r % 60; return (d >= 1 ? 'tomorrow ' : '') + (h % 12 === 0 ? 12 : h % 12) + ':' + String(mi).padStart(2, '0') + ' ' + (h >= 12 ? 'pm' : 'am'); };
@@ -1073,7 +1076,7 @@ class Component extends DCLogic {
     // editable premium split (manual quotes)
     let cmp;
     if (dr.bk) cmp = dr.bk;
-    else if (numOf(dr.amt) > 0) { const c0 = comps(numOf(dr.amt), dr.idv, dr.ncb, dr.addons); cmp = { od: c0.basic, ncb: c0.ncbAmt, add: c0.ad.sum, tp: c0.tp, pa: c0.pa }; }
+    else if (numOf(dr.amt) > 0) { const c0 = comps(numOf(dr.amt), dr.idv, dr.ncb, dr.addons, odOnly(sh && sh.k)); cmp = { od: c0.basic, ncb: c0.ncbAmt, add: c0.ad.sum, tp: c0.tp, pa: c0.pa }; }
     else cmp = { od: 0, ncb: 0, add: 0, tp: 3416, pa: 375 };
     const netM = cmp.od - cmp.ncb + cmp.add + cmp.tp + cmp.pa;
     const showTot = !!dr.bk || numOf(dr.amt) > 0;
@@ -1091,9 +1094,9 @@ class Component extends DCLogic {
     const sheetVals = {
       panelQuotes, pref, ncbShown, ncbNote, ncbNoteFg, confirmNote, confirmFg,
       sheetOpen: !!sh, closeSheet: () => this.setState({ sheet: null, draft: null }), sheetQ, isLive, isManual, isNew, closeLabel: isLive ? 'Close' : 'Cancel', saveLabel: isNew ? 'Add quote' : 'Save quote',
-      bu: breakup(useQ ? useQ.amt : numOf(dr.amt), useQ ? useQ.idv : dr.idv, useQ ? useQ.ncb : dr.ncb, useQ ? useQ.addons : dr.addons),
+      bu: breakup(useQ ? useQ.amt : numOf(dr.amt), useQ ? useQ.idv : dr.idv, useQ ? useQ.ncb : dr.ncb, useQ ? useQ.addons : dr.addons, odOnly(sh && sh.k)),
       ...pdfVals,
-      bkRows, bkGst: fmt(gstM), buTotal: isLive ? breakup(useQ.amt, useQ.idv, useQ.ncb, useQ.addons).total : (showTot ? fmt(totM) : '—'), buNote: isLive ? '' : (showTot ? '' : 'Type the premium above, or fill the amounts here and the total follows.'),
+      bkRows, bkGst: fmt(gstM), buTotal: isLive ? breakup(useQ.amt, useQ.idv, useQ.ncb, useQ.addons, odOnly(sh && sh.k)).total : (showTot ? fmt(totM) : '—'), buNote: isLive ? '' : (showTot ? '' : 'Type the premium above, or fill the amounts here and the total follows.'),
       breakNote: isLive ? 'Straight from Cholamandalam. To change the price, re-quote on the insurer portal.' : 'Edit any amount and the total updates. Changing the premium, IDV, NCB or add-ons on the right re-calculates the split.',
       draft: dr, idvMin, idvMax, idvText: Number(dr.idv || 0).toLocaleString('en-IN'), idvRange: lakh(idvMin) + ' to ' + lakh(idvMax),
       ncbOpts, durOpts, insOpts, otherShow: dr.ins && dr.ins.indexOf('Other') === 0 ? 'flex' : 'none',
@@ -1117,15 +1120,15 @@ class Component extends DCLogic {
     };
 
     const extra = [
-      { model: 'Venue S(O) +1', reg: 'TS08 GH 1123', dn: 12, month: 'Nov 2026', ptype: 'OD+TP', ins: 'Bajaj Allianz', src: 'Renewal from service', status: 'Callback', ren: '2nd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Due now', hist: 'Picked up, asked for 1 pm', nextTxt: 'Call now · promised 1 pm' },
-      { model: 'Verna SX', reg: 'TS08 JQ 9012', dn: 17, month: 'Nov 2026', ptype: 'OD+TP', ins: 'SBI General', src: 'Renewal from sales', status: 'Hot', ren: '1st renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Due now', hist: 'Agreed · link opened twice, not paid', nextTxt: 'Call now · confirm payment' },
+      { model: 'Venue S(O) +1', reg: 'TS08 GH 1123', dn: 12, month: 'Nov 2026', ptype: 'OD only', ins: 'Bajaj Allianz', src: 'Renewal from service', status: 'Callback', ren: '2nd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Due now', hist: 'Picked up, asked for 1 pm', nextTxt: 'Call now · promised 1 pm' },
+      { model: 'Verna SX', reg: 'TS08 JQ 9012', dn: 17, month: 'Nov 2026', ptype: 'OD only', ins: 'SBI General', src: 'Renewal from sales', status: 'Hot', ren: '1st renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Due now', hist: 'Agreed · link opened twice, not paid', nextTxt: 'Call now · confirm payment' },
       { model: 'Venue SX', reg: 'TS10 GA 7781', dn: -4, month: 'Nov 2026', ptype: 'OD+TP', ins: 'Tata AIG', src: 'Own renewal', status: 'Not connected', ren: '5th renewal', lang: 'English', kyc: 'Complete', nxt: 'Overdue', hist: 'Not answered ×2', nextTxt: 'Call now · book inspection' },
       { model: 'Creta SX Diesel', reg: 'TS09 EX 4521', dn: 6, month: 'Nov 2026', ptype: 'OD+TP', ins: 'ICICI Lombard', src: 'Own renewal', status: 'Not connected', ren: '5th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Today', hist: 'AI no answer ×3 · WhatsApp sent', nextTxt: 'Call today 3:15 pm' },
       { model: 'Tucson', reg: 'TS09 SB 1010', dn: 7, month: 'Nov 2026', ptype: 'OD+TP', ins: 'HDFC ERGO', src: 'Own renewal', status: 'Hot', ren: '7th renewal', lang: 'Telugu', kyc: 'Complete', nxt: 'Today', hist: 'Agreed · said he pays today', nextTxt: 'Call 3:30 pm · confirm payment' },
       { model: 'i20 Asta', reg: 'TS07 HK 2210', dn: 21, month: 'Nov 2026', ptype: 'OD+TP', ins: 'Acko', src: 'Winback', status: 'Not connected', ren: '6th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Today', hist: 'Callback due 8 Nov · AI tried today', nextTxt: 'Call today 3:40 pm' },
       { model: 'Exter SX', reg: 'TS09 FB 3301', dn: 28, month: 'Dec 2026', ptype: 'OD only', ins: 'Cholamandalam', src: 'Own renewal', status: 'Not connected', ren: '1st renewal', lang: 'Malayalam', kyc: 'Incomplete', nxt: 'Today', hist: '4 missed calls · AI reached her 1:02 pm', nextTxt: 'Call today 4:20 pm' },
-      { model: 'Creta EX', reg: 'TS11 MK 4410', dn: 23, month: 'Dec 2026', ptype: 'OD+TP', ins: 'ICICI Lombard', src: 'Renewal from sales', status: 'Follow-up', ren: '2nd renewal', lang: 'Telugu', kyc: 'Complete', nxt: 'Today', hist: 'Heard quote 6 Nov · AI tried today', nextTxt: 'Call today 4:40 pm' },
-      { model: 'Venue', reg: 'TS13 FB 5521', dn: 19, month: 'Nov 2026', ptype: 'OD+TP', ins: 'New India', src: 'Renewal from service', status: 'Callback', ren: '2nd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Today', hist: 'Asked for a call after 5 pm', nextTxt: 'Call today 5:00 pm' },
+      { model: 'Creta EX', reg: 'TS11 MK 4410', dn: 23, month: 'Dec 2026', ptype: 'OD only', ins: 'ICICI Lombard', src: 'Renewal from sales', status: 'Follow-up', ren: '2nd renewal', lang: 'Telugu', kyc: 'Complete', nxt: 'Today', hist: 'Heard quote 6 Nov · AI tried today', nextTxt: 'Call today 4:40 pm' },
+      { model: 'Venue', reg: 'TS13 FB 5521', dn: 19, month: 'Nov 2026', ptype: 'OD only', ins: 'New India', src: 'Renewal from service', status: 'Callback', ren: '2nd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Today', hist: 'Asked for a call after 5 pm', nextTxt: 'Call today 5:00 pm' },
       { model: 'Creta Electric', reg: 'TS09 RV 7720', dn: 14, month: 'Nov 2026', ptype: 'OD+TP', ins: 'Bajaj Allianz', src: 'Own renewal', status: 'Follow-up', ren: '3rd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Tomorrow', hist: 'Heard quote · discussing with family', nextTxt: 'Call tomorrow 10 am' },
       { model: 'Grand i10', reg: 'TS12 LD 0921', dn: 25, month: 'Dec 2026', ptype: 'OD+TP', ins: 'Digit', src: 'Own lost', status: 'Not contacted', ren: '4th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'No contact yet', nextTxt: 'First call tomorrow 11 am' },
       { model: 'Aura', reg: 'TS05 AG 3381', dn: 31, month: 'Dec 2026', ptype: 'Not known', ins: 'Not known', src: 'Other data', status: 'Not contacted', ren: 'Not known', lang: 'Hindi', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'New lead · no policy history', nextTxt: 'First call tomorrow 12 pm' }
@@ -1216,14 +1219,14 @@ class Component extends DCLogic {
     const engNo = (k) => isEV(k) ? 'MT' + engineNos[k].slice(5) + 'E' : engineNos[k];
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const fmtD = (d) => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
-    const tpYears = [1, 1, 1, 1, 1, 1, 3, 1, 1, 1, 1, 1];
     const coverOf = (k) => {
       const l = leads[k], x = extra[k];
       if (x.ptype === 'Not known') return { od: 'Not known', tp: 'Not known' };
       const [dd, mm] = l.end.split(' '); const end = new Date(2026, MON.indexOf(mm), Number(dd));
       const od = fmtD(new Date(2025, end.getMonth(), end.getDate() + 1)) + ' – ' + fmtD(end);
-      const tpS = tpYears[k] === 3 ? 2024 : 2025;
-      const tp = fmtD(new Date(tpS, end.getMonth(), end.getDate() + 1)) + ' – ' + fmtD(new Date(tpS + tpYears[k], end.getMonth(), end.getDate()));
+      const rn = parseInt(String(x.ren), 10) || 9, odOnlyK = x.ptype === 'OD only';
+      const tpS = odOnlyK ? 2026 - rn : 2025, tpY = odOnlyK ? 3 : 1;   // OD only: the new-car policy's 3-year TP, bought (2026 - renewal number)
+      const tp = fmtD(new Date(tpS, end.getMonth(), end.getDate() + 1)) + ' – ' + fmtD(new Date(tpS + tpY, end.getMonth(), end.getDate()));
       return { od, tp };
     };
     const policyNos = ['10110182226262', '20240371155820', '31008827614492', '10110234118801', '40227719300456', '10110182991347', '51200683447712', '10110245560098', '30772104881563', '10110199207734', '60418233119927', 'Not known'];
@@ -1608,7 +1611,7 @@ class Component extends DCLogic {
     const hasAmtI = numOf(drI.amt) > 0;
     let cmpI;
     if (drI.bk) cmpI = drI.bk;
-    else if (hasAmtI) { const c1 = comps(numOf(drI.amt), drI.idv, drI.ncb, drI.addons); cmpI = { od: c1.basic, ncb: c1.ncbAmt, add: c1.ad.sum, tp: c1.tp, pa: c1.pa }; }
+    else if (hasAmtI) { const c1 = comps(numOf(drI.amt), drI.idv, drI.ncb, drI.addons, odOnly(i)); cmpI = { od: c1.basic, ncb: c1.ncbAmt, add: c1.ad.sum, tp: c1.tp, pa: c1.pa }; }
     else cmpI = { od: 0, ncb: 0, add: 0, tp: 3416, pa: 375 };
     const netI = cmpI.od - cmpI.ncb + cmpI.add + cmpI.tp + cmpI.pa;
     const showTotI = !!drI.bk || hasAmtI;
@@ -1619,7 +1622,7 @@ class Component extends DCLogic {
       { key: 'od', k: 'Basic own damage', sign: '' }, { key: 'ncb', k: 'NCB discount ' + (drI.ncb || '0%'), sign: '− ' },
       { key: 'add', k: 'Add-ons' + (addNamesI.length ? ' · ' + addNamesI.join(', ') : ''), sign: '+ ' }, { key: 'tp', k: 'Third party', sign: '' }, { key: 'pa', k: 'PA owner-driver', sign: '' }
     ].map(r => ({ id: 'iq-' + r.key, k: r.k, sign: r.sign, val: (!showTotI && r.key !== 'tp' && r.key !== 'pa') ? '' : Number(cmpI[r.key]).toLocaleString('en-IN'), on: setCompI(r.key) }));
-    const liveBuI = isLiveI ? breakup(aq.amt, aq.idv, aq.ncb, aq.addons) : null;
+    const liveBuI = isLiveI ? breakup(aq.amt, aq.idv, aq.ncb, aq.addons, odOnly(i)) : null;
     const liveUrlI = isLiveI ? 'https://pay.cholainsurance.com/r/' + xi.reg.replace(/\s/g, '') : '';
     const trimLink = String(drI.link || '').trim();
     const linkPrevI = trimLink ? (aq && aq.link === trimLink ? (aq.exp == null ? 'No expiry set' : (aq.exp > NOW ? 'Active till ' + fmtTime(aq.exp) : 'Expired at ' + fmtTime(aq.exp))) : 'Active till ' + fmtTime(NOW + Number(drI.dur)) + ' once saved') : 'No link added yet';
@@ -1817,7 +1820,7 @@ class Component extends DCLogic {
     if (!edI) { ed.bigShow = 'none'; ed.smallShow = 'none'; ed.getLiveShow = 'none'; ed.cancelNewShow = 'none'; ed.discardShow = 'none'; }
     ed.saveRowShow = edI ? ed.manualShow : 'none'; if (!edI) ed.ncbActShow = 'none';
     ed.cmpBg = edDiff != null && edDiff <= 0 ? '#EEF8F1' : '#FFF4EE'; ed.cmpFg = edDiff != null && edDiff <= 0 ? '#166534' : '#9A3412';
-    const ncbC = edAmt != null ? comps(edAmt, isLiveI ? aq.idv : drI.idv, isLiveI ? aq.ncb : drI.ncb, isLiveI ? aq.addons : drI.addons) : null;
+    const ncbC = edAmt != null ? comps(edAmt, isLiveI ? aq.idv : drI.idv, isLiveI ? aq.ncb : drI.ncb, isLiveI ? aq.addons : drI.addons, odOnly(i)) : null;
     const ncbSv = ncbC ? Math.round(ncbC.ncbAmt * 1.18) : 0;
     ed.ncbShow = ncbC && ncbC.pct > 0 ? 'flex' : 'none';
     ed.ncbText = !ncbC ? '' : (cdV === 'no' ? 'No claim last year: NCB ' + ncbC.pct + '% stands and takes about ' + fmt(ncbSv) + ' off this price.' : (cdV === 'yes' ? 'Claim made last year: NCB drops to 0% and this price rises by about ' + fmt(ncbSv) + '. Re-quote before you send.' : 'This price assumes NCB ' + ncbC.pct + '% (about ' + fmt(ncbSv) + ' off). Not confirmed yet: ask if there was a claim last year.'));
@@ -1921,7 +1924,7 @@ class Component extends DCLogic {
           const yv = (L.length * 37 + d * 11) % 100, yr = ['1st year', '2nd year', '3rd year', '4th year', '5th year', '6th year', '7th year'][yv < 26 ? 0 : yv < 46 ? 1 : yv < 62 ? 2 : yv < 74 ? 3 : yv < 84 ? 4 : yv < 92 ? 5 : 6];   // renewal year, without touching the random sequence
           L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
             issD: issued ? issAt : -1, lostD: lost ? lostAt : -1,
-            lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: 8000 + Math.floor(rnd() * 28) * 1000, exp: d + 30 + Math.floor(rnd() * 16) });
+            lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: 8000 + Math.floor(rnd() * 28) * 1000, exp: d + 12 + Math.floor(rnd() * 34) });
         }
       });
       this.__stData = L;
@@ -1946,7 +1949,7 @@ class Component extends DCLogic {
     }
     hsVals = this.__hs[hsKey];
 
-    const stTabs0 = [{ id: 'over', label: 'Overview' }, { id: 'leads', label: 'Leads' }, { id: 'calls', label: 'Calling' }, { id: 'board', label: 'Leaderboard' }];
+    const stTabs0 = [{ id: 'over', label: 'Overview' }, { id: 'leads', label: 'Lead funnel' }, { id: 'calls', label: 'Calling' }, { id: 'board', label: 'Leaderboard' }];
     const stTab = stTabs0.some(t => t.id === this.state.stTab) ? this.state.stTab : 'over', stPer = this.state.stPer || 'this';
     const stF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
     const stKey = JSON.stringify([meK, tgS, stTab, stPer, this.state.stFrom, this.state.stTo, stF, this.state.stBy, this.state.lbBy, this.state.lbScope]);
@@ -2011,7 +2014,7 @@ class Component extends DCLogic {
     const T = cnt(coh);
     const barW = (n) => T.all ? Math.max(3, n / T.all * 100).toFixed(1) + '%' : '3%';
     const funnel = [{ label: 'Leads allotted', n: T.all, bg: '#C9CFF8' }, { label: 'Contacted', n: T.con, bg: '#93A0F5' }, { label: 'Interested', n: T.int, bg: '#5B6CF0' }, { label: 'Policy issued', n: T.iss, bg: '#16A34A' }].map(f => ({ label: f.label, n: nf(f.n), pct: pc(f.n, T.all), w: barW(f.n), bg: f.bg }));
-    const exits = [{ label: 'Lost', n: T.lost, bg: '#F3B6D2', fg: '#A3134F' }, { label: 'Still open', n: T.open, bg: '#DDE1EE', fg: '#3A4466' }].map(f => ({ label: f.label, n: nf(f.n), pct: pc(f.n, T.all), w: barW(f.n), bg: f.bg, fg: f.fg }));
+    const exits = [{ label: 'Lost', n: T.lost, bg: '#F3B6D2', fg: '#A3134F' }, { label: 'Still open', n: T.open, bg: '#DDE1EE', fg: '#3A4466' }, { label: '↳ Expire in 7 days', n: coh.filter(l => !l.issued && !l.lost && l.exp >= TODAY_I && l.exp <= TODAY_I + 7).length, bg: '#F8C9A8', fg: '#9A3412' }].map(f => ({ label: f.label, n: nf(f.n), pct: pc(f.n, T.all), w: barW(f.n), bg: f.bg, fg: f.fg }));
     const cc = { c: 0, a: 0, cc: 0, ca: 0, tc: 0, ta: 0 };
     coh.forEach(l => l.calls.forEach(c => { if (c.ai) { cc.a++; if (c.conn) { cc.ca++; cc.ta += c.dur || 0; } } else { cc.c++; if (c.conn) { cc.cc++; cc.tc += c.dur || 0; } } }));
     const avgT = (t, n) => { if (!n) return '—'; const sec = Math.round(t / n); return Math.floor(sec / 60) + ' min ' + String(sec % 60).padStart(2, '0') + ' s'; };

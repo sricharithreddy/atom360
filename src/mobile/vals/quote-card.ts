@@ -168,7 +168,7 @@ function allOptions(ctx: MobileCtx, v: any): Opt[] {
       if (live) {
         (e.liveLines as any[]).forEach((l) => { const add = /^Add-ons/.test(String(l.k)); lines.push({ k: add ? 'Add-on covers (' + addons.length + ')' : String(l.k).replace(/ · IDV .*/, ''), v: add && /^None$/i.test(String(l.v)) && addons.length ? 'Included' : String(l.v), minus: /^−/.test(String(l.v)) }); });
       } else {
-        (e.rows || []).forEach((r: any) => { const n = rupees(r.val); if (!n && r.sign) return; lines.push({ k: /^Add-ons/.test(String(r.k)) ? 'Add-on covers (' + addons.length + ')' : String(r.k).replace(/^PA owner-driver$/, 'PA owner-driver cover'), v: (r.sign === '− ' ? '− ' : '') + inr(n), minus: r.sign === '− ' }); });
+        (e.rows || []).forEach((r: any) => { const n = rupees(r.val); if (!n) return; lines.push({ k: /^Add-ons/.test(String(r.k)) ? 'Add-on covers (' + addons.length + ')' : String(r.k).replace(/^PA owner-driver$/, 'PA owner-driver cover'), v: (r.sign === '− ' ? '− ' : '') + inr(n), minus: r.sign === '− ' }); });
         lines.push({ k: 'GST 18%', v: inr(rupees(e.gst)) });
       }
       // net premium and total, as on insurer quotes
