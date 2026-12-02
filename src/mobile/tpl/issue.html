@@ -1,0 +1,122 @@
+<!-- Issue a policy: a checklist of six cards; what we know is filled in and folded, gaps open one at a time -->
+<sc-if value="{{ m.iss.open }}">
+<div class="m-sheet -full -z2">
+<button type="button" class="m-backdrop" aria-label="Close" onClick="{{ m.iss.close }}"></button>
+<section class="m-sheet-card m-iss" role="dialog" aria-modal="true" aria-labelledby="missT" data-m-layer="issue" tabindex="-1">
+<div class="m-sheet-head"><div class="m-grow m-clip"><h2 class="m-h2 m-clip" id="missT">{{ m.iss.title }}</h2><p class="m-tiny m-clip">{{ m.iss.who }}</p></div><button type="button" class="m-iconbtn" aria-label="Close" onClick="{{ m.iss.close }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+
+<sc-if value="{{ m.iss.form }}">
+<div class="m-sheet-body m-iss-body">
+<div class="m-iss-prog" role="img" aria-label="{{ m.iss.readyN }} of {{ m.iss.allN }} ready"><div class="m-iss-prog-bar"><sc-for list="{{ m.iss.progress }}" as="pg"><span class="{{ pg.cls }}"></span></sc-for></div><span class="m-tiny"><strong>{{ m.iss.readyN }} of {{ m.iss.allN }}</strong> ready</span></div>
+
+<ol class="m-iss-list">
+<sc-for list="{{ m.iss.secs }}" as="ic">
+<li class="m-iss-sec {{ ic.cls }}">
+<button type="button" class="m-iss-head" aria-expanded="{{ ic.exp }}" onClick="{{ ic.toggle }}">
+<span class="m-iss-mark" aria-hidden="true"><sc-if value="{{ ic.ready }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></sc-if><sc-if value="{{ ic.ready }}" not>{{ ic.n }}</sc-if></span>
+<span class="m-iss-ht"><strong>{{ ic.title }}</strong><span class="m-iss-line">{{ ic.line }}</span></span>
+<svg class="m-iss-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{ ic.on }}">
+<div class="m-iss-in">
+
+<sc-if value="{{ ic.id }}" eq="plan">
+<sc-if value="{{ m.iss.plan.has }}"><dl class="m-iss-dl"><sc-for list="{{ m.iss.plan.rows }}" as="pr"><div class="m-kv"><dt>{{ pr.k }}</dt><dd>{{ pr.v }}</dd></div></sc-for></dl></sc-if>
+<button type="button" class="m-btn -quiet -sm m-iss-left-al" onClick="{{ m.iss.plan.change }}">Change quote</button>
+</sc-if>
+
+<sc-if value="{{ ic.id }}" eq="veh">
+<p class="m-iss-src">From the RC (Vahan)</p>
+<dl class="m-iss-dl"><sc-for list="{{ m.iss.veh.rows }}" as="vr"><div class="m-kv"><dt>{{ vr.k }}</dt><dd class="m-iss-mono">{{ vr.v }}</dd></div></sc-for></dl>
+</sc-if>
+
+<sc-if value="{{ ic.id }}" eq="prev">
+<sc-if value="{{ m.iss.prev.known }}"><dl class="m-iss-dl"><sc-for list="{{ m.iss.prev.rows }}" as="pv"><div class="m-kv"><dt>{{ pv.k }}</dt><dd>{{ pv.v }}</dd></div></sc-for></dl></sc-if>
+<sc-if value="{{ m.iss.prev.unknown }}">
+<p class="m-small">Not on file. Fetch it from the insurance bureau, or type it in.</p>
+<button type="button" class="m-btn -soft -block" aria-disabled="{{ m.iss.prev.busy }}" onClick="{{ m.iss.prev.fetch }}">{{ m.iss.prev.fetchLabel }}</button>
+<div class="m-grid2"><div class="m-field"><label for="missPi">Insurer</label><select id="missPi" class="m-select" onChange="{{ m.iss.prev.onIns }}"><sc-for list="{{ m.iss.prev.insOpts }}" as="po"><option value="{{ po.val }}" selected="{{ po.on }}">{{ po.label }}</option></sc-for></select></div>
+<div class="m-field"><label for="missPn">Policy no</label><input id="missPn" class="m-input m-iss-mono" autocomplete="off" onChange="{{ m.iss.prev.onNo }}"></div></div>
+</sc-if>
+<sc-if value="{{ m.iss.prev.odOnly }}">
+<div class="m-iss-tp"><p class="m-iss-q">Third party policy <span class="m-tiny">· needed for own damage only</span></p><p class="m-tiny">Runs {{ m.iss.prev.tpPeriod }}</p>
+<div class="m-iss-row"><div class="m-field m-grow"><label for="missTp" class="m-sr">Third party policy number</label><input id="missTp" class="m-input m-iss-mono" autocomplete="off" placeholder="Policy no" value="{{ m.iss.prev.tpNo }}" onChange="{{ m.iss.prev.onTpNo }}"></div>
+<sc-if value="{{ m.iss.prev.needTp }}"><button type="button" class="m-btn -soft" aria-disabled="{{ m.iss.prev.busy }}" onClick="{{ m.iss.prev.fetch }}">{{ m.iss.prev.fetchLabel }}</button></sc-if></div></div>
+</sc-if>
+<p class="m-iss-q" id="missCq">Any claim on the last policy?</p>
+<div class="m-iss-chips" role="group" aria-labelledby="missCq"><sc-for list="{{ m.iss.prev.claimOpts }}" as="cqo"><button type="button" class="m-chip" aria-pressed="{{ cqo.press }}" onClick="{{ cqo.pick }}">{{ cqo.label }}</button></sc-for></div>
+<sc-if value="{{ m.iss.prev.claimNo }}"><p class="m-iss-ok">{{ m.iss.prev.ncbLine }}</p></sc-if>
+<sc-if value="{{ m.iss.prev.claimYes }}"><div class="m-banner -warn" role="note">NCB drops to 0%, so the premium goes up. Re-check the quote before you send the link.</div></sc-if>
+</sc-if>
+
+<sc-if value="{{ ic.id }}" eq="owner">
+<dl class="m-iss-dl"><sc-for list="{{ m.iss.own.rows }}" as="orow"><div class="m-kv"><dt>{{ orow.k }}</dt><dd>{{ orow.v }}</dd></div></sc-for></dl>
+<sc-if value="{{ m.iss.own.kycOk }}"><p class="m-iss-ok">{{ m.iss.own.kycLine }}</p></sc-if>
+<sc-if value="{{ m.iss.own.kycNeed }}">
+<div class="m-iss-kyc">
+<p class="m-iss-q">KYC <span class="m-tiny">· PAN and date of birth are enough</span></p>
+<div class="m-field"><label for="missPan">PAN</label><input id="missPan" class="m-input m-iss-mono" autocapitalize="characters" autocomplete="off" maxlength="10" placeholder="ABCDE1234F" value="{{ m.iss.own.pan }}" onChange="{{ m.iss.own.onPan }}"><sc-if value="{{ m.iss.own.panErr }}"><p class="m-error">{{ m.iss.own.panErr }}</p></sc-if></div>
+<sc-if value="{{ m.iss.own.needDob }}"><div class="m-field"><label for="missDob">Date of birth</label><input id="missDob" class="m-input" type="date" value="{{ m.iss.own.dob }}" onChange="{{ m.iss.own.onDob }}"></div></sc-if>
+<button type="button" class="m-btn -primary -block {{ m.iss.own.verifyOff }}" onClick="{{ m.iss.own.verify }}">{{ m.iss.own.verifyLabel }}</button>
+<p class="m-tiny">Checked against CKYC. Address fills in from there.</p>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ ic.id }}" eq="nom">
+<sc-if value="{{ m.iss.nom.last }}">
+<p class="m-small">Same as last year. Needed for the owner-driver accident cover.</p>
+<button type="button" class="m-btn -quiet -sm m-iss-left-al" onClick="{{ m.iss.nom.edit }}">Change nominee</button>
+</sc-if>
+<sc-if value="{{ m.iss.nom.editing }}">
+<div class="m-field"><label for="missNn">Nominee’s name</label><input id="missNn" class="m-input" autocomplete="off" value="{{ m.iss.nom.name }}" onChange="{{ m.iss.nom.onName }}"></div>
+<p class="m-iss-q" id="missNr">Relation</p>
+<div class="m-iss-chips" role="group" aria-labelledby="missNr"><sc-for list="{{ m.iss.nom.rels }}" as="nr"><button type="button" class="m-chip" aria-pressed="{{ nr.press }}" onClick="{{ nr.pick }}">{{ nr.label }}</button></sc-for></div>
+<div class="m-iss-row"><div class="m-field"><label for="missNa">Age</label><input id="missNa" class="m-input m-iss-age" inputmode="numeric" autocomplete="off" value="{{ m.iss.nom.age }}" onChange="{{ m.iss.nom.onAge }}"></div><button type="button" class="m-btn -soft m-iss-done" onClick="{{ m.iss.nom.done }}">Done</button></div>
+<sc-if value="{{ m.iss.nom.minor }}"><p class="m-tiny">Under 18: the owner is the appointee unless the customer names someone else.</p></sc-if>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ ic.id }}" eq="loan">
+<p class="m-iss-q" id="missLq">{{ m.iss.loan.q }}</p>
+<div class="m-iss-chips" role="group" aria-labelledby="missLq"><sc-for list="{{ m.iss.loan.opts }}" as="lo"><button type="button" class="m-chip" aria-pressed="{{ lo.press }}" onClick="{{ lo.pick }}">{{ lo.label }}</button></sc-for></div>
+<sc-if value="{{ m.iss.loan.closed }}"><p class="m-tiny">The bank stays on the RC until the customer gets a NOC. The policy can still be issued without it.</p></sc-if>
+<sc-if value="{{ m.iss.loan.yesNoBank }}"><div class="m-field"><label for="missBk">Bank or finance company</label><input id="missBk" class="m-input" autocomplete="off" value="{{ m.iss.loan.bankText }}" onChange="{{ m.iss.loan.onBank }}"></div></sc-if>
+</sc-if>
+
+</div>
+</sc-if>
+</li>
+</sc-for>
+</ol>
+
+<sc-if value="{{ m.iss.canHand }}"><button type="button" class="m-iss-hand" onClick="{{ m.iss.handOff }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"></path></svg><span>Customer busy? <strong>Send them a link</strong> to answer the rest and pay.</span></button></sc-if>
+</div>
+<div class="m-sheet-foot">
+<sc-if value="{{ m.iss.allReady }}"><button type="button" class="m-btn -primary -grow" onClick="{{ m.iss.issue }}">{{ m.iss.payLabel }}</button></sc-if>
+<sc-if value="{{ m.iss.allReady }}" not><button type="button" class="m-btn -grow m-iss-left" onClick="{{ m.iss.nextGap }}"><strong>{{ m.iss.leftText }}</strong><span class="m-tiny m-clip">{{ m.iss.leftList }}</span></button></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.iss.sent }}">
+<div class="m-sheet-body m-iss-end" role="status">
+<span class="m-iss-big-ic -wait" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+<p class="m-h2">Payment link sent</p>
+<p class="m-small">{{ m.iss.total }} · {{ m.iss.insurer }}. Sent on WhatsApp and SMS. The policy is issued the moment the customer pays.</p>
+</div>
+<div class="m-sheet-foot"><button type="button" class="m-btn" onClick="{{ m.iss.close }}">Close</button><button type="button" class="m-btn -good -grow" onClick="{{ m.iss.paid }}">Customer paid (demo)</button></div>
+</sc-if>
+
+<sc-if value="{{ m.iss.done }}">
+<div class="m-sheet-body m-iss-end" role="status">
+<span class="m-iss-big-ic" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
+<p class="m-h2">Policy issued</p>
+<p class="m-iss-big m-iss-mono">{{ m.iss.polNo }}</p>
+<p class="m-small">{{ m.iss.insurer }} · {{ m.iss.period }}. The policy PDF is on its way to the customer on WhatsApp and email.</p>
+</div>
+<div class="m-sheet-foot"><button type="button" class="m-btn -primary -grow" onClick="{{ m.iss.close }}">Done</button></div>
+</sc-if>
+
+</section>
+</div>
+</sc-if>

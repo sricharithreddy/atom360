@@ -28,3 +28,5 @@
 /* rail: data check */
 .dk-rail { width: 52px; padding: 8px 0; border: 0; border-radius: 10px; background: transparent; color: #AEB6D6; display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; font-size: 10px; font-weight: 500; cursor: pointer; }
 .dk-rail:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
+.dk-issue { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid #166534; border-radius: 999px; background: #166534; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.dk-issue:hover { background: #14532D; }

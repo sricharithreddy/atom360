@@ -18,6 +18,7 @@ import alerts from './vals/alerts';
 import desk, { deskPatch } from './vals/desk';
 import addPolicy from './vals/add-policy';
 import quoteCard from './vals/quote-card';
+import issue from './vals/issue';
 import adminExtra from './vals/admin-extra';
 import manager from './vals/manager';
 import leadHistory from './vals/lead-history';
@@ -47,7 +48,7 @@ export interface Layer { id: string; open: boolean; close: () => void }
 type Section = (v: any, ctx: MobileCtx) => any;
 const SECTIONS: Record<string, Section> = {
   today, filters, sum: leadSummary, quotes: leadQuotes, cust: leadCustomer, out: outcome,
-  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk,
+  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, iss: issue, adx: adminExtra, mgr: manager, dk: desk,
 };
 
 const shown = (d: any) => d != null && d !== '' && d !== 'none' && d !== false;

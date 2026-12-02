@@ -25,7 +25,7 @@ function load(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** One insurer option, as the quote editor holds it. */
-interface Opt { name: string; total: number; idv: string; ncb: string; addons: string[]; lines: { k: string; v: string; minus?: boolean }[]; pick: boolean }
+export interface Opt { name: string; total: number; idv: string; ncb: string; addons: string[]; lines: { k: string; v: string; minus?: boolean }[]; pick: boolean }
 interface CardData { customer: string; vehicle: string; rtype: string; period: string; prevIns: string; options: Opt[]; saving: string; ncb: string; caller: string; date: string }
 
 async function draw(d: CardData): Promise<string> {
@@ -141,7 +141,7 @@ async function draw(d: CardData): Promise<string> {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** "6 Dec" (the policy end, in the demo year) -> "7 Dec 2026 – 6 Dec 2027" */
-function nextPeriod(end: string): string {
+export function nextPeriod(end: string): string {
   const m = /^(\d{1,2}) ([A-Za-z]{3})/.exec(String(end || ''));
   if (!m) return '';
   const mi = MONTHS.indexOf(m[2]); if (mi < 0) return '';
@@ -151,7 +151,7 @@ function nextPeriod(end: string): string {
 }
 
 /** Every option's details, read from the quote editor one option at a time (it shows only the selected one). */
-function allOptions(ctx: MobileCtx, v: any): Opt[] {
+export function allOptions(ctx: MobileCtx, v: any): Opt[] {
   const self: any = ctx.self, saved = self.state, k = saved.sel;
   const tabs: any[] = v.qTabs || [];
   const out: Opt[] = [];

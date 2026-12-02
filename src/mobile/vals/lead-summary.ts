@@ -15,7 +15,7 @@ const rupees = (t: any) => { const n = parseInt(String(t || '').replace(/[^0-9]/
 // view of all leads (they are fixed sample data), keyed by customer name.
 let VEHICLES: Record<string, any> | null = null;
 const plain = (n: any) => String(n || '').replace(/ \(\+1 car\)$/, '').replace(/ \+1 vehicle$/, '');
-function vehicleOf(ctx: MobileCtx, name: any): any {
+export function vehicleOf(ctx: MobileCtx, name: any): any {
   if (!VEHICLES) {
     const self: any = ctx.self, saved = self.state;
     VEHICLES = {};

@@ -133,6 +133,8 @@ function* states(): Generator<{ name: string; vals: any }> {
       yield { name: `${me}/lead${sel}/message`, vals: app.renderVals() };
       app.state = { ...app.state, msg: null, mSheet: null, fOpen: true, qview: { k: sel, v: 'prev' }, rec: 'docs', mTab: 'hist', mHistSeg: 'svc' };
       yield { name: `${me}/lead${sel}/prev`, vals: app.renderVals() };
+      app.state = { ...app.state, qview: null, fOpen: false, mIss: { k: sel, step: 'form', sec: '' }, mIssA: { [sel]: { nomEdit: true, nomAge: '9', loan: 'yes', pan: 'ABCDE1234F' } } };
+      yield { name: `${me}/lead${sel}/issue`, vals: app.renderVals() };
     }
   }
 }
@@ -175,7 +177,7 @@ describe('phone template and board logic', () => {
       }
       for (const sel of [0, 6]) {
         const app = makeApp(); app.__alt = false;
-        app.state = { ...app.state, me, view: 'today', sel, open: true, rec: 'svc', mAdd: { step: 'form', mode: 'new' }, mQcard: { key: '' }, mSheet: 'datacheck' };
+        app.state = { ...app.state, me, view: 'today', sel, open: true, rec: 'svc', mAdd: { step: 'form', mode: 'new' }, mQcard: { key: '' }, mSheet: 'datacheck', mIss: { k: sel, step: 'form', sec: '' } };
         for (const k of ast.kids) walk(k, [app.renderVals()], holes, []);
       }
     }

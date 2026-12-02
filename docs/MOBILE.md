@@ -163,3 +163,18 @@ Because the phone layout lives in this repository, the next board must be based 
 | 6 | A call script or flow | Not doing | Owner decided to leave it out (no guidance text on screen). |
 | 7 | Manager's rail "Leads" can't be clicked | Valid | Dead link removed. The Stats tab "Leads" is now **Lead funnel**. |
 | 8 | Split "Still open" by expiring in 7 days | Valid | Under Still open: pick **This week / 2 weeks / 1 month**, or drag a 0–90 day slider over a small chart of when the open leads expire; the row under Still open follows the choice (phone and desktop). Sample leads now arrive 12–45 days before expiry, as they do in practice. |
+
+## Issue policy (Dec 2026)
+
+Opens from **Quotes → Issue policy** on the phone and from the green **Issue policy** button in the lead header on the desktop. One screen, a checklist of cards. The fields are what an insurer needs to issue a private car policy (checked against Digit and ACKO's buying flows).
+
+| Card | Fields | Where they come from | What the caller does |
+|---|---|---|---|
+| Plan | Insurer, cover type, period, IDV, NCB, add-ons, premium | The chosen quote | Nothing (Change quote if needed) |
+| Car | Model, reg no, chassis no, engine/motor no | RC (Vahan) | Nothing |
+| Previous policy | Insurer, policy no, end date; **claim last year**; for own damage only: **third party policy no** (IRDAI needs the active TP policy) | CRM; "Fetch by reg no" (insurance bureau) when not on file | One tap: No claim / Made a claim |
+| Owner and KYC | Name as on RC, mobile, email, DOB, address; KYC | CRM; KYC documents on file; CKYC | Only if KYC is not done: PAN (+ DOB) → Verify. Address fills in from CKYC |
+| Nominee | Name, relation, age (appointee if under 18) | Last year's policy | Nothing, unless it changes. Hidden for own damage only (the accident cover rides on the TP policy) |
+| Car loan | Financier (hypothecation) | RC | One tap: loan still running? Hidden if the RC has no bank |
+
+Rules: what we know is filled in and folded with a tick; only gaps open, one at a time, and the next gap opens by itself after an answer. The footer counts what is left and jumps to it; once all is ready it becomes **Send payment link · ₹amount**. The policy issues when the customer pays (the demo has a "Customer paid" button). "Send them a link" hands the remaining questions and payment to the customer on WhatsApp. Inspection (needed when a policy has lapsed past 90 days or moves from TP only to comprehensive) is not in this version.
