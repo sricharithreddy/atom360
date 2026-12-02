@@ -166,15 +166,10 @@ Because the phone layout lives in this repository, the next board must be based 
 
 ## Issue policy (Dec 2026)
 
-Opens from **Quotes → Issue policy** on the phone and from the green **Issue policy** button in the lead header on the desktop. One screen, a checklist of cards. The fields are what an insurer needs to issue a private car policy (checked against Digit and ACKO's buying flows).
+Opens from **Quotes → Issue policy** on the phone and the green **Issue policy** button in the lead header on the desktop. Three steps, with a live price in a bar at the bottom.
 
-| Card | Fields | Where they come from | What the caller does |
-|---|---|---|---|
-| Plan | Insurer, cover type, period, IDV, NCB, add-ons, premium | The chosen quote | Nothing (Change quote if needed) |
-| Car | Model, reg no, chassis no, engine/motor no | RC (Vahan) | Nothing |
-| Previous policy | Insurer, policy no, end date; **claim last year**; for own damage only: **third party policy no** (IRDAI needs the active TP policy) | CRM; "Fetch by reg no" (insurance bureau) when not on file | One tap: No claim / Made a claim |
-| Owner and KYC | Name as on RC, mobile, email, DOB, address; KYC | CRM; KYC documents on file; CKYC | Only if KYC is not done: PAN (+ DOB) → Verify. Address fills in from CKYC |
-| Nominee | Name, relation, age (appointee if under 18) | Last year's policy | Nothing, unless it changes. Hidden for own damage only (the accident cover rides on the TP policy) |
-| Car loan | Financier (hypothecation) | RC | One tap: loan still running? Hidden if the RC has no bank |
+1. **Plan.** The car on a card with its number plate and days to expiry. Insurer cards, each priced for the *same* cover the caller is building (fair comparison; "Lowest" ribbon). IDV slider (±10% of the quote's IDV; the choice carries across insurers). Eight add-ons as switches with price incl. GST, tagged "Had last year" (from last year's policy) or "Recommended" (by car age); Return to invoice is greyed out past 3 years, Zero dep past 7. Voluntary deductible (None / ₹2,500 / ₹5,000) shows the saving on each. Owner-driver accident cover switch (comprehensive only). The price bar shows the total, "₹X less than last year", and opens a full breakup. The first price equals the insurer's quote to the rupee (src/mobile/premium.ts calibrates to it); the rates after that are sample rates.
+2. **Details.** "N details filled in for you". Cards for Car, Previous policy (claim question; TP policy no for own damage only, with "Fetch by reg no"), Owner and KYC (PAN + DOB → CKYC), Nominee (only with the accident cover), Car loan. Known cards are folded with a tick; gaps open one at a time. "Send them a link" hands the rest to the customer.
+3. **Pay.** Summary (insurer, period, add-ons, total) and how they pay: WhatsApp payment link (status timeline), QR code (sample pattern, not a real payment code) or counter. Then the issued policy as a card, with "Send PDF on WhatsApp".
 
-Rules: what we know is filled in and folded with a tick; only gaps open, one at a time, and the next gap opens by itself after an answer. The footer counts what is left and jumps to it; once all is ready it becomes **Send payment link · ₹amount**. The policy issues when the customer pays (the demo has a "Customer paid" button). "Send them a link" hands the remaining questions and payment to the customer on WhatsApp. Inspection (needed when a policy has lapsed past 90 days or moves from TP only to comprehensive) is not in this version.
+Inspection (lapsed over 90 days, or TP only to comprehensive) is not in this version.

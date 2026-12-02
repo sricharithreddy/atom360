@@ -3,20 +3,46 @@ import { allOptions, nextPeriod, type Opt } from './quote-card';
 import { vehicleOf } from './lead-summary';
 import { profileOf, plain, dobText } from '../profile';
 import { INSURERS } from '../added';
+import { ADDONS, PA_PREMIUM, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, type Cal, type Pick } from '../premium';
 
-/** Issue a policy (m.iss.*). One screen, a checklist of six cards. Everything the CRM already knows is
- *  filled in and folded away with a tick; only what is missing is open, and most of that is one tap.
- *  The fields are what an insurer needs to issue a private car policy (as on Digit and ACKO). */
+/** Issue a policy (m.iss.*), in three steps:
+ *  1 Plan: insurer, IDV, add-ons, deductible; the premium re-prices live and every insurer is re-priced
+ *    for the same choices, so the comparison stays fair.
+ *  2 Details: everything the CRM knows is filled in and folded; only gaps open, one at a time.
+ *  3 Pay: WhatsApp link, QR or counter; live status; the policy card at the end. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const PAN_RE = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 const RELS = ['Spouse', 'Parent', 'Child', 'Sibling'];
-const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 const tile = (v: any, k: string) => (((v.pp && v.pp.tiles) || []).filter((t: any) => t.k === k)[0] || null);
+const INS_COL = ['#3B4CE8', '#0F7A40', '#A3134F', '#9A3412', '#6A26D0', '#0E7490'];
+const colOf = (n: string) => INS_COL[[...n].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) % INS_COL.length];
+const initials = (n: string) => { const w = n.split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); };
+
+/** 24px stroke icons */
+const ICON: Record<string, string> = {
+  shield: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z M9 12l2 2 4-4',
+  tow: 'M3 16V9h9l3 4h4v3 M7 19a2 2 0 1 0 0-.01 M17 19a2 2 0 1 0 0-.01 M12 9V5l6 4',
+  engine: 'M4 10h3l2-3h6v3h3v3h2v-2 M4 10v7h4l2 2h6v-4h2 M2 13h2',
+  receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',
+  drop: 'M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+  key: 'M14 8a4 4 0 1 1-1.2 2.9L4 19.6V22h3v-2h2v-2h2l1.8-1.8 M15.5 7.5h.01',
+  tyre: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 3v5 M12 16v5 M3 12h5 M16 12h5',
+  car: 'M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16 M4 16h16v3H4z M7 19v1 M17 19v1',
+  doc: 'M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6',
+  id: 'M3 6h18v12H3z M8 11a2 2 0 1 0 0-.01 M5.5 16c.5-1.5 4.5-1.5 5 0 M14 10h4 M14 13h4',
+  people: 'M9 11a3 3 0 1 0 0-.01 M3 20c0-3 3-5 6-5s6 2 6 5 M17 11a2.5 2.5 0 1 0 0-.01 M17 15c2 0 4 1.5 4 4',
+  bank: 'M3 10l9-6 9 6 M5 10v8 M9.5 10v8 M14.5 10v8 M19 10v8 M3 20h18',
+  wa: 'M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z',
+  qr: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M20 14v7 M14 20h3',
+  cash: 'M3 7h18v10H3z M3 11h18 M7 15h3',
+};
 
 interface Ans {
+  ins?: string; idvR?: number; ids?: string[]; vd?: number; pa?: boolean; brk?: boolean;
   loan?: 'yes' | 'no'; loanBank?: string;
-  pan?: string; dob?: string; kyc?: 'busy' | 'ok' | 'fail';
+  pan?: string; dob?: string; kyc?: 'busy' | 'ok';
   nomEdit?: boolean; nomName?: string; nomRel?: string; nomAge?: string; nomOk?: boolean;
   prevFetched?: 'busy' | 'ok'; tpNo?: string; prevIns?: string; prevNo?: string; prevEnd?: string;
 }
@@ -26,19 +52,19 @@ export default function (v: any, ctx: MobileCtx): any {
   const s = self.state;
   const st = s.mIss || null;
   const open = !!st && !!v.detailOpen && st.k === s.sel;
-  const base = { open, start: () => start(), layers: [{ id: 'issue', open, close: () => ctx.set({ mIss: null }) }] };
-
+  const close = () => ctx.set({ mIss: null });
   const start = () => {
-    if (!(v.qTabs || []).some((t: any) => /\d/.test(String(t.amt || '')) && !/Unsaved/.test(String(t.amt)))) { ctx.note('Add a quote with a premium first.'); return; }
-    ctx.set({ mIss: { k: s.sel, step: 'form', sec: '' }, mSheet: null });
+    if (!(v.qTabs || []).some((t: any) => rupees(t.amt) > 0 && !/Unsaved/.test(String(t.amt)))) { ctx.note('Add a quote with a premium first.'); return; }
+    ctx.set({ mIss: { k: s.sel, step: 'plan', sec: '' }, mSheet: null });
   };
-  if (!open) return { ...base, step: '', secs: [] };
+  const base = { open, start, close, layers: [{ id: 'issue', open, close }] };
+  if (!open) return { ...base, step: '' };
 
   const k = s.sel;
-  const all: Record<string, Ans> = s.mIssA || {};
-  const a: Ans = all[k] || {};
+  const a: Ans = (s.mIssA || {})[k] || {};
   const put = (patch: Partial<Ans>) => { const now: Record<string, Ans> = self.state.mIssA || {}; ctx.set({ mIssA: { ...now, [k]: { ...(now[k] || {}), ...patch } } }); };
-  const nextUp = () => { const cur0 = self.state.mIss; if (cur0 && cur0.k === k) ctx.set({ mIss: { ...cur0, sec: '' } }); }; // after an answer, open the next gap
+  const go = (patch: any) => { const cur = self.state.mIss; if (cur && cur.k === k) ctx.set({ mIss: { ...cur, ...patch } }); };
+  const nextUp = () => go({ sec: '' }); // after an answer, the next gap opens
   const later = (ms: number, fn: () => void) => setTimeout(() => { const cur = self.state.mIss; if (cur && cur.k === k) fn(); }, ms);
   const val = (e: any) => (e && e.target ? String(e.target.value) : '');
 
@@ -47,62 +73,108 @@ export default function (v: any, ctx: MobileCtx): any {
   const prof = profileOf(ctx, sel.name);
   const typeLine = String(pp.typeLine || '');
   const odOnly = /OD only/i.test(typeLine);
-  const ptype = odOnly ? 'Own damage only' : /TP only/i.test(typeLine) ? 'Third party only' : 'Comprehensive (OD + TP)';
+  const renN = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(typeLine) || /(\d+)(?:st|nd|rd|th)/.exec(String(sel.source || '')) || [])[1] || 0);
+  const carAge = renN || 4;
 
-  // ---- 1. Plan: the quote the caller picked (or the cheapest)
-  const opts: Opt[] = allOptions(ctx, v);
-  const plan = opts[0] || null;
-  const period = nextPeriod(sel.end);
-  const planRows = plan ? [
-    { k: 'Insurer', v: plan.name }, { k: 'Cover', v: ptype }, { k: 'Policy period', v: period || 'From the day after expiry' },
-    { k: 'IDV', v: plan.idv || '—' }, { k: 'NCB', v: plan.ncb || '0%' },
-    { k: 'Add-ons', v: plan.addons.length ? plan.addons.join(', ') : 'None' },
-    { k: 'Premium incl. GST', v: inr(plan.total), strong: true },
-  ] : [];
-
-  // ---- 2. Vehicle: from the RC (Vahan)
+  // ---------------- the car (hero card on every step)
   const car = (vehicleOf(ctx, sel.name) || {}).car || [];
   const cv = (re: RegExp) => ((car.filter((x: any) => re.test(x.k))[0] || {}).v || '');
-  const vehRows = [
-    { k: 'Model', v: cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0] },
-    { k: 'Reg no', v: cv(/^Reg/), mono: true }, { k: 'Chassis no', v: cv(/^Chassis/), mono: true },
-    { k: car.some((x: any) => /^Motor/.test(x.k)) ? 'Motor no' : 'Engine no', v: cv(/^(Engine|Motor)/), mono: true },
-  ].map((r) => ({ ...r, v: r.v || 'Not known', miss: !r.v }));
-  const vehReady = vehRows.every((r) => !r.miss);
+  const model = cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0];
+  const reg = cv(/^Reg/);
+  const hero = {
+    model, reg, hasReg: !!reg, cover: odOnly ? 'Own damage only' : 'Comprehensive',
+    ends: sel.end ? 'Ends ' + sel.end + (sel.days ? ' · ' + sel.days : '') : '',
+    age: carAge === 1 ? '1 year old' : carAge + ' years old',
+  };
 
-  // ---- 3. Previous policy, the claim question, and (for own damage only) the active third party policy
-  const knownPrev = !!pp.ins && pp.ins !== 'Not known' && pp.ins !== 'Unknown';
+  // ---------------- step 1: plan
+  const opts: Opt[] = allOptions(ctx, v);
+  const opt = opts.filter((o) => o.name === a.ins)[0] || opts[0] || null;
+  const cals: Record<string, Cal> = {};
+  opts.forEach((o) => { cals[o.name] = calibrate(o, odOnly, idvOf(sel.idv)); });
+  const cal = opt ? cals[opt.name] : null;
+  const lastAdd = String((tile(v, 'Add-ons taken') || {}).v || '');
+  const lastIds = addonIds(lastAdd.split(/\s*,\s*/));
+  const pick: Pick = {
+    idv: cal ? Math.round(cal.idv0 * (a.idvR || 1) / 1000) * 1000 : 500000, // the caller's IDV choice, as a share of each insurer's IDV
+    ids: a.ids || (opt ? addonIds(opt.addons) : []),
+    vd: a.vd || 0, pa: a.pa !== false,
+  };
+  const pr = cal ? price(cal, pick) : null;
+  const total = pr ? pr.total : 0;
+  const lastPaid = rupees((tile(v, 'Premium paid') || {}).v);
+  const diff = lastPaid && total ? lastPaid - total : 0;
+
+  const insurers = opts.map((o) => {
+    const c = cals[o.name];
+    const t = price(c, { ...pick, idv: Math.round(c.idv0 * (a.idvR || 1) / 1000) * 1000 }).total;
+    const on = !!opt && o.name === opt.name;
+    return { name: o.name, ini: initials(o.name), col: colOf(o.name), t, total: inr(t), on, press: on ? 'true' : 'false', cls: on ? '-on' : '', idv: lakh(Math.round(c.idv0 * (a.idvR || 1) / 1000) * 1000), pick: () => put({ ins: o.name }) };
+  });
+  const cheapest = insurers.length ? Math.min(...insurers.map((x) => x.t)) : 0;
+  const insOut = insurers.map((x) => ({ ...x, best: insurers.length > 1 && x.t === cheapest, more: x.t > cheapest ? '+' + inr(x.t - cheapest) : '' }));
+
+  const idvMin = cal ? Math.round(cal.idv0 * 0.9 / 1000) * 1000 : 0, idvMax = cal ? Math.round(cal.idv0 * 1.1 / 1000) * 1000 : 0;
+  const addOns = ADDONS.map((ad) => {
+    const tooOld = ad.maxAge != null && carAge > ad.maxAge;
+    const on = pick.ids.indexOf(ad.id) >= 0 && !tooOld;
+    const cost = cal ? addonPrice(cal, ad.id, pick.idv) : 0;
+    const had = lastIds.indexOf(ad.id) >= 0;
+    const rec = !had && ((ad.id === 'zd' && carAge <= 5) || (ad.id === 'eng' && carAge <= 5) || (ad.id === 'rti' && carAge <= 3));
+    return {
+      id: ad.id, name: ad.name, what: tooOld ? 'Only for cars up to ' + ad.maxAge + ' years old' : ad.what, path: ICON[ad.icon] || '',
+      price: tooOld ? '—' : '+' + inr(Math.round(cost * 1.18)), on, check: on ? 'true' : 'false', cls: (on ? '-on' : '') + (tooOld ? ' -off' : ''),
+      tag: had ? 'Had last year' : rec ? 'Recommended' : '', tagCls: had ? '-had' : '-rec',
+      toggle: () => { if (tooOld) { ctx.note(ad.name + ' is only for cars up to ' + ad.maxAge + ' years old.'); return; } put({ ids: on ? pick.ids.filter((x) => x !== ad.id) : pick.ids.concat([ad.id]) }); },
+    };
+  });
+  const nAdd = addOns.filter((x) => x.on).length;
+  const vdOpts = [0, 2500, 5000].map((d) => {
+    const save = cal && d ? price(cal, { ...pick, vd: 0 }).total - price(cal, { ...pick, vd: d }).total : 0;
+    return { label: d ? inr(d) : 'None', save: save ? 'save ' + inr(save) : '—', press: pick.vd === d ? 'true' : 'false', pick: () => put({ vd: d }) };
+  });
+  const brk = pr ? [
+    { k: 'Own damage · IDV ' + lakh(pick.idv), v: inr(pr.od) },
+    ...(pr.ncbOff ? [{ k: 'No-claim bonus ' + cal!.ncb + '%', v: '− ' + inr(pr.ncbOff), good: true }] : []),
+    ...(pr.vdOff ? [{ k: 'Voluntary deductible ' + inr(pick.vd), v: '− ' + inr(pr.vdOff), good: true }] : []),
+    ...(pr.addOns ? [{ k: 'Add-ons (' + nAdd + ')', v: '+ ' + inr(pr.addOns) }] : []),
+    ...(pr.tp ? [{ k: 'Third party (by law)', v: inr(pr.tp) }] : []),
+    ...(pr.pa ? [{ k: 'Owner-driver accident cover', v: inr(pr.pa) }] : []),
+    { k: 'GST 18%', v: inr(pr.gst) },
+  ].map((r: any) => ({ k: r.k, v: r.v, cls: r.good ? '-good' : '' })) : [];
+
+  // ---------------- step 2: details
+  const vehRows = [
+    { k: 'Model', v: model }, { k: 'Reg no', v: reg }, { k: 'Chassis no', v: cv(/^Chassis/) },
+    { k: car.some((x: any) => /^Motor/.test(x.k)) ? 'Motor no' : 'Engine no', v: cv(/^(Engine|Motor)/) },
+  ].map((r) => ({ ...r, v: r.v || 'Not known' }));
+  const vehReady = !!cv(/^Chassis/) && !!cv(/^(Engine|Motor)/);
+
+  const knownPrev = !!pp.ins && !/^(Not known|Unknown)$/.test(String(pp.ins));
   const prevIns = knownPrev ? String(pp.ins) : a.prevIns || '';
   const prevNo = knownPrev ? String(pp.polNo || '') : a.prevNo || '';
   const odTile = tile(v, 'Own damage cover') || tile(v, 'Policy cover');
   const prevEnd = knownPrev ? String((odTile && odTile.sub) || ('Ends ' + (sel.end || ''))).replace(/^Ends /, '') : a.prevEnd || '';
   const tpTile = tile(v, 'Third party cover');
-  const tpPeriod = tpTile ? String(tpTile.v) : '';
   const claimOpts: any[] = v.claimOpts || [];
   const claimOn = claimOpts.filter((o) => o.press === 'true')[0] || null;
   const claimAns = claimOn ? (/No/.test(claimOn.label) ? 'no' : 'yes') : '';
   const prevBusy = a.prevFetched === 'busy';
   const fetchPrev = () => {
     put({ prevFetched: 'busy' });
-    later(1100, () => { nextUp(); put({ prevFetched: 'ok', tpNo: odOnly ? '3001/' + (52000000 + k * 7919) + '/2024' : '', prevIns: prevIns || 'Tata AIG', prevNo: prevNo || '0' + (6200000000 + k * 104729), prevEnd: prevEnd || (sel.end ? sel.end + ' 2026' : '9 Dec 2026') }); });
+    later(1100, () => { nextUp(); put({ prevFetched: 'ok', tpNo: odOnly ? '3001/' + (52000000 + k * 7919) + '/2024' : a.tpNo, prevIns: prevIns || 'Tata AIG', prevNo: prevNo || '0' + (6200000000 + k * 104729), prevEnd: prevEnd || (sel.end ? sel.end + ' 2026' : '9 Dec 2026') }); });
   };
   const needTp = odOnly && !(a.tpNo || '').trim();
   const prevGaps: string[] = [];
   if (!prevIns || !prevNo) prevGaps.push('policy no');
   if (needTp) prevGaps.push('TP policy no');
   if (!claimAns) prevGaps.push('claim answer');
-  const prevReady = prevGaps.length === 0;
 
-  // ---- 4. Owner and KYC
-  const docs: any[] = v.docRows || [];
-  // KYC is done when the ID documents on file are accepted (the board marks the lead's KYC complete then)
-  const idDocs = docs.filter((d) => /^(PAN|Aadhaar)/.test(d.name));
-  const kycOnFile = idDocs.length > 0 && idDocs.every((d) => d.status === 'Accepted');
+  const idDocs = (v.docRows || []).filter((d: any) => /^(PAN|Aadhaar)/.test(d.name));
+  const kycOnFile = idDocs.length > 0 && idDocs.every((d: any) => d.status === 'Accepted');
   const kycOk = kycOnFile || a.kyc === 'ok';
   const pan = (a.pan || '').toUpperCase();
-  const panErr = pan && pan.length === 10 && !PAN_RE.test(pan) ? 'A PAN looks like ABCDE1234F.' : '';
   const dobIso = a.dob || prof.dob || '';
-  const canVerify = PAN_RE.test(pan) && !!dobIso && a.kyc !== 'busy';
   const verify = () => {
     if (!PAN_RE.test(pan)) { ctx.note('Enter the PAN, for example ABCDE1234F.'); return; }
     if (!dobIso) { ctx.note('Enter the date of birth.'); return; }
@@ -110,106 +182,125 @@ export default function (v: any, ctx: MobileCtx): any {
     later(1300, () => { put({ kyc: 'ok' }); nextUp(); });
   };
   const adText = String((v.ad && v.ad.text) || '');
-  const hasAddr = !!adText && adText !== 'Not added';
-  const addr = hasAddr ? adText : (a.kyc === 'ok' ? 'H.No 8-2-293, Road No. 12, Banjara Hills, Hyderabad, 500034' : '');
-  const ownerRows = [
-    { k: 'Name (as on RC)', v: name }, { k: 'Mobile', v: String(v.mobileText || '') || 'Not known' },
-    { k: 'Email', v: String(v.emailText || '') || 'Not known' },
-    { k: 'Date of birth', v: dobIso ? dobText(dobIso) : 'Not known' },
-    { k: 'Address', v: addr || 'Comes from KYC' },
-  ];
-  const ownerReady = kycOk;
+  const addr = adText && adText !== 'Not added' ? adText : (a.kyc === 'ok' ? 'H.No 8-2-293, Road No. 12, Banjara Hills, Hyderabad, 500034' : '');
 
-  // ---- 5. Nominee (only with the owner-driver personal accident cover, which rides on the TP part)
-  const needNom = !odOnly;
+  const needNom = !odOnly && pick.pa;
   const nomTile = tile(v, 'Nominee');
   const nomLast = nomTile && !/not|—/i.test(String(nomTile.v)) ? String(nomTile.v) : '';
   const nomLastName = nomLast.split(' · ')[0], nomLastRel = (nomLast.split(' · ')[1] || '').replace(/^./, (c) => c.toUpperCase());
   const nomName = a.nomEdit ? (a.nomName || '') : (a.nomName || nomLastName);
   const nomRel = a.nomEdit ? (a.nomRel || '') : (a.nomRel || nomLastRel);
   const nomAge = a.nomAge || '';
-  const nomReady = !needNom || (!!nomName.trim() && !!nomRel && (a.nomOk || (!a.nomEdit && !!nomLastName)) && (a.nomEdit ? /^\d{1,2}$/.test(nomAge) : true));
+  const nomReady = !needNom || (!!nomName.trim() && !!nomRel && (a.nomEdit ? !!a.nomOk : !!nomLastName));
 
-  // ---- 6. Car loan (hypothecation, from the RC)
   const finTile = tile(v, 'Financed by');
   const fin = finTile && !/^(none|no|—|not)/i.test(String(finTile.v)) ? String(finTile.v) : '';
   const loanAns = a.loan || (fin ? '' : 'no');
   const loanReady = !!loanAns && (loanAns === 'no' || !!(fin || (a.loanBank || '').trim()));
 
-  const sec = (id: string, title: string, ready: boolean, sum: string, need: string) => ({ id, title, ready, sum, need, cls: ready ? '-ready' : '-need' });
+  const sec = (id: string, title: string, icon: string, ready: boolean, sum: string, need: string) => ({ id, title, ready, sum, need, path: ICON[icon] });
   const secs = [
-    sec('plan', 'Plan', !!plan, plan ? plan.name + ' · ' + inr(plan.total) : 'No quote yet', 'Add a quote first'),
-    sec('veh', 'Car', vehReady, vehRows[0].v + ' · ' + vehRows[1].v, 'Chassis or engine no missing'),
-    sec('prev', 'Previous policy', prevReady, prevIns ? prevIns + (claimAns ? ' · ' + (claimAns === 'no' ? 'no claim' : 'claim made') : '') : 'Not known', (prevGaps.length === 1 && !claimAns ? 'Any claim last year?' : 'Add ' + prevGaps.join(' · '))),
-    sec('owner', 'Owner and KYC', ownerReady, ownerReady ? name + ' · KYC verified' : name, 'Verify KYC with PAN'),
-    ...(needNom ? [sec('nom', 'Nominee', nomReady, nomName ? nomName + (nomRel ? ' · ' + nomRel.toLowerCase() : '') : 'For the accident cover', nomLastName ? 'Confirm last year’s nominee' : 'Add a nominee')] : []),
-    sec('loan', 'Car loan', loanReady, loanAns === 'no' ? 'No loan' : loanAns === 'yes' ? (fin || a.loanBank || 'Bank') + ' · loan running' : fin + ' on the RC', 'Check the loan status'),
+    sec('veh', 'Car', 'car', vehReady, model + (reg ? ' · ' + reg : ''), 'Chassis or engine no missing'),
+    sec('prev', 'Previous policy', 'doc', prevGaps.length === 0, prevIns ? prevIns + (claimAns ? ' · ' + (claimAns === 'no' ? 'no claim' : 'claim made') : '') : 'Not known',
+      prevGaps.length === 1 && !claimAns ? 'Any claim last year?' : 'Add ' + prevGaps.join(' · ')),
+    sec('owner', 'Owner and KYC', 'id', kycOk, name + ' · KYC verified', 'Verify KYC with PAN'),
+    ...(needNom ? [sec('nom', 'Nominee', 'people', nomReady, nomName ? nomName + (nomRel ? ' · ' + nomRel.toLowerCase() : '') : '', nomLastName ? 'Confirm the nominee' : 'Add a nominee')] : []),
+    sec('loan', 'Car loan', 'bank', loanReady, loanAns === 'no' ? 'No loan' : (fin || a.loanBank || 'Bank') + ' · loan running', 'Is the loan still running?'),
   ];
   const left = secs.filter((x) => !x.ready);
-  const cur = st.sec === '' ? (left[0] ? left[0].id : '') : st.sec; // first gap opens by itself
-  const secsOut = secs.map((x, i) => ({
-    ...x, n: String(i + 1), on: cur === x.id, exp: cur === x.id ? 'true' : 'false',
-    line: x.ready ? x.sum : x.need,
-    toggle: () => ctx.set({ mIss: { ...st, sec: cur === x.id ? 'none' : x.id } }),
+  const cur = st.sec === '' ? (left[0] ? left[0].id : '') : st.sec;
+  const secsOut = secs.map((x) => ({
+    ...x, on: cur === x.id, exp: cur === x.id ? 'true' : 'false', cls: x.ready ? '-ready' : '-need',
+    line: x.ready ? x.sum : x.need, toggle: () => go({ sec: cur === x.id ? 'none' : x.id }),
   }));
-  const nextGap = () => { if (left[0]) ctx.set({ mIss: { ...st, sec: left[0].id } }); };
+  const filled = 18 - left.length * 2; // about how many fields the caller did not have to type
 
-  const total = plan ? inr(plan.total) : '';
-  const issue = () => ctx.set({ mIss: { ...st, step: 'sent' } });
-  const paid = () => ctx.set({ mIss: { ...st, step: 'done', polNo: (plan ? plan.name.slice(0, 3).toUpperCase() : 'POL') + '/' + (3300000 + k * 4127) + '/26' } });
-  const handOff = () => { ctx.set({ mIss: null }); ctx.note('Sent ' + name.split(' ')[0] + ' a WhatsApp link to answer ' + (left.length === 1 ? '1 question' : left.length + ' questions') + ' and pay. You’ll see it here when done.'); };
+  // ---------------- steps
+  const step: string = st.step;
+  const stepIx = step === 'plan' ? 0 : step === 'details' ? 1 : 2;
+  const stepper = ['Plan', 'Details', 'Pay'].map((label, i) => ({
+    label, n: String(i + 1), cls: i < stepIx || step === 'done' ? '-done' : i === stepIx ? '-cur' : '', cur: i === stepIx ? 'step' : 'false',
+    pick: () => { if (i < stepIx && step !== 'done' && step !== 'wait') go({ step: ['plan', 'details', 'pay'][i] }); },
+  }));
+  const back = () => { if (step === 'details') go({ step: 'plan' }); else if (step === 'pay') go({ step: 'details' }); else close(); };
+  const toDetails = () => { if (!pr) { ctx.note('Add a quote first.'); return; } go({ step: 'details', sec: '' }); };
+  const toPay = () => { if (left.length) { go({ sec: left[0].id }); return; } go({ step: 'pay' }); };
+  const payBy: string = st.payBy || 'link';
+  const PAY = [
+    { id: 'link', t: 'WhatsApp payment link', d: 'UPI, card or net banking, from anywhere', path: ICON.wa },
+    { id: 'qr', t: 'Show a QR code', d: 'Customer is with you: scan with any UPI app', path: ICON.qr },
+    { id: 'counter', t: 'Pay at the counter', d: 'Cash or card at the showroom', path: ICON.cash },
+  ].map((p) => ({ ...p, press: payBy === p.id ? 'true' : 'false', pick: () => go({ payBy: p.id }) }));
+  const payGo = () => go({ step: 'wait', sentAt: '1:24 pm' });
+  const paid = () => go({ step: 'done', polNo: '3362/' + (24158630 + k * 7919) + '/000/00' });
+  const handOff = () => { close(); ctx.note('Sent ' + name.split(' ')[0] + ' a WhatsApp link to check the plan, answer ' + (left.length === 1 ? '1 question' : left.length + ' questions') + ' and pay.'); };
+  // a QR-like pattern for the demo (not a payment code)
+  const qr = Array.from({ length: 21 * 21 }, (_, i) => {
+    const x = i % 21, y = Math.floor(i / 21);
+    const ring = (cx: number, cy: number) => x >= cx && x < cx + 7 && y >= cy && y < cy + 7 && (x === cx || x === cx + 6 || y === cy || y === cy + 6 || (x >= cx + 2 && x <= cx + 4 && y >= cy + 2 && y <= cy + 4));
+    const corner = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+    return { c: (corner ? ring(0, 0) || ring(14, 0) || ring(0, 14) : (((Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663) ^ Math.imul(k + 3, 83492791)) >>> 0) % 997) % 100 < 47) ? '-on' : '' };
+  });
 
-  const progress = secs.map((x) => ({ cls: x.ready ? '-ready' : '' }));
+  const period = nextPeriod(sel.end);
   return {
-    ...base,
-    step: st.step, form: st.step === 'form', sent: st.step === 'sent', done: st.step === 'done',
-    title: 'Issue policy', who: name + ' · ' + (vehRows[1].miss ? vehRows[0].v : vehRows[1].v),
-    secs: secsOut, progress, readyN: String(secs.length - left.length), allN: String(secs.length),
-    allReady: left.length === 0, leftN: left.length, leftText: left.length === 1 ? '1 thing left' : left.length + ' things left',
-    leftList: left.map((x) => x.title).join(', '), nextGap, handOff, canHand: left.length > 0,
-    payLabel: 'Send payment link · ' + total, issue, paid, total,
-    close: () => ctx.set({ mIss: null }),
-    // 1
-    plan: { rows: planRows, has: !!plan, change: () => ctx.set({ mIss: null, mTab: 'quotes' }) },
-    // 2
+    ...base, step, back, backLabel: step === 'plan' || step === 'wait' || step === 'done' ? 'Close' : 'Back', stepper, hero,
+    isPlan: step === 'plan', isDetails: step === 'details', isPay: step === 'pay', isWait: step === 'wait', isDone: step === 'done', showSteps: step !== 'done',
+    plan: {
+      has: !!pr, insurers: insOut, manyIns: insOut.length > 1,
+      idv: pick.idv, idvText: lakh(pick.idv), idvMin, idvMax, idvMinT: lakh(idvMin), idvMaxT: lakh(idvMax),
+      onIdv: (e: any) => { if (cal) put({ idvR: Number(val(e)) / cal.idv0 }); },
+      idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : 'What the insurer pays if the car is stolen or written off.',
+      addOns, nAdd: nAdd === 1 ? '1 selected' : nAdd + ' selected',
+      vdOpts, odOnly, paOn: !odOnly, paCheck: pick.pa ? 'true' : 'false', paPrice: '+' + inr(PA_PREMIUM * 1.18), togglePa: () => put({ pa: !pick.pa }),
+      brk, brkOpen: !!a.brk, brkExp: a.brk ? 'true' : 'false', toggleBrk: () => put({ brk: !a.brk }),
+      total: inr(total), cmp: diff > 0 ? inr(diff) + ' less than last year' : diff < 0 ? inr(-diff) + ' more than last year' : '', cmpCls: diff >= 0 ? '-good' : '-warn',
+      ins: opt ? opt.name : '', period: period || 'From the day after expiry',
+    },
+    toDetails,
+    secs: secsOut, readyN: String(secs.length - left.length), allN: String(secs.length), filled: String(Math.max(9, filled)),
+    allReady: left.length === 0, leftText: left.length === 1 ? '1 thing left' : left.length + ' things left', leftList: left.map((x) => x.title).join(', '),
+    toPay, handOff, canHand: left.length > 0,
     veh: { rows: vehRows },
-    // 3
     prev: {
       known: knownPrev || a.prevFetched === 'ok', unknown: !knownPrev && a.prevFetched !== 'ok',
-      rows: [{ k: 'Insurer', v: prevIns || '—' }, { k: 'Policy no', v: prevNo || '—', mono: true }, { k: 'Ends', v: prevEnd || '—' }],
+      rows: [{ k: 'Insurer', v: prevIns || '—' }, { k: 'Policy no', v: prevNo || '—' }, { k: 'Ends', v: prevEnd || '—' }],
       claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: () => { o.pick(); nextUp(); } })),
-      claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: claimAns === 'no' ? 'NCB carries over: ' + String(sel.ncbNew || sel.ncb || '').replace('→', ' → ') : '',
-      odOnly, tpPeriod, tpNo: a.tpNo || '', needTp, onTpNo: (e: any) => put({ tpNo: val(e).toUpperCase() }),
-      fetch: fetchPrev, busy: prevBusy, fetched: a.prevFetched === 'ok', fetchLabel: prevBusy ? 'Fetching…' : 'Fetch by reg no',
+      claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: 'NCB carries over: ' + String(sel.ncbNew || sel.ncb || '').replace('→', ' → ') + (/%$/.test(String(sel.ncbNew || '')) ? '' : '%'),
+      odOnly, tpPeriod: tpTile ? String(tpTile.v) : '', tpNo: a.tpNo || '', needTp, onTpNo: (e: any) => put({ tpNo: val(e).toUpperCase() }),
+      fetch: fetchPrev, busy: prevBusy, fetchLabel: prevBusy ? 'Fetching…' : 'Fetch by reg no',
       insOpts: [{ val: '', label: 'Choose', on: !a.prevIns }].concat(INSURERS.map((x) => ({ val: x, label: x, on: x === a.prevIns }))),
-      onIns: (e: any) => put({ prevIns: val(e) }), onNo: (e: any) => put({ prevNo: val(e).toUpperCase() }), onEnd: (e: any) => put({ prevEnd: val(e) }),
-      endIso: a.prevEnd && /^\d{4}-/.test(a.prevEnd) ? a.prevEnd : '',
+      onIns: (e: any) => put({ prevIns: val(e) }), onNo: (e: any) => put({ prevNo: val(e).toUpperCase() }),
     },
-    // 4
     own: {
-      rows: ownerRows, kycOnFile, kycOk, kycNeed: !kycOk, busy: a.kyc === 'busy',
-      kycLine: kycOnFile ? 'KYC verified · PAN and Aadhaar on file' : 'KYC verified with CKYC · name matches the RC',
-      pan, panErr, onPan: (e: any) => put({ pan: val(e).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) }),
+      rows: [
+        { k: 'Name (as on RC)', v: name }, { k: 'Mobile', v: String(v.mobileText || '') || 'Not known' }, { k: 'Email', v: String(v.emailText || '') || 'Not known' },
+        { k: 'Date of birth', v: dobIso ? dobText(dobIso) : 'Not known' }, { k: 'Address', v: addr || 'Fills in from KYC' },
+      ],
+      kycOk, kycNeed: !kycOk, kycLine: kycOnFile ? 'KYC verified · PAN and Aadhaar on file' : 'KYC verified with CKYC · name matches the RC',
+      pan, panErr: pan.length === 10 && !PAN_RE.test(pan) ? 'A PAN looks like ABCDE1234F.' : '',
+      onPan: (e: any) => put({ pan: val(e).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10) }),
       dob: dobIso, needDob: !prof.dob, onDob: (e: any) => put({ dob: val(e) }),
-      verify, verifyOff: canVerify ? '' : '-off', verifyLabel: a.kyc === 'busy' ? 'Checking…' : 'Verify KYC',
+      verify, verifyOff: PAN_RE.test(pan) && dobIso && a.kyc !== 'busy' ? '' : '-off', verifyLabel: a.kyc === 'busy' ? 'Checking with CKYC…' : 'Verify KYC',
     },
-    // 5
     nom: {
-      last: !!nomLastName && !a.nomEdit, lastLine: nomLastName + ' · ' + nomLastRel.toLowerCase(),
-      ok: !!a.nomOk, keep: () => put({ nomOk: true }), edit: () => put({ nomEdit: true, nomOk: false, nomName: '', nomRel: '', nomAge: '' }),
-      editing: !!a.nomEdit || !nomLastName, name: nomName, age: nomAge,
+      last: !!nomLastName && !a.nomEdit, editing: !!a.nomEdit || !nomLastName,
+      edit: () => put({ nomEdit: true, nomOk: false, nomName: '', nomRel: '', nomAge: '' }),
+      name: nomName, age: nomAge,
       rels: RELS.map((r) => ({ label: r, press: nomRel === r ? 'true' : 'false', pick: () => put({ nomRel: r }) })),
       onName: (e: any) => put({ nomName: val(e) }), onAge: (e: any) => put({ nomAge: val(e).replace(/\D/g, '').slice(0, 2) }),
       done: () => { if (!nomName.trim() || !nomRel || !/^\d{1,2}$/.test(nomAge)) { ctx.note('Add the nominee’s name, relation and age.'); return; } put({ nomOk: true }); nextUp(); },
       minor: /^\d{1,2}$/.test(nomAge) && +nomAge < 18,
     },
-    // 6
     loan: {
-      onRc: !!fin, bank: fin, q: fin ? 'Is the ' + fin + ' loan still running?' : 'Is the car on a loan?',
+      q: fin ? 'Is the ' + fin + ' loan still running?' : 'Is the car on a loan?',
       opts: [{ id: 'yes', label: fin ? 'Yes, running' : 'Yes' }, { id: 'no', label: fin ? 'No, closed' : 'No' }].map((o) => ({ label: o.label, press: loanAns === o.id && (a.loan || !fin) ? 'true' : 'false', pick: () => { put({ loan: o.id as any }); if (o.id === 'no' || fin) nextUp(); } })),
       closed: !!fin && a.loan === 'no', yesNoBank: a.loan === 'yes' && !fin, bankText: a.loanBank || '', onBank: (e: any) => put({ loanBank: val(e) }),
     },
-    // done
-    polNo: st.polNo || '', insurer: plan ? plan.name : '', period,
+    pay: { opts: PAY, isQr: payBy === 'qr', isLink: payBy === 'link', isCounter: payBy === 'counter', qr, go: payBy === 'counter' ? paid : payGo, goLabel: payBy === 'link' ? 'Send link · ' + inr(total) : payBy === 'qr' ? 'Show QR · ' + inr(total) : 'Mark as paid · ' + inr(total) },
+    wait: { sentAt: st.sentAt || '', isQr: payBy === 'qr', isLink: payBy !== 'qr' }, paid,
+    polNo: st.polNo || '', insurer: opt ? opt.name : '', insIni: opt ? initials(opt.name) : '', insCol: opt ? colOf(opt.name) : '#3B4CE8', period, total: inr(total),
+    addList: addOns.filter((x) => x.on).map((x) => ({ name: x.name })), hasAdd: nAdd > 0,
+    share: () => { close(); ctx.note('Policy PDF sent to ' + name.split(' ')[0] + ' on WhatsApp and email.'); },
   };
 }
