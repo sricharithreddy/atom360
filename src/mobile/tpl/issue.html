@@ -181,6 +181,9 @@
 <div class="m-ix-pays" role="radiogroup" aria-labelledby="mixPay"><sc-for list="{{ m.iss.pay.opts }}" as="pm">
 <button type="button" role="radio" aria-checked="{{ pm.press }}" class="m-ix-payo" onClick="{{ pm.pick }}"><span class="m-ix-add-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ pm.path }}"></path></svg></span><span class="m-ix-add-t"><span class="m-ix-add-n">{{ pm.t }}</span><span class="m-ix-add-w">{{ pm.d }}</span></span><span class="m-ix-radio" aria-hidden="true"></span></button>
 </sc-for></div>
+<sc-if value="{{ m.iss.pay.isLink }}">
+<button type="button" role="switch" aria-checked="{{ m.iss.cust.editCheck }}" class="m-ix-custsw" onClick="{{ m.iss.cust.toggleEdit }}"><span class="m-ix-custsw-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"></path></svg></span><span class="m-ix-add-t"><span class="m-ix-add-n">Customer can make changes</span><span class="m-ix-add-w">Add-ons, deductible, email and nominee, before paying</span></span><span class="m-ix-sw" aria-hidden="true"><span></span></span></button>
+</sc-if>
 </div>
 <div class="m-ix-foot"><div class="m-ix-pricebar"><button type="button" class="m-btn -primary m-ix-go -full" onClick="{{ m.iss.pay.go }}">{{ m.iss.pay.goLabel }}</button></div></div>
 </sc-if>
@@ -193,13 +196,46 @@
 </sc-if>
 <sc-if value="{{ m.iss.wait.isLink }}">
 <ol class="m-ix-tl">
-<li class="-done"><span aria-hidden="true"></span><div><strong>Payment link sent on WhatsApp</strong><p class="m-tiny">{{ m.iss.wait.sentAt }} · {{ m.iss.plan.total }} · {{ m.iss.insurer }}</p></div></li>
+<li class="-done"><span aria-hidden="true"></span><div><strong>Payment link sent on WhatsApp</strong><p class="m-tiny">{{ m.iss.wait.sentAt }} · {{ m.iss.insurer }}</p><p class="m-tiny">{{ m.iss.wait.note }}</p></div></li>
+<sc-if value="{{ m.iss.cust.changed }}"><li class="-done -cust"><span aria-hidden="true"></span><div><strong>{{ m.iss.cust.first }} changed the plan</strong><p class="m-tiny">{{ m.iss.cust.changedAt }}</p><p class="m-ix-tl-chg">{{ m.iss.cust.changes }}</p><sc-if value="{{ m.iss.cust.custTotal }}"><p class="m-ix-tl-tot">{{ m.iss.cust.custTotal }}</p></sc-if></div></li></sc-if>
 <li class="-now"><span aria-hidden="true"></span><div><strong>Waiting for payment</strong><p class="m-tiny">You get an alert the moment they pay</p></div></li>
 <li><span aria-hidden="true"></span><div><strong>Policy issued</strong><p class="m-tiny">The PDF goes to the customer on WhatsApp and email</p></div></li>
 </ol>
 </sc-if>
 </div>
-<div class="m-ix-foot"><div class="m-ix-pricebar"><button type="button" class="m-btn" onClick="{{ m.iss.close }}">Close</button><button type="button" class="m-btn -good m-ix-go -full" onClick="{{ m.iss.paid }}">Customer paid (demo)</button></div></div>
+<div class="m-ix-foot"><div class="m-ix-pricebar"><sc-if value="{{ m.iss.wait.isLink }}"><button type="button" class="m-btn m-ix-peek" onClick="{{ m.iss.cust.openPage }}">Their page</button></sc-if><sc-if value="{{ m.iss.wait.isQr }}"><button type="button" class="m-btn" onClick="{{ m.iss.close }}">Close</button></sc-if><button type="button" class="m-btn -good m-ix-go -full" onClick="{{ m.iss.paid }}">Customer paid (demo)</button></div></div>
+<sc-if value="{{ m.iss.cust.open }}">
+<div class="m-ix-cust" role="dialog" aria-modal="true" aria-label="The customer's payment page">
+<div class="m-ix-cust-chrome"><span class="m-ix-cust-demo">Customer's view</span><span class="m-ix-cust-url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>{{ m.iss.cust.url }}</span><button type="button" class="m-iconbtn" aria-label="Close the customer's page" onClick="{{ m.iss.cust.closePage }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="m-ix-cust-body">
+<div class="m-ix-cust-hero">
+<p class="m-ix-cust-hi">Hi {{ m.iss.cust.first }}, your renewal is ready</p>
+<div class="m-ix-cust-car"><strong>{{ m.iss.hero.model }}</strong><sc-if value="{{ m.iss.hero.hasReg }}"><span class="m-ix-cust-reg">{{ m.iss.hero.reg }}</span></sc-if></div>
+<div class="m-ix-cust-ins"><span class="m-ix-logo" style="background: {{ m.iss.insCol }}" aria-hidden="true">{{ m.iss.insIni }}</span><span>{{ m.iss.insurer }} · {{ m.iss.hero.cover }}</span></div>
+<p class="m-ix-cust-price m-num" aria-live="polite">{{ m.iss.plan.total }}</p>
+<p class="m-ix-cust-sub">incl. GST · {{ m.iss.plan.period }}</p>
+</div>
+<section class="m-ix-cust-sec" aria-labelledby="mixCc"><h3 id="mixCc">Your cover</h3>
+<sc-if value="{{ m.iss.cust.edit }}"><p class="m-ix-cust-hint">Tap to add or remove. The price updates as you go.</p>
+<div class="m-qp-chips" role="group" aria-label="Add-ons"><sc-for list="{{ m.iss.card.chips }}" as="ch"><sc-if value="{{ ch.head }}"><p class="m-qp-gh {{ ch.headCls }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>{{ ch.head }}</p></sc-if><button type="button" role="switch" aria-checked="{{ ch.check }}" class="m-qp-chip {{ ch.cls }}" onClick="{{ ch.toggle }}"><span class="m-qp-chip-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ ch.path }}"></path></svg><span class="m-qp-chip-ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span></span><span class="m-qp-chip-t"><span class="m-qp-chip-n">{{ ch.name }}</span><span class="m-qp-chip-w">{{ ch.what }}</span></span><span class="m-qp-chip-p">{{ ch.price }}</span></button></sc-for></div>
+<h4 class="m-ix-cust-h4" id="mixCv">Deductible <span>you pay this much of a claim first</span></h4>
+<div class="m-qp-seg" role="group" aria-labelledby="mixCv"><sc-for list="{{ m.iss.plan.vdOpts }}" as="vo"><button type="button" aria-pressed="{{ vo.press }}" onClick="{{ vo.pick }}"><strong>{{ vo.label }}</strong><span>{{ vo.save }}</span></button></sc-for></div>
+</sc-if>
+<sc-if value="{{ m.iss.cust.ro }}"><ul class="m-ix-cust-inc"><sc-for list="{{ m.iss.cust.included }}" as="ci"><li><strong>{{ ci.name }}</strong><span>{{ ci.what }}</span></li></sc-for></ul></sc-if>
+</section>
+<section class="m-ix-cust-sec" aria-labelledby="mixCd"><h3 id="mixCd">Your details</h3>
+<div class="m-ix-cust-lock"><span>Name and car</span><strong>{{ m.iss.cust.name }} · {{ m.iss.hero.model }}</strong><em><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>From the RC. Call us to change.</em></div>
+<sc-if value="{{ m.iss.cust.edit }}">
+<div class="m-field"><label for="mixCe">Email</label><input id="mixCe" class="m-input" type="email" autocomplete="email" value="{{ m.iss.cust.email }}" onChange="{{ m.iss.cust.onEmail }}"></div>
+<div class="m-field"><label for="mixCa">Address</label><textarea id="mixCa" class="m-input m-ix-cust-ta" rows="2" autocomplete="street-address" placeholder="House, street, city, PIN" onChange="{{ m.iss.cust.onAddr }}">{{ m.iss.cust.addr }}</textarea></div>
+<sc-if value="{{ m.iss.cust.nomOn }}"><div class="m-field"><label for="mixCn">Nominee</label><input id="mixCn" class="m-input" autocomplete="off" value="{{ m.iss.cust.nom }}" onChange="{{ m.iss.cust.onNom }}"></div></sc-if>
+</sc-if>
+<sc-if value="{{ m.iss.cust.ro }}"><div class="m-ix-cust-lock"><span>Email</span><strong>{{ m.iss.cust.email }}</strong></div></sc-if>
+</section>
+</div>
+<div class="m-ix-cust-foot"><button type="button" class="m-btn -primary -block m-ix-cust-pay" onClick="{{ m.iss.cust.pay }}">{{ m.iss.cust.payLabel }}</button><p class="m-tiny">UPI, card or net banking · paid to {{ m.iss.insurer }}</p></div>
+</div>
+</sc-if>
 </sc-if>
 
 <sc-if value="{{ m.iss.isDone }}">
@@ -213,6 +249,7 @@
 <div class="m-ix-pcard-row"><div><span>Car</span><strong>{{ m.iss.hero.model }}</strong></div><div><span>Reg no</span><strong>{{ m.iss.hero.reg }}</strong></div></div>
 <div class="m-ix-pcard-row"><div><span>Cover</span><strong>{{ m.iss.period }}</strong></div><div><span>Paid</span><strong>{{ m.iss.total }}</strong></div></div>
 </div>
+<sc-if value="{{ m.iss.cust.changed }}"><p class="m-ix-custdone"><strong>{{ m.iss.cust.first }} changed before paying:</strong> {{ m.iss.cust.changes }}</p></sc-if>
 </div>
 <div class="m-ix-foot"><div class="m-ix-pricebar"><button type="button" class="m-btn" onClick="{{ m.iss.close }}">Done</button><button type="button" class="m-btn -wa m-ix-go -full" onClick="{{ m.iss.share }}">Send PDF on WhatsApp</button></div></div>
 </sc-if>

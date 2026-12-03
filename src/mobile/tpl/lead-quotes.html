@@ -15,28 +15,28 @@
 <!-- Selected quote: read-only summary -->
 <sc-if value="{{ m.quotes.summary }}">
 <section class="m-card m-quotes-card" role="tabpanel" aria-label="{{ ed.title }} quote">
-<div class="m-inline -between -top">
-<div class="m-grow"><h2 class="m-h2 m-wrap">{{ ed.title }}</h2><sc-if value="{{ m.quotes.statusShort }}"><p class="m-small" style="color: {{ ed.statusFg }}">{{ m.quotes.statusShort }}</p></sc-if></div>
-<span class="m-tag m-fixed {{ m.quotes.card.kindCls }}">{{ m.quotes.card.kind }}</span>
-</div>
+<div class="m-qhero">
+<div class="m-qhero-top"><h2 class="m-qhero-ins m-wrap">{{ ed.title }}</h2><span class="m-qhero-tag {{ m.quotes.card.kindCls }}">{{ m.quotes.card.kind }}</span></div>
+<sc-if value="{{ m.quotes.statusShort }}"><p class="m-qhero-st">{{ m.quotes.statusShort }}</p></sc-if>
 <sc-if value="{{ m.quotes.card.hasAmt }}">
-<sc-if value="{{ m.iss.card.on }}"><div class="m-quotes-total"><span class="m-quotes-total-v m-num">{{ m.iss.plan.total }}</span><span class="m-small">incl. GST<sc-if value="{{ m.iss.card.changed }}"> · quote was <s>{{ m.iss.card.was }}</s> <button type="button" class="m-qp-undo" onClick="{{ m.iss.card.reset }}">Undo</button></sc-if></span></div></sc-if>
-<sc-if value="{{ m.iss.card.on }}" not><div class="m-quotes-total"><span class="m-quotes-total-v m-num">{{ m.quotes.card.total }}</span><span class="m-small">incl. GST</span></div></sc-if>
+<sc-if value="{{ m.iss.card.on }}"><div class="m-quotes-total"><span class="m-quotes-total-v m-num">{{ m.iss.plan.total }}</span><span class="m-qhero-sub">incl. GST<sc-if value="{{ m.iss.card.changed }}"> · quote was <s>{{ m.iss.card.was }}</s> <button type="button" class="m-qp-undo" onClick="{{ m.iss.card.reset }}">Undo</button></sc-if></span></div>
+<sc-if value="{{ m.iss.plan.cmp }}"><p class="m-qhero-cmp {{ m.iss.plan.cmpCls }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>{{ m.iss.plan.cmp }}</p></sc-if></sc-if>
+<sc-if value="{{ m.iss.card.on }}" not><div class="m-quotes-total"><span class="m-quotes-total-v m-num">{{ m.quotes.card.total }}</span><span class="m-qhero-sub">incl. GST</span></div>
+<sc-if value="{{ m.quotes.cmpShow }}"><p class="m-qhero-cmp {{ m.quotes.cmpCls }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>{{ m.quotes.cmpShort }}</p></sc-if></sc-if>
 <sc-if value="{{ m.quotes.sendShow }}">
 <div class="m-qact">
 <button type="button" class="m-qact-b {{ m.quotes.sendOff }}" aria-disabled="{{ send.cant }}" aria-label="Send the quote as a text message" onClick="{{ m.quotes.sendTap }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path><path d="M8.5 10.5h7M8.5 13.5h4.5"></path></svg>Text</button>
 <button type="button" class="m-qact-b {{ m.quotes.sendOff }}" aria-disabled="{{ send.cant }}" aria-label="Send the quote card on WhatsApp" onClick="{{ m.qcard.start }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg>Card</button>
 <button type="button" class="m-qact-b -go" onClick="{{ m.iss.start }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Issue</button>
 </div>
-<sc-if value="{{ m.quotes.sendCant }}"><p class="m-small">{{ m.quotes.cantLine }}</p></sc-if>
+<sc-if value="{{ m.quotes.sendCant }}"><p class="m-qhero-st">{{ m.quotes.cantLine }}</p></sc-if>
 <sc-if value="{{ m.quotes.warn }}"><p class="m-quotes-bar-warn"><span>{{ send.warn }}</span></p></sc-if>
 </sc-if>
 </sc-if>
 <sc-if value="{{ m.quotes.card.noAmt }}">
-<div class="m-quotes-blank"><strong class="m-h3">No premium yet</strong><span class="m-small">Get the figures from the insurer's portal, then fill them in here.</span></div>
+<div class="m-quotes-blank"><strong class="m-h3">No premium yet</strong><span class="m-qhero-st">Get the figures from the insurer's portal, then fill them in here.</span></div>
 </sc-if>
-<sc-if value="{{ m.iss.card.on }}"><sc-if value="{{ m.iss.plan.cmp }}"><div class="m-banner m-quotes-note {{ m.iss.plan.cmpCls }}">{{ m.iss.plan.cmp }}</div></sc-if></sc-if>
-<sc-if value="{{ m.iss.card.on }}" not><sc-if value="{{ m.quotes.cmpShow }}"><div class="m-banner m-quotes-note {{ m.quotes.cmpCls }}">{{ m.quotes.cmpShort }}</div></sc-if></sc-if>
+</div>
 <sc-if value="{{ m.quotes.aiInCard }}">
 <sc-if value="{{ ed.aiChecked }}" not><div class="m-banner -warn m-quotes-note" role="note"><label class="m-check m-quotes-tick"><input type="checkbox" checked="{{ ed.aiChecked }}" onChange="{{ m.quotes.tickAndSave }}"><span><strong>AI read these figures and can misread them.</strong> I have checked each one against the insurer's quote.</span></label></div></sc-if>
 <sc-if value="{{ ed.aiChecked }}"><label class="m-check m-quotes-tick -done"><input type="checkbox" checked="{{ ed.aiChecked }}" onChange="{{ m.quotes.tickAndSave }}"><span>Read by AI. I have checked each figure against the insurer's quote.</span></label></sc-if>
@@ -45,14 +45,14 @@
 <sc-if value="{{ m.quotes.card.hasAmt }}">
 <sc-if value="{{ m.iss.card.on }}">
 <div class="m-qp">
-<div class="m-qp-row"><label for="mqpIdv">Car value (IDV)</label><strong class="m-num">{{ m.iss.plan.idvText }}</strong></div>
+<div class="m-qp-h -blue"><span class="m-qp-hic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16 M4 16h16v3H4z M7 19v1 M17 19v1"></path></svg></span><label for="mqpIdv" class="m-grow">Car value (IDV)</label><strong class="m-qp-hv m-num">{{ m.iss.plan.idvText }}</strong></div>
 <input id="mqpIdv" class="m-qp-range" type="range" min="{{ m.iss.plan.idvMin }}" max="{{ m.iss.plan.idvMax }}" step="1000" value="{{ m.iss.plan.idv }}" onChange="{{ m.iss.plan.onIdv }}">
 <div class="m-qp-ends m-tiny" aria-hidden="true"><span>{{ m.iss.plan.idvMinT }}</span><span>{{ m.iss.plan.idvMaxT }}</span></div>
-<div class="m-qp-row"><span>NCB</span><strong class="m-num">{{ m.quotes.card.ncb }}</strong></div>
-<div class="m-qp-row -h"><span id="mqpAdd">Add-ons</span><span class="m-tiny">{{ m.iss.card.nAdd }}</span></div>
+<div class="m-qp-row"><span>No-claim bonus</span><strong class="m-qp-ncb m-num">{{ m.quotes.card.ncb }}</strong></div>
+<div class="m-qp-h -purple"><span class="m-qp-hic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z M12 9v6 M9 12h6"></path></svg></span><span id="mqpAdd" class="m-grow">Add-ons</span><span class="m-qp-hm">{{ m.iss.card.nAdd }}<sc-if value="{{ m.iss.card.addTotal }}"> · <b class="m-num">{{ m.iss.card.addTotal }}</b></sc-if></span></div>
 <sc-if value="{{ m.iss.plan.evNote }}"><p class="m-qp-ev">Electric car: battery and charger cover instead of engine cover.</p></sc-if>
-<div class="m-qp-chips" role="group" aria-labelledby="mqpAdd"><sc-for list="{{ m.iss.card.chips }}" as="ch"><button type="button" role="switch" aria-checked="{{ ch.check }}" class="m-qp-chip {{ ch.cls }}" onClick="{{ ch.toggle }}"><span class="m-qp-chip-ic" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14" class="m-qp-plus"></path><path d="M5 12.5l4.5 4.5L19 7" class="m-qp-tick"></path></svg></span><span class="m-qp-chip-t"><span class="m-qp-chip-n">{{ ch.name }}</span><span class="m-qp-chip-w">{{ ch.what }}</span></span><span class="m-qp-chip-p">{{ ch.price }}</span></button></sc-for></div>
-<div class="m-qp-row -h"><span id="mqpVd">Deductible</span><span class="m-tiny">paid first in a claim</span></div>
+<div class="m-qp-chips" role="group" aria-labelledby="mqpAdd"><sc-for list="{{ m.iss.card.chips }}" as="ch"><sc-if value="{{ ch.head }}"><p class="m-qp-gh {{ ch.headCls }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg>{{ ch.head }}</p></sc-if><button type="button" role="switch" aria-checked="{{ ch.check }}" class="m-qp-chip {{ ch.cls }}" onClick="{{ ch.toggle }}"><span class="m-qp-chip-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ ch.path }}"></path></svg><span class="m-qp-chip-ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span></span><span class="m-qp-chip-t"><span class="m-qp-chip-n">{{ ch.name }}</span><span class="m-qp-chip-w">{{ ch.what }}</span></span><span class="m-qp-chip-p">{{ ch.price }}</span></button></sc-for></div>
+<div class="m-qp-h -orange"><span class="m-qp-hic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h15a1 1 0 0 1 1 1v11H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11v3 M16 13h.01"></path></svg></span><span id="mqpVd" class="m-grow">Deductible</span><span class="m-qp-hm">paid first in a claim</span></div>
 <div class="m-qp-seg" role="group" aria-labelledby="mqpVd"><sc-for list="{{ m.iss.plan.vdOpts }}" as="vo"><button type="button" aria-pressed="{{ vo.press }}" onClick="{{ vo.pick }}"><strong>{{ vo.label }}</strong><span>{{ vo.save }}</span></button></sc-for></div>
 <sc-if value="{{ m.iss.plan.paOn }}"><button type="button" role="switch" aria-checked="{{ m.iss.plan.paCheck }}" class="m-qp-pa" onClick="{{ m.iss.plan.togglePa }}"><span class="m-grow">Owner-driver cover</span><span class="m-qp-chip-p">{{ m.iss.plan.paPrice }}</span><span class="m-ix-sw" aria-hidden="true"><span></span></span></button></sc-if>
 </div>

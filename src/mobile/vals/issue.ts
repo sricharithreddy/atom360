@@ -48,6 +48,7 @@ interface Ans {
   pan?: string; dob?: string; kyc?: 'busy' | 'ok';
   nomEdit?: boolean; nomName?: string; nomRel?: string; nomAge?: string; nomOk?: boolean;
   prevFetched?: 'busy' | 'ok'; tpNo?: string; prevIns?: string; prevNo?: string; prevEnd?: string;
+  custEmail?: string; custAddr?: string; // changed by the customer on the payment page
 }
 
 export default function (v: any, ctx: MobileCtx): any {
@@ -175,10 +176,19 @@ export default function (v: any, ctx: MobileCtx): any {
   // ---------------- the plan inside the quote card (phone)
   const changed = !!opt && !!pr && total !== opt.total;
   const reset = () => put({ ids: undefined, idvR: undefined, vd: undefined, pa: undefined });
+  // recommended (had last year, or suits the car's age and fuel) first, then the rest; the order never follows the switch
+  const usable = addOnsRaw.filter((x) => !x.tooOld);
+  const recRows = usable.filter((x) => x.grp < 2), otherRows = usable.filter((x) => x.grp === 2);
+  const addSum = usable.filter((x) => x.on).length;
+  const chip = (x: typeof addOnsRaw[number], i: number, rec: boolean) => ({
+    head: !recRows.length ? '' : i === 0 ? (rec ? 'Recommended' : 'Other add-ons') : '', headCls: rec ? '-rec' : '',
+    name: x.short, what: x.brief, path: x.path, price: (x.on ? '' : '+') + x.chipPrice, on: x.on, check: x.check, cls: (x.on ? '-on' : '') + (rec ? ' -rec' : ''), toggle: x.toggle,
+  });
   const card = {
     on: phone && !!pr && !!opt && opt.pick, changed, was: opt ? inr(opt.total) : '', reset,
-    chips: addOnsRaw.filter((x) => !x.tooOld).map((x) => ({ name: x.short, what: x.brief, price: '+' + x.chipPrice, on: x.on, check: x.check, cls: x.on ? '-on' : '', toggle: x.toggle })),
-    nAdd: nAdd === 1 ? '1 add-on' : nAdd + ' add-ons',
+    chips: [...recRows.map((x, i) => chip(x, i, true)), ...otherRows.map((x, i) => chip(x, i, false))],
+    nAdd: addSum ? addSum + ' added' : 'None added',
+    addTotal: pr && pr.addOns ? '+' + inr(Math.round(pr.addOns * 1.18)) : '',
     linkNote: changed ? 'Cover changed. A new link is made when you issue.' : '',
   };
   if (phone) {
@@ -230,7 +240,8 @@ export default function (v: any, ctx: MobileCtx): any {
     later(1300, () => { put({ kyc: 'ok' }); nextUp(); });
   };
   const adText = String((v.ad && v.ad.text) || '');
-  const addr = adText && adText !== 'Not added' ? adText : (a.kyc === 'ok' ? 'H.No 8-2-293, Road No. 12, Banjara Hills, Hyderabad, 500034' : '');
+  const addr = a.custAddr != null ? a.custAddr : adText && adText !== 'Not added' ? adText : (a.kyc === 'ok' ? 'H.No 8-2-293, Road No. 12, Banjara Hills, Hyderabad, 500034' : '');
+  const email = a.custEmail != null ? a.custEmail : String(v.emailText || '');
 
   const needNom = !odOnly && pick.pa;
   const nomTile = tile(v, 'Nominee');
@@ -280,8 +291,33 @@ export default function (v: any, ctx: MobileCtx): any {
     { id: 'qr', t: 'Show a QR code', d: 'Customer is with you: scan with any UPI app', path: ICON.qr },
     { id: 'counter', t: 'Pay at the counter', d: 'Cash or card at the showroom', path: ICON.cash },
   ].map((p) => ({ ...p, press: payBy === p.id ? 'true' : 'false', pick: () => go({ payBy: p.id }) }));
-  const payGo = () => go({ step: 'wait', sentAt: '1:24 pm' });
-  const paid = () => go({ step: 'done', polNo: '3362/' + (24158630 + k * 7919) + '/000/00' });
+  // the payment link can let the customer change the cover and a few details before paying; what they change is shown to the caller
+  const custEdit = !st.custLock;
+  const payGo = () => go({ step: 'wait', sentAt: '1:24 pm', sent: { ids: pick.ids.slice(), vd: pick.vd, total, email, addr, nom: nomName } });
+  const paid = () => go({ step: 'done', cust: false, polNo: '3362/' + (24158630 + k * 7919) + '/000/00' });
+  const sent = st.sent;
+  const changes: string[] = [];
+  if (sent) {
+    const nameOf = (id: string) => { const x = addonsFor(ev).filter((y) => y.id === id)[0]; return x ? x.short || x.name : id; };
+    pick.ids.filter((id) => sent.ids.indexOf(id) < 0).forEach((id) => changes.push('Added ' + nameOf(id)));
+    sent.ids.filter((id: string) => pick.ids.indexOf(id) < 0).forEach((id: string) => changes.push('Removed ' + nameOf(id)));
+    if (pick.vd !== sent.vd) changes.push(pick.vd ? 'Deductible ' + inr(pick.vd) : 'No deductible');
+    if (email !== sent.email) changes.push('New email');
+    if (addr !== sent.addr) changes.push('New address');
+    if (nomName !== sent.nom) changes.push('Nominee ' + nomName);
+  }
+  const custTotal = sent && sent.total !== total ? 'New total ' + inr(total) + ' (was ' + inr(sent.total) + ')' : '';
+  const cust = {
+    open: !!st.cust && !!sent, edit: custEdit, ro: !custEdit,
+    editCheck: custEdit ? 'true' : 'false', toggleEdit: () => go({ custLock: custEdit }),
+    openPage: () => go({ cust: true }), closePage: () => go({ cust: false }),
+    first: name.split(' ')[0], name, url: 'autoprism.in/pay/' + (k * 7919 + 1679616).toString(36).toUpperCase(),
+    included: addOnsRaw.filter((x) => x.on).map((x) => ({ name: x.short, what: x.brief })),
+    email, onEmail: (e: any) => put({ custEmail: val(e) }), addr, onAddr: (e: any) => put({ custAddr: val(e) }),
+    nomOn: needNom, nom: nomName, onNom: (e: any) => put({ nomName: val(e) }),
+    changed: changes.length > 0, changes: changes.join(' · '), custTotal, changedAt: '1:31 pm',
+    pay: paid, payLabel: 'Pay ' + inr(total),
+  };
   const handOff = () => { close(); ctx.note('Sent ' + name.split(' ')[0] + ' a WhatsApp link to check the plan, answer ' + (left.length === 1 ? '1 question' : left.length + ' questions') + ' and pay.'); };
   // a QR-like pattern for the demo (not a payment code)
   const qr = Array.from({ length: 21 * 21 }, (_, i) => {
@@ -312,7 +348,7 @@ export default function (v: any, ctx: MobileCtx): any {
     },
     own: {
       rows: [
-        { k: 'Name (as on RC)', v: name }, { k: 'Mobile', v: String(v.mobileText || '') || 'Not known' }, { k: 'Email', v: String(v.emailText || '') || 'Not known' },
+        { k: 'Name (as on RC)', v: name }, { k: 'Mobile', v: String(v.mobileText || '') || 'Not known' }, { k: 'Email', v: email || 'Not known' },
         { k: 'Date of birth', v: dobIso ? dobText(dobIso) : 'Not known' }, { k: 'Address', v: addr || 'Fills in from KYC' },
       ],
       kycOk, kycNeed: !kycOk, kycLine: kycOnFile ? 'KYC verified · PAN and Aadhaar on file' : 'KYC verified with CKYC · name matches the RC',
@@ -336,7 +372,7 @@ export default function (v: any, ctx: MobileCtx): any {
       closed: !!fin && a.loan === 'no', yesNoBank: a.loan === 'yes' && !fin, bankText: a.loanBank || '', onBank: (e: any) => put({ loanBank: val(e) }),
     },
     pay: { opts: PAY, isQr: payBy === 'qr', isLink: payBy === 'link', isCounter: payBy === 'counter', qr, go: payBy === 'counter' ? paid : payGo, goLabel: payBy === 'link' ? 'Send link · ' + inr(total) : payBy === 'qr' ? 'Show QR · ' + inr(total) : 'Mark as paid · ' + inr(total) },
-    wait: { sentAt: st.sentAt || '', isQr: payBy === 'qr', isLink: payBy !== 'qr' }, paid,
+    wait: { sentAt: st.sentAt || '', isQr: payBy === 'qr', isLink: payBy !== 'qr', note: custEdit ? 'They can change add-ons and details before paying' : 'Plan locked: they can only pay' }, paid, cust,
     polNo: st.polNo || '', insurer: opt ? opt.name : '', insIni: opt ? initials(opt.name) : '', insCol: opt ? colOf(opt.name) : '#3B4CE8', period, total: inr(total),
     addList: addOns.filter((x) => x.on).map((x) => ({ name: x.name })), hasAdd: nAdd > 0,
     share: () => { close(); ctx.note('Policy PDF sent to ' + name.split(' ')[0] + ' on WhatsApp and email.'); },

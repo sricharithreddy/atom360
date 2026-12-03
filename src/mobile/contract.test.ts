@@ -137,6 +137,9 @@ function* states(): Generator<{ name: string; vals: any }> {
         app.state = { ...app.state, qview: null, fOpen: false, mIss: { k: sel, step, sec: '', payBy: step === 'wait' && sel % 2 ? 'qr' : 'link' }, mIssA: { [sel]: { nomEdit: true, nomAge: '9', loan: 'yes', pan: 'ABCDE1234F', brk: true } } };
         yield { name: `${me}/lead${sel}/issue/${step}`, vals: app.renderVals() };
       }
+      // the customer's payment page, after the link was sent, with a change the customer made
+      app.state = { ...app.state, mIss: { k: sel, step: 'wait', sec: '', payBy: 'link', cust: true, sent: { ids: [], vd: 0, total: 1, email: '', addr: '', nom: '' } }, mIssA: { [sel]: { custEmail: 'a@b.in' } } };
+      yield { name: `${me}/lead${sel}/issue/customer-page`, vals: app.renderVals() };
     }
   }
 }

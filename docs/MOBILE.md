@@ -182,8 +182,16 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 - prices still start from the insurer's quote; the EV add-on rates are sample rates like the others
 
 ### Plan inside the quote card (phone, Dec 2026)
-- The Quotes tab card is where the plan is shaped: IDV slider, add-ons as tiles (two columns), deductible, owner-driver cover. The price re-prices live; "quote was ₹X · Undo" shows once it differs from the insurer's figure. The insurer chips above re-price for the same cover once anything is changed.
+- The Quotes tab card is where the plan is shaped: IDV slider, add-ons as a list (Recommended first: had last year or suits the car; then Other add-ons; the order never follows the switch), deductible, owner-driver cover. The price re-prices live; "quote was ₹X · Undo" shows once it differs from the insurer's figure. The insurer chips above re-price for the same cover once anything is changed.
 - Text, Card and Issue are three compact buttons inside the card under the price. The floating quote bar is gone; only the Call bar floats (the quote form's Save bar still floats while editing a manual quote).
 - Issue on the phone starts at Details (two steps: Details, Pay). The desktop keeps Plan in the sheet.
 - The quote card image and the "Quote details" text both use the edited plan. The payment link from the insurer is marked stale once the cover changes.
 - Order matters in `SECTIONS`: `iss` runs before `quotes` and `qcard`, which read `__issTab` / `__issPlan` from it. `allOptions` is cached per lead and quote set.
+- Look: the top of the quote card is a deep navy panel (insurer, Live, price, compare-with-last-year pill, Text / Card / Issue; Issue is the white button). Editor sections have coloured icon headings (car value blue, add-ons purple, deductible orange). An added add-on has a solid blue icon tile with a green tick and a tinted row.
+
+### Customer can change the plan from the payment link (Dec 2026)
+- Pay step, WhatsApp link: switch "Customer can make changes" (on by default; `mIss.custLock` when off).
+- Sending the link stores a snapshot (`mIss.sent`: add-ons, deductible, total, email, address, nominee).
+- Wait step: "Their page" opens the customer's page (`mIss.cust`), a preview of what the customer sees: price, add-ons (Recommended / Other), deductible, email, address, nominee; name and car are locked (from the RC). Pay on it completes the demo payment.
+- What the customer changes is written to the same plan (`mIssA`), so the price follows everywhere. The caller's timeline shows "<Name> changed the plan" with the list and the new total; the issued screen repeats it.
+- With the switch off the page lists the cover read-only and only Pay works.
