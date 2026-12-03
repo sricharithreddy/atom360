@@ -48,7 +48,7 @@ interface Ans {
   loan?: 'yes' | 'no'; loanBank?: string;
   pan?: string; dob?: string; kyc?: 'busy' | 'ok';
   nomEdit?: boolean; nomName?: string; nomRel?: string; nomAge?: string; nomOk?: boolean;
-  prevFetched?: 'busy' | 'ok'; prevIdv?: number; tpNo?: string; prevIns?: string; prevNo?: string; prevEnd?: string;
+  prevFetched?: 'busy' | 'ok'; prevIdv?: number; tpNo?: string; prevIns?: string; prevNo?: string; prevEnd?: string; prevStart?: string;
   custEmail?: string; custAddr?: string; // changed by the customer on the payment page
   carOk?: boolean; ncbPrev?: number; confDone?: boolean; ncbXfer?: boolean; // confirmed before pricing: the car, and the NCB on the last policy
 }
@@ -157,7 +157,7 @@ export default function (v: any, ctx: MobileCtx): any {
     runIib(ctx, sel.name, () => iibFor(reg || chassis, first, prevInsRec || cv(/^Insurer/) || 'Tata AIG', String(sel.end || ''), ncbKnown ? ncbRec : null, idvNow, odOnly), (rec) => {
       const now: Record<string, Ans> = self.state.mIssA || {};
       const was = now[k] || {};
-      ctx.set({ mIssA: { ...now, [k]: { ...was, ncbPrev: rec.ncbLast, ncbXfer: rec.xfer || was.ncbXfer, prevIns: rec.insurer, prevNo: rec.polNo, prevEnd: rec.ends, prevIdv: rec.idvLast, tpNo: was.tpNo || (odOnly ? rec.tpNo : ''), prevFetched: 'ok' } } });
+      ctx.set({ mIssA: { ...now, [k]: { ...was, ncbPrev: rec.ncbLast, ncbXfer: rec.xfer || was.ncbXfer, prevIns: rec.insurer, prevNo: rec.polNo, prevEnd: rec.ends, prevStart: rec.starts, prevIdv: rec.idvLast, tpNo: was.tpNo || (odOnly ? rec.tpNo : ''), prevFetched: 'ok' } } });
       const o = pick0.filter((x: any) => (rec.claimLast ? /Made/ : /No claim/).test(x.label))[0];
       if (o && typeof o.pick === 'function') o.pick();
     });
@@ -448,7 +448,7 @@ export default function (v: any, ctx: MobileCtx): any {
     veh: { rows: vehRows },
     prev: {
       known: knownPrev || a.prevFetched === 'ok', unknown: !knownPrev && a.prevFetched !== 'ok',
-      rows: [{ k: 'Insurer', v: prevIns || '—' }, { k: 'Policy no', v: prevNo || '—' }, { k: 'Ends', v: prevEnd || '—' }].concat(a.prevIdv ? [{ k: 'IDV last year', v: lakh(a.prevIdv) }] : []),
+      rows: [{ k: 'Insurer', v: prevIns || '—' }, { k: 'Policy no', v: prevNo || '—' }, { k: 'Ends', v: prevEnd || '—' }].concat(!knownPrev && a.prevStart ? [{ k: 'Started', v: a.prevStart }] : []).concat(a.prevIdv ? [{ k: 'IDV last year', v: lakh(a.prevIdv) }] : []),
       claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: () => { o.pick(); nextUp(); } })),
       claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: claimAns === 'yes' && !hadNcbp ? 'NCB drops to 0% after a claim' : 'NCB carries over: ' + ncbPrev + '% → ' + ncbNew + '%',
       odOnly, tpPeriod: tpTile ? String(tpTile.v) : '', tpNo: a.tpNo || '', needTp, onTpNo: (e: any) => put({ tpNo: val(e).toUpperCase() }),

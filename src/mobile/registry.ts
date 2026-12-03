@@ -7,7 +7,8 @@
 // - IIB (Insurance Information Bureau, set up by IRDAI): up to 5 past years (only the last one for a car under
 //   2 years old): OD and TP policy no, OD and TP insurer, previous insurer, IDV, number of claims. It does not
 //   send the NCB %, so the NCB is worked out from claim-free years.
-// Swap vahanFor / iibFor for the provider's calls.
+// Assumed until the provider confirms: lookup by chassis / engine no works both ways, IIB sends policy dates and
+// claims per year, and no customer OTP is needed (see docs/MOBILE.md). Swap vahanFor / iibFor for the provider's calls.
 import type { MobileCtx } from './logic';
 import { plain } from './profile';
 
@@ -19,7 +20,7 @@ export interface VahanRec {
 export interface IibPolicy { period: string; odInsurer: string; tpInsurer: string; odNo: string; tpNo: string; idv: number; claims: number; ncb: number }
 export interface IibRec {
   policies: IibPolicy[]; ncbLast: number; claimLast: boolean; renewals: number; insurer: string; polNo: string;
-  tpNo: string; tpInsurer: string; idvLast: number; ends: string; xfer: boolean; capped: boolean;
+  tpNo: string; tpInsurer: string; idvLast: number; starts: string; ends: string; xfer: boolean; capped: boolean;
 }
 export interface Lookup<T> { status: 'busy' | 'ok'; at: string; rec?: T }
 
@@ -59,6 +60,15 @@ export function vahanByNumber(chassis: string, engine: string, owner: string, mo
   return { ...r, chassis: chassis || r.chassis, engine: engine || r.engine };
 }
 
+/** A policy year starts the day after the previous one ends ("27 Nov" → "28 Nov 2025"). */
+const startOf = (endText: string, year: number) => {
+  const m = /^(\d{1,2})\s+([A-Z][a-z]{2})/.exec(endText.trim());
+  if (!m) return '';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const d = new Date(year, MON.indexOf(m[2]), +m[1] + 1);
+  return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
+};
+
 const SLABS = [0, 20, 25, 35, 45, 50];
 /**
  * What IIB returns, newest first: up to 5 policy years, or only the last one for a car under 2 years old.
@@ -94,7 +104,7 @@ export function iibFor(reg: string, firstYear: number, insurer: string, endText:
   const p0 = policies[0];
   return {
     policies, ncbLast: p0.ncb, claimLast: p0.claims > 0, renewals: n - 1, insurer, polNo: p0.odNo, tpNo: p0.tpNo, tpInsurer: p0.tpInsurer,
-    idvLast: p0.idv, ends: endText ? endText + ' 2026' : '', xfer: keep === n && ncb[0] > 0, capped: keep < n,
+    idvLast: p0.idv, starts: startOf(endText, 2025), ends: endText ? endText + ' 2026' : '', xfer: keep === n && ncb[0] > 0, capped: keep < n,
   };
 }
 
