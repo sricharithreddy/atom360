@@ -180,3 +180,10 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 - Engine protect becomes Battery & motor protect (always recommended if not taken last year), Roadside assistance covers out-of-charge pickup, a new Charger & cable cover is offered, and Consumables is reworded
 - the IDV note says the battery is included, and the Car step shows a Fuel row
 - prices still start from the insurer's quote; the EV add-on rates are sample rates like the others
+
+### Plan inside the quote card (phone, Dec 2026)
+- The Quotes tab card is where the plan is shaped: IDV slider, add-ons as tiles (two columns), deductible, owner-driver cover. The price re-prices live; "quote was ₹X · Undo" shows once it differs from the insurer's figure. The insurer chips above re-price for the same cover once anything is changed.
+- Text, Card and Issue are three compact buttons inside the card under the price. The floating quote bar is gone; only the Call bar floats (the quote form's Save bar still floats while editing a manual quote).
+- Issue on the phone starts at Details (two steps: Details, Pay). The desktop keeps Plan in the sheet.
+- The quote card image and the "Quote details" text both use the edited plan. The payment link from the insurer is marked stale once the cover changes.
+- Order matters in `SECTIONS`: `iss` runs before `quotes` and `qcard`, which read `__issTab` / `__issPlan` from it. `allOptions` is cached per lead and quote set.

@@ -78,7 +78,22 @@ export default function (v: any, ctx: MobileCtx): any {
   };
   // On a view-only lead the board's reason ("Save your changes...") asks for something this user cannot do.
   const cantLine = !canEdit && dirty ? 'This quote has unsaved changes by someone who can edit it. It can be sent once they are saved' : String(send.line || '');
-  const sendTap = () => { if (send.cant) ctx.note(cantLine + '.'); else send.open(); };
+  // A quote sent as text carries the plan built in the card (price, IDV, add-ons), not the insurer's first figures.
+  const sendTap = () => {
+    if (send.cant) { ctx.note(cantLine + '.'); return; }
+    send.open();
+    const self: any = ctx.self, pl = self.__issPlan;
+    if (!pl || pl.k !== s.sel || !pl.changed) return;
+    setTimeout(() => {
+      const f = ctx.fresh(), msg = self.state.msg;
+      const t = String((f.mg && f.mg.text) || '');
+      if (!msg || msg.tpl !== 'quote' || !t) return;
+      const now = t.replace(/Premium: ₹[\d,]+/, 'Premium: ₹' + Number(pl.total).toLocaleString('en-IN'))
+        .replace(/IDV: [^\n]*/, 'IDV: ' + pl.idv).replace(/Add-ons: [^\n]*/, 'Add-ons: ' + (pl.addons.length ? pl.addons.join(', ') : 'None'));
+      if (self.__mMsg) self.__mMsg.text = now; // the caller has not edited it
+      self.setState({ msg: { ...msg, text: now } });
+    }, 0);
+  };
 
   // Keep the chosen insurer chip in view inside its sideways scroller (after a pick, an add or a save).
   const reveal = () => {
@@ -89,6 +104,9 @@ export default function (v: any, ctx: MobileCtx): any {
     }, 30);
   };
   const cpList: any[] = v.cpOpts || [];
+  // each insurer's price for the cover built in the card (worked out by the issue section, which runs first)
+  const ip = (ctx.self as any).__issTab;
+  const planAmt: Record<string, string> = ip && ip.k === s.sel ? ip.amt : {};
   // ---- shared with the customer: quote cards and texts from the share log, plus quotes told on a call
   const shares: Share[] = ((ctx.self.state.mQshares || {})[ctx.self.state.sel]) || [];
   const told = (v.histRows || []).filter((h: any) => !/sent/i.test(String(h.t || '')) && /quote|agreed/i.test(String(h.t || '')) && h.by !== 'AI');
@@ -98,7 +116,7 @@ export default function (v: any, ctx: MobileCtx): any {
     shared, hasShared: shared.length > 0, sharedCount: shared.length === 1 ? '1 time' : shared.length + ' times',
     canEdit, viewOnly: !canEdit,
     isQuotes: on(v.qv && v.qv.quotesShow), isPrev: on(v.qv && v.qv.prevShow),
-    tabs: tabs.map((t) => ({ ...t, amtCls: t.amt === 'Unsaved' ? '-unsaved' : '', pick: () => { t.pick(); reveal(); } })),
+    tabs: tabs.map((t, i) => ({ ...t, amt: planAmt[String(i)] || t.amt, amtCls: t.amt === 'Unsaved' ? '-unsaved' : '', pick: () => { t.pick(); reveal(); } })),
     chipsShow: canEdit || !isNew,
     addShow: canEdit && on(v.addTabShow),
     isNew, isLive, isManual: !isNew && !isLive, dirty, editing, adding, form, summary,

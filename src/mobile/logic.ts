@@ -47,8 +47,9 @@ export interface Layer { id: string; open: boolean; close: () => void }
 
 type Section = (v: any, ctx: MobileCtx) => any;
 const SECTIONS: Record<string, Section> = {
-  today, filters, sum: leadSummary, quotes: leadQuotes, cust: leadCustomer, out: outcome,
-  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, iss: issue, adx: adminExtra, mgr: manager, dk: desk,
+  // iss runs before quotes and qcard: it prices the plan that the quote card shows and sends
+  today, filters, sum: leadSummary, iss: issue, quotes: leadQuotes, cust: leadCustomer, out: outcome,
+  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk,
 };
 
 const shown = (d: any) => d != null && d !== '' && d !== 'none' && d !== false;

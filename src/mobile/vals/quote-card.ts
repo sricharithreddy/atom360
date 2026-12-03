@@ -25,7 +25,7 @@ function load(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** One insurer option, as the quote editor holds it. */
-export interface Opt { name: string; total: number; idv: string; ncb: string; addons: string[]; lines: { k: string; v: string; minus?: boolean }[]; pick: boolean }
+export interface Opt { name: string; total: number; idv: string; ncb: string; addons: string[]; lines: { k: string; v: string; minus?: boolean }[]; pick: boolean; ti?: number }
 interface CardData { customer: string; vehicle: string; rtype: string; period: string; prevIns: string; options: Opt[]; saving: string; ncb: string; caller: string; date: string }
 
 async function draw(d: CardData): Promise<string> {
@@ -154,6 +154,9 @@ export function nextPeriod(end: string): string {
 export function allOptions(ctx: MobileCtx, v: any): Opt[] {
   const self: any = ctx.self, saved = self.state, k = saved.sel;
   const tabs: any[] = v.qTabs || [];
+  // reading every tab re-renders the board once per tab, so remember the answer until the quotes change
+  const ck = JSON.stringify([k, tabs.map((t: any) => [t.name, t.amt, t.sel]), saved.qStore && saved.qStore[k], saved.dfts, (v.ed || {}).ncbText, (v.pp || {}).cmp]);
+  if (self.__allOpt && self.__allOpt.ck === ck) return self.__allOpt.out;
   const out: Opt[] = [];
   try {
     tabs.forEach((t: any, qi: number) => {
@@ -177,10 +180,12 @@ export function allOptions(ctx: MobileCtx, v: any): Opt[] {
       const at = gstLine ? lines.indexOf(gstLine) : lines.length;
       lines.splice(at, 0, { k: 'Net premium', v: inr(total - gst) });
       lines.push({ k: 'Total payable', v: inr(total) });
-      out.push({ name: String(e.title || t.name), total, idv: live ? e.liveIdv : (e.idvVal ? '₹' + (Number(e.idvVal) / 100000).toFixed(2) + ' L' : ''), ncb: live ? e.liveNcb : ncbOn, addons, lines, pick: t.sel === 'true' || t.sel === true });
+      out.push({ name: String(e.title || t.name), total, idv: live ? e.liveIdv : (e.idvVal ? '₹' + (Number(e.idvVal) / 100000).toFixed(2) + ' L' : ''), ncb: live ? e.liveNcb : ncbOn, addons, lines, ti: qi, pick: t.sel === 'true' || t.sel === true });
     });
   } finally { self.state = saved; }
-  return out.sort((a, b) => (a.pick === b.pick ? a.total - b.total : a.pick ? -1 : 1));
+  const sorted = out.sort((a, b) => (a.pick === b.pick ? a.total - b.total : a.pick ? -1 : 1));
+  self.__allOpt = { ck, out: sorted };
+  return sorted;
 }
 
 export default function (v: any, ctx: MobileCtx): any {
@@ -191,7 +196,9 @@ export default function (v: any, ctx: MobileCtx): any {
   const open = !!st && !!v.detailOpen;
 
   const st0 = s.mQcard || null;
-  const options: Opt[] = st0 && v.detailOpen ? allOptions(ctx, v) : [];
+  const plan = self.__issPlan && self.__issPlan.k === s.sel ? self.__issPlan : null;
+  const options: Opt[] = (st0 && v.detailOpen ? allOptions(ctx, v) : []).map((o) => (plan && plan.changed && o.ti === plan.ti
+    ? { ...o, total: plan.total, idv: plan.idv, addons: plan.addons, lines: plan.lines.concat([{ k: 'Total payable', v: inr(plan.total) }]) } : o));
   const caller = (/Signed in as ([^,]+)/.exec(String((v.me && v.me.label) || '')) || [])[1] || 'Your advisor';
   const ptype = /OD only/i.test(String(pp.typeLine || '')) ? 'OD only' : /TP only/i.test(String(pp.typeLine || '')) ? 'TP only' : 'OD + TP';
   const save = (/is (₹[\d,]+) lower than last year/.exec(String((options[0] && pp.cmp) || '')) || [])[1];
@@ -200,7 +207,7 @@ export default function (v: any, ctx: MobileCtx): any {
     vehicle: String(sel.vehicle || ''),
     rtype: ptype, period: nextPeriod(sel.end), prevIns: pp.ins && pp.ins !== 'Not known' ? String(pp.ins) : '',
     options, caller,
-    saving: save ? 'You save ' + save + ' compared with last year' : '',
+    saving: plan && plan.changed ? (plan.save > 0 ? 'You save ' + inr(plan.save) + ' compared with last year' : '') : save ? 'You save ' + save + ' compared with last year' : '',
     ncb: sel.ncbNew ? 'Your no-claim bonus: ' + String(sel.ncbNew).split('→').map((x) => (/%$/.test(x.trim()) ? x.trim() : x.trim() + '%')).join(' → ') + ' when you renew on time' : '',
     date: '8 Nov 2026',
   };

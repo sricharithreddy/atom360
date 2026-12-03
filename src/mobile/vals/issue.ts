@@ -54,14 +54,18 @@ export default function (v: any, ctx: MobileCtx): any {
   const self: any = ctx.self;
   const s = self.state;
   const st = s.mIss || null;
+  // On the phone the plan (IDV, add-ons, deductible) is edited inside the quote card, so the sheet starts
+  // at Details. The desktop keeps the Plan step in the sheet.
+  const phone = !!self.__alt;
   const open = !!st && !!v.detailOpen && st.k === s.sel;
   const close = () => ctx.set({ mIss: null });
   const start = () => {
     if (!(v.qTabs || []).some((t: any) => rupees(t.amt) > 0 && !/Unsaved/.test(String(t.amt)))) { ctx.note('Add a quote with a premium first.'); return; }
-    ctx.set({ mIss: { k: s.sel, step: 'plan', sec: '' }, mSheet: null });
+    ctx.set({ mIss: { k: s.sel, step: phone ? 'details' : 'plan', sec: '' }, mSheet: null });
   };
   const base = { open, start, close, layers: [{ id: 'issue', open, close }] };
-  if (!open) return { ...base, step: '' };
+  const inQuotes = phone && !!v.detailOpen && s.mTab === 'quotes';
+  if (!open && !inQuotes) return { ...base, step: '', card: { on: false } };
 
   const k = s.sel;
   const a: Ans = (s.mIssA || {})[k] || {};
@@ -94,7 +98,8 @@ export default function (v: any, ctx: MobileCtx): any {
 
   // ---------------- step 1: plan
   const opts: Opt[] = allOptions(ctx, v);
-  const opt = opts.filter((o) => o.name === a.ins)[0] || opts[0] || null;
+  const picked = opts.filter((o) => o.pick)[0] || null; // the quote open in the Quotes tab
+  const opt = (phone ? picked : null) || opts.filter((o) => o.name === a.ins)[0] || opts[0] || null;
   const cals: Record<string, Cal> = {};
   opts.forEach((o) => { cals[o.name] = calibrate(o, odOnly, idvOf(sel.idv), ev); });
   const cal = opt ? cals[opt.name] : null;
@@ -127,7 +132,7 @@ export default function (v: any, ctx: MobileCtx): any {
     const had = lastIds.indexOf(ad.id) >= 0;
     const rec = !had && !tooOld && ((ad.id === 'zd' && carAge <= 5) || (ad.id === 'eng' && (ev || carAge <= 5)) || (ad.id === 'rti' && carAge <= 3));
     return {
-      grp: had ? 0 : rec ? 1 : 2, head: '',
+      grp: had ? 0 : rec ? 1 : 2, head: '', short: ad.short || ad.name, tooOld, chipPrice: tooOld ? '' : inr(Math.round(cost * 1.18)),
       id: ad.id, name: ad.name, what: tooOld ? 'Only for cars up to ' + ad.maxAge + ' years old' : ad.what, path: ICON[ad.icon] || '',
       price: tooOld ? '—' : '+' + inr(Math.round(cost * 1.18)), on, check: on ? 'true' : 'false', cls: (on ? '-on' : '') + (tooOld ? ' -off' : ''),
       toggle: () => { if (tooOld) { ctx.note(ad.name + ' is only for cars up to ' + ad.maxAge + ' years old.'); return; } put({ ids: on ? pick.ids.filter((x) => x !== ad.id) : pick.ids.concat([ad.id]) }); },
@@ -152,6 +157,39 @@ export default function (v: any, ctx: MobileCtx): any {
     ...(pr.pa ? [{ k: 'Owner-driver accident cover', v: inr(pr.pa) }] : []),
     { k: 'GST 18%', v: inr(pr.gst) },
   ].map((r: any) => ({ k: r.k, v: r.v, cls: r.good ? '-good' : '' })) : [];
+
+  const period = nextPeriod(sel.end);
+  const plan = {
+    has: !!pr, insurers: insOut, manyIns: insOut.length > 1,
+    idv: pick.idv, idvText: lakh(pick.idv), idvMin, idvMax, idvMinT: lakh(idvMin), idvMaxT: lakh(idvMax),
+    onIdv: (e: any) => { if (cal) put({ idvR: Number(val(e)) / cal.idv0 }); },
+    idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : ev ? 'Includes the battery. Paid out if stolen or written off.' : 'Paid out if the car is stolen or written off.',
+    evNote: ev ? 'Electric: no engine or oil, so the add-ons differ. The battery is the costliest part.' : '',
+    addOns, nAdd: nAdd === 1 ? '1 selected' : nAdd + ' selected',
+    vdOpts, odOnly, paOn: !odOnly, paCheck: pick.pa ? 'true' : 'false', paPrice: '+' + inr(PA_PREMIUM * 1.18), togglePa: () => put({ pa: !pick.pa }),
+    brk, brkOpen: !!a.brk, brkExp: a.brk ? 'true' : 'false', toggleBrk: () => put({ brk: !a.brk }),
+    total: inr(total), cmp: diff > 0 ? inr(diff) + ' less than last year' : diff < 0 ? inr(-diff) + ' more than last year' : '', cmpCls: diff >= 0 ? '-good' : '-warn',
+    ins: opt ? opt.name : '', period: period || 'From the day after expiry',
+  };
+
+  // ---------------- the plan inside the quote card (phone)
+  const changed = !!opt && !!pr && total !== opt.total;
+  const reset = () => put({ ids: undefined, idvR: undefined, vd: undefined, pa: undefined });
+  const card = {
+    on: phone && !!pr && !!opt && opt.pick, changed, was: opt ? inr(opt.total) : '', reset,
+    chips: addOnsRaw.filter((x) => !x.tooOld).map((x) => ({ name: x.short, price: x.chipPrice, on: x.on, check: x.check, cls: x.on ? '-on' : '', toggle: x.toggle })),
+    nAdd: nAdd === 1 ? '1 add-on' : nAdd + ' add-ons',
+    linkNote: changed ? 'Cover changed. A new link is made when you issue.' : '',
+  };
+  if (phone) {
+    // the insurer chips above the card show each insurer's price for the cover being built
+    const amt: Record<string, string> = {};
+    insurers.forEach((x, i) => { const ti = opts[i].ti; if (ti != null) amt[String(ti)] = x.total; });
+    const edited = !!(a.ids || a.idvR || a.vd || a.pa === false); // until the caller changes something, the chips show the insurers' own quotes
+    self.__issTab = { k, amt: edited ? amt : {} };
+    self.__issPlan = opt && pr ? { k, ti: opt.ti, total, idv: lakh(pick.idv), addons: addOnsRaw.filter((x) => x.on).map((x) => x.name), lines: brk.map((r) => ({ k: r.k, v: r.v })), changed, save: diff } : null;
+  }
+  if (!open) return { ...base, step: '', plan, card };
 
   // ---------------- step 2: details
   const vehRows = [
@@ -227,12 +265,13 @@ export default function (v: any, ctx: MobileCtx): any {
 
   // ---------------- steps
   const step: string = st.step;
-  const stepIx = step === 'plan' ? 0 : step === 'details' ? 1 : 2;
-  const stepper = ['Plan', 'Details', 'Pay'].map((label, i) => ({
-    label, n: String(i + 1), cls: i < stepIx || step === 'done' ? '-done' : i === stepIx ? '-cur' : '', cur: i === stepIx ? 'step' : 'false',
-    pick: () => { if (i < stepIx && step !== 'done' && step !== 'wait') go({ step: ['plan', 'details', 'pay'][i] }); },
+  const STEPS = phone ? ['details', 'pay'] : ['plan', 'details', 'pay'];
+  const stepIx = Math.max(0, STEPS.indexOf(step === 'wait' || step === 'done' ? 'pay' : step));
+  const stepper = STEPS.map((id, i) => ({
+    label: id === 'plan' ? 'Plan' : id === 'details' ? 'Details' : 'Pay', n: String(i + 1), cls: i < stepIx || step === 'done' ? '-done' : i === stepIx ? '-cur' : '', cur: i === stepIx ? 'step' : 'false',
+    pick: () => { if (i < stepIx && step !== 'done' && step !== 'wait') go({ step: id }); },
   }));
-  const back = () => { if (step === 'details') go({ step: 'plan' }); else if (step === 'pay') go({ step: 'details' }); else close(); };
+  const back = () => { if (step === 'details' && !phone) go({ step: 'plan' }); else if (step === 'pay') go({ step: 'details' }); else close(); };
   const toDetails = () => { if (!pr) { ctx.note('Add a quote first.'); return; } go({ step: 'details', sec: '' }); };
   const toPay = () => { if (left.length) { go({ sec: left[0].id }); return; } go({ step: 'pay' }); };
   const payBy: string = st.payBy || 'link';
@@ -252,22 +291,10 @@ export default function (v: any, ctx: MobileCtx): any {
     return { c: (corner ? ring(0, 0) || ring(14, 0) || ring(0, 14) : (((Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663) ^ Math.imul(k + 3, 83492791)) >>> 0) % 997) % 100 < 47) ? '-on' : '' };
   });
 
-  const period = nextPeriod(sel.end);
   return {
-    ...base, step, back, backLabel: step === 'plan' || step === 'wait' || step === 'done' ? 'Close' : 'Back', stepper, hero,
+    ...base, step, back, backLabel: step === 'plan' || step === 'wait' || step === 'done' || (phone && step === 'details') ? 'Close' : 'Back', stepper, hero,
     isPlan: step === 'plan', isDetails: step === 'details', isPay: step === 'pay', isWait: step === 'wait', isDone: step === 'done', showSteps: step !== 'done',
-    plan: {
-      has: !!pr, insurers: insOut, manyIns: insOut.length > 1,
-      idv: pick.idv, idvText: lakh(pick.idv), idvMin, idvMax, idvMinT: lakh(idvMin), idvMaxT: lakh(idvMax),
-      onIdv: (e: any) => { if (cal) put({ idvR: Number(val(e)) / cal.idv0 }); },
-      idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : ev ? 'Includes the battery. Paid out if stolen or written off.' : 'Paid out if the car is stolen or written off.',
-      evNote: ev ? 'Electric: no engine or oil, so the add-ons differ. The battery is the costliest part.' : '',
-      addOns, nAdd: nAdd === 1 ? '1 selected' : nAdd + ' selected',
-      vdOpts, odOnly, paOn: !odOnly, paCheck: pick.pa ? 'true' : 'false', paPrice: '+' + inr(PA_PREMIUM * 1.18), togglePa: () => put({ pa: !pick.pa }),
-      brk, brkOpen: !!a.brk, brkExp: a.brk ? 'true' : 'false', toggleBrk: () => put({ brk: !a.brk }),
-      total: inr(total), cmp: diff > 0 ? inr(diff) + ' less than last year' : diff < 0 ? inr(-diff) + ' more than last year' : '', cmpCls: diff >= 0 ? '-good' : '-warn',
-      ins: opt ? opt.name : '', period: period || 'From the day after expiry',
-    },
+    plan, card,
     toDetails,
     secs: secsOut, readyN: String(secs.length - left.length), allN: String(secs.length), filled: String(Math.max(9, filled)),
     allReady: left.length === 0, leftText: left.length === 1 ? '1 thing left' : left.length + ' things left', leftList: left.map((x) => x.title).join(', '),
