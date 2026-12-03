@@ -1,5 +1,5 @@
 /* History tab */
-.m-hist-seg > button { font-size: 13px; }
+.m-hist-seg > button { font-size: calc(13px * var(--fs)); }
 .m-hist-sum { padding: 0 2px; }
 .m-hist-tl { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 4px 14px; }
 .m-hist-row { display: flex; gap: 12px; padding: 12px 0; }
@@ -10,7 +10,7 @@
 .m-hist-ic.-svc { background: #EEF0F6; color: var(--text); }
 .m-hist-ic.-claim { background: var(--orange-soft); color: var(--orange); }
 .m-hist-body { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.m-hist-t { font-size: 15px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
-.m-hist-amt { font-size: 15px; }
-.m-hist-note { font-size: 13px; color: var(--text); }
+.m-hist-t { font-size: calc(15px * var(--fs)); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.m-hist-amt { font-size: calc(15px * var(--fs)); }
+.m-hist-note { font-size: calc(13px * var(--fs)); color: var(--text); }
 .m-hist-src { padding: 0 2px; }

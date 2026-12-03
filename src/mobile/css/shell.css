@@ -1,14 +1,14 @@
 /* Shell-only parts: live-call strip, search field, lead page frame. */
-.m-callstrip { position: sticky; top: calc(var(--bar-h) + var(--safe-t)); z-index: 19; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px var(--pad); border: 0; background: var(--green); color: #FFFFFF; font-size: 14px; font-weight: 600; text-align: left; }
+.m-callstrip { position: sticky; top: calc(var(--bar-h) + var(--safe-t)); z-index: 19; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px var(--pad); border: 0; background: var(--green); color: #FFFFFF; font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; }
 .m-callstrip-dot, .m-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #86EFAC; flex: 0 0 auto; animation: m-pulse 1.4s ease-in-out infinite; }
 @keyframes m-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .m-callstrip-dot, .m-live-dot { animation: none; } }
 .m-search-input { flex: 1 1 0; min-width: 0; margin-right: 8px; height: 44px; min-height: 44px; }
 .m-lead-tabs { flex: 0 0 auto; background: #FFFFFF; padding: 0 8px; }
 .m-lead-foot .m-iconbtn.-line { width: 48px; height: 48px; }
-.m-lead-foot .m-btn { padding: 0 10px; font-size: 14px; white-space: nowrap; }
+.m-lead-foot .m-btn { padding: 0 10px; font-size: calc(14px * var(--fs)); white-space: nowrap; }
 .m-lead-foot .m-lead-wa:not(.-off) { color: #0F7A40; border-color: #0F7A40; }
-.m-lead-foot .m-dock-log { padding: 0 12px; font-size: 14px; }
+.m-lead-foot .m-dock-log { padding: 0 12px; font-size: calc(14px * var(--fs)); }
 .m-lead-foot .m-dock-end { padding: 0 12px; }
 .m-dialog { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .m-dialog-card { position: relative; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: var(--r-lg); background: #FFFFFF; box-shadow: 0 20px 50px rgba(11, 26, 71, 0.35); animation: m-up 0.18s ease-out; }
@@ -19,7 +19,7 @@
 .m-menu-brand { display: block; width: 146px; height: auto; }
 .m-bar-back { margin-left: -6px; }
 .m-searchbar { flex: 1 1 0; min-width: 0; display: flex; align-items: center; height: 44px; margin-right: 2px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--tint); }
-.m-searchbar-q { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 4px 0 14px; border: 0; background: transparent; color: var(--muted); font-size: 15px; text-align: left; }
+.m-searchbar-q { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 4px 0 14px; border: 0; background: transparent; color: var(--muted); font-size: calc(15px * var(--fs)); text-align: left; }
 .m-searchbar-f { position: relative; flex: 0 0 auto; width: 44px; height: 42px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-left: 1px solid var(--line); border-radius: 0 999px 999px 0; background: transparent; color: var(--ink); }
 .m-searchbar-f[aria-expanded="true"] { color: var(--primary); }
 .m-searchbar-n, .m-bell-n { position: absolute; top: 4px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--primary); color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
@@ -49,7 +49,7 @@
 .m-dock .m-btn.-danger { background: rgba(255, 255, 255, 0.55); }
 .m-dock .m-btn.-primary { box-shadow: 0 4px 14px rgba(59, 76, 232, 0.35); }
 .m-dock .m-btn.-good { box-shadow: 0 4px 14px rgba(22, 101, 52, 0.30); }
-.m-lead-live { display: flex; align-items: center; gap: 8px; padding: 4px 8px 0; color: var(--green); font-size: 13px; font-weight: 700; }
+.m-lead-live { display: flex; align-items: center; gap: 8px; padding: 4px 8px 0; color: var(--green); font-size: calc(13px * var(--fs)); font-weight: 700; }
 .m-lead-live.-ended { color: var(--orange); }
 .m-lead-live .m-live-dot { background: #22A55A; }
 /* room for the dock at the end of each tab */

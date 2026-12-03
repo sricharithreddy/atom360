@@ -6,7 +6,7 @@
 .m-filters-h { font: inherit; }
 .m-filters-cat { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 18px 8px var(--pad); border: 0; background: #FFFFFF; text-align: left; }
 .m-filters-cat:active { background: var(--tint); }
-.m-filters-cat-t { font-size: 15px; font-weight: 600; }
+.m-filters-cat-t { font-size: calc(15px * var(--fs)); font-weight: 600; }
 .m-filters-badge { flex: 0 0 auto; background: var(--primary); color: #FFFFFF; }
 .m-filters-chev { transition: transform 0.15s ease-out; }
 .m-filters-sec.-open .m-filters-h { position: sticky; top: 0; z-index: 1; }
@@ -21,7 +21,7 @@
 .m-filters-row + .m-filters-row { border-top: 1px solid var(--line-soft); }
 .m-filters-opt { flex: 1 1 0; min-width: 0; padding: 4px 0; }
 .m-filters-opt.-zero { color: var(--muted); }
-.m-filters-n { flex: 0 0 auto; min-width: 20px; text-align: right; font-size: 13px; font-weight: 600; color: var(--muted); }
+.m-filters-n { flex: 0 0 auto; min-width: 20px; text-align: right; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); }
 .m-filters-star, .m-filters-gap { flex: 0 0 44px; width: 44px; height: 44px; }
 .m-filters-star { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: transparent; padding: 0; }
 .m-filters-star:active { background: rgba(11, 26, 71, 0.08); }
