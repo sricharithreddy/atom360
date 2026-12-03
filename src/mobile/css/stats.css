@@ -162,3 +162,10 @@
 .m-stats-cp > li > strong { grid-row: span 2; font-size: calc(22px * var(--fs)); color: var(--ink); }
 .m-stats-cp-s { font-size: calc(12px * var(--fs)); color: var(--muted); }
 .m-stats-bar.-cp > span { background: #EDA94A; }
+.m-stats-bar.-cp, .m-stats-bar.-cpu { height: 8px; }
+.m-stats-bar.-cpu > span { background: #3FA36B; }
+.m-stats-bars > li .m-stats-bar.-cpu { margin-top: -2px; }
+.m-stats-cpkey { display: flex; gap: 16px; margin: 0; font-size: calc(12px * var(--fs)); color: var(--muted); }
+.m-stats-cpkey > span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+.m-stats-cpkey > .-i::before { background: #EDA94A; }
+.m-stats-cpkey > .-u::before { background: #3FA36B; }

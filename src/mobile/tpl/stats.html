@@ -73,11 +73,12 @@
 </section>
 <sc-if value="{{ m.stats.cpOn }}">
 <section class="m-card m-stats-card" aria-labelledby="mstCpH">
-<div><h2 class="m-h3" id="mstCpH">Coupons issued</h2><p class="m-small">With the policies issued · {{ st.cpNote }}</p></div>
+<div><h2 class="m-h3" id="mstCpH">Coupons</h2><p class="m-small">Issued and used are counted on their own dates · {{ st.cpNote }}</p></div>
 <ul class="m-stats-cp"><sc-for list="{{ st.cpTiles }}" as="cpt"><li><span class="m-stats-cp-k">{{ cpt.k }}</span><strong class="m-num">{{ cpt.v }}</strong><span class="m-stats-cp-s">{{ cpt.s }}</span></li></sc-for></ul>
 <ul class="m-stats-bars">
-<sc-for list="{{ st.cpRows }}" as="cr"><li><span class="m-stats-bar-top"><span class="m-stats-bar-k">{{ cr.k }}</span><span class="m-stats-bar-n m-num"><strong>{{ cr.n }}</strong> · {{ cr.u }}</span></span><span class="m-stats-bar -cp" aria-hidden="true"><span style="width: {{ cr.w }}"></span></span></li></sc-for>
+<sc-for list="{{ st.cpRows }}" as="cr"><li><span class="m-stats-bar-top"><span class="m-stats-bar-k">{{ cr.k }}</span><span class="m-stats-bar-n m-num"><strong>{{ cr.n }}</strong> · {{ cr.u }}</span></span><span class="m-stats-bar -cp" aria-hidden="true"><span style="width: {{ cr.w }}"></span></span><span class="m-stats-bar -cpu" aria-hidden="true"><span style="width: {{ cr.wu }}"></span></span></li></sc-for>
 </ul>
+<p class="m-stats-cpkey" aria-hidden="true"><span class="-i">Issued</span><span class="-u">Used</span></p>
 </section>
 </sc-if>
 <!--@manager-coupons-->

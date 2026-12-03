@@ -80,9 +80,10 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 </div>
 <section aria-labelledby="stCpH" style="display: {{ st.cpShow }}; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 id="stCpH" style="margin: 0; font-size: 15px; font-weight: 700">Coupons issued</h2><span style="font-size: 12px; color: #5B6482">With the policies issued · {{ st.cpNote }}</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 id="stCpH" style="margin: 0; font-size: 15px; font-weight: 700">Coupons</h2><span style="font-size: 12px; color: #5B6482">Issued and used are counted on their own dates · {{ st.cpNote }}</span></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px"><sc-for list="{{ st.cpTiles }}" as="cpt" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: #FFF7EB; border: 1px solid #F6DDB4"><span style="font-size: 12px; font-weight: 600; color: #8A5A14">{{ cpt.k }}</span><strong style="font-size: 22px; color: #0B1A47">{{ cpt.v }}</strong><span style="font-size: 12px; color: #5B6482">{{ cpt.s }}</span></div></sc-for></div>
-<sc-for list="{{ st.cpRows }}" as="cr" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 110px; align-items: center; gap: 10px; min-height: 28px"><span style="font-size: 13px; font-weight: 600">{{ cr.k }}</span><span aria-hidden="true" style="height: 12px; border-radius: 6px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 12px; width: {{ cr.w }}; border-radius: 6px; background: #EDA94A"></span></span><span style="text-align: right; font-size: 13px"><strong>{{ cr.n }}</strong> <span style="color: #5B6482">· {{ cr.u }}</span></span></div></sc-for>
+<sc-for list="{{ st.cpRows }}" as="cr" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 150px; align-items: center; gap: 10px; min-height: 32px"><span style="font-size: 13px; font-weight: 600">{{ cr.k }}</span><span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px"><span style="height: 8px; border-radius: 4px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 8px; width: {{ cr.w }}; border-radius: 4px; background: #EDA94A"></span></span><span style="height: 8px; border-radius: 4px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 8px; width: {{ cr.wu }}; border-radius: 4px; background: #3FA36B"></span></span></span><span style="text-align: right; font-size: 13px"><strong>{{ cr.n }}</strong> <span style="color: #5B6482">· {{ cr.u }}</span></span></div></sc-for>
+<div aria-hidden="true" style="display: flex; gap: 16px; font-size: 12px; color: #5B6482"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #EDA94A; vertical-align: -1px"></span> Issued</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #3FA36B; vertical-align: -1px"></span> Used</span></div>
 </section>
 </div>
 
@@ -1930,8 +1931,8 @@ class Component extends DCLogic {
           const yv = (L.length * 37 + d * 11) % 100, yr = ['1st year', '2nd year', '3rd year', '4th year', '5th year', '6th year', '7th year'][yv < 26 ? 0 : yv < 46 ? 1 : yv < 62 ? 2 : yv < 74 ? 3 : yv < 84 ? 4 : yv < 92 ? 5 : 6];   // renewal year, without touching the random sequence
           const cv = (L.length * 53 + d * 7) % 100, cu = (L.length * 29 + d * 3) % 100;   // coupon given with the policy, and whether it was used: again without touching the random sequence
           const cp = issued && cv < 46 ? ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'][cv < 18 ? 0 : cv < 31 ? 1 : cv < 40 ? 2 : 3] : '';
-          const cpUsed = !!cp && cu < (age > 20 ? 64 : age > 8 ? 38 : 12);
-          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpUsed, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
+          const cpUseAt = offSun(issAt + 2 + (cu * 7) % 50), cpUseD = cp && cu < 72 && cpUseAt <= TODAY_I ? cpUseAt : -1;   // the day it was used at the service centre, often a later month
+          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpUseD, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
             issD: issued ? issAt : -1, lostD: lost ? lostAt : -1,
             lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: 8000 + Math.floor(rnd() * 28) * 1000, exp: d + 12 + Math.floor(rnd() * 34) });
         }
@@ -2007,17 +2008,21 @@ class Component extends DCLogic {
     ];
     // ---- coupons given with the policies issued in the period (team lead view)
     const CP_VAL = { '₹500 renewal coupon': 500, '₹1,000 service coupon': 1000, 'Accessories ₹750': 750, 'Free interior cleaning': 600 };
-    const cpIn = B.filter(l => inR(l.issD) && l.cp), cpN = cpIn.length, cpUsedN = cpIn.filter(l => l.cpUsed).length;
-    const cpSum = cpIn.reduce((s, l) => s + CP_VAL[l.cp], 0), cpBy = {};
-    cpIn.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].n++; if (l.cpUsed) cpBy[l.cp].u++; });
-    const cpMax = Math.max(1, ...Object.values(cpBy).map(x => x.n));
+    // issued and used are counted on their own dates: a coupon issued in October can be used in November
+    const cpIn = B.filter(l => inR(l.issD) && l.cp), cpN = cpIn.length, cpSum = cpIn.reduce((s, l) => s + CP_VAL[l.cp], 0);
+    const cpUse = B.filter(l => l.cp && inR(l.cpUseD)), cpUseN = cpUse.length, cpUseSum = cpUse.reduce((s, l) => s + CP_VAL[l.cp], 0);
+    const cpOpen = B.filter(l => l.cp && l.issD >= TODAY_I - 89 && !(l.cpUseD >= 0 && l.cpUseD <= TODAY_I));   // valid 90 days
+    const cpBy = {};
+    cpIn.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].n++; });
+    cpUse.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].u++; });
+    const cpMax = Math.max(1, ...Object.values(cpBy).map(x => Math.max(x.n, x.u)));
     const cpTiles = [
-      { k: 'Issued', v: nf(cpN), s: cpN ? pc(cpN, CB0.iss) + ' of the ' + nf(CB0.iss) + ' policies issued got one' : 'None in this period' },
-      { k: 'Value given', v: rs(cpSum), s: cpN ? 'Avg ' + rs(cpSum / cpN) + ' a coupon · ' + pc(cpSum, CB0.prem) + ' of premium' : '—' },
-      { k: 'Redeemed', v: nf(cpUsedN), s: cpN ? pc(cpUsedN, cpN) + ' used · ' + nf(cpN - cpUsedN) + ' not used yet' : '—' }
+      { k: 'Issued', v: nf(cpN), s: cpN ? rs(cpSum) + ' · with ' + pc(cpN, CB0.iss) + ' of the ' + nf(CB0.iss) + ' policies issued' : 'None in this period' },
+      { k: 'Used', v: nf(cpUseN), s: cpUseN ? rs(cpUseSum) + ' · at the service centre, whenever issued' : 'None in this period' },
+      { k: 'Still open', v: nf(cpOpen.length), s: 'Issued, not used yet, still valid · right now' }
     ];
     const cpOwn = CALLERS.map(n => { const x = cpIn.filter(l => l.own === n); return { who: n, n: x.length, value: x.reduce((s, l) => s + CP_VAL[l.cp], 0) }; });
-    const cpRows = Object.keys(cpBy).sort((x, y) => cpBy[y].n - cpBy[x].n).map(k => ({ k, n: nf(cpBy[k].n), u: nf(cpBy[k].u) + ' used', w: Math.max(3, Math.round(cpBy[k].n / cpMax * 100)) + '%' }));
+    const cpRows = Object.keys(cpBy).sort((x, y) => cpBy[y].n - cpBy[x].n).map(k => ({ k, n: nf(cpBy[k].n) + ' issued', u: nf(cpBy[k].u) + ' used', w: Math.max(3, Math.round(cpBy[k].n / cpMax * 100)) + '%', wu: Math.max(cpBy[k].u ? 3 : 0, Math.round(cpBy[k].u / cpMax * 100)) + '%' }));
     const lostIn = B.filter(l => inR(l.lostD)), lw = {};
     lostIn.forEach(l => { lw[l.lostWhy] = (lw[l.lostWhy] || 0) + 1; });
     const lwMax = Math.max(1, ...Object.values(lw));
