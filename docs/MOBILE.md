@@ -211,3 +211,15 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 - Wait step: "Their page" opens the customer's page (`mIss.cust`), a preview of what the customer sees: price, add-ons (Recommended / Other), deductible, email, address, nominee; name and car are locked (from the RC). Pay on it completes the demo payment.
 - What the customer changes is written to the same plan (`mIssA`), so the price follows everywhere. The caller's timeline shows "<Name> changed the plan" with the list and the new total; the issued screen repeats it.
 - With the switch off the page lists the cover read-only and only Pay works.
+
+### Fetch from Vahan and IIB when only the reg no is known (Dec 2026)
+- Simulated in `src/mobile/registry.ts`, with the fields the real services return. For a live version swap `vahanFor` and `iibFor` for calls through an insurer or a licensed API provider (Vahan / Parivahan RC lookup; IIB motor history through the insurer).
+- Vahan (RC record): model and variant, fuel, chassis no, engine no (motor no for an electric car), cubic capacity, registration date, owner on the RC, loan (hypothecation), RC status, colour.
+- IIB (policy and claim history): one row per policy year with insurer, NCB and claims. It sets the last NCB, the claim answer, the previous insurer, policy no and end date, and the renewal count used for the NCB limit.
+- Where the buttons are:
+  - Overview, Vehicle fold: "Fetch details from Vahan" when the chassis or engine no is missing.
+  - Quotes, "Before the price": step 1 offers "Fetch details from Vahan" or "Type in" instead of "Yes, all correct"; step 2 has "Check with IIB" next to the claim question.
+  - Issue sheet: "Check with IIB" in Plan › Claim and NCB; "Fetch details from Vahan" in Details › Car; "Fetch from IIB" in Details › Previous policy.
+- Fetched records are kept per customer (`mVahan`, `mIib`), so every screen shows the same data with the source and time ("Vahan · 1:24 pm").
+- A different owner on the RC is flagged: NCB stays with the owner, not the car.
+- Demo: Fatima Begum (TS13 FB 5521) has only the reg no on file.

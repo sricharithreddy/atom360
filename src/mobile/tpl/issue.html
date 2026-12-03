@@ -27,7 +27,12 @@
 
 <section class="m-ix-block m-ix-card m-ix-ncb" aria-labelledby="mixNcb">
 <div class="m-ix-h"><h3 id="mixNcb">Claim and NCB</h3><span class="m-tiny">sets the price, so it comes first</span></div>
-<p class="m-cf-q" id="mixNcq">Any claim on the last policy?</p>
+<div class="m-cf-qrow"><p class="m-cf-q" id="mixNcq">Any claim on the last policy?</p><sc-if value="{{ m.iss.conf.iibNeed }}"><button type="button" class="m-cf-iib" aria-busy="{{ m.iss.conf.iibBusy }}" onClick="{{ m.iss.conf.fetchIib }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>{{ m.iss.conf.iibLabel }}</button></sc-if></div>
+<sc-if value="{{ m.iss.conf.iibHas }}"><div class="m-cf-iibbox"><p class="m-cf-iibh"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg><strong>IIB record</strong><span>{{ m.iss.conf.iibAt }}</span></p>
+<ul class="m-cf-iibl"><sc-for list="{{ m.iss.conf.iibRows }}" as="ir"><li class="{{ ir.cls }}"><span class="m-cf-iibp">{{ ir.period }}</span><span class="m-cf-iibi">{{ ir.ins }}</span><span class="m-cf-iibn">{{ ir.ncb }}</span><span class="m-cf-iibc">{{ ir.claims }}</span></li></sc-for></ul>
+<sc-if value="{{ m.iss.conf.iibMore }}"><p class="m-cf-iibm">{{ m.iss.conf.iibMore }}</p></sc-if>
+<sc-if value="{{ m.iss.conf.iibNote }}"><p class="m-cf-iibm -note">{{ m.iss.conf.iibNote }}</p></sc-if>
+</div></sc-if>
 <div class="m-cf-btns" role="group" aria-labelledby="mixNcq"><sc-for list="{{ m.iss.conf.claimOpts }}" as="cfo"><button type="button" class="m-cf-opt" aria-pressed="{{ cfo.press }}" onClick="{{ cfo.pick }}">{{ cfo.label }}</button></sc-for></div>
 <p class="m-cf-q" id="mixNcs">NCB on the last policy</p>
 <div class="m-cf-slabs" role="group" aria-labelledby="mixNcs"><sc-for list="{{ m.iss.conf.slabs }}" as="sl"><button type="button" class="{{ sl.cls }}" aria-pressed="{{ sl.press }}" aria-disabled="{{ sl.dis }}" onClick="{{ sl.pick }}">{{ sl.label }}</button></sc-for></div>
@@ -112,7 +117,8 @@
 <div class="m-ix-sec-in">
 
 <sc-if value="{{ ic.id }}" eq="veh">
-<p class="m-ix-src">From the RC (Vahan)</p>
+<p class="m-ix-src">{{ m.iss.conf.rcSrc }}</p>
+<sc-if value="{{ m.iss.conf.needVahan }}"><button type="button" class="m-btn -soft -block" aria-busy="{{ m.iss.conf.vahanBusy }}" onClick="{{ m.iss.conf.fetchVahan }}"><sc-if value="{{ m.iss.conf.vahanBusy }}">Fetching from Vahan…</sc-if><sc-if value="{{ m.iss.conf.vahanBusy }}" not>Fetch details from Vahan</sc-if></button></sc-if>
 <dl class="m-ix-dl"><sc-for list="{{ m.iss.veh.rows }}" as="vr"><div class="m-kv"><dt>{{ vr.k }}</dt><dd class="{{ vr.cls }}">{{ vr.v }}</dd></div></sc-for></dl>
 </sc-if>
 

@@ -1,6 +1,7 @@
 import type { MobileCtx } from '../logic';
 import { allOptions, nextPeriod, type Opt } from './quote-card';
-import { vehicleOf } from './lead-summary';
+import { vehicleOf, fetchVahan } from './lead-summary';
+import { iibFor, iibOf, runIib, vahanOf } from '../registry';
 import { profileOf, plain, dobText } from '../profile';
 import { INSURERS } from '../added';
 import { addonsFor, isEv, PA_PREMIUM, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, pctOf, type Cal, type Pick } from '../premium';
@@ -82,7 +83,10 @@ export default function (v: any, ctx: MobileCtx): any {
   const prof = profileOf(ctx, sel.name);
   const typeLine = String(pp.typeLine || '');
   const odOnly = /OD only/i.test(typeLine);
-  const renN = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(typeLine) || /(\d+)(?:st|nd|rd|th)/.exec(String(sel.source || '')) || [])[1] || 0);
+  const renRec = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(typeLine) || /(\d+)(?:st|nd|rd|th)/.exec(String(sel.source || '')) || [])[1] || 0);
+  // IIB: the policy and claim history of this vehicle across insurers
+  const iib = iibOf(ctx, sel.name), iibRec = iib && iib.status === 'ok' ? iib.rec || null : null;
+  const renN = renRec || (iibRec ? iibRec.renewals : 0); // renewals done so far
 
   // ---------------- the car (hero card on every step)
   const car = (vehicleOf(ctx, sel.name) || {}).car || [];
@@ -93,8 +97,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const engNo = cv(/^(Engine|Motor)/), chassis = cv(/^Chassis/);
   const isMotor = car.some((x: any) => /^Motor/.test(x.k)) || ev;
   // fuel: said in the model name, else read from a Hyundai engine code (G… petrol, D… diesel)
-  const fuel = ev ? 'Electric' : /diesel/i.test(model) ? 'Diesel' : /\bcng\b/i.test(model) ? 'CNG' : /petrol/i.test(model) ? 'Petrol'
-    : /^MAL/.test(chassis) && /^G/.test(engNo) ? 'Petrol' : /^MAL/.test(chassis) && /^D/.test(engNo) ? 'Diesel' : '';
+  const fuel = cv(/^Fuel/) || (ev ? 'Electric' : /diesel/i.test(model) ? 'Diesel' : /\bcng\b/i.test(model) ? 'CNG' : /petrol/i.test(model) ? 'Petrol'
+    : /^MAL/.test(chassis) && /^G/.test(engNo) ? 'Petrol' : /^MAL/.test(chassis) && /^D/.test(engNo) ? 'Diesel' : '');
   // model year: the 10th character of a 17-character chassis number (VIN)
   const VIN_YEAR: Record<string, number> = { F: 2015, G: 2016, H: 2017, J: 2018, K: 2019, L: 2020, M: 2021, N: 2022, P: 2023, R: 2024, S: 2025, T: 2026 };
   const year = chassis.length === 17 ? VIN_YEAR[chassis.charAt(9).toUpperCase()] || 0 : 0;
@@ -113,7 +117,14 @@ export default function (v: any, ctx: MobileCtx): any {
     { k: isMotor ? 'Motor no' : 'Engine no', v: engNo, mono: true },
     { k: 'Model year', v: year ? String(year) : '', mono: false },
     { k: 'RTO', v: rto[1] ? rto[1] + rto[2] + (STATES[rto[1]] ? ' · ' + STATES[rto[1]] : '') : '', mono: false },
+    // from Vahan, once fetched
+    ...['Engine capacity', 'Registered on', 'Owner (RC)', 'Financed by (RC)', 'RC status', 'Colour'].filter((x) => cv(new RegExp('^' + x.replace(/[()]/g, '\\$&')))).map((x) => ({ k: x === 'Financed by (RC)' ? 'Loan on RC' : x.replace(' (RC)', ' on RC'), v: cv(new RegExp('^' + x.replace(/[()]/g, '\\$&'))), mono: false })),
   ].map((r) => ({ k: r.k, v: r.v || 'Not on file', cls: (r.mono && r.v ? 'm-ix-mono' : '') + (r.v ? '' : ' -miss') }));
+  const vahan = vahanOf(ctx, sel.name);
+  const vahanOk = !!vahan && vahan.status === 'ok';
+  const rcOwner = cv(/^Owner \(RC\)/);
+  // NCB belongs to the owner: if the RC is in someone else's name, the car changed hands and the NCB does not come with it
+  const ownerClash = !!rcOwner && plain(rcOwner).toLowerCase() !== name.toLowerCase();
   const carMissing = carRows.filter((r) => /-miss/.test(r.cls) && /Reg|Chassis|Engine|Motor/.test(r.k)).map((r) => r.k.toLowerCase());
   const hero = {
     model, reg, hasReg: !!reg, ev, fuel, cls: ev ? '-ev' : '', kind: ev ? ' · Electric' : '', cover: odOnly ? 'Own damage only' : 'Comprehensive',
@@ -134,7 +145,21 @@ export default function (v: any, ctx: MobileCtx): any {
   const claimOn = claimOpts.filter((o) => o.press === 'true')[0] || null;
   const claimAns = claimOn ? (/No/.test(claimOn.label) ? 'no' : 'yes') : '';
   const SLABS = [0, 20, 25, 35, 45, 50]; // IRDAI: 20, 25, 35, 45, 50 after 1–5 claim-free years
-  const ncbRec = pctOf((tile(v, 'NCB on that policy') || {}).v || sel.ncb || '');
+  const ncbRecRaw = String((tile(v, 'NCB on that policy') || {}).v || sel.ncb || '');
+  const ncbRec = pctOf(ncbRecRaw);
+  const ncbKnown = /\d/.test(ncbRecRaw);
+  const prevInsRec = pp.ins && !/^(Not known|Unknown)$/.test(String(pp.ins)) ? String(pp.ins) : '';
+  const fetchIib = () => {
+    if (!reg) { ctx.note('Add the reg no first: IIB looks the car up by it.'); return; }
+    const pick0 = claimOpts.slice();
+    const first = renRec ? 2025 - renRec : year || 2023;
+    runIib(ctx, sel.name, () => iibFor(reg, first, prevInsRec || cv(/^Insurer/) || 'Tata AIG', String(sel.end || ''), ncbKnown ? ncbRec : null), (rec) => {
+      const now: Record<string, Ans> = self.state.mIssA || {};
+      ctx.set({ mIssA: { ...now, [k]: { ...(now[k] || {}), ncbPrev: rec.ncbLast, ncbXfer: rec.xfer || (now[k] || {}).ncbXfer, prevIns: rec.insurer, prevNo: rec.polNo, prevEnd: rec.ends, prevFetched: 'ok' } } });
+      const o = pick0.filter((x: any) => (rec.claimLast ? /Made/ : /No claim/).test(x.label))[0];
+      if (o && typeof o.pick === 'function') o.pick();
+    });
+  };
   const ncbPrev = a.ncbPrev != null ? a.ncbPrev : ncbRec;
   // Standard rules (IRDAI motor tariff):
   // - NCB rises one slab per claim-free year: 0 → 20 → 25 → 35 → 45 → 50, and stays at 50.
@@ -257,7 +282,14 @@ export default function (v: any, ctx: MobileCtx): any {
     carOk: !!a.carOk, carNeed: !a.carOk, carLine: model, carSub: [fuel || 'Fuel not on file', year ? year + ' model' : ''].filter(Boolean).join(' · '), reg,
     carRows: carRows.filter((r) => !/^(Model and variant|Fuel|Model year)$/.test(r.k)), carShort: [reg, chassis ? 'Chassis …' + chassis.slice(-6) : '', engNo ? (isMotor ? 'Motor …' : 'Engine …') + engNo.slice(-6) : ''].filter(Boolean).join(' · '),
     yearClash: yearClash ? 'The chassis no says a ' + year + ' model, but this car has had ' + renN + ' renewals. Check the RC and the last policy.' : '',
-    carMiss: carMissing.length ? 'Not on file: ' + carMissing.join(', ') + '. Add it before issuing.' : '', others: otherCars ? 'Also on this lead: ' + otherCars + ' (quoted separately)' : '',
+    carMiss: carMissing.length ? 'Not on file: ' + carMissing.join(', ') + '.' + (vahanOk ? ' Vahan did not have it either: add it from the RC copy.' : '') : '',
+    needVahan: carMissing.length > 0 && !vahanOk && !!reg, vahanBusy: !!vahan && vahan.status === 'busy', fetchVahan: () => fetchVahan(ctx, v),
+    rcSrc: vahanOk ? 'Vahan · ' + vahan!.at : 'From the RC',
+    ownerWarn: ownerClash ? 'The RC is in ' + rcOwner + '’s name, not ' + name + '’s. If the car changed hands, its NCB does not come with it.' : '',
+    iibHas: !!iibRec, iibNeed: !iibRec, iibBusy: !!iib && iib.status === 'busy', fetchIib, iibLabel: !!iib && iib.status === 'busy' ? 'Checking IIB…' : 'Check with IIB', iibAt: iib ? iib.at : '',
+    iibRows: iibRec ? iibRec.policies.slice(0, 3).map((p) => ({ period: p.period, ins: p.insurer, ncb: 'NCB ' + p.ncb + '%', claims: p.claims, cls: /claim ·/.test(p.claims) ? '-claim' : '' })) : [],
+    iibMore: iibRec && iibRec.policies.length > 3 ? '+ ' + (iibRec.policies.length - 3) + ' earlier ' + (iibRec.policies.length - 3 === 1 ? 'policy' : 'policies') + ', no claims' : '',
+    iibNote: !iibRec ? '' : iibRec.xfer ? 'The first policy already had NCB: it came from an earlier car.' : ncbKnown && iibRec.ncbLast !== ncbRec ? 'Our records said ' + ncbRec + '%; IIB says ' + iibRec.ncbLast + '%. Insurers go by IIB.' : '', others: otherCars ? 'Also on this lead: ' + otherCars + ' (quoted separately)' : '',
     uncar: () => put({ carOk: false }),
     okCar: () => put({ carOk: true }), okLabel: carMissing.length ? 'Correct so far' : 'Yes, all correct', fixCar: () => { ctx.set({ mTab: 'sum' }); ctx.note('Correct the car details here, then come back to Quotes.'); },
     claimOk: !!claimAns, claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: o.pick })),
@@ -290,11 +322,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const odTile = tile(v, 'Own damage cover') || tile(v, 'Policy cover');
   const prevEnd = knownPrev ? String((odTile && odTile.sub) || ('Ends ' + (sel.end || ''))).replace(/^Ends /, '') : a.prevEnd || '';
   const tpTile = tile(v, 'Third party cover');
-  const prevBusy = a.prevFetched === 'busy';
-  const fetchPrev = () => {
-    put({ prevFetched: 'busy' });
-    later(1100, () => { nextUp(); put({ prevFetched: 'ok', tpNo: odOnly ? '3001/' + (52000000 + k * 7919) + '/2024' : a.tpNo, prevIns: prevIns || 'Tata AIG', prevNo: prevNo || '0' + (6200000000 + k * 104729), prevEnd: prevEnd || (sel.end ? sel.end + ' 2026' : '9 Dec 2026') }); });
-  };
+  const prevBusy = !!iib && iib.status === 'busy';
+  const fetchPrev = () => fetchIib();
   const needTp = odOnly && !(a.tpNo || '').trim();
   const prevGaps: string[] = [];
   if (!prevIns || !prevNo) prevGaps.push('policy no');
@@ -326,7 +355,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const nomReady = !needNom || (!!nomName.trim() && !!nomRel && (a.nomEdit ? !!a.nomOk : !!nomLastName));
 
   const finTile = tile(v, 'Financed by');
-  const fin = finTile && !/^(none|no|—|not)/i.test(String(finTile.v)) ? String(finTile.v) : '';
+  const finRc = cv(/^Financed by \(RC\)/);
+  const fin = finTile && !/^(none|no|—|not)/i.test(String(finTile.v)) ? String(finTile.v) : finRc && !/^none$/i.test(finRc) ? finRc : '';
   const loanAns = a.loan || (fin ? '' : 'no');
   const loanReady = !!loanAns && (loanAns === 'no' || !!(fin || (a.loanBank || '').trim()));
 
@@ -415,7 +445,7 @@ export default function (v: any, ctx: MobileCtx): any {
       claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: () => { o.pick(); nextUp(); } })),
       claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: claimAns === 'yes' && !hadNcbp ? 'NCB drops to 0% after a claim' : 'NCB carries over: ' + ncbPrev + '% → ' + ncbNew + '%',
       odOnly, tpPeriod: tpTile ? String(tpTile.v) : '', tpNo: a.tpNo || '', needTp, onTpNo: (e: any) => put({ tpNo: val(e).toUpperCase() }),
-      fetch: fetchPrev, busy: prevBusy, fetchLabel: prevBusy ? 'Fetching…' : 'Fetch by reg no',
+      fetch: fetchPrev, busy: prevBusy, fetchLabel: prevBusy ? 'Checking IIB…' : 'Fetch from IIB',
       insOpts: [{ val: '', label: 'Choose', on: !a.prevIns }].concat(INSURERS.map((x) => ({ val: x, label: x, on: x === a.prevIns }))),
       onIns: (e: any) => put({ prevIns: val(e) }), onNo: (e: any) => put({ prevNo: val(e).toUpperCase() }),
     },

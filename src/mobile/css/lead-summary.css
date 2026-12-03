@@ -154,3 +154,7 @@
 .m-vfold-body { padding: 0 16px 6px; border-top: 1px solid var(--line-soft); }
 .m-vfold-body .m-vrow + .m-vrow { border-top: 1px solid var(--line-soft); }
 @media (prefers-reduced-motion: reduce) { .m-vfold-chev { transition: none; } }
+/* Vahan: fetch what the lead is missing */
+.m-vsrc { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--green); }
+.m-vahan-btn { margin-top: 8px; gap: 8px; border-color: #C9CEF5; background: var(--primary-soft); color: var(--primary-dark); }
+.m-vahan-btn[aria-busy="true"] { opacity: 0.75; }

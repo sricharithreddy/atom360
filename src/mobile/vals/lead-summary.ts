@@ -1,4 +1,5 @@
 import type { MobileCtx } from '../logic';
+import { vahanOf, vahanFor, runVahan } from '../registry';
 import { copyText } from '../copy';
 import { cleanWhy, hasTime } from '../text';
 import { profileOf, soldLabel } from '../profile';
@@ -25,7 +26,37 @@ export function vehicleOf(ctx: MobileCtx, name: any): any {
       (all.groups || []).forEach((g: any) => (g.cards || []).forEach((c: any) => { VEHICLES![plain(c.name)] = { car: c.car, prevCo: c.prevCo }; }));
     } finally { self.state = saved; }
   }
-  return VEHICLES[plain(name)] || null;
+  const base = VEHICLES[plain(name)] || null;
+  // a Vahan lookup fills what the lead was missing, on every screen that reads the vehicle
+  const vh = vahanOf(ctx, name);
+  if (!vh || vh.status !== 'ok' || !vh.rec) return base;
+  const r = vh.rec;
+  const car: any[] = ((base && base.car) || []).map((x: any) => ({ ...x }));
+  const fill = (re: RegExp, k: string, val: string, prefer = false) => {
+    const row = car.filter((x) => re.test(x.k))[0];
+    if (!row) car.push({ k, v: val }); else if (!row.v || (prefer && val.length > String(row.v).length)) row.v = val;
+  };
+  fill(/^Model/, 'Model', r.model, true);
+  fill(/^Chassis/, 'Chassis no', r.chassis);
+  fill(/^(Engine|Motor)/, r.motor ? 'Motor no' : 'Engine no', r.engine);
+  [['Fuel', r.fuel], ['Engine capacity', r.cc], ['Registered on', r.regDate], ['Owner (RC)', r.owner], ['Financed by (RC)', r.financer], ['RC status', r.rcStatus], ['Colour', r.colour]]
+    .forEach(([k, val]) => fill(new RegExp('^' + k.replace(/[()]/g, '\\$&')), k, val));
+  return { ...(base || {}), car, vahan: r, vahanAt: vh.at };
+}
+
+/** Ask Vahan for the RC record of the selected lead's car; the answer shows on every screen. */
+export function fetchVahan(ctx: MobileCtx, v: any, done?: () => void) {
+  const sel = v.sel || {}, pp = v.pp || {};
+  const card = vehicleOf(ctx, sel.name);
+  const rows: any[] = (card && card.car) || [];
+  const cv = (re: RegExp) => ((rows.filter((x: any) => re.test(x.k))[0] || {}).v || '');
+  const model = (cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0]).replace(/\s*\+\d+$/, '');
+  const reg = cv(/^Reg/) || String(sel.vehicle || '').split(' · ')[1] || '';
+  if (!reg) { ctx.note('Add the reg no first: Vahan looks the car up by it.'); return; }
+  const ev = rows.some((x: any) => /^Motor/.test(x.k)) || /electric|\bev\b/i.test(model);
+  const ins = pp.ins && !/^(Not known|Unknown)$/.test(String(pp.ins)) ? String(pp.ins) : '';
+  const ren = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(String(pp.typeLine || '')) || [])[1] || 0);
+  runVahan(ctx, sel.name, () => vahanFor(reg, plain(sel.name), model, ev, String(sel.end || ''), ins, ren ? 2025 - ren : 0), done);
 }
 
 export default function (v: any, ctx: MobileCtx): any {
@@ -134,6 +165,9 @@ export default function (v: any, ctx: MobileCtx): any {
     ev: engineK === 'Motor no',
     reg: carVal(/^Reg/) || '',
     rows: [vrow('reg', 'Reg no', carVal(/^Reg/)), vrow('chassis', 'Chassis no', carVal(/^Chassis/)), vrow('engine', engineK, carVal(/^(Engine|Motor)/))],
+    more: carRows.filter((x: any) => /^(Fuel|Engine capacity|Registered on|Owner \(RC\)|Financed by \(RC\)|RC status|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Financed by (RC)' ? 'Loan (hypothecation)' : x.k.replace(' (RC)', ''), v: x.v })),
+    needFetch: !carVal(/^Chassis/) || !carVal(/^(Engine|Motor)/), fetching: (vahanOf(ctx, sel.name) || {} as any).status === 'busy',
+    fetch: () => fetchVahan(ctx, v), src: card && card.vahanAt ? 'From Vahan · ' + card.vahanAt : '',
   };
 
   // ---- policy: renewal type first (OD only / TP only / OD + TP), then the details needed to quote
