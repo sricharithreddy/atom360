@@ -1932,7 +1932,8 @@ class Component extends DCLogic {
           const cv = (L.length * 53 + d * 7) % 100, cu = (L.length * 29 + d * 3) % 100;   // coupon given with the policy, and whether it was used: again without touching the random sequence
           const cp = issued && cv < 46 ? ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'][cv < 18 ? 0 : cv < 31 ? 1 : cv < 40 ? 2 : 3] : '';
           const cpUseAt = offSun(issAt + 2 + (cu * 7) % 50), cpUseD = cp && cu < 72 && cpUseAt <= TODAY_I ? cpUseAt : -1;   // the day it was used at the service centre, often a later month
-          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpUseD, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
+          const cpValid = { '₹500 renewal coupon': 365, '₹1,000 service coupon': 365, 'Accessories ₹750': 180, 'Free interior cleaning': 90 }[cp] || 0, cpExpD = cp ? issAt + (cu % 3 === 0 ? 30 : cpValid) : -1;   // each coupon has its own expiry, set when it is given (30 days to a year)
+          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpUseD, cpExpD, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
             issD: issued ? issAt : -1, lostD: lost ? lostAt : -1,
             lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: 8000 + Math.floor(rnd() * 28) * 1000, exp: d + 12 + Math.floor(rnd() * 34) });
         }
@@ -2011,7 +2012,7 @@ class Component extends DCLogic {
     // issued and used are counted on their own dates: a coupon issued in October can be used in November
     const cpIn = B.filter(l => inR(l.issD) && l.cp), cpN = cpIn.length, cpSum = cpIn.reduce((s, l) => s + CP_VAL[l.cp], 0);
     const cpUse = B.filter(l => l.cp && inR(l.cpUseD)), cpUseN = cpUse.length, cpUseSum = cpUse.reduce((s, l) => s + CP_VAL[l.cp], 0);
-    const cpOpen = B.filter(l => l.cp && l.issD >= TODAY_I - 89 && !(l.cpUseD >= 0 && l.cpUseD <= TODAY_I));   // valid 90 days
+    const cpOpen = B.filter(l => l.cp && l.issD >= 0 && l.issD <= TODAY_I && l.cpExpD >= TODAY_I && l.cpUseD < 0);   // not used, not past its own expiry
     const cpBy = {};
     cpIn.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].n++; });
     cpUse.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].u++; });
@@ -2019,7 +2020,7 @@ class Component extends DCLogic {
     const cpTiles = [
       { k: 'Issued', v: nf(cpN), s: cpN ? rs(cpSum) + ' · with ' + pc(cpN, CB0.iss) + ' of the ' + nf(CB0.iss) + ' policies issued' : 'None in this period' },
       { k: 'Used', v: nf(cpUseN), s: cpUseN ? rs(cpUseSum) + ' · at the service centre, whenever issued' : 'None in this period' },
-      { k: 'Still open', v: nf(cpOpen.length), s: 'Issued, not used yet, still valid · right now' }
+      { k: 'Still open', v: nf(cpOpen.length), s: 'Not used, not expired yet (each coupon has its own expiry) · right now' }
     ];
     const cpOwn = CALLERS.map(n => { const x = cpIn.filter(l => l.own === n); return { who: n, n: x.length, value: x.reduce((s, l) => s + CP_VAL[l.cp], 0) }; });
     const cpRows = Object.keys(cpBy).sort((x, y) => cpBy[y].n - cpBy[x].n).map(k => ({ k, n: nf(cpBy[k].n) + ' issued', u: nf(cpBy[k].u) + ' used', w: Math.max(3, Math.round(cpBy[k].n / cpMax * 100)) + '%', wu: Math.max(cpBy[k].u ? 3 : 0, Math.round(cpBy[k].u / cpMax * 100)) + '%' }));
