@@ -1,0 +1,21 @@
+<!-- Edit vehicle details: opens from Overview › Vehicle, Quotes › Before the price, and Issue policy › Details › Car -->
+<sc-if value="{{ m.ved.open }}">
+<div class="m-sheet -z3">
+<button type="button" class="m-backdrop" aria-label="Close" onClick="{{ m.ved.close }}"></button>
+<section class="m-sheet-card m-ved" role="dialog" aria-modal="true" aria-labelledby="mvedT" data-m-layer="veh-edit" tabindex="-1">
+<div class="m-sheet-head"><h2 class="m-h2" id="mvedT">Edit vehicle details</h2><button type="button" class="m-iconbtn" aria-label="Close" onClick="{{ m.ved.close }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="m-sheet-body m-stack">
+<p class="m-small">Check against the RC. The change shows on every screen and on the policy.</p>
+<div class="m-field"><label for="mvedM">Model and variant</label><input id="mvedM" class="m-input" autocomplete="off" placeholder="e.g. Venue S 1.2 MT" value="{{ m.ved.model }}" onChange="{{ m.ved.onModel }}"></div>
+<div class="m-field"><span class="m-field-label" id="mvedF">Fuel</span><div class="m-ved-fuel" role="group" aria-labelledby="mvedF"><sc-for list="{{ m.ved.fuels }}" as="vf"><button type="button" class="m-ved-chip" aria-pressed="{{ vf.press }}" onClick="{{ vf.pick }}">{{ vf.label }}</button></sc-for></div></div>
+<div class="m-field"><label for="mvedR">Reg no</label><input id="mvedR" class="m-input m-ix-mono {{ m.ved.regCls }}" autocomplete="off" autocapitalize="characters" placeholder="TS09 EX 4521" value="{{ m.ved.reg }}" onChange="{{ m.ved.onReg }}" onBlur="{{ m.ved.onRegDone }}" aria-invalid="{{ m.ved.hasErrReg }}" aria-describedby="mvedRe">
+<sc-if value="{{ m.ved.hasErrReg }}"><p class="m-ved-err" id="mvedRe" role="alert">{{ m.ved.errReg }}</p></sc-if></div>
+<div class="m-field"><label for="mvedC">Chassis no (VIN)</label><input id="mvedC" class="m-input m-ix-mono" autocomplete="off" autocapitalize="characters" placeholder="17 characters, from the RC" value="{{ m.ved.chassis }}" onChange="{{ m.ved.onChassis }}" aria-describedby="mvedCn">
+<sc-if value="{{ m.ved.hasChassisNote }}"><p class="m-ved-note" id="mvedCn">{{ m.ved.chassisNote }}</p></sc-if></div>
+<div class="m-field"><label for="mvedE">{{ m.ved.engineK }}</label><input id="mvedE" class="m-input m-ix-mono" autocomplete="off" autocapitalize="characters" value="{{ m.ved.engine }}" onChange="{{ m.ved.onEngine }}"></div>
+<sc-if value="{{ m.ved.hasErrNone }}"><p class="m-ved-err" role="alert">{{ m.ved.errNone }}</p></sc-if>
+</div>
+<div class="m-sheet-foot m-ved-foot"><button type="button" class="m-btn" onClick="{{ m.ved.close }}">Cancel</button><button type="button" class="m-btn -primary m-grow" onClick="{{ m.ved.save }}">Save</button></div>
+</section>
+</div>
+</sc-if>

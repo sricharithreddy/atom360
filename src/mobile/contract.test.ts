@@ -140,6 +140,10 @@ function* states(): Generator<{ name: string; vals: any }> {
       // the customer's payment page, after the link was sent, with a change the customer made
       app.state = { ...app.state, mIss: { k: sel, step: 'wait', sec: '', payBy: 'link', cust: true, sent: { ids: [], vd: 0, total: 1, email: '', addr: '', nom: '' } }, mIssA: { [sel]: { custEmail: 'a@b.in' } } };
       yield { name: `${me}/lead${sel}/issue/customer-page`, vals: app.renderVals() };
+      // the edit-vehicle sheet, with a bad reg no and a short chassis no
+      app.state = { ...app.state, mVehEd: { name: 'X', model: 'Venue', fuel: 'EV', reg: 'BAD', chassis: 'MAL123', engine: '', motor: true, tried: true, at: '' } };
+      yield { name: `${me}/lead${sel}/veh-edit`, vals: app.renderVals() };
+      app.state = { ...app.state, mVehEd: null };
     }
   }
 }
@@ -182,7 +186,7 @@ describe('phone template and board logic', () => {
       }
       for (const sel of [0, 6]) {
         const app = makeApp(); app.__alt = false;
-        app.state = { ...app.state, me, view: 'today', sel, open: true, rec: 'svc', mAdd: { step: 'form', mode: 'new' }, mQcard: { key: '' }, mSheet: 'datacheck', mIss: { k: sel, step: 'plan', sec: '' } };
+        app.state = { ...app.state, me, view: 'today', sel, open: true, rec: 'svc', mAdd: { step: 'form', mode: 'new' }, mQcard: { key: '' }, mSheet: 'datacheck', mIss: { k: sel, step: 'plan', sec: '' }, mVehEd: { name: 'X', model: '', fuel: '', reg: 'BAD', chassis: 'MAL', engine: '', motor: false, tried: true, at: '' } };
         for (const k of ast.kids) walk(k, [app.renderVals()], holes, []);
       }
     }

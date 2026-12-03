@@ -1,0 +1,12 @@
+/* Edit vehicle details sheet */
+.m-ved .m-sheet-body { gap: 14px; }
+.m-ved-fuel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.m-ved-chip { min-height: 44px; border-radius: 12px; border: 1px solid var(--line-strong, #C9CEE0); background: #FFFFFF; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.m-ved-chip[aria-pressed="true"] { border-color: var(--blue, #3B4CE8); background: #ECEEFE; color: #2A37B8; box-shadow: inset 0 0 0 1px var(--blue, #3B4CE8); }
+.m-ved .m-input.-bad { border-color: #A3134F; box-shadow: inset 0 0 0 1px #A3134F; }
+.m-ved-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: #A3134F; }
+.m-ved-note { margin: 0; font-size: calc(12px * var(--fs)); color: #854D0E; }
+.m-ved-foot > .m-btn { min-height: 48px; }
+.m-vedit { margin-left: auto; border: 0; background: none; padding: 6px 2px; font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--blue, #3B4CE8); cursor: pointer; }
+.m-vsrc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.m-vsrc-row > p { margin: 0; }

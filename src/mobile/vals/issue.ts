@@ -1,6 +1,6 @@
 import type { MobileCtx } from '../logic';
 import { allOptions, nextPeriod, type Opt } from './quote-card';
-import { vehicleOf, fetchVahan } from './lead-summary';
+import { vehicleOf, fetchVahan, editVehicle } from './lead-summary';
 import { iibFor, iibOf, runIib, vahanOf } from '../registry';
 import { profileOf, plain, dobText } from '../profile';
 import { INSURERS } from '../added';
@@ -89,7 +89,9 @@ export default function (v: any, ctx: MobileCtx): any {
   const renN = renRec || (iibRec ? iibRec.renewals : 0); // renewals done so far
 
   // ---------------- the car (hero card on every step)
-  const car = (vehicleOf(ctx, sel.name) || {}).car || [];
+  const veh0 = vehicleOf(ctx, sel.name) || {};
+  const car = veh0.car || [];
+  const card0Edited: string = veh0.editedAt || '';
   const cv = (re: RegExp) => ((car.filter((x: any) => re.test(x.k))[0] || {}).v || '');
   const model = (cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0]).replace(/\s*\+\d+$/, ''); // '+1' in the data marks a second car on the lead
   const reg = cv(/^Reg/);
@@ -286,7 +288,7 @@ export default function (v: any, ctx: MobileCtx): any {
     yearClash: yearClash ? 'The chassis no says a ' + year + ' model, but this car has had ' + renN + ' renewals. Check the RC and the last policy.' : '',
     carMiss: carMissing.length ? 'Not on file: ' + carMissing.join(', ') + '.' + (vahanOk ? ' Vahan did not have it either: add it from the RC copy.' : '') : '',
     needVahan: carMissing.length > 0 && !vahanOk && !!(reg || chassis || engNo), vahanLabel: reg ? 'Fetch details from Vahan' : 'Find reg no from ' + (chassis ? 'chassis no' : isMotor ? 'motor no' : 'engine no'), vahanBusy: !!vahan && vahan.status === 'busy', fetchVahan: () => fetchVahan(ctx, v),
-    rcSrc: vahanOk ? 'Vahan · ' + vahan!.at : 'From the RC',
+    rcSrc: card0Edited ? 'Edited · ' + card0Edited : vahanOk ? 'Vahan · ' + vahan!.at : 'From the RC',
     ownerWarn: ownerClash ? 'The RC is in ' + rcOwner + '’s name, not ' + name + '’s. If the car changed hands, its NCB does not come with it.' : '',
     iibHas: !!iibRec, iibNeed: !iibRec, iibBusy: !!iib && iib.status === 'busy', fetchIib, iibLabel: !!iib && iib.status === 'busy' ? 'Checking IIB…' : 'Check with IIB', iibAt: iib ? iib.at : '',
     iibRows: iibRec ? iibRec.policies.slice(0, 3).map((p) => ({ period: p.period, ins: p.odInsurer, ncb: 'NCB ' + p.ncb + '%', claims: (p.claims ? p.claims + (p.claims === 1 ? ' claim' : ' claims') : 'No claims') + ' · IDV ' + lakh(p.idv), cls: p.claims ? '-claim' : '' })) : [],
@@ -298,7 +300,7 @@ export default function (v: any, ctx: MobileCtx): any {
     ].filter(Boolean).join('\n'),
     iibNote: !iibRec ? '' : iibRec.xfer ? 'The first policy already had NCB: it came from an earlier car.' : ncbKnown && iibRec.ncbLast !== ncbRec ? 'Our records said ' + ncbRec + '%; IIB’s claims give ' + iibRec.ncbLast + '%. Insurers go by IIB.' : '', others: otherCars ? 'Also on this lead: ' + otherCars + ' (quoted separately)' : '',
     uncar: () => put({ carOk: false }),
-    okCar: () => put({ carOk: true }), okLabel: carMissing.length ? 'Correct so far' : 'Yes, all correct', fixCar: () => { ctx.set({ mTab: 'sum' }); ctx.note('Correct the car details here, then come back to Quotes.'); },
+    okCar: () => put({ carOk: true }), okLabel: carMissing.length ? 'Correct so far' : 'Yes, all correct', fixCar: () => editVehicle(ctx, sel.name), editCar: () => editVehicle(ctx, sel.name), editedAt: card0Edited,
     claimOk: !!claimAns, claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: o.pick })),
     slabs: SLABS.map((n) => {
       const off = n > lastMax;

@@ -19,6 +19,7 @@ import desk, { deskPatch } from './vals/desk';
 import addPolicy from './vals/add-policy';
 import quoteCard from './vals/quote-card';
 import issue from './vals/issue';
+import vehEdit from './vehicle-edit';
 import adminExtra from './vals/admin-extra';
 import manager from './vals/manager';
 import leadHistory from './vals/lead-history';
@@ -49,7 +50,7 @@ type Section = (v: any, ctx: MobileCtx) => any;
 const SECTIONS: Record<string, Section> = {
   // iss runs before quotes and qcard: it prices the plan that the quote card shows and sends
   today, filters, sum: leadSummary, iss: issue, quotes: leadQuotes, cust: leadCustomer, out: outcome,
-  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk,
+  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk, ved: vehEdit,
 };
 
 const shown = (d: any) => d != null && d !== '' && d !== 'none' && d !== false;

@@ -3,6 +3,7 @@ import { vahanOf, vahanFor, vahanByNumber, runVahan } from '../registry';
 import { copyText } from '../copy';
 import { cleanWhy, hasTime } from '../text';
 import { profileOf, soldLabel } from '../profile';
+import { vehEditOf, openVehEdit } from '../vehicle-edit';
 
 /** Phone-only values for the lead Overview tab, available in the template as m.sum.* */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -27,22 +28,46 @@ export function vehicleOf(ctx: MobileCtx, name: any): any {
     } finally { self.state = saved; }
   }
   const base = VEHICLES[plain(name)] || null;
-  // a Vahan lookup fills what the lead was missing, on every screen that reads the vehicle
-  const vh = vahanOf(ctx, name);
-  if (!vh || vh.status !== 'ok' || !vh.rec) return base;
-  const r = vh.rec;
+  const vh = vahanOf(ctx, name), ed = vehEditOf(ctx, name);
+  const r = vh && vh.status === 'ok' && vh.rec ? vh.rec : null;
+  if (!r && !ed) return base;
   const car: any[] = ((base && base.car) || []).map((x: any) => ({ ...x }));
   const fill = (re: RegExp, k: string, val: string, prefer = false) => {
     const row = car.filter((x) => re.test(x.k))[0];
     if (!row) car.push({ k, v: val }); else if (!row.v || (prefer && val.length > String(row.v).length)) row.v = val;
   };
+  // what the caller typed wins over the lead data and Vahan
+  const edit = (re: RegExp, k: string, val: string) => {
+    if (!val) return;
+    const row = car.filter((x) => re.test(x.k))[0];
+    if (row) { row.v = val; row.k = k; } else car.push({ k, v: val });
+  };
+  const withEdits = (out: any) => {
+    if (!ed) return out;
+    edit(/^Model/, 'Model', ed.model);
+    edit(/^Fuel/, 'Fuel', ed.fuel === 'EV' ? 'Electric' : ed.fuel);
+    edit(/^Reg/, 'Reg no', ed.reg);
+    edit(/^Chassis/, 'Chassis no', ed.chassis);
+    edit(/^(Engine|Motor)/, ed.fuel === 'EV' ? 'Motor no' : 'Engine no', ed.engine);
+    return { ...out, car, editedAt: ed.at };
+  };
+  if (!r) return withEdits({ ...(base || {}), car });
+  // a Vahan lookup fills what the lead was missing, on every screen that reads the vehicle
   fill(/^Model/, 'Model', r.model, true);
   fill(/^Reg/, 'Reg no', r.reg);
   fill(/^Chassis/, 'Chassis no', r.chassis);
   fill(/^(Engine|Motor)/, r.motor ? 'Motor no' : 'Engine no', r.engine);
   [['Maker', r.oem], ['Engine capacity', r.cc], ['Registered on', r.regDate], ['Owner (RC)', r.owner], ['RTO', r.rto], ['Colour', r.colour]]
     .forEach(([k, val]) => fill(new RegExp('^' + k.replace(/[()]/g, '\\$&')), k, val));
-  return { ...(base || {}), car, vahan: r, vahanAt: vh.at };
+  return withEdits({ ...(base || {}), car, vahan: r, vahanAt: vh!.at });
+}
+
+/** Open the edit sheet with the car as every screen shows it now. */
+export function editVehicle(ctx: MobileCtx, name: any) {
+  const card = vehicleOf(ctx, name);
+  const rows: any[] = (card && card.car) || [];
+  const cv = (re: RegExp) => String((rows.filter((x: any) => re.test(x.k))[0] || {}).v || '');
+  openVehEdit(ctx, name, { model: cv(/^Model/).replace(/\s*\+\d+$/, ''), fuel: cv(/^Fuel/), reg: cv(/^Reg/), chassis: cv(/^Chassis/), engine: cv(/^(Engine|Motor)/), motor: rows.some((x: any) => /^Motor/.test(x.k)) });
 }
 
 /** Ask Vahan for the RC record of the selected lead's car; the answer shows on every screen. */
@@ -172,7 +197,16 @@ export default function (v: any, ctx: MobileCtx): any {
     needFetch: (!carVal(/^Reg/) || !carVal(/^Chassis/) || !carVal(/^(Engine|Motor)/)) && !!(carVal(/^Reg/) || carVal(/^Chassis/) || carVal(/^(Engine|Motor)/)) && !(card && card.vahan),
     fetchLabel: carVal(/^Reg/) ? 'Fetch details from Vahan' : 'Find reg no from ' + (carVal(/^Chassis/) ? 'chassis no' : engineK.toLowerCase()),
     fetching: (vahanOf(ctx, sel.name) || {} as any).status === 'busy',
-    fetch: () => fetchVahan(ctx, v), src: card && card.vahanAt ? 'From Vahan · ' + card.vahanAt : '',
+    fetch: () => fetchVahan(ctx, v), src: card && card.editedAt ? 'Edited by you · ' + card.editedAt : card && card.vahanAt ? 'From Vahan · ' + card.vahanAt : '',
+    edit: () => editVehicle(ctx, sel.name), canEdit: !ctx.shown((v.ow || {}).roShow),
+    // header line: the board's short model and reg, with an edited model or a reg found since
+    head: (() => {
+      const parts = String(sel.vehicle || '').split(' · ');
+      const ed = vehEditOf(ctx, sel.name);
+      const m0 = ed && ed.model ? ed.model : parts[0] || '';
+      const r0 = carVal(/^Reg/) || parts[1] || '';
+      return [m0, r0].filter(Boolean).join(' · ');
+    })(),
   };
 
   // ---- policy: renewal type first (OD only / TP only / OD + TP), then the details needed to quote

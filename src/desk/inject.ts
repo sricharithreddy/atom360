@@ -11,6 +11,7 @@ import managerCoupons from '../mobile/tpl/manager-coupons.html?raw';
 import addPolicy from '../mobile/tpl/add-policy.html?raw';
 import quoteCard from '../mobile/tpl/quote-card.html?raw';
 import issue from '../mobile/tpl/issue.html?raw';
+import vehEdit from '../mobile/tpl/veh-edit.html?raw';
 import datacheck from '../mobile/tpl/datacheck.html?raw';
 import stats from '../mobile/tpl/stats.html?raw';
 
@@ -55,6 +56,7 @@ const RULES: Rule[] = [
   { name: 'rail: remove dead Leads link', anchor: /<a href="#" style="[^"]*"><svg[^>]*><path d="M4 6h16M4 12h16M4 18h10"><\/path><\/svg>Leads<\/a>\n?/, at: 'replace', html: '' },
   // Shruthi: the group caption ("promised callbacks first, then AI qualified, ...") read as noise; the order speaks for itself
   { name: 'queue: drop group caption', anchor: '{{ g.count }} · {{ g.caption }}', at: 'replace', html: '{{ g.count }}' },
+  { name: 'lead header: vehicle, editable', anchor: '{{ sel.vehicle }} · speaks {{ sel.lang }} · {{ sel.source }}</span>', at: 'replace', html: '{{ m.sum.vehicle.head }} · speaks {{ sel.lang }} · {{ sel.source }}</span><sc-if value="{{ m.sum.vehicle.canEdit }}"><button type="button" class="dk-vedit" onClick="{{ m.sum.vehicle.edit }}">Edit vehicle</button></sc-if>' },
   { name: 'lead header: issue policy', anchor: '<button type="button" onClick="{{ panelWa }}" style="height: 34px; padding: 0 12px;', at: 'before', html: '<button type="button" class="dk-issue" onClick="{{ m.iss.start }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Issue policy</button>' },
   { name: 'stats: still open by expiry', anchor: '<sc-for list="{{ st.exits }}" as="ex"', at: 'afterLine', html: wrap('dk-inline dk-expwin', expWin) + '\n' },
   { name: 'stats: coupons by caller', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', managerCoupons) + '</sc-if>\n' },
@@ -63,7 +65,7 @@ RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ 
 void CHEV;
 
 /** Dialogs and notes the desktop needs, after the board's own markup. */
-const OVERLAYS = wrap('dk-overlays', addPolicy + quoteCard + issue + datacheck + `
+const OVERLAYS = wrap('dk-overlays', addPolicy + quoteCard + issue + vehEdit + datacheck + `
 <sc-if value="{{ m.confirmOpen }}">
 <div class="m-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dcfT" aria-describedby="dcfB">
 <button type="button" class="m-backdrop" aria-label="Cancel" onClick="{{ m.confirmNo }}"></button>

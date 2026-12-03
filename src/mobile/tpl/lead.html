@@ -4,7 +4,7 @@
 <div class="m-layer-head">
 <button type="button" class="m-iconbtn" aria-label="Back to the list" onClick="{{ closeDetail }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
 <span class="m-avatar -soft" aria-hidden="true">{{ sel.initials }}</span>
-<div class="m-layer-title" style="margin-left: 8px"><strong>{{ sel.name }}</strong><span>{{ sel.vehicle }} · speaks {{ sel.lang }}</span></div>
+<div class="m-layer-title" style="margin-left: 8px"><strong>{{ sel.name }}</strong><span>{{ m.sum.vehicle.head }} · speaks {{ sel.lang }}</span></div>
 </div>
 <div class="m-lead-tabs m-tabs" role="tablist" aria-label="Lead sections">
 <sc-for list="{{ m.leadTabs }}" as="lt"><button type="button" role="tab" aria-selected="{{ lt.cur }}" onClick="{{ lt.pick }}">{{ lt.label }}</button></sc-for>

@@ -30,3 +30,6 @@
 .dk-rail:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
 .dk-issue { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid #166534; border-radius: 999px; background: #166534; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .dk-issue:hover { background: #14532D; }
+
+/* lead header: edit the vehicle (opens the same sheet as the phone) */
+.dk-vedit { margin-left: 8px; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: #3B4CE8; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
