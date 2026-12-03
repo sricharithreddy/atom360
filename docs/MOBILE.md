@@ -195,6 +195,15 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 - Until the car and the claim are checked the quote card shows the price as an estimate, without Text / Card / Issue or the plan editor. "Done · ₹X" folds the card into one line ("Venue S(O) · No claim · NCB 25% · Change"). The NCB row in the editor has Change, which reopens it.
 - State: `mIssA[k].carOk`, `ncbPrev`, `confDone`; the claim answer is the board's own `claimOpts` (shared with Customer and the Issue sheet). Once the claim or the NCB is set, every insurer is priced at the new NCB.
 - Desktop: the Issue sheet's Plan step has a "Claim and NCB" block above the insurers.
+- Car step shows the RC details: model and variant, fuel, model year, reg no, chassis no, engine no (motor no for an electric car), RTO and state. Missing numbers are flagged. Fuel comes from the model name, else the Hyundai engine code (G petrol, D diesel); model year from the 10th character of the chassis no (VIN). A second car on the lead is named ("Also on this lead: i20"). Once confirmed it folds to reg · chassis …last 6 · engine …last 6.
+- NCB rules (standard IRDAI slabs 0/20/25/35/45/50):
+  - after N renewals the last policy can carry at most slab N (1 → 20%, 2 → 25%, 3 → 35%, 4 → 45%, 5+ → 50%); higher slabs are greyed and explain why when tapped;
+  - "NCB from an earlier car?" lifts that limit (NCB belongs to the owner and can move to a new car);
+  - a record above the limit is flagged and blocks Done until fixed;
+  - no claim → next slab, capped at 50%; claim → 0%, or the same slab with NCB protect;
+  - expired up to 90 days: NCB kept, inspection needed; over 90 days: NCB lost;
+  - a chassis year that is too recent for the renewal count is flagged.
+- Demo chassis numbers now carry a model year that matches each lead's renewals (2025 − renewals done).
 
 ### Customer can change the plan from the payment link (Dec 2026)
 - Pay step, WhatsApp link: switch "Customer can make changes" (on by default; `mIss.custLock` when off).

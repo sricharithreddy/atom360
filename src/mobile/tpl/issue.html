@@ -30,7 +30,11 @@
 <p class="m-cf-q" id="mixNcq">Any claim on the last policy?</p>
 <div class="m-cf-btns" role="group" aria-labelledby="mixNcq"><sc-for list="{{ m.iss.conf.claimOpts }}" as="cfo"><button type="button" class="m-cf-opt" aria-pressed="{{ cfo.press }}" onClick="{{ cfo.pick }}">{{ cfo.label }}</button></sc-for></div>
 <p class="m-cf-q" id="mixNcs">NCB on the last policy</p>
-<div class="m-cf-slabs" role="group" aria-labelledby="mixNcs"><sc-for list="{{ m.iss.conf.slabs }}" as="sl"><button type="button" aria-pressed="{{ sl.press }}" onClick="{{ sl.pick }}">{{ sl.label }}</button></sc-for></div>
+<div class="m-cf-slabs" role="group" aria-labelledby="mixNcs"><sc-for list="{{ m.iss.conf.slabs }}" as="sl"><button type="button" class="{{ sl.cls }}" aria-pressed="{{ sl.press }}" aria-disabled="{{ sl.dis }}" onClick="{{ sl.pick }}">{{ sl.label }}</button></sc-for></div>
+<sc-if value="{{ m.iss.conf.limit }}"><p class="m-cf-limit">{{ m.iss.conf.limit }}</p></sc-if>
+<sc-if value="{{ m.iss.conf.xferOn }}"><button type="button" class="m-cf-xfer" onClick="{{ m.iss.conf.xfer }}">{{ m.iss.conf.xferLabel }}</button></sc-if>
+<sc-if value="{{ m.iss.conf.bad }}"><p class="m-cf-warn -bad" role="alert">{{ m.iss.conf.bad }}</p></sc-if>
+<sc-if value="{{ m.iss.conf.lapse }}"><p class="m-cf-warn {{ m.iss.conf.lapseCls }}">{{ m.iss.conf.lapse }}</p></sc-if>
 <p class="m-cf-res {{ m.iss.conf.ncbCls }}"><span>This renewal</span><strong class="m-num">{{ m.iss.conf.ncbNew }}</strong><em>{{ m.iss.conf.ncbWhy }}</em></p>
 </section>
 
@@ -109,7 +113,7 @@
 
 <sc-if value="{{ ic.id }}" eq="veh">
 <p class="m-ix-src">From the RC (Vahan)</p>
-<dl class="m-ix-dl"><sc-for list="{{ m.iss.veh.rows }}" as="vr"><div class="m-kv"><dt>{{ vr.k }}</dt><dd class="m-ix-mono">{{ vr.v }}</dd></div></sc-for></dl>
+<dl class="m-ix-dl"><sc-for list="{{ m.iss.veh.rows }}" as="vr"><div class="m-kv"><dt>{{ vr.k }}</dt><dd class="{{ vr.cls }}">{{ vr.v }}</dd></div></sc-for></dl>
 </sc-if>
 
 <sc-if value="{{ ic.id }}" eq="prev">

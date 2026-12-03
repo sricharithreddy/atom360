@@ -49,7 +49,7 @@ interface Ans {
   nomEdit?: boolean; nomName?: string; nomRel?: string; nomAge?: string; nomOk?: boolean;
   prevFetched?: 'busy' | 'ok'; tpNo?: string; prevIns?: string; prevNo?: string; prevEnd?: string;
   custEmail?: string; custAddr?: string; // changed by the customer on the payment page
-  carOk?: boolean; ncbPrev?: number; confDone?: boolean; // confirmed before pricing: the car, and the NCB on the last policy
+  carOk?: boolean; ncbPrev?: number; confDone?: boolean; ncbXfer?: boolean; // confirmed before pricing: the car, and the NCB on the last policy
 }
 
 export default function (v: any, ctx: MobileCtx): any {
@@ -83,15 +83,38 @@ export default function (v: any, ctx: MobileCtx): any {
   const typeLine = String(pp.typeLine || '');
   const odOnly = /OD only/i.test(typeLine);
   const renN = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(typeLine) || /(\d+)(?:st|nd|rd|th)/.exec(String(sel.source || '')) || [])[1] || 0);
-  const carAge = renN || 4;
 
   // ---------------- the car (hero card on every step)
   const car = (vehicleOf(ctx, sel.name) || {}).car || [];
   const cv = (re: RegExp) => ((car.filter((x: any) => re.test(x.k))[0] || {}).v || '');
-  const model = cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0];
+  const model = (cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0]).replace(/\s*\+\d+$/, ''); // '+1' in the data marks a second car on the lead
   const reg = cv(/^Reg/);
   const ev = isEv(model) || car.some((x: any) => /^Motor/.test(x.k));
-  const fuel = ev ? 'Electric' : /diesel/i.test(model) ? 'Diesel' : /\bcng\b/i.test(model) ? 'CNG' : /petrol/i.test(model) ? 'Petrol' : '';
+  const engNo = cv(/^(Engine|Motor)/), chassis = cv(/^Chassis/);
+  const isMotor = car.some((x: any) => /^Motor/.test(x.k)) || ev;
+  // fuel: said in the model name, else read from a Hyundai engine code (G… petrol, D… diesel)
+  const fuel = ev ? 'Electric' : /diesel/i.test(model) ? 'Diesel' : /\bcng\b/i.test(model) ? 'CNG' : /petrol/i.test(model) ? 'Petrol'
+    : /^MAL/.test(chassis) && /^G/.test(engNo) ? 'Petrol' : /^MAL/.test(chassis) && /^D/.test(engNo) ? 'Diesel' : '';
+  // model year: the 10th character of a 17-character chassis number (VIN)
+  const VIN_YEAR: Record<string, number> = { F: 2015, G: 2016, H: 2017, J: 2018, K: 2019, L: 2020, M: 2021, N: 2022, P: 2023, R: 2024, S: 2025, T: 2026 };
+  const year = chassis.length === 17 ? VIN_YEAR[chassis.charAt(9).toUpperCase()] || 0 : 0;
+  const nowYear = new Date().getFullYear();
+  const carAge = year ? Math.max(1, nowYear - year) : renN ? renN + 1 : 4;
+  // a car can't have had more renewals than years on the road
+  const yearClash = !!year && renN > 0 && renN > nowYear - year;
+  const STATES: Record<string, string> = { TS: 'Telangana', AP: 'Andhra Pradesh', KA: 'Karnataka', TN: 'Tamil Nadu', MH: 'Maharashtra', DL: 'Delhi', KL: 'Kerala', GJ: 'Gujarat', UP: 'Uttar Pradesh', WB: 'West Bengal', RJ: 'Rajasthan', HR: 'Haryana' };
+  const rto = (/^([A-Z]{2})\s?(\d{1,2})/.exec(reg.toUpperCase()) || []) as string[];
+  const otherCars = /\+/.test(String(sel.vehicle || '')) ? String(sel.vehicle).split('+').slice(1).map((x) => x.trim()).filter(Boolean).join(', ') : '';
+  const carRows = [
+    { k: 'Model and variant', v: model, mono: false },
+    { k: 'Fuel', v: fuel, mono: false },
+    { k: 'Reg no', v: reg, mono: true },
+    { k: 'Chassis no', v: chassis, mono: true },
+    { k: isMotor ? 'Motor no' : 'Engine no', v: engNo, mono: true },
+    { k: 'Model year', v: year ? String(year) : '', mono: false },
+    { k: 'RTO', v: rto[1] ? rto[1] + rto[2] + (STATES[rto[1]] ? ' · ' + STATES[rto[1]] : '') : '', mono: false },
+  ].map((r) => ({ k: r.k, v: r.v || 'Not on file', cls: (r.mono && r.v ? 'm-ix-mono' : '') + (r.v ? '' : ' -miss') }));
+  const carMissing = carRows.filter((r) => /-miss/.test(r.cls) && /Reg|Chassis|Engine|Motor/.test(r.k)).map((r) => r.k.toLowerCase());
   const hero = {
     model, reg, hasReg: !!reg, ev, fuel, cls: ev ? '-ev' : '', kind: ev ? ' · Electric' : '', cover: odOnly ? 'Own damage only' : 'Comprehensive',
     ends: sel.end ? 'Ends ' + sel.end + (sel.days ? ' · ' + sel.days : '') : '',
@@ -111,12 +134,25 @@ export default function (v: any, ctx: MobileCtx): any {
   const claimOn = claimOpts.filter((o) => o.press === 'true')[0] || null;
   const claimAns = claimOn ? (/No/.test(claimOn.label) ? 'no' : 'yes') : '';
   const SLABS = [0, 20, 25, 35, 45, 50]; // IRDAI: 20, 25, 35, 45, 50 after 1–5 claim-free years
-  const ncbPrev = a.ncbPrev != null ? a.ncbPrev : pctOf((tile(v, 'NCB on that policy') || {}).v || sel.ncb || '');
+  const ncbRec = pctOf((tile(v, 'NCB on that policy') || {}).v || sel.ncb || '');
+  const ncbPrev = a.ncbPrev != null ? a.ncbPrev : ncbRec;
+  // Standard rules (IRDAI motor tariff):
+  // - NCB rises one slab per claim-free year: 0 → 20 → 25 → 35 → 45 → 50, and stays at 50.
+  // - So the last policy can carry at most the slab for the renewals done so far ("2nd renewal" → 25%),
+  //   unless the owner moved NCB over from an earlier car (NCB belongs to the owner, not the car).
+  // - A claim on the last policy resets it to 0%, unless that policy had NCB protect (then it stays, without rising).
+  // - A policy lapsed more than 90 days loses the NCB.
+  const renKnown = renN > 0;
+  const lastMax = renKnown && !a.ncbXfer ? SLABS[Math.min(renN, 5)] : 50;
+  const lapsedDays = +((/Expired\s*(\d+)\s*d/i.exec(String(sel.days || '')) || [])[1] || 0);
+  const lapsed = lapsedDays > 90;
+  const ncbBad = ncbPrev > lastMax;
   const nextSlab = SLABS.filter((n) => n > ncbPrev)[0] != null ? SLABS.filter((n) => n > ncbPrev)[0] : 50;
   const hadNcbp = lastIds.indexOf('ncbp') >= 0;
-  const ncbNew = claimAns === 'yes' ? (hadNcbp ? ncbPrev : 0) : nextSlab;
-  const ncbSet = !!claimAns || a.ncbPrev != null; // until then each insurer's own NCB stands
-  const confirmed = !!a.carOk && !!claimAns;
+  const ncbNew = lapsed ? 0 : claimAns === 'yes' ? (hadNcbp ? ncbPrev : 0) : nextSlab;
+  const ncbSet = !!claimAns || a.ncbPrev != null || lapsed; // until then each insurer's own NCB stands
+  const viewOnly = ctx.shown((v.ow || {}).roShow); // someone else's lead: nothing to confirm
+  const confirmed = (!!a.carOk && !!claimAns && !ncbBad) || viewOnly;
   const cals: Record<string, Cal> = {};
   opts.forEach((o) => { const c0 = calibrate(o, odOnly, idvOf(sel.idv), ev); cals[o.name] = ncbSet ? { ...c0, ncb: ncbNew } : c0; });
   const cal = opt ? cals[opt.name] : null;
@@ -216,27 +252,37 @@ export default function (v: any, ctx: MobileCtx): any {
   }
   const confOpen = !confirmed || !a.confDone;
   const conf = {
-    on: card.on, open: confOpen, shut: !confOpen, done: confirmed,
+    on: card.on && !viewOnly, open: confOpen, shut: !confOpen, done: confirmed,
     n: String((a.carOk ? 1 : 0) + (claimAns ? 1 : 0)),
-    carOk: !!a.carOk, carNeed: !a.carOk, carLine: model, carSub: [fuel, reg].filter(Boolean).join(' · '),
-    okCar: () => put({ carOk: true }), fixCar: () => { ctx.set({ mTab: 'sum' }); ctx.note('Correct the car details here, then come back to Quotes.'); },
+    carOk: !!a.carOk, carNeed: !a.carOk, carLine: model, carSub: [fuel || 'Fuel not on file', year ? year + ' model' : ''].filter(Boolean).join(' · '), reg,
+    carRows: carRows.filter((r) => !/^(Model and variant|Fuel|Model year)$/.test(r.k)), carShort: [reg, chassis ? 'Chassis …' + chassis.slice(-6) : '', engNo ? (isMotor ? 'Motor …' : 'Engine …') + engNo.slice(-6) : ''].filter(Boolean).join(' · '),
+    yearClash: yearClash ? 'The chassis no says a ' + year + ' model, but this car has had ' + renN + ' renewals. Check the RC and the last policy.' : '',
+    carMiss: carMissing.length ? 'Not on file: ' + carMissing.join(', ') + '. Add it before issuing.' : '', others: otherCars ? 'Also on this lead: ' + otherCars + ' (quoted separately)' : '',
+    uncar: () => put({ carOk: false }),
+    okCar: () => put({ carOk: true }), okLabel: carMissing.length ? 'Correct so far' : 'Yes, all correct', fixCar: () => { ctx.set({ mTab: 'sum' }); ctx.note('Correct the car details here, then come back to Quotes.'); },
     claimOk: !!claimAns, claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: o.pick })),
-    slabs: SLABS.map((n) => ({ label: n + '%', press: ncbPrev === n ? 'true' : 'false', pick: () => put({ ncbPrev: n }) })),
-    ncbNew: ncbNew + '%', ncbUp: ncbNew > ncbPrev, ncbCls: claimAns === 'yes' && !hadNcbp ? '-drop' : ncbNew > ncbPrev ? '-up' : '',
-    ncbWhy: claimAns === 'yes' ? (hadNcbp ? 'NCB protect on the last policy keeps it' : 'A claim resets it to 0%') : claimAns === 'no' ? 'One more claim-free year' : 'If there was no claim',
+    slabs: SLABS.map((n) => {
+      const off = n > lastMax;
+      return { label: n + '%', press: ncbPrev === n ? 'true' : 'false', dis: off ? 'true' : 'false', cls: off ? (ncbPrev === n ? '-bad' : '-off') : '',
+        pick: () => { if (off) { ctx.note('Not possible: after ' + renN + (renN === 1 ? ' renewal' : ' renewals') + ' the last policy can carry at most ' + lastMax + '%. If the NCB came from an earlier car, tap "NCB from an earlier car".'); return; } put({ ncbPrev: n }); } };
+    }),
+    limit: renKnown && !a.ncbXfer && lastMax < 50 ? 'After ' + renN + (renN === 1 ? ' renewal' : ' renewals') + ', the last policy can carry at most ' + lastMax + '%.' : '',
+    xferLabel: a.ncbXfer ? 'NCB came from an earlier car · Undo' : 'NCB from an earlier car?', xfer: () => put({ ncbXfer: !a.ncbXfer }), xferOn: renKnown && (lastMax < 50 || !!a.ncbXfer),
+    bad: ncbBad ? (a.ncbPrev == null ? 'Records say ' + ncbPrev + '%' : ncbPrev + '%') + ' is more than this car can have earned after ' + renN + (renN === 1 ? ' renewal' : ' renewals') + '. Check the policy copy or NCB certificate.' : '',
+    lapse: lapsedDays ? (lapsed ? 'Policy lapsed ' + lapsedDays + ' days ago: past 90 days the NCB is lost.' : 'Policy expired ' + lapsedDays + (lapsedDays === 1 ? ' day' : ' days') + ' ago: the NCB is kept up to 90 days, but the car needs an inspection first.') : '',
+    lapseCls: lapsed ? '-bad' : '-warn',
+    ncbNew: ncbNew + '%', ncbUp: ncbNew > ncbPrev, ncbCls: lapsed || (claimAns === 'yes' && !hadNcbp) ? '-drop' : ncbNew > ncbPrev ? '-up' : '',
+    ncbWhy: lapsed ? 'Lost: lapsed more than 90 days' : ncbPrev === 50 && claimAns !== 'yes' ? 'Already at the top slab (50%)' : claimAns === 'yes' ? (hadNcbp ? 'NCB protect on the last policy keeps it' : 'A claim resets it to 0%') : claimAns === 'no' ? 'One more claim-free year' : 'If there was no claim',
     summary: [model, claimAns === 'yes' ? 'Claim made' : 'No claim', 'NCB ' + ncbNew + '%'].join(' · '),
     edit: () => put({ confDone: false }), shutIt: () => put({ confDone: true }), canShut: confirmed,
-    hint: !a.carOk ? 'Check the car first' : 'Ask about claims on the last policy',
-    carCls: a.carOk ? '-ok' : '-cur', claimCls: claimAns ? '-ok' : a.carOk ? '-cur' : '', slabCls: claimAns ? '-ok' : '',
+    hint: !a.carOk ? 'Check the car first' : 'Ask about claims on the last policy', nText: ncbBad ? 'Check the NCB' : String((a.carOk ? 1 : 0) + (claimAns ? 1 : 0)) + ' of 2 checked',
+    carCls: a.carOk ? '-ok' : '-cur', claimCls: claimAns ? '-ok' : a.carOk ? '-cur' : '', slabCls: ncbBad ? '-bad' : claimAns ? '-ok' : '',
   };
   if (!open) return { ...base, step: '', plan, card, conf };
 
   // ---------------- step 2: details
-  const vehRows = [
-    { k: 'Model', v: model }, ...(fuel ? [{ k: 'Fuel', v: fuel }] : []), { k: 'Reg no', v: reg }, { k: 'Chassis no', v: cv(/^Chassis/) },
-    { k: car.some((x: any) => /^Motor/.test(x.k)) ? 'Motor no' : 'Engine no', v: cv(/^(Engine|Motor)/) },
-  ].map((r) => ({ ...r, v: r.v || 'Not known' }));
-  const vehReady = !!cv(/^Chassis/) && !!cv(/^(Engine|Motor)/);
+  const vehRows = carRows;
+  const vehReady = !!chassis && !!engNo;
 
   const knownPrev = !!pp.ins && !/^(Not known|Unknown)$/.test(String(pp.ins));
   const prevIns = knownPrev ? String(pp.ins) : a.prevIns || '';
