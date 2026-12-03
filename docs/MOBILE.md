@@ -213,13 +213,18 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 - With the switch off the page lists the cover read-only and only Pay works.
 
 ### Fetch from Vahan and IIB when only the reg no is known (Dec 2026)
-- Simulated in `src/mobile/registry.ts`, with the fields the real services return. For a live version swap `vahanFor` and `iibFor` for calls through an insurer or a licensed API provider (Vahan / Parivahan RC lookup; IIB motor history through the insurer).
-- Vahan (RC record): model and variant, fuel, chassis no, engine no (motor no for an electric car), cubic capacity, registration date, owner on the RC, loan (hypothecation), RC status, colour.
-- IIB (policy and claim history): one row per policy year with insurer, NCB and claims. It sets the last NCB, the claim answer, the previous insurer, policy no and end date, and the renewal count used for the NCB limit.
+- Simulated in `src/mobile/registry.ts` with exactly the fields our API provider returns (spec shared Dec 2026). Input for both: the reg no. For live, swap `vahanFor` and `iibFor` for the provider's calls.
+- Vahan returns: engine no, chassis no (VIN), registration date, OEM, make, model, variant, cc, colour, owner on the RC, RTO code.
+  - Used for the policy: chassis, engine, reg date (car age → IDV, add-on limits), make/model/variant (IDV, quote), cc (third party premium slab), RTO (price zone), owner (policy must be in the RC owner's name; NCB stays with the owner).
+  - Colour and maker: Overview only (helps identify the car at inspection or claim); not in the confirm step.
+  - Not returned: fuel (worked out from the variant and engine code), loan / hypothecation (asked in Issue › Car loan), RC status.
+- IIB returns, per policy year: OD and TP policy no, OD and TP insurer, previous insurer, IDV, number of claims. Up to 5 years; only the last policy for a car under 2 years old.
+  - It does not return the NCB %: the app works it out from claim-free years (standard slabs) and says so.
+  - The TP policy no fills the own-damage-only gap in Issue › Previous policy; last year's IDV shows there too.
 - Where the buttons are:
   - Overview, Vehicle fold: "Fetch details from Vahan" when the chassis or engine no is missing.
-  - Quotes, "Before the price": step 1 offers "Fetch details from Vahan" or "Type in" instead of "Yes, all correct"; step 2 has "Check with IIB" next to the claim question.
+  - Quotes, "Before the price": step 1 offers "Fetch details from Vahan" or "Type in"; step 2 has "Check with IIB" next to the claim question.
   - Issue sheet: "Check with IIB" in Plan › Claim and NCB; "Fetch details from Vahan" in Details › Car; "Fetch from IIB" in Details › Previous policy.
-- Fetched records are kept per customer (`mVahan`, `mIib`), so every screen shows the same data with the source and time ("Vahan · 1:24 pm").
-- A different owner on the RC is flagged: NCB stays with the owner, not the car.
+- Records are kept per customer (`mVahan`, `mIib`), so every screen shows the same data with source and time ("Vahan · 1:24 pm").
 - Demo: Fatima Begum (TS13 FB 5521) has only the reg no on file.
+- To ask the provider: policy start and end dates (needed for lapse and break-in), claims per year or only a total, NCB % if they have it, fuel and hypothecation from Vahan, lookup by chassis no when the reg no fails (new cars, BH series, re-registered cars), and the consent they need from the customer.

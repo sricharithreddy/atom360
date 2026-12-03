@@ -1,18 +1,25 @@
 // Lookups against the two national registries, simulated for the demo with the fields the real services return.
-// - Vahan (MoRTH / NIC): the RC record for a reg no: maker and model, fuel, chassis and engine (or motor) no,
-//   cubic capacity, registration date, owner on the RC, hypothecation (loan), RC status, and the insurance it shows.
-// - IIB (Insurance Information Bureau of India, set up by IRDAI): the motor policy and claim history for the vehicle,
-//   which insurers use to check the NCB a customer declares.
-// Real access goes through an insurer or a licensed API provider; swap these two functions for those calls.
+// Fields match what our API provider returns (Dec 2026 spec); input is the reg no for both.
+// - Vahan (MoRTH / NIC): engine no, chassis no (VIN), registration date, OEM, make, model, variant, cc, colour,
+//   owner on the RC, RTO code. Not sent: fuel, loan (hypothecation), RC status, so fuel is worked out from the
+//   variant and engine code, and the loan is asked.
+// - IIB (Insurance Information Bureau, set up by IRDAI): up to 5 past years (only the last one for a car under
+//   2 years old): OD and TP policy no, OD and TP insurer, previous insurer, IDV, number of claims. It does not
+//   send the NCB %, so the NCB is worked out from claim-free years.
+// Swap vahanFor / iibFor for the provider's calls.
 import type { MobileCtx } from './logic';
 import { plain } from './profile';
 
 export interface VahanRec {
-  model: string; fuel: string; chassis: string; engine: string; motor: boolean; cc: string; regDate: string; year: number;
-  owner: string; financer: string; rcStatus: string; colour: string; insurer: string; insUpto: string;
+  oem: string; make: string; model: string; chassis: string; engine: string; motor: boolean; cc: string; regDate: string; year: number;
+  owner: string; colour: string; rto: string;
 }
-export interface IibPolicy { period: string; insurer: string; polNo: string; ncb: number; claims: string }
-export interface IibRec { policies: IibPolicy[]; ncbLast: number; claimLast: boolean; renewals: number; insurer: string; polNo: string; ends: string; xfer: boolean }
+/** One policy year. `ncb` is worked out here (IIB sends claims, not the NCB %). */
+export interface IibPolicy { period: string; odInsurer: string; tpInsurer: string; odNo: string; tpNo: string; idv: number; claims: number; ncb: number }
+export interface IibRec {
+  policies: IibPolicy[]; ncbLast: number; claimLast: boolean; renewals: number; insurer: string; polNo: string;
+  tpNo: string; tpInsurer: string; idvLast: number; ends: string; xfer: boolean; capped: boolean;
+}
 export interface Lookup<T> { status: 'busy' | 'ok'; at: string; rec?: T }
 
 const hash = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; };
@@ -30,22 +37,24 @@ export function vahanFor(reg: string, owner: string, model: string, ev: boolean,
   // registered the day after the policy year turns (policies run from the purchase date)
   const em = /^(\d{1,2})\s+([A-Z][a-z]{2})/.exec(endText.trim());
   const day = em ? Math.min(28, +em[1] + 1) : 1 + (h % 27), mon = em ? em[2] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(h >> 3) % 12];
+  void insurer;
+  const rto = (/^([A-Z]{2})\s?(\d{1,2})/.exec(reg.toUpperCase()) || []) as string[];
   return {
-    model: variant, fuel: ev ? 'Electric' : /diesel/i.test(m) ? 'Diesel' : 'Petrol', motor: ev,
+    oem: 'Hyundai Motor India Ltd', make: 'Hyundai', model: variant, motor: ev,
     chassis: 'MALA851CL' + YEAR_CODE[year] + 'M' + digits(h, 6), engine: ev ? 'MT' + digits(h >> 2, 6) + 'E' : 'G4LA' + YEAR_CODE[year] + 'M' + digits(h >> 2, 6),
     cc: ev ? '—' : /diesel/i.test(m) ? '1,493 cc' : '1,197 cc', regDate: day + ' ' + mon + ' ' + year, year,
-    owner, financer: h % 3 === 0 ? 'HDFC Bank' : 'None', rcStatus: 'Active', colour: ['Polar White', 'Titan Grey', 'Fiery Red', 'Typhoon Silver'][h % 4],
-    insurer: insurer || 'Tata AIG', insUpto: endText ? endText + ' 2026' : '—',
+    owner, colour: ['Polar White', 'Titan Grey', 'Fiery Red', 'Typhoon Silver'][h % 4], rto: rto[1] ? rto[1] + rto[2] : '',
   };
 }
 
 const SLABS = [0, 20, 25, 35, 45, 50];
 /**
- * What IIB returns: one row per policy year, newest first. `lastNcb` is the NCB on the latest policy when known;
- * the history is worked back from it with the standard slabs (a drop to 0% means a claim the year before; a first
- * policy that already had NCB means it came from an earlier car). Unknown: no claims, NCB built up year by year.
+ * What IIB returns, newest first: up to 5 policy years, or only the last one for a car under 2 years old.
+ * `lastNcb` is the NCB we have on file for the latest policy, when known; the claim years are worked back from it
+ * with the standard slabs (a drop to 0% means a claim the year before; a first policy that already had NCB means
+ * it came from an earlier car). Unknown: no claims. `idvNow` is this year's IDV; earlier years were worth more.
  */
-export function iibFor(reg: string, firstYear: number, insurer: string, endText: string, lastNcb: number | null): IibRec {
+export function iibFor(reg: string, firstYear: number, insurer: string, endText: string, lastNcb: number | null, idvNow = 0, odOnly = false): IibRec {
   const h = hash('iib' + reg);
   const n = Math.max(1, 2026 - firstYear); // policy years so far, the latest ending this year
   const ncb: number[] = new Array(n).fill(0), claim: boolean[] = new Array(n).fill(false);
@@ -57,11 +66,24 @@ export function iibFor(reg: string, firstYear: number, insurer: string, endText:
       else { claim[i] = true; ncb[i] = i === 0 ? 0 : 20; }
     }
   }
-  const policies: IibPolicy[] = ncb.map((x, i) => ({
-    period: (firstYear + i) + '–' + String(firstYear + i + 1).slice(2), insurer, polNo: '0' + digits(h + i * 7919, 10), ncb: x,
-    claims: claim[i] ? '1 claim · ₹' + (14000 + (h % 9) * 1100).toLocaleString('en-IN') + ' · accident repair' : 'No claim',
-  })).reverse();
-  return { policies, ncbLast: policies[0].ncb, claimLast: false, renewals: n - 1, insurer, polNo: policies[0].polNo, ends: endText ? endText + ' 2026' : '', xfer: ncb[0] > 0 };
+  const keep = n < 2 ? 1 : Math.min(5, n); // what IIB holds
+  // TP: bought for 3 years with a new car (own-damage-only renewals keep it), else part of the same policy
+  const tpNo = odOnly ? '3' + digits(h * 13 + 7, 11) : '';
+  const all: IibPolicy[] = ncb.map((x, i) => {
+    const odNo = '0' + digits(h + i * 7919, 10);
+    const back = n - 1 - i; // years before the latest
+    return {
+      period: (firstYear + i) + '–' + String(firstYear + i + 1).slice(2), odInsurer: insurer, tpInsurer: insurer,
+      odNo, tpNo: tpNo || odNo, idv: Math.round((idvNow || 500000) * (1 + 0.1 * (back + 1)) / 1000) * 1000,
+      claims: claim[i] ? 1 : 0, ncb: x,
+    };
+  }).reverse();
+  const policies = all.slice(0, keep);
+  const p0 = policies[0];
+  return {
+    policies, ncbLast: p0.ncb, claimLast: p0.claims > 0, renewals: n - 1, insurer, polNo: p0.odNo, tpNo: p0.tpNo, tpInsurer: p0.tpInsurer,
+    idvLast: p0.idv, ends: endText ? endText + ' 2026' : '', xfer: keep === n && ncb[0] > 0, capped: keep < n,
+  };
 }
 
 /** Lookups made on this device, by customer name, so every screen shows the same fetched data. */

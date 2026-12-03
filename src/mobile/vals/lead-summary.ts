@@ -39,7 +39,7 @@ export function vehicleOf(ctx: MobileCtx, name: any): any {
   fill(/^Model/, 'Model', r.model, true);
   fill(/^Chassis/, 'Chassis no', r.chassis);
   fill(/^(Engine|Motor)/, r.motor ? 'Motor no' : 'Engine no', r.engine);
-  [['Fuel', r.fuel], ['Engine capacity', r.cc], ['Registered on', r.regDate], ['Owner (RC)', r.owner], ['Financed by (RC)', r.financer], ['RC status', r.rcStatus], ['Colour', r.colour]]
+  [['Maker', r.oem], ['Engine capacity', r.cc], ['Registered on', r.regDate], ['Owner (RC)', r.owner], ['RTO', r.rto], ['Colour', r.colour]]
     .forEach(([k, val]) => fill(new RegExp('^' + k.replace(/[()]/g, '\\$&')), k, val));
   return { ...(base || {}), car, vahan: r, vahanAt: vh.at };
 }
@@ -165,7 +165,7 @@ export default function (v: any, ctx: MobileCtx): any {
     ev: engineK === 'Motor no',
     reg: carVal(/^Reg/) || '',
     rows: [vrow('reg', 'Reg no', carVal(/^Reg/)), vrow('chassis', 'Chassis no', carVal(/^Chassis/)), vrow('engine', engineK, carVal(/^(Engine|Motor)/))],
-    more: carRows.filter((x: any) => /^(Fuel|Engine capacity|Registered on|Owner \(RC\)|Financed by \(RC\)|RC status|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Financed by (RC)' ? 'Loan (hypothecation)' : x.k.replace(' (RC)', ''), v: x.v })),
+    more: carRows.filter((x: any) => /^(Maker|Engine capacity|Registered on|Owner \(RC\)|RTO|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Owner (RC)' ? 'Owner on RC' : x.k, v: x.v })),
     needFetch: !carVal(/^Chassis/) || !carVal(/^(Engine|Motor)/), fetching: (vahanOf(ctx, sel.name) || {} as any).status === 'busy',
     fetch: () => fetchVahan(ctx, v), src: card && card.vahanAt ? 'From Vahan · ' + card.vahanAt : '',
   };
