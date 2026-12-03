@@ -26,6 +26,12 @@
 .m-ix-hero-txt { position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .m-ix-hero-model { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
 .m-ix-hero-sub { margin: 0 0 8px; font-size: 13px; opacity: 0.85; }
+.m-ix-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-ix-hero.-ev { background: linear-gradient(135deg, #0B5D4B 0%, #0F8A5F 55%, #19A974 100%); box-shadow: 0 10px 24px rgba(15, 138, 95, 0.28); }
+.m-ix-pill.-ev { align-items: center; gap: 4px; background: #FFFFFF; color: #0B5D4B; }
+.m-ix-plate.-ev { background: #15803D; border-color: #FFFFFF; color: #FFFFFF; }
+.m-ix-evnote { margin: 0 0 10px; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: #E7F6EE; color: #0B5D4B; font-size: 12.5px; line-height: 1.4; }
+.m-ix-evnote svg { flex: 0 0 auto; margin-top: 1px; }
 .m-ix-pill { display: inline-flex; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 12px; font-weight: 700; }
 .m-ix-plate { position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: stretch; overflow: hidden; border: 2px solid #0B1A47; border-radius: 6px; background: #FFFFFF; color: #0B1A47; font: 800 13px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; letter-spacing: 0.04em; white-space: nowrap; }
 .m-ix-plate { padding-right: 8px; align-items: center; height: 30px; }

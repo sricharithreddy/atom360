@@ -3,19 +3,26 @@
 // voluntary deductible. Sample rates; a live version would ask the insurer's API.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-export interface AddOn { id: string; name: string; what: string; rate?: number; flat?: number; match: RegExp; maxAge?: number; icon: string }
+export interface AddOn { id: string; name: string; what: string; rate?: number; flat?: number; match: RegExp; maxAge?: number; icon: string; evOnly?: boolean; ev?: Partial<AddOn> }
 
 /** Rates are a share of IDV (or a flat price), close to what Indian insurers charge for a mid-size car. */
 export const ADDONS: AddOn[] = [
   { id: 'zd', name: 'Zero depreciation', what: 'Full claim on parts, no wear-and-tear cut', rate: 0.0028, match: /zero/i, maxAge: 7, icon: 'shield' },
-  { id: 'rsa', name: 'Roadside assistance', what: 'Towing, flat tyre, battery jump, 24×7', flat: 199, match: /rsa|roadside/i, icon: 'tow' },
-  { id: 'eng', name: 'Engine protect', what: 'Water damage, oil leak, hydrostatic lock', rate: 0.0012, match: /engine/i, icon: 'engine' },
+  { id: 'rsa', name: 'Roadside assistance', what: 'Towing, flat tyre, battery jump, 24×7', flat: 199, match: /rsa|roadside/i, icon: 'tow',
+    ev: { what: 'Flatbed towing, out-of-charge pickup to a charger, 24×7', flat: 249 } },
+  { id: 'eng', name: 'Engine protect', what: 'Water damage, oil leak, hydrostatic lock', rate: 0.0012, match: /engine/i, icon: 'engine',
+    ev: { name: 'Battery & motor protect', what: 'Battery pack, motor and controller damage, water getting in', rate: 0.0025, match: /battery|motor|engine/i, icon: 'battery' } },
   { id: 'rti', name: 'Return to invoice', what: 'Full invoice price if stolen or written off', rate: 0.0018, match: /invoice|rti/i, maxAge: 3, icon: 'receipt' },
-  { id: 'con', name: 'Consumables', what: 'Oil, nuts, bolts, coolant in a claim', rate: 0.0005, match: /consum/i, icon: 'drop' },
+  { id: 'con', name: 'Consumables', what: 'Oil, nuts, bolts, coolant in a claim', rate: 0.0005, match: /consum/i, icon: 'drop',
+    ev: { what: 'Coolant, brake fluid, nuts and bolts in a claim', rate: 0.0004 } },
   { id: 'ncbp', name: 'NCB protect', what: 'Keep your no-claim bonus after one claim', rate: 0.0008, match: /ncb prot/i, icon: 'star' },
   { id: 'key', name: 'Key replacement', what: 'Lost or stolen keys, locks replaced', flat: 350, match: /key/i, icon: 'key' },
   { id: 'tyre', name: 'Tyre protect', what: 'Tyre and rim damage, not just accidents', rate: 0.0006, match: /tyre/i, icon: 'tyre' },
+  { id: 'chg', name: 'Charger & cable cover', what: 'Home wall charger and portable cable: theft or damage', flat: 399, match: /charger|cable/i, icon: 'plug', evOnly: true },
 ];
+/** Electric cars: no engine, oil or exhaust, so the list changes (battery and charger cover instead). */
+export const isEv = (model: any) => /electric|\bev\b|ioniq|kona|e-tron|\bbe ?6\b|xev|atto|comet|windsor|e-vitara/i.test(String(model || ''));
+export const addonsFor = (ev: boolean): AddOn[] => ADDONS.filter((a) => ev || !a.evOnly).map((a) => (ev && a.ev ? { ...a, ...a.ev } : a));
 export const TP_PREMIUM = 3416; // private car 1,000–1,500 cc, per IRDAI
 export const PA_PREMIUM = 375;  // owner-driver personal accident, ₹15 lakh
 
@@ -24,24 +31,25 @@ export const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
 export const lakh = (n: number) => '₹' + (n / 100000).toFixed(2) + ' L';
 export const idvOf = (t: any) => { const m = /([\d.]+)\s*L/.exec(String(t || '')); return m ? Math.round(parseFloat(m[1]) * 100000) : 0; };
 export const pctOf = (t: any) => { const m = /(\d+)\s*%/.exec(String(t || '')); return m ? +m[1] : 0; };
-export const addonIds = (names: string[]) => ADDONS.filter((x) => names.some((n) => x.match.test(n))).map((x) => x.id);
+export const addonIds = (names: string[], ev = false) => addonsFor(ev).filter((x) => names.some((n) => x.match.test(n))).map((x) => x.id);
 
 const raw = (a: AddOn, idv: number) => (a.flat != null ? a.flat : (a.rate || 0) * idv);
 
 export interface Quote { name: string; total: number; idv: string; ncb: string; addons: string[]; lines: { k: string; v: string }[] }
-export interface Cal { idv0: number; od0: number; ncb: number; factor: number; fix: number; odOnly: boolean }
+export interface Cal { idv0: number; od0: number; ncb: number; factor: number; fix: number; odOnly: boolean; ev: boolean }
 
 /** Read the insurer's quote once: own damage at its IDV, its NCB, and how its add-on prices compare to ours. */
-export function calibrate(q: Quote, odOnly: boolean, fallbackIdv: number): Cal {
+export function calibrate(q: Quote, odOnly: boolean, fallbackIdv: number, ev = false): Cal {
   const idv0 = idvOf(q.idv) || fallbackIdv || 500000;
   const line = (re: RegExp) => rupees((q.lines.filter((l) => re.test(l.k))[0] || {}).v);
   const od0 = line(/^(Basic own damage|Own damage)/i) || Math.round(idv0 * 0.024);
   const ncb = pctOf(q.ncb);
-  const ids = addonIds(q.addons);
-  const ours = ids.reduce((s, id) => s + raw(ADDONS.filter((x) => x.id === id)[0], idv0), 0);
+  const ids = addonIds(q.addons, ev);
+  const list = addonsFor(ev);
+  const ours = ids.reduce((s, id) => s + raw(list.filter((x) => x.id === id)[0], idv0), 0);
   const theirs = line(/^Add-on/i);
   const factor = ours > 0 && theirs > 0 ? theirs / ours : 1;
-  const base: Cal = { idv0, od0, ncb, factor, fix: 0, odOnly };
+  const base: Cal = { idv0, od0, ncb, factor, fix: 0, odOnly, ev };
   const mine = price(base, { idv: idv0, ids, vd: 0, pa: true }).total;
   return { ...base, fix: q.total ? q.total - mine : 0 }; // rounding, so the first price is the quote's price
 }
@@ -50,7 +58,7 @@ export interface Pick { idv: number; ids: string[]; vd: number; pa: boolean }
 export interface Price { od: number; ncbOff: number; vdOff: number; addOns: number; each: Record<string, number>; tp: number; pa: number; net: number; gst: number; total: number }
 
 export function addonPrice(c: Cal, id: string, idv: number): number {
-  const a = ADDONS.filter((x) => x.id === id)[0];
+  const a = addonsFor(c.ev).filter((x) => x.id === id)[0];
   return a ? Math.round(raw(a, idv) * (a.flat != null ? 1 : c.factor)) : 0;
 }
 

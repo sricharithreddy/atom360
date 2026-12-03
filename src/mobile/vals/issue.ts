@@ -3,7 +3,7 @@ import { allOptions, nextPeriod, type Opt } from './quote-card';
 import { vehicleOf } from './lead-summary';
 import { profileOf, plain, dobText } from '../profile';
 import { INSURERS } from '../added';
-import { ADDONS, PA_PREMIUM, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, type Cal, type Pick } from '../premium';
+import { addonsFor, isEv, PA_PREMIUM, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, type Cal, type Pick } from '../premium';
 
 /** Issue a policy (m.iss.*), in three steps:
  *  1 Plan: insurer, IDV, add-ons, deductible; the premium re-prices live and every insurer is re-priced
@@ -37,6 +37,9 @@ const ICON: Record<string, string> = {
   wa: 'M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z',
   qr: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h3v3h-3z M20 14v7 M14 20h3',
   cash: 'M3 7h18v10H3z M3 11h18 M7 15h3',
+  battery: 'M3 8h15v8H3z M18 10.5h2.5v3H18 M10.5 9.5L8.5 12.5h3l-2 3',
+  plug: 'M9 3v5 M15 3v5 M6 8h12v3a6 6 0 0 1-12 0z M12 17v4',
+  bolt: 'M13 2L5 13.5h6L10 22l8-11.5h-6z',
 };
 
 interface Ans {
@@ -81,8 +84,10 @@ export default function (v: any, ctx: MobileCtx): any {
   const cv = (re: RegExp) => ((car.filter((x: any) => re.test(x.k))[0] || {}).v || '');
   const model = cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0];
   const reg = cv(/^Reg/);
+  const ev = isEv(model) || car.some((x: any) => /^Motor/.test(x.k));
+  const fuel = ev ? 'Electric' : /diesel/i.test(model) ? 'Diesel' : /\bcng\b/i.test(model) ? 'CNG' : /petrol/i.test(model) ? 'Petrol' : '';
   const hero = {
-    model, reg, hasReg: !!reg, cover: odOnly ? 'Own damage only' : 'Comprehensive',
+    model, reg, hasReg: !!reg, ev, fuel, cls: ev ? '-ev' : '', kind: ev ? ' · Electric' : '', cover: odOnly ? 'Own damage only' : 'Comprehensive',
     ends: sel.end ? 'Ends ' + sel.end + (sel.days ? ' · ' + sel.days : '') : '',
     age: carAge === 1 ? '1 year old' : carAge + ' years old',
   };
@@ -91,13 +96,13 @@ export default function (v: any, ctx: MobileCtx): any {
   const opts: Opt[] = allOptions(ctx, v);
   const opt = opts.filter((o) => o.name === a.ins)[0] || opts[0] || null;
   const cals: Record<string, Cal> = {};
-  opts.forEach((o) => { cals[o.name] = calibrate(o, odOnly, idvOf(sel.idv)); });
+  opts.forEach((o) => { cals[o.name] = calibrate(o, odOnly, idvOf(sel.idv), ev); });
   const cal = opt ? cals[opt.name] : null;
   const lastAdd = String((tile(v, 'Add-ons taken') || {}).v || '');
-  const lastIds = addonIds(lastAdd.split(/\s*,\s*/));
+  const lastIds = addonIds(lastAdd.split(/\s*,\s*/), ev);
   const pick: Pick = {
     idv: cal ? Math.round(cal.idv0 * (a.idvR || 1) / 1000) * 1000 : 500000, // the caller's IDV choice, as a share of each insurer's IDV
-    ids: a.ids || (opt ? addonIds(opt.addons) : []),
+    ids: a.ids || (opt ? addonIds(opt.addons, ev) : []),
     vd: a.vd || 0, pa: a.pa !== false,
   };
   const pr = cal ? price(cal, pick) : null;
@@ -115,12 +120,12 @@ export default function (v: any, ctx: MobileCtx): any {
   const insOut = insurers.map((x) => ({ ...x, best: insurers.length > 1 && x.t === cheapest, more: x.t > cheapest ? '+' + inr(x.t - cheapest) : '' }));
 
   const idvMin = cal ? Math.round(cal.idv0 * 0.9 / 1000) * 1000 : 0, idvMax = cal ? Math.round(cal.idv0 * 1.1 / 1000) * 1000 : 0;
-  const addOns = ADDONS.map((ad) => {
+  const addOns = addonsFor(ev).map((ad) => {
     const tooOld = ad.maxAge != null && carAge > ad.maxAge;
     const on = pick.ids.indexOf(ad.id) >= 0 && !tooOld;
     const cost = cal ? addonPrice(cal, ad.id, pick.idv) : 0;
     const had = lastIds.indexOf(ad.id) >= 0;
-    const rec = !had && ((ad.id === 'zd' && carAge <= 5) || (ad.id === 'eng' && carAge <= 5) || (ad.id === 'rti' && carAge <= 3));
+    const rec = !had && ((ad.id === 'zd' && carAge <= 5) || (ad.id === 'eng' && (ev || carAge <= 5)) || (ad.id === 'rti' && carAge <= 3));
     return {
       id: ad.id, name: ad.name, what: tooOld ? 'Only for cars up to ' + ad.maxAge + ' years old' : ad.what, path: ICON[ad.icon] || '',
       price: tooOld ? '—' : '+' + inr(Math.round(cost * 1.18)), on, check: on ? 'true' : 'false', cls: (on ? '-on' : '') + (tooOld ? ' -off' : ''),
@@ -145,7 +150,7 @@ export default function (v: any, ctx: MobileCtx): any {
 
   // ---------------- step 2: details
   const vehRows = [
-    { k: 'Model', v: model }, { k: 'Reg no', v: reg }, { k: 'Chassis no', v: cv(/^Chassis/) },
+    { k: 'Model', v: model }, ...(fuel ? [{ k: 'Fuel', v: fuel }] : []), { k: 'Reg no', v: reg }, { k: 'Chassis no', v: cv(/^Chassis/) },
     { k: car.some((x: any) => /^Motor/.test(x.k)) ? 'Motor no' : 'Engine no', v: cv(/^(Engine|Motor)/) },
   ].map((r) => ({ ...r, v: r.v || 'Not known' }));
   const vehReady = !!cv(/^Chassis/) && !!cv(/^(Engine|Motor)/);
@@ -250,7 +255,8 @@ export default function (v: any, ctx: MobileCtx): any {
       has: !!pr, insurers: insOut, manyIns: insOut.length > 1,
       idv: pick.idv, idvText: lakh(pick.idv), idvMin, idvMax, idvMinT: lakh(idvMin), idvMaxT: lakh(idvMax),
       onIdv: (e: any) => { if (cal) put({ idvR: Number(val(e)) / cal.idv0 }); },
-      idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : 'What the insurer pays if the car is stolen or written off.',
+      idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : ev ? 'Includes the battery. What the insurer pays if the car is stolen or written off.' : 'What the insurer pays if the car is stolen or written off.',
+      evNote: ev ? 'Electric car: no engine or oil, so the add-ons are different. The battery is the costliest part, so Battery & motor protect matters most.' : '',
       addOns, nAdd: nAdd === 1 ? '1 selected' : nAdd + ' selected',
       vdOpts, odOnly, paOn: !odOnly, paCheck: pick.pa ? 'true' : 'false', paPrice: '+' + inr(PA_PREMIUM * 1.18), togglePa: () => put({ pa: !pick.pa }),
       brk, brkOpen: !!a.brk, brkExp: a.brk ? 'true' : 'false', toggleBrk: () => put({ brk: !a.brk }),

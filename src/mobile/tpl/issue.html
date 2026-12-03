@@ -18,9 +18,9 @@
 <!-- ================= 1 · PLAN ================= -->
 <sc-if value="{{ m.iss.isPlan }}">
 <div class="m-sheet-body m-ix-body">
-<div class="m-ix-hero">
-<div class="m-ix-hero-txt"><p class="m-ix-hero-model">{{ m.iss.hero.model }}</p><p class="m-ix-hero-sub">{{ m.iss.hero.cover }} · {{ m.iss.hero.age }}</p><sc-if value="{{ m.iss.hero.ends }}"><span class="m-ix-pill">{{ m.iss.hero.ends }}</span></sc-if></div>
-<sc-if value="{{ m.iss.hero.hasReg }}"><span class="m-ix-plate" aria-label="Registration {{ m.iss.hero.reg }}"><span class="m-ix-plate-ind" aria-hidden="true">IND</span>{{ m.iss.hero.reg }}</span></sc-if>
+<div class="m-ix-hero {{ m.iss.hero.cls }}">
+<div class="m-ix-hero-txt"><p class="m-ix-hero-model">{{ m.iss.hero.model }}</p><p class="m-ix-hero-sub">{{ m.iss.hero.cover }} · {{ m.iss.hero.age }}</p><div class="m-ix-pills"><sc-if value="{{ m.iss.hero.ev }}"><span class="m-ix-pill -ev"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"></path></svg>Electric</span></sc-if><sc-if value="{{ m.iss.hero.ends }}"><span class="m-ix-pill">{{ m.iss.hero.ends }}</span></sc-if></div></div>
+<sc-if value="{{ m.iss.hero.hasReg }}"><span class="m-ix-plate {{ m.iss.hero.cls }}" aria-label="Registration {{ m.iss.hero.reg }}"><span class="m-ix-plate-ind" aria-hidden="true">IND</span>{{ m.iss.hero.reg }}</span></sc-if>
 </div>
 
 <sc-if value="{{ m.iss.plan.manyIns }}">
@@ -46,6 +46,7 @@
 
 <section class="m-ix-block" aria-labelledby="mixAdd">
 <div class="m-ix-h"><h3 id="mixAdd">Add-ons</h3><span class="m-tiny">{{ m.iss.plan.nAdd }} · prices incl. GST</span></div>
+<sc-if value="{{ m.iss.plan.evNote }}"><p class="m-ix-evnote"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"></path></svg><span>{{ m.iss.plan.evNote }}</span></p></sc-if>
 <ul class="m-ix-adds"><sc-for list="{{ m.iss.plan.addOns }}" as="ao"><li>
 <button type="button" role="switch" aria-checked="{{ ao.check }}" class="m-ix-add {{ ao.cls }}" onClick="{{ ao.toggle }}">
 <span class="m-ix-add-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ ao.path }}"></path></svg></span>
@@ -205,7 +206,7 @@
 <span class="m-ix-tick" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span>
 <p class="m-ix-big">Policy issued</p>
 <div class="m-ix-pcard">
-<div class="m-ix-pcard-h"><span class="m-ix-logo -w" aria-hidden="true">{{ m.iss.insIni }}</span><div><p class="m-ix-pcard-ins">{{ m.iss.insurer }}</p><p class="m-ix-pcard-k">Private car · {{ m.iss.hero.cover }}</p></div></div>
+<div class="m-ix-pcard-h"><span class="m-ix-logo -w" aria-hidden="true">{{ m.iss.insIni }}</span><div><p class="m-ix-pcard-ins">{{ m.iss.insurer }}</p><p class="m-ix-pcard-k">Private car{{ m.iss.hero.kind }} · {{ m.iss.hero.cover }}</p></div></div>
 <p class="m-ix-pcard-no">{{ m.iss.polNo }}</p>
 <div class="m-ix-pcard-row"><div><span>Car</span><strong>{{ m.iss.hero.model }}</strong></div><div><span>Reg no</span><strong>{{ m.iss.hero.reg }}</strong></div></div>
 <div class="m-ix-pcard-row"><div><span>Cover</span><strong>{{ m.iss.period }}</strong></div><div><span>Paid</span><strong>{{ m.iss.total }}</strong></div></div>

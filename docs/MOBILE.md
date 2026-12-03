@@ -173,3 +173,10 @@ Opens from **Quotes → Issue policy** on the phone and the green **Issue policy
 3. **Pay.** Summary (insurer, period, add-ons, total) and how they pay: WhatsApp payment link (status timeline), QR code (sample pattern, not a real payment code) or counter. Then the issued policy as a card, with "Send PDF on WhatsApp".
 
 Inspection (lapsed over 90 days, or TP only to comprehensive) is not in this version.
+
+### Electric cars in Issue policy
+A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona, BE 6, XEV, Atto, Comet, Windsor) or its details have a Motor no. Then:
+- the car card is green with an "Electric" badge and a green number plate; the policy card says "Private car · Electric"
+- Engine protect becomes Battery & motor protect (always recommended if not taken last year), Roadside assistance covers out-of-charge pickup, a new Charger & cable cover is offered, and Consumables is reworded
+- the IDV note says the battery is included, and the Car step shows a Fuel row
+- prices still start from the insurer's quote; the EV add-on rates are sample rates like the others
