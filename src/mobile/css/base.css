@@ -225,6 +225,8 @@ button.m-item:active, a.m-item:active { background: var(--tint); }
 .m-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .m-field > label, .m-field > .m-field-label { font-size: 13px; font-weight: 600; color: var(--text); }
 .m-input, .m-select, .m-textarea { width: 100%; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: #FFFFFF; font-size: 16px; color: var(--ink); }
+input.m-input[type="date"], input.m-input[type="time"] { -webkit-appearance: none; appearance: none; height: var(--tap); display: flex; align-items: center; text-align: left; line-height: normal; }
+.m-input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .m-textarea { padding: 12px; min-height: 96px; line-height: 1.4; resize: vertical; }
 .m-select { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B6482' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
 .m-input:focus, .m-select:focus, .m-textarea:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }

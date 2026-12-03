@@ -7,7 +7,7 @@
 <section class="m-card -nopad m-cust-card" aria-labelledby="mcuP">
 <div class="m-cust-h m-inline -between"><h2 class="m-h3" id="mcuP">Profile</h2><sc-if value="{{ m.cust.canEdit }}"><sc-if value="{{ m.cust.prof.editing }}" not><button type="button" class="m-link m-cust-act" onClick="{{ m.cust.prof.edit }}">Edit</button></sc-if></sc-if></div>
 <sc-if value="{{ m.cust.prof.editing }}" not>
-<div class="m-cust-row"><div class="m-cust-main"><span class="m-cust-k">Vehicle</span><strong class="m-cust-v"><span class="m-tag {{ m.cust.prof.soldCls }}">{{ m.cust.prof.soldText }}</span></strong><span class="m-tiny">{{ m.cust.prof.soldAt }}</span></div></div>
+<div class="m-cust-row"><div class="m-cust-main"><span class="m-cust-k">Vehicle</span><strong class="m-cust-v"><span class="m-tag {{ m.cust.prof.soldCls }}">{{ m.cust.prof.soldText }}</span></strong><sc-if value="{{ m.cust.prof.soldUs }}"><span class="m-tiny">{{ m.cust.prof.soldAt }}</span></sc-if></div></div>
 <div class="m-cust-row"><div class="m-cust-main"><span class="m-cust-k">Date of birth</span><strong class="m-cust-v">{{ m.cust.prof.dob }}</strong></div></div>
 <div class="m-cust-row"><div class="m-cust-main"><span class="m-cust-k">Profession</span><strong class="m-cust-v">{{ m.cust.prof.prof }}</strong></div></div>
 </sc-if>
@@ -101,7 +101,7 @@
 </div>
 </sc-if>
 <ul class="m-list m-cust-list">
-<sc-for list="{{ m.cust.docs }}" as="dr"><li class="m-cust-item"><div class="m-item-main"><span class="m-item-title m-wrap">{{ dr.name }}</span><span class="m-item-sub">{{ dr.note }}</span></div><span class="m-tag m-fixed" style="background: {{ dr.chipBg }}; color: {{ dr.chipFg }}">{{ dr.status }}</span></li></sc-for>
+<sc-for list="{{ m.cust.docs }}" as="dr"><li class="m-cust-item"><div class="m-item-main"><span class="m-item-title m-wrap">{{ dr.name }}</span><sc-if value="{{ dr.note }}"><span class="m-item-sub">{{ dr.note }}</span></sc-if></div><span class="m-tag m-fixed" style="background: {{ dr.chipBg }}; color: {{ dr.chipFg }}">{{ dr.status }}</span></li></sc-for>
 </ul>
 </div>
 </sc-if>

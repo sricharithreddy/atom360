@@ -14,7 +14,7 @@
 /* big toggle buttons: step 1, outcomes, quick times */
 .m-out-pick {
   display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
-  min-width: 0; min-height: 64px; padding: 10px 12px; text-align: left;
+  min-width: 0; min-height: 52px; padding: 10px 12px; text-align: left;
   border: 1px solid var(--line-strong); border-radius: var(--r); background: #FFFFFF;
 }
 .m-out-pick:active { background: var(--tint); }

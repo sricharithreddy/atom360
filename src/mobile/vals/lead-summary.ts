@@ -145,7 +145,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const tpEnd = String(tp.v || '').split(' – ')[1] || '';
   const odEnd = String(od.v || '').split(' – ')[1] || '';
   const rtype = !known ? { label: 'Policy type not known', note: 'Ask for last year’s policy copy.', cls: '-unknown' }
-    : /OD only/i.test(typeRaw) ? { label: 'OD only renewal', note: 'Quote own damage only.', cls: '-od' }
+    : /OD only/i.test(typeRaw) ? { label: 'OD only renewal', note: '', cls: '-od' }
     : /TP only/i.test(typeRaw) ? { label: 'TP only renewal', note: 'No own damage, no NCB.', cls: '-tp' }
     : { label: 'OD + TP renewal', note: '', cls: '-both' };
   const claim = (v.claimOpts || []).filter((o: any) => o.press === 'true')[0];

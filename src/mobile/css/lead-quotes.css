@@ -113,4 +113,5 @@ button.m-quotes-ncb:active { background: var(--tint); }
 .m-qshare-ic.-wa { background: var(--green-soft); color: var(--green); }
 .m-qshare-t { font-size: 14px; font-weight: 600; color: var(--ink); }
 .m-qshare-none { padding: 0 16px 14px; }
-.m-quotes-issue { gap: 8px; margin-top: 8px; }
+.m-quotes-sendrow .m-btn { flex-basis: 0; gap: 6px; padding: 0 8px; font-size: 15px; white-space: nowrap; }
+.m-quotes-sendrow .m-btn.-text { flex: 0 0 auto; padding: 0 12px; }

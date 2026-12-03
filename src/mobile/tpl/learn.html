@@ -13,7 +13,7 @@
 </section>
 
 <section class="m-card m-stack" aria-labelledby="mlnSk">
-<div class="m-stack -tight"><h2 class="m-h2" id="mlnSk">{{ ln.skillTitle }}</h2><p class="m-small">{{ ln.skillNote }}</p></div>
+<div class="m-stack -tight"><h2 class="m-h2" id="mlnSk">{{ ln.skillTitle }}</h2><p class="m-small">From recorded calls · last 30 days</p></div>
 <ul class="m-learn-skills">
 <sc-for list="{{ ln.skills }}" as="sk"><li class="m-learn-skill"><span class="m-learn-skill-k">{{ sk.k }}</span><span class="m-learn-skill-sub">{{ sk.sub }}</span><strong class="m-learn-skill-v m-num" style="color: {{ sk.fg }}">{{ sk.v }}</strong><span class="m-track m-learn-skill-bar" aria-hidden="true"><span style="width: {{ sk.w }}; background: {{ sk.fg }}"></span></span></li></sc-for>
 </ul>

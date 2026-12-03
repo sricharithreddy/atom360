@@ -101,9 +101,10 @@ export default function (v: any, ctx: MobileCtx): any {
     irreversible: !!ask,
     canSave: !co.cantSave, sum, saveCls: co.cantSave ? '-off' : ask ? '-danger-fill' : '-primary',
     cantSave: !!co.cantSave || busy,
-    saveText: busy ? 'Saving…' : 'Save and next lead',
+    saveText: busy ? 'Saving…' : co.cantSave ? (step === 'conn' ? 'Pick what happened' : 'Pick Connected or Not connected') : 'Save and next lead',
     saveWhy: step === 'conn' ? 'Pick what happened on the call to save.' : 'Pick Connected or Not connected to save.',
     endsCall: live && !co.cantSave,
+    footNote: (live && !co.cantSave) || (!!ask && !co.cantSave),
     save,
     close: () => ctx.set({ mSheet: null }),
   };

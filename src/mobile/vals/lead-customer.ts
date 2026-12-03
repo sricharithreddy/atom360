@@ -35,7 +35,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const docs = (v.docRows || []).map((d: any) => ({
     name: d.name, status: d.status, chipBg: d.chipBg, chipFg: d.chipFg,
     // The board writes "Link sent on WhatsApp" although nothing is sent. Say what is true.
-    note: d.status === 'Requested' ? 'Waiting for the customer to send it' : d.note,
+    // an accepted document needs no second line
+    note: d.status === 'Requested' ? 'Waiting for the customer to send it' : d.status === 'Accepted' ? '' : d.note,
   }));
   const hist = (v.histRows || []).map((h: any) => ({ when: h.when, by: h.by, t: h.t, meta: h.meta, bg: h.bg, fg: h.fg }));
   const coupons = (v.cpnRows || []).map((c: any) => ({
@@ -115,7 +116,7 @@ export default function (v: any, ctx: MobileCtx): any {
     canEdit,
     // contact
     exposed, hidden: !exposed && !blocked, blocked,
-    hiddenWhy: canEdit ? 'They show here once you call, WhatsApp or email this customer.' : 'They show here once you WhatsApp or email this customer.',
+    hiddenWhy: canEdit ? 'Shown once you call, WhatsApp or email.' : 'Shown once you WhatsApp or email.',
     blockedWhy: stop === 'num' ? 'Marked as a wrong number. Calls and messages are stopped, so the number and email stay hidden.' : 'The customer asked for no calls and no messages, so the number and email stay hidden.',
     mMasked: ctx.shown(v.mIconShow), eMasked: ctx.shown(v.eIconShow),
     altHas: ct.altBtn === 'Change', altEditing, altShowBtn: canEdit && !altEditing,

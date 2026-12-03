@@ -51,10 +51,10 @@ export default function (v: any, ctx: MobileCtx): any {
     addons: isLive ? ed.liveAdd : (ed.addons || 'None'),
     lines,
     hasLink: !!link, noLink: !link, link,
-    linkNote: isLive ? 'From the insurer' : ed.linkPreview,
+    linkNote: isLive ? '' : ed.linkPreview,
     copy: isLive ? ed.liveCopy : copyLink,
     copyText: isLive ? ed.liveCopyText : (copied ? 'Copied' : 'Copy'),
-    source: isLive ? 'Price and link come from the insurer. To change the cover, re-quote on its portal and the live price updates here.' : '',
+    source: '',
   };
 
   // Comparison with last year and the NCB check: tone from the board's colours.
@@ -136,6 +136,9 @@ export default function (v: any, ctx: MobileCtx): any {
     cpRo: !canEdit && !v.cpNoneOn,
     // sending
     // a view-only lead without quotes has nothing to send and nothing to add: no bar
+    // short comparison line: '₹1,250 less than last year (₹23,400)'
+    cmpShort: (() => { const t = String(ed.cmp || ''); const m = /is (?:(₹[\d,]+) (lower|higher) than|the same as) last year’s (₹[\d,]+)/.exec(t); return m ? (m[1] ? m[1] + (m[2] === 'lower' ? ' less' : ' more') + ' than last year (' + m[3] + ')' : 'Same as last year (' + m[3] + ')') : t; })(),
+    statusShort: isLive ? '' : String(ed.status || ''),
     sendShow: !form && !(isNew && !canEdit), sendTap, sendLabel: 'Send this quote on WhatsApp', sendOff: send.cant ? '-off' : '',
     sendCant: !!send.cant, cantLine, sendOk: !send.cant && !on(send.warnShow), warn: on(send.warnShow),
     barNote: editing && !!send.cant,

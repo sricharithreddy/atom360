@@ -38,7 +38,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const tiles = list(st.oTiles).map((t: any) => {
     const hasBar = ctx.shown(t.barShow);
     const pace = hasBar ? PACE[t.sFg] : null;
-    return { ...t, hasBar, hasOf: !!t.of, hasPace: !!pace, pace: pace ? pace.text : '', paceCls: pace ? pace.cls : '' };
+    return { ...t, s: String(t.s || '').replace(' policies that fell due were renewed', ' due were renewed'), hasBar, hasOf: !!t.of, hasPace: !!pace, pace: pace ? pace.text : '', paceCls: pace ? pace.cls : '' };
   });
 
   // ---- leads: breakdown ----
@@ -92,7 +92,7 @@ export default function (v: any, ctx: MobileCtx): any {
     fSummary: act.map((f: any) => f.cur).join(' · '),
     // overview
     tiles,
-    lostEmpty: ctx.shown(st.lostEmptyShow), lostNote: lead1(st.lostNote),
+    lostEmpty: ctx.shown(st.lostEmptyShow), lostNote: lead1(String(st.lostNote || '').replace(/ leads? lost .*$/, (m) => (/^ lead /.test(m) ? ' lead' : ' leads'))),
     // leads
     cohortEmpty, groups,
     // calling
