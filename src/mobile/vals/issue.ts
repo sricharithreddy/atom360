@@ -129,7 +129,7 @@ export default function (v: any, ctx: MobileCtx): any {
     return {
       id: ad.id, name: ad.name, what: tooOld ? 'Only for cars up to ' + ad.maxAge + ' years old' : ad.what, path: ICON[ad.icon] || '',
       price: tooOld ? '—' : '+' + inr(Math.round(cost * 1.18)), on, check: on ? 'true' : 'false', cls: (on ? '-on' : '') + (tooOld ? ' -off' : ''),
-      tag: had ? 'Had last year' : rec ? 'Recommended' : '', tagCls: had ? '-had' : '-rec',
+      tag: had ? 'Last year' : rec ? 'Suggested' : '', tagCls: had ? '-had' : '-rec',
       toggle: () => { if (tooOld) { ctx.note(ad.name + ' is only for cars up to ' + ad.maxAge + ' years old.'); return; } put({ ids: on ? pick.ids.filter((x) => x !== ad.id) : pick.ids.concat([ad.id]) }); },
     };
   });
@@ -256,7 +256,7 @@ export default function (v: any, ctx: MobileCtx): any {
       idv: pick.idv, idvText: lakh(pick.idv), idvMin, idvMax, idvMinT: lakh(idvMin), idvMaxT: lakh(idvMax),
       onIdv: (e: any) => { if (cal) put({ idvR: Number(val(e)) / cal.idv0 }); },
       idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : ev ? 'Includes the battery. What the insurer pays if the car is stolen or written off.' : 'What the insurer pays if the car is stolen or written off.',
-      evNote: ev ? 'Electric car: no engine or oil, so the add-ons are different. The battery is the costliest part, so Battery & motor protect matters most.' : '',
+      evNote: ev ? 'Electric: no engine or oil, so the add-ons differ. The battery is the costliest part.' : '',
       addOns, nAdd: nAdd === 1 ? '1 selected' : nAdd + ' selected',
       vdOpts, odOnly, paOn: !odOnly, paCheck: pick.pa ? 'true' : 'false', paPrice: '+' + inr(PA_PREMIUM * 1.18), togglePa: () => put({ pa: !pick.pa }),
       brk, brkOpen: !!a.brk, brkExp: a.brk ? 'true' : 'false', toggleBrk: () => put({ brk: !a.brk }),
