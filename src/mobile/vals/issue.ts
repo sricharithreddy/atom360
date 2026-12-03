@@ -120,19 +120,24 @@ export default function (v: any, ctx: MobileCtx): any {
   const insOut = insurers.map((x) => ({ ...x, best: insurers.length > 1 && x.t === cheapest, more: x.t > cheapest ? '+' + inr(x.t - cheapest) : '' }));
 
   const idvMin = cal ? Math.round(cal.idv0 * 0.9 / 1000) * 1000 : 0, idvMax = cal ? Math.round(cal.idv0 * 1.1 / 1000) * 1000 : 0;
-  const addOns = addonsFor(ev).map((ad) => {
+  const addOnsRaw = addonsFor(ev).map((ad) => {
     const tooOld = ad.maxAge != null && carAge > ad.maxAge;
     const on = pick.ids.indexOf(ad.id) >= 0 && !tooOld;
     const cost = cal ? addonPrice(cal, ad.id, pick.idv) : 0;
     const had = lastIds.indexOf(ad.id) >= 0;
-    const rec = !had && ((ad.id === 'zd' && carAge <= 5) || (ad.id === 'eng' && (ev || carAge <= 5)) || (ad.id === 'rti' && carAge <= 3));
+    const rec = !had && !tooOld && ((ad.id === 'zd' && carAge <= 5) || (ad.id === 'eng' && (ev || carAge <= 5)) || (ad.id === 'rti' && carAge <= 3));
     return {
+      grp: had ? 0 : rec ? 1 : 2, head: '',
       id: ad.id, name: ad.name, what: tooOld ? 'Only for cars up to ' + ad.maxAge + ' years old' : ad.what, path: ICON[ad.icon] || '',
       price: tooOld ? '—' : '+' + inr(Math.round(cost * 1.18)), on, check: on ? 'true' : 'false', cls: (on ? '-on' : '') + (tooOld ? ' -off' : ''),
-      tag: had ? 'Last year' : rec ? 'Suggested' : '', tagCls: had ? '-had' : '-rec',
       toggle: () => { if (tooOld) { ctx.note(ad.name + ' is only for cars up to ' + ad.maxAge + ' years old.'); return; } put({ ids: on ? pick.ids.filter((x) => x !== ad.id) : pick.ids.concat([ad.id]) }); },
     };
   });
+  // grouped by what the customer had and what suits the car, not by the switch, so a row never jumps when tapped
+  const addOns = [0, 1, 2].flatMap((g) => addOnsRaw.filter((x) => x.grp === g));
+  const GROUP = ['Had last year', 'Suggested for this car', 'More add-ons'];
+  const nGroups = [0, 1, 2].filter((g) => addOnsRaw.some((x) => x.grp === g)).length;
+  [0, 1, 2].forEach((g) => { const f = addOns.filter((x) => x.grp === g)[0]; if (f && (g < 2 || nGroups > 1)) f.head = GROUP[g]; });
   const nAdd = addOns.filter((x) => x.on).length;
   const vdOpts = [0, 2500, 5000].map((d) => {
     const save = cal && d ? price(cal, { ...pick, vd: 0 }).total - price(cal, { ...pick, vd: d }).total : 0;
@@ -255,7 +260,7 @@ export default function (v: any, ctx: MobileCtx): any {
       has: !!pr, insurers: insOut, manyIns: insOut.length > 1,
       idv: pick.idv, idvText: lakh(pick.idv), idvMin, idvMax, idvMinT: lakh(idvMin), idvMaxT: lakh(idvMax),
       onIdv: (e: any) => { if (cal) put({ idvR: Number(val(e)) / cal.idv0 }); },
-      idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : ev ? 'Includes the battery. What the insurer pays if the car is stolen or written off.' : 'What the insurer pays if the car is stolen or written off.',
+      idvNote: cal && pick.idv < cal.idv0 ? 'Lower IDV: cheaper, but a smaller payout if the car is stolen or written off.' : ev ? 'Includes the battery. Paid out if stolen or written off.' : 'Paid out if the car is stolen or written off.',
       evNote: ev ? 'Electric: no engine or oil, so the add-ons differ. The battery is the costliest part.' : '',
       addOns, nAdd: nAdd === 1 ? '1 selected' : nAdd + ' selected',
       vdOpts, odOnly, paOn: !odOnly, paCheck: pick.pa ? 'true' : 'false', paPrice: '+' + inr(PA_PREMIUM * 1.18), togglePa: () => put({ pa: !pick.pa }),
