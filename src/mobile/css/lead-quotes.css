@@ -196,3 +196,50 @@ button.m-quotes-ncb:active { background: var(--tint); }
 .m-qp-undo { border: 0; padding: 0; background: transparent; font: inherit; font-weight: 700; color: var(--primary); text-decoration: underline; cursor: pointer; }
 .m-qp-warn { color: var(--orange); }
 @media (prefers-reduced-motion: reduce) { .m-qp-chip, .m-qp-chip-ic, .m-qp-brk > svg { transition: none; } }
+
+/* before the price: the car, any claim on the last policy, the NCB it earns (the order Digit and ACKO use) */
+.m-cf { display: flex; flex-direction: column; gap: 12px; }
+.m-cf-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.m-cf-t { margin: 0; font-size: calc(17px * var(--fs)); font-weight: 800; color: var(--ink); }
+.m-cf-n { padding: 3px 10px; border-radius: var(--pill); background: var(--orange-soft); color: var(--orange); font-size: 12px; font-weight: 700; }
+.m-cf-done { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--pill); background: var(--primary-soft); color: var(--primary-dark); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.m-cf-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.m-cf-s { position: relative; display: flex; gap: 12px; padding-bottom: 16px; }
+.m-cf-s:last-child { padding-bottom: 0; }
+.m-cf-s:not(:last-child)::after { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; border-radius: 2px; background: var(--line-soft); }
+.m-cf-s.-ok:not(:last-child)::after { background: #86D29E; }
+.m-cf-dot { position: relative; z-index: 1; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--line); background: #FFFFFF; color: var(--muted); font-size: 13px; }
+.m-cf-dot > svg { display: none; }
+.m-cf-s.-cur .m-cf-dot { border-color: var(--primary); background: var(--primary); color: #FFFFFF; box-shadow: 0 0 0 4px var(--primary-soft); }
+.m-cf-s.-ok .m-cf-dot { border-color: #16A34A; background: #16A34A; color: #FFFFFF; }
+.m-cf-s.-ok .m-cf-dot > b { display: none; }
+.m-cf-s.-ok .m-cf-dot > svg { display: block; }
+.m-cf-b { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 3px; }
+.m-cf-q { margin: 0; font-size: calc(14.5px * var(--fs)); font-weight: 700; color: var(--ink); }
+.m-cf-car { margin: -4px 0 0; display: flex; flex-direction: column; }
+.m-cf-car > strong { font-size: calc(15px * var(--fs)); color: var(--primary-dark); }
+.m-cf-car > span { font-size: calc(13px * var(--fs)); color: var(--muted); }
+.m-cf-btns { display: flex; gap: 8px; }
+.m-cf-btns > button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #FFFFFF; color: var(--ink); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 650; cursor: pointer; }
+.m-cf-btns > .m-cf-yes { border-color: var(--primary); background: var(--primary); color: #FFFFFF; }
+.m-cf-btns > .m-cf-no { flex: 0 0 auto; padding: 0 18px; }
+.m-cf-opt[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #FFFFFF; }
+.m-cf-slabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.m-cf-slabs > button { min-height: 40px; padding: 0; border: 1.5px solid var(--line); border-radius: 10px; background: #FFFFFF; color: var(--ink); font: inherit; font-size: calc(13.5px * var(--fs)); font-weight: 650; font-variant-numeric: tabular-nums; cursor: pointer; }
+.m-cf-slabs > button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; }
+.m-cf-res { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; padding: 9px 12px; border-radius: 12px; background: var(--tint); color: var(--text); font-size: calc(13px * var(--fs)); }
+.m-cf-res > strong { font-size: calc(18px * var(--fs)); color: var(--ink); }
+.m-cf-res > em { flex-basis: 100%; font-style: normal; font-size: 12px; color: var(--muted); }
+.m-cf-res.-up { background: var(--green-soft); }
+.m-cf-res.-up > strong, .m-cf-res.-up > em { color: var(--green); }
+.m-cf-res.-drop { background: var(--orange-soft); }
+.m-cf-res.-drop > strong, .m-cf-res.-drop > em { color: var(--orange); }
+button.m-card.m-cf-sum { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; font: inherit; text-align: left; cursor: pointer; }
+.m-cf-sum-ic { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #16A34A; color: #FFFFFF; }
+.m-cf-sum-t { flex: 1 1 0; min-width: 0; font-size: calc(14px * var(--fs)); font-weight: 650; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-cf-sum-e { flex: 0 0 auto; font-size: calc(13.5px * var(--fs)); font-weight: 700; color: var(--primary); }
+.m-qhero-gate { margin: 0; padding: 9px 12px; border-radius: 12px; background: rgba(253, 230, 138, 0.12); color: #FDE68A; font-size: calc(13px * var(--fs)); font-weight: 600; line-height: 1.4; }
+button.m-qp-ncbrow { width: 100%; min-height: 40px; padding: 0; border: 0; background: transparent; font: inherit; font-size: calc(14px * var(--fs)); text-align: left; cursor: pointer; }
+.m-qp-chg { font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--primary); }
+.m-cf-n.-ok { background: var(--green-soft); color: var(--green); }
+.m-cf-go { min-height: 48px; margin-top: 2px; }

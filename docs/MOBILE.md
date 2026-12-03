@@ -189,6 +189,13 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 - Order matters in `SECTIONS`: `iss` runs before `quotes` and `qcard`, which read `__issTab` / `__issPlan` from it. `allOptions` is cached per lead and quote set.
 - Look: the top of the quote card is a deep navy panel (insurer, Live, price, compare-with-last-year pill, Text / Card / Issue; Issue is the white button). Editor sections have coloured icon headings (car value blue, add-ons purple, deductible orange). An added add-on has a solid blue icon tile with a green tick and a tinted row.
 
+### Before the price: car, claim, NCB (Dec 2026)
+- Same order as Digit, ACKO and Policybazaar: confirm the car, ask about claims on the last policy, then the NCB, and only then IDV, add-ons and price.
+- Phone, Quotes tab: a "Before the price" card above the insurer chips with three steps (Is this the car? / Any claim on the last policy? / NCB on the last policy as IRDAI slabs 0–50%). It shows the NCB this renewal gets: next slab with no claim; 0% after a claim, or the same slab if the last policy had NCB protect.
+- Until the car and the claim are checked the quote card shows the price as an estimate, without Text / Card / Issue or the plan editor. "Done · ₹X" folds the card into one line ("Venue S(O) · No claim · NCB 25% · Change"). The NCB row in the editor has Change, which reopens it.
+- State: `mIssA[k].carOk`, `ncbPrev`, `confDone`; the claim answer is the board's own `claimOpts` (shared with Customer and the Issue sheet). Once the claim or the NCB is set, every insurer is priced at the new NCB.
+- Desktop: the Issue sheet's Plan step has a "Claim and NCB" block above the insurers.
+
 ### Customer can change the plan from the payment link (Dec 2026)
 - Pay step, WhatsApp link: switch "Customer can make changes" (on by default; `mIss.custLock` when off).
 - Sending the link stores a snapshot (`mIss.sent`: add-ons, deductible, total, email, address, nominee).

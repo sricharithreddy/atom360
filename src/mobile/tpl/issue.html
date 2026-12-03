@@ -25,6 +25,15 @@
 <div class="m-ix-pills"><sc-if value="{{ m.iss.hero.ev }}"><span class="m-ix-pill -ev"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L5 13.5h6L10 22l8-11.5h-6z"></path></svg>Electric</span></sc-if><sc-if value="{{ m.iss.hero.ends }}"><span class="m-ix-pill">{{ m.iss.hero.ends }}</span></sc-if></div>
 </div>
 
+<section class="m-ix-block m-ix-card m-ix-ncb" aria-labelledby="mixNcb">
+<div class="m-ix-h"><h3 id="mixNcb">Claim and NCB</h3><span class="m-tiny">sets the price, so it comes first</span></div>
+<p class="m-cf-q" id="mixNcq">Any claim on the last policy?</p>
+<div class="m-cf-btns" role="group" aria-labelledby="mixNcq"><sc-for list="{{ m.iss.conf.claimOpts }}" as="cfo"><button type="button" class="m-cf-opt" aria-pressed="{{ cfo.press }}" onClick="{{ cfo.pick }}">{{ cfo.label }}</button></sc-for></div>
+<p class="m-cf-q" id="mixNcs">NCB on the last policy</p>
+<div class="m-cf-slabs" role="group" aria-labelledby="mixNcs"><sc-for list="{{ m.iss.conf.slabs }}" as="sl"><button type="button" aria-pressed="{{ sl.press }}" onClick="{{ sl.pick }}">{{ sl.label }}</button></sc-for></div>
+<p class="m-cf-res {{ m.iss.conf.ncbCls }}"><span>This renewal</span><strong class="m-num">{{ m.iss.conf.ncbNew }}</strong><em>{{ m.iss.conf.ncbWhy }}</em></p>
+</section>
+
 <sc-if value="{{ m.iss.plan.manyIns }}">
 <section class="m-ix-block" aria-labelledby="mixIns"><div class="m-ix-h"><h3 id="mixIns">Insurer</h3><span class="m-tiny">priced for the same cover</span></div>
 <div class="m-ix-ins" role="radiogroup" aria-labelledby="mixIns"><sc-for list="{{ m.iss.plan.insurers }}" as="io">

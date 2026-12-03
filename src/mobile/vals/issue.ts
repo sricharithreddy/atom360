@@ -3,7 +3,7 @@ import { allOptions, nextPeriod, type Opt } from './quote-card';
 import { vehicleOf } from './lead-summary';
 import { profileOf, plain, dobText } from '../profile';
 import { INSURERS } from '../added';
-import { addonsFor, isEv, PA_PREMIUM, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, type Cal, type Pick } from '../premium';
+import { addonsFor, isEv, PA_PREMIUM, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, pctOf, type Cal, type Pick } from '../premium';
 
 /** Issue a policy (m.iss.*), in three steps:
  *  1 Plan: insurer, IDV, add-ons, deductible; the premium re-prices live and every insurer is re-priced
@@ -49,6 +49,7 @@ interface Ans {
   nomEdit?: boolean; nomName?: string; nomRel?: string; nomAge?: string; nomOk?: boolean;
   prevFetched?: 'busy' | 'ok'; tpNo?: string; prevIns?: string; prevNo?: string; prevEnd?: string;
   custEmail?: string; custAddr?: string; // changed by the customer on the payment page
+  carOk?: boolean; ncbPrev?: number; confDone?: boolean; // confirmed before pricing: the car, and the NCB on the last policy
 }
 
 export default function (v: any, ctx: MobileCtx): any {
@@ -66,7 +67,7 @@ export default function (v: any, ctx: MobileCtx): any {
   };
   const base = { open, start, close, layers: [{ id: 'issue', open, close }] };
   const inQuotes = phone && !!v.detailOpen && s.mTab === 'quotes';
-  if (!open && !inQuotes) return { ...base, step: '', card: { on: false } };
+  if (!open && !inQuotes) return { ...base, step: '', card: { on: false }, conf: { on: false } };
 
   const k = s.sel;
   const a: Ans = (s.mIssA || {})[k] || {};
@@ -101,11 +102,24 @@ export default function (v: any, ctx: MobileCtx): any {
   const opts: Opt[] = allOptions(ctx, v);
   const picked = opts.filter((o) => o.pick)[0] || null; // the quote open in the Quotes tab
   const opt = (phone ? picked : null) || opts.filter((o) => o.name === a.ins)[0] || opts[0] || null;
-  const cals: Record<string, Cal> = {};
-  opts.forEach((o) => { cals[o.name] = calibrate(o, odOnly, idvOf(sel.idv), ev); });
-  const cal = opt ? cals[opt.name] : null;
   const lastAdd = String((tile(v, 'Add-ons taken') || {}).v || '');
   const lastIds = addonIds(lastAdd.split(/\s*,\s*/), ev);
+
+  // ---------------- confirm first, as Digit and ACKO do: the car, any claim on the last policy, then the NCB it earns.
+  // The NCB sets the price, so it is settled before IDV and add-ons.
+  const claimOpts: any[] = v.claimOpts || [];
+  const claimOn = claimOpts.filter((o) => o.press === 'true')[0] || null;
+  const claimAns = claimOn ? (/No/.test(claimOn.label) ? 'no' : 'yes') : '';
+  const SLABS = [0, 20, 25, 35, 45, 50]; // IRDAI: 20, 25, 35, 45, 50 after 1–5 claim-free years
+  const ncbPrev = a.ncbPrev != null ? a.ncbPrev : pctOf((tile(v, 'NCB on that policy') || {}).v || sel.ncb || '');
+  const nextSlab = SLABS.filter((n) => n > ncbPrev)[0] != null ? SLABS.filter((n) => n > ncbPrev)[0] : 50;
+  const hadNcbp = lastIds.indexOf('ncbp') >= 0;
+  const ncbNew = claimAns === 'yes' ? (hadNcbp ? ncbPrev : 0) : nextSlab;
+  const ncbSet = !!claimAns || a.ncbPrev != null; // until then each insurer's own NCB stands
+  const confirmed = !!a.carOk && !!claimAns;
+  const cals: Record<string, Cal> = {};
+  opts.forEach((o) => { const c0 = calibrate(o, odOnly, idvOf(sel.idv), ev); cals[o.name] = ncbSet ? { ...c0, ncb: ncbNew } : c0; });
+  const cal = opt ? cals[opt.name] : null;
   const pick: Pick = {
     idv: cal ? Math.round(cal.idv0 * (a.idvR || 1) / 1000) * 1000 : 500000, // the caller's IDV choice, as a share of each insurer's IDV
     ids: a.ids || (opt ? addonIds(opt.addons, ev) : []),
@@ -185,7 +199,8 @@ export default function (v: any, ctx: MobileCtx): any {
     name: x.short, what: x.brief, path: x.path, price: (x.on ? '' : '+') + x.chipPrice, on: x.on, check: x.check, cls: (x.on ? '-on' : '') + (rec ? ' -rec' : ''), toggle: x.toggle,
   });
   const card = {
-    on: phone && !!pr && !!opt && opt.pick, changed, was: opt ? inr(opt.total) : '', reset,
+    on: phone && !!pr && !!opt && opt.pick, changed, was: opt ? inr(opt.total) : '', reset, gate: !confirmed, ready: confirmed,
+    ncb: ncbNew + '%', ncbEdit: () => put({ confDone: false }),
     chips: [...recRows.map((x, i) => chip(x, i, true)), ...otherRows.map((x, i) => chip(x, i, false))],
     nAdd: addSum ? addSum + ' added' : 'None added',
     addTotal: pr && pr.addOns ? '+' + inr(Math.round(pr.addOns * 1.18)) : '',
@@ -195,11 +210,26 @@ export default function (v: any, ctx: MobileCtx): any {
     // the insurer chips above the card show each insurer's price for the cover being built
     const amt: Record<string, string> = {};
     insurers.forEach((x, i) => { const ti = opts[i].ti; if (ti != null) amt[String(ti)] = x.total; });
-    const edited = !!(a.ids || a.idvR || a.vd || a.pa === false); // until the caller changes something, the chips show the insurers' own quotes
+    const edited = !!(a.ids || a.idvR || a.vd || a.pa === false || (ncbSet && cal && opt && pctOf(opt.ncb) !== ncbNew)); // until the caller changes something, the chips show the insurers' own quotes
     self.__issTab = { k, amt: edited ? amt : {} };
     self.__issPlan = opt && pr ? { k, ti: opt.ti, total, idv: lakh(pick.idv), addons: addOnsRaw.filter((x) => x.on).map((x) => x.name), lines: brk.map((r) => ({ k: r.k, v: r.v })), changed, save: diff } : null;
   }
-  if (!open) return { ...base, step: '', plan, card };
+  const confOpen = !confirmed || !a.confDone;
+  const conf = {
+    on: card.on, open: confOpen, shut: !confOpen, done: confirmed,
+    n: String((a.carOk ? 1 : 0) + (claimAns ? 1 : 0)),
+    carOk: !!a.carOk, carNeed: !a.carOk, carLine: model, carSub: [fuel, reg].filter(Boolean).join(' · '),
+    okCar: () => put({ carOk: true }), fixCar: () => { ctx.set({ mTab: 'sum' }); ctx.note('Correct the car details here, then come back to Quotes.'); },
+    claimOk: !!claimAns, claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: o.pick })),
+    slabs: SLABS.map((n) => ({ label: n + '%', press: ncbPrev === n ? 'true' : 'false', pick: () => put({ ncbPrev: n }) })),
+    ncbNew: ncbNew + '%', ncbUp: ncbNew > ncbPrev, ncbCls: claimAns === 'yes' && !hadNcbp ? '-drop' : ncbNew > ncbPrev ? '-up' : '',
+    ncbWhy: claimAns === 'yes' ? (hadNcbp ? 'NCB protect on the last policy keeps it' : 'A claim resets it to 0%') : claimAns === 'no' ? 'One more claim-free year' : 'If there was no claim',
+    summary: [model, claimAns === 'yes' ? 'Claim made' : 'No claim', 'NCB ' + ncbNew + '%'].join(' · '),
+    edit: () => put({ confDone: false }), shutIt: () => put({ confDone: true }), canShut: confirmed,
+    hint: !a.carOk ? 'Check the car first' : 'Ask about claims on the last policy',
+    carCls: a.carOk ? '-ok' : '-cur', claimCls: claimAns ? '-ok' : a.carOk ? '-cur' : '', slabCls: claimAns ? '-ok' : '',
+  };
+  if (!open) return { ...base, step: '', plan, card, conf };
 
   // ---------------- step 2: details
   const vehRows = [
@@ -214,9 +244,6 @@ export default function (v: any, ctx: MobileCtx): any {
   const odTile = tile(v, 'Own damage cover') || tile(v, 'Policy cover');
   const prevEnd = knownPrev ? String((odTile && odTile.sub) || ('Ends ' + (sel.end || ''))).replace(/^Ends /, '') : a.prevEnd || '';
   const tpTile = tile(v, 'Third party cover');
-  const claimOpts: any[] = v.claimOpts || [];
-  const claimOn = claimOpts.filter((o) => o.press === 'true')[0] || null;
-  const claimAns = claimOn ? (/No/.test(claimOn.label) ? 'no' : 'yes') : '';
   const prevBusy = a.prevFetched === 'busy';
   const fetchPrev = () => {
     put({ prevFetched: 'busy' });
@@ -330,7 +357,7 @@ export default function (v: any, ctx: MobileCtx): any {
   return {
     ...base, step, back, backLabel: step === 'plan' || step === 'wait' || step === 'done' || (phone && step === 'details') ? 'Close' : 'Back', stepper, hero,
     isPlan: step === 'plan', isDetails: step === 'details', isPay: step === 'pay', isWait: step === 'wait', isDone: step === 'done', showSteps: step !== 'done',
-    plan, card,
+    plan, card, conf,
     toDetails,
     secs: secsOut, readyN: String(secs.length - left.length), allN: String(secs.length), filled: String(Math.max(9, filled)),
     allReady: left.length === 0, leftText: left.length === 1 ? '1 thing left' : left.length + ' things left', leftList: left.map((x) => x.title).join(', '),
@@ -340,7 +367,7 @@ export default function (v: any, ctx: MobileCtx): any {
       known: knownPrev || a.prevFetched === 'ok', unknown: !knownPrev && a.prevFetched !== 'ok',
       rows: [{ k: 'Insurer', v: prevIns || '—' }, { k: 'Policy no', v: prevNo || '—' }, { k: 'Ends', v: prevEnd || '—' }],
       claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: () => { o.pick(); nextUp(); } })),
-      claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: 'NCB carries over: ' + String(sel.ncbNew || sel.ncb || '').replace('→', ' → ') + (/%$/.test(String(sel.ncbNew || '')) ? '' : '%'),
+      claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: claimAns === 'yes' && !hadNcbp ? 'NCB drops to 0% after a claim' : 'NCB carries over: ' + ncbPrev + '% → ' + ncbNew + '%',
       odOnly, tpPeriod: tpTile ? String(tpTile.v) : '', tpNo: a.tpNo || '', needTp, onTpNo: (e: any) => put({ tpNo: val(e).toUpperCase() }),
       fetch: fetchPrev, busy: prevBusy, fetchLabel: prevBusy ? 'Fetching…' : 'Fetch by reg no',
       insOpts: [{ val: '', label: 'Choose', on: !a.prevIns }].concat(INSURERS.map((x) => ({ val: x, label: x, on: x === a.prevIns }))),

@@ -273,3 +273,5 @@
 .m-ix-price-t > svg { width: 16px; height: 16px; padding: 2px; border-radius: 50%; background: var(--tint); box-sizing: content-box; }
 .m-desk .m-ix-cust .m-qp-chips { display: grid; grid-template-columns: 1fr 1fr; }
 .m-desk .m-ix-cust .m-qp-gh { grid-column: 1 / -1; }
+.m-ix-ncb { display: flex; flex-direction: column; gap: 8px; }
+.m-ix-ncb .m-cf-q { margin-top: 4px; }
