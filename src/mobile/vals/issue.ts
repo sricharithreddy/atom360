@@ -132,7 +132,7 @@ export default function (v: any, ctx: MobileCtx): any {
     const had = lastIds.indexOf(ad.id) >= 0;
     const rec = !had && !tooOld && ((ad.id === 'zd' && carAge <= 5) || (ad.id === 'eng' && (ev || carAge <= 5)) || (ad.id === 'rti' && carAge <= 3));
     return {
-      grp: had ? 0 : rec ? 1 : 2, head: '', short: ad.short || ad.name, tooOld, chipPrice: tooOld ? '' : inr(Math.round(cost * 1.18)),
+      grp: had ? 0 : rec ? 1 : 2, head: '', short: ad.short || ad.name, brief: ad.brief || ad.what, tooOld, chipPrice: tooOld ? '' : inr(Math.round(cost * 1.18)),
       id: ad.id, name: ad.name, what: tooOld ? 'Only for cars up to ' + ad.maxAge + ' years old' : ad.what, path: ICON[ad.icon] || '',
       price: tooOld ? '—' : '+' + inr(Math.round(cost * 1.18)), on, check: on ? 'true' : 'false', cls: (on ? '-on' : '') + (tooOld ? ' -off' : ''),
       toggle: () => { if (tooOld) { ctx.note(ad.name + ' is only for cars up to ' + ad.maxAge + ' years old.'); return; } put({ ids: on ? pick.ids.filter((x) => x !== ad.id) : pick.ids.concat([ad.id]) }); },
@@ -177,7 +177,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const reset = () => put({ ids: undefined, idvR: undefined, vd: undefined, pa: undefined });
   const card = {
     on: phone && !!pr && !!opt && opt.pick, changed, was: opt ? inr(opt.total) : '', reset,
-    chips: addOnsRaw.filter((x) => !x.tooOld).map((x) => ({ name: x.short, price: x.chipPrice, on: x.on, check: x.check, cls: x.on ? '-on' : '', toggle: x.toggle })),
+    chips: addOnsRaw.filter((x) => !x.tooOld).map((x) => ({ name: x.short, what: x.brief, price: '+' + x.chipPrice, on: x.on, check: x.check, cls: x.on ? '-on' : '', toggle: x.toggle })),
     nAdd: nAdd === 1 ? '1 add-on' : nAdd + ' add-ons',
     linkNote: changed ? 'Cover changed. A new link is made when you issue.' : '',
   };

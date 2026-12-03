@@ -3,22 +3,22 @@
 // voluntary deductible. Sample rates; a live version would ask the insurer's API.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-export interface AddOn { id: string; name: string; what: string; rate?: number; flat?: number; match: RegExp; maxAge?: number; icon: string; short?: string; evOnly?: boolean; ev?: Partial<AddOn> }
+export interface AddOn { id: string; name: string; what: string; rate?: number; flat?: number; match: RegExp; maxAge?: number; icon: string; short?: string; brief?: string; evOnly?: boolean; ev?: Partial<AddOn> }
 
 /** Rates are a share of IDV (or a flat price), close to what Indian insurers charge for a mid-size car. */
 export const ADDONS: AddOn[] = [
-  { id: 'zd', short: 'Zero dep', name: 'Zero depreciation', what: 'Full claim on parts, no wear-and-tear cut', rate: 0.0028, match: /zero/i, maxAge: 7, icon: 'shield' },
-  { id: 'rsa', short: 'Roadside help', name: 'Roadside assistance', what: 'Towing, flat tyre, battery jump, 24×7', flat: 199, match: /rsa|roadside/i, icon: 'tow',
-    ev: { what: 'Flatbed towing, out-of-charge pickup to a charger, 24×7', flat: 249 } },
-  { id: 'eng', short: 'Engine protect', name: 'Engine protect', what: 'Water damage, oil leak, hydrostatic lock', rate: 0.0012, match: /engine/i, icon: 'engine',
-    ev: { short: 'Battery protect', name: 'Battery & motor protect', what: 'Battery pack, motor and controller damage, water getting in', rate: 0.0025, match: /battery|motor|engine/i, icon: 'battery' } },
-  { id: 'rti', short: 'Invoice cover', name: 'Return to invoice', what: 'Full invoice price if stolen or written off', rate: 0.0018, match: /invoice|rti/i, maxAge: 3, icon: 'receipt' },
-  { id: 'con', short: 'Consumables', name: 'Consumables', what: 'Oil, nuts, bolts, coolant in a claim', rate: 0.0005, match: /consum/i, icon: 'drop',
-    ev: { what: 'Coolant, brake fluid, nuts and bolts in a claim', rate: 0.0004 } },
-  { id: 'ncbp', short: 'NCB protect', name: 'NCB protect', what: 'Keep your no-claim bonus after one claim', rate: 0.0008, match: /ncb prot/i, icon: 'star' },
-  { id: 'key', short: 'Key cover', name: 'Key replacement', what: 'Lost or stolen keys, locks replaced', flat: 350, match: /key/i, icon: 'key' },
-  { id: 'tyre', short: 'Tyre cover', name: 'Tyre protect', what: 'Tyre and rim damage, not just accidents', rate: 0.0006, match: /tyre/i, icon: 'tyre' },
-  { id: 'chg', short: 'Charger cover', name: 'Charger & cable cover', what: 'Home wall charger and portable cable: theft or damage', flat: 399, match: /charger|cable/i, icon: 'plug', evOnly: true },
+  { id: 'zd', short: 'Zero dep', brief: 'Full claim, no cut for wear and tear', name: 'Zero depreciation', what: 'Full claim on parts, no wear-and-tear cut', rate: 0.0028, match: /zero/i, maxAge: 7, icon: 'shield' },
+  { id: 'rsa', short: 'Roadside help', brief: 'Towing, flat tyre, battery jump', name: 'Roadside assistance', what: 'Towing, flat tyre, battery jump, 24×7', flat: 199, match: /rsa|roadside/i, icon: 'tow',
+    ev: { what: 'Flatbed towing, out-of-charge pickup to a charger, 24×7', brief: 'Towing, and help if the battery runs out', flat: 249 } },
+  { id: 'eng', short: 'Engine protect', brief: 'Engine damage from water or oil leaks', name: 'Engine protect', what: 'Water damage, oil leak, hydrostatic lock', rate: 0.0012, match: /engine/i, icon: 'engine',
+    ev: { short: 'Battery protect', brief: 'Battery and motor damage, water getting in', name: 'Battery & motor protect', what: 'Battery pack, motor and controller damage, water getting in', rate: 0.0025, match: /battery|motor|engine/i, icon: 'battery' } },
+  { id: 'rti', short: 'Invoice cover', brief: 'Full invoice price if stolen or totalled', name: 'Return to invoice', what: 'Full invoice price if stolen or written off', rate: 0.0018, match: /invoice|rti/i, maxAge: 3, icon: 'receipt' },
+  { id: 'con', short: 'Consumables', brief: 'Oil, nuts and bolts paid in a claim', name: 'Consumables', what: 'Oil, nuts, bolts, coolant in a claim', rate: 0.0005, match: /consum/i, icon: 'drop',
+    ev: { what: 'Coolant, brake fluid, nuts and bolts in a claim', brief: 'Coolant, nuts and bolts paid in a claim', rate: 0.0004 } },
+  { id: 'ncbp', short: 'NCB protect', brief: 'Keeps the no-claim bonus after one claim', name: 'NCB protect', what: 'Keep your no-claim bonus after one claim', rate: 0.0008, match: /ncb prot/i, icon: 'star' },
+  { id: 'key', short: 'Key cover', brief: 'Lost or stolen keys replaced', name: 'Key replacement', what: 'Lost or stolen keys, locks replaced', flat: 350, match: /key/i, icon: 'key' },
+  { id: 'tyre', short: 'Tyre cover', brief: 'Tyre and rim damage', name: 'Tyre protect', what: 'Tyre and rim damage, not just accidents', rate: 0.0006, match: /tyre/i, icon: 'tyre' },
+  { id: 'chg', short: 'Charger cover', brief: 'Home charger and cable, theft or damage', name: 'Charger & cable cover', what: 'Home wall charger and portable cable: theft or damage', flat: 399, match: /charger|cable/i, icon: 'plug', evOnly: true },
 ];
 /** Electric cars: no engine, oil or exhaust, so the list changes (battery and charger cover instead). */
 export const isEv = (model: any) => /electric|\bev\b|ioniq|kona|e-tron|\bbe ?6\b|xev|atto|comet|windsor|e-vitara/i.test(String(model || ''));
