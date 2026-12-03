@@ -1,5 +1,6 @@
 // Lookups against the two national registries, simulated for the demo with the fields the real services return.
-// Fields match what our API provider returns (Dec 2026 spec); input is the reg no for both.
+// Fields match what our API provider returns (Dec 2026 spec). Input: the reg no; or, when it is missing, the chassis
+// no or engine no (Vahan returns the reg no, and IIB searches by chassis + engine no, as for a new car).
 // - Vahan (MoRTH / NIC): engine no, chassis no (VIN), registration date, OEM, make, model, variant, cc, colour,
 //   owner on the RC, RTO code. Not sent: fuel, loan (hypothecation), RC status, so fuel is worked out from the
 //   variant and engine code, and the loan is asked.
@@ -11,7 +12,7 @@ import type { MobileCtx } from './logic';
 import { plain } from './profile';
 
 export interface VahanRec {
-  oem: string; make: string; model: string; chassis: string; engine: string; motor: boolean; cc: string; regDate: string; year: number;
+  reg: string; oem: string; make: string; model: string; chassis: string; engine: string; motor: boolean; cc: string; regDate: string; year: number;
   owner: string; colour: string; rto: string;
 }
 /** One policy year. `ncb` is worked out here (IIB sends claims, not the NCB %). */
@@ -36,15 +37,26 @@ export function vahanFor(reg: string, owner: string, model: string, ev: boolean,
   const variant = VARIANT[m.toLowerCase()] || m;
   // registered the day after the policy year turns (policies run from the purchase date)
   const em = /^(\d{1,2})\s+([A-Z][a-z]{2})/.exec(endText.trim());
-  const day = em ? Math.min(28, +em[1] + 1) : 1 + (h % 27), mon = em ? em[2] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(h >> 3) % 12];
+  const day = em ? Math.min(28, +em[1] + 1) : 1 + (h % 27), mon = em ? em[2] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(h >>> 3) % 12];
   void insurer;
   const rto = (/^([A-Z]{2})\s?(\d{1,2})/.exec(reg.toUpperCase()) || []) as string[];
   return {
-    oem: 'Hyundai Motor India Ltd', make: 'Hyundai', model: variant, motor: ev,
-    chassis: 'MALA851CL' + YEAR_CODE[year] + 'M' + digits(h, 6), engine: ev ? 'MT' + digits(h >> 2, 6) + 'E' : 'G4LA' + YEAR_CODE[year] + 'M' + digits(h >> 2, 6),
+    reg, oem: 'Hyundai Motor India Ltd', make: 'Hyundai', model: variant, motor: ev,
+    chassis: 'MALA851CL' + YEAR_CODE[year] + 'M' + digits(h, 6), engine: ev ? 'MT' + digits(h >>> 2, 6) + 'E' : 'G4LA' + YEAR_CODE[year] + 'M' + digits(h >>> 2, 6),
     cc: ev ? '—' : /diesel/i.test(m) ? '1,493 cc' : '1,197 cc', regDate: day + ' ' + mon + ' ' + year, year,
     owner, colour: ['Polar White', 'Titan Grey', 'Fiery Red', 'Typhoon Silver'][h % 4], rto: rto[1] ? rto[1] + rto[2] : '',
   };
+}
+
+/** Reverse lookup: Vahan finds the RC by chassis no (or engine no) and returns the reg no with the rest. */
+export function vahanByNumber(chassis: string, engine: string, owner: string, model: string, ev: boolean, endText: string, yearHint = 0): VahanRec {
+  const key = (chassis || engine).replace(/\s/g, '').toUpperCase();
+  const h = hash(key);
+  const L = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+  const reg = 'TS' + String(1 + (h % 15)).padStart(2, '0') + ' ' + L[(h >>> 4) % L.length] + L[(h >>> 9) % L.length] + ' ' + digits(h >>> 3, 4);
+  const vinYear = chassis.length >= 10 ? +(Object.keys(YEAR_CODE).filter((y) => YEAR_CODE[+y] === chassis.charAt(9).toUpperCase())[0] || 0) : 0;
+  const r = vahanFor(reg, owner, model, ev, endText, '', vinYear || yearHint);
+  return { ...r, chassis: chassis || r.chassis, engine: engine || r.engine };
 }
 
 const SLABS = [0, 20, 25, 35, 45, 50];

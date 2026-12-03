@@ -1,5 +1,5 @@
 import type { MobileCtx } from '../logic';
-import { vahanOf, vahanFor, runVahan } from '../registry';
+import { vahanOf, vahanFor, vahanByNumber, runVahan } from '../registry';
 import { copyText } from '../copy';
 import { cleanWhy, hasTime } from '../text';
 import { profileOf, soldLabel } from '../profile';
@@ -37,6 +37,7 @@ export function vehicleOf(ctx: MobileCtx, name: any): any {
     if (!row) car.push({ k, v: val }); else if (!row.v || (prefer && val.length > String(row.v).length)) row.v = val;
   };
   fill(/^Model/, 'Model', r.model, true);
+  fill(/^Reg/, 'Reg no', r.reg);
   fill(/^Chassis/, 'Chassis no', r.chassis);
   fill(/^(Engine|Motor)/, r.motor ? 'Motor no' : 'Engine no', r.engine);
   [['Maker', r.oem], ['Engine capacity', r.cc], ['Registered on', r.regDate], ['Owner (RC)', r.owner], ['RTO', r.rto], ['Colour', r.colour]]
@@ -52,11 +53,13 @@ export function fetchVahan(ctx: MobileCtx, v: any, done?: () => void) {
   const cv = (re: RegExp) => ((rows.filter((x: any) => re.test(x.k))[0] || {}).v || '');
   const model = (cv(/^Model/) || String(sel.vehicle || '').split(' · ')[0]).replace(/\s*\+\d+$/, '');
   const reg = cv(/^Reg/) || String(sel.vehicle || '').split(' · ')[1] || '';
-  if (!reg) { ctx.note('Add the reg no first: Vahan looks the car up by it.'); return; }
+  const chassis = cv(/^Chassis/), engine = cv(/^(Engine|Motor)/);
+  if (!reg && !chassis && !engine) { ctx.note('Add the reg no, chassis no or engine no first: Vahan looks the car up by any of them.'); return; }
   const ev = rows.some((x: any) => /^Motor/.test(x.k)) || /electric|\bev\b/i.test(model);
   const ins = pp.ins && !/^(Not known|Unknown)$/.test(String(pp.ins)) ? String(pp.ins) : '';
   const ren = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(String(pp.typeLine || '')) || [])[1] || 0);
-  runVahan(ctx, sel.name, () => vahanFor(reg, plain(sel.name), model, ev, String(sel.end || ''), ins, ren ? 2025 - ren : 0), done);
+  const year = ren ? 2025 - ren : 0;
+  runVahan(ctx, sel.name, () => (reg ? vahanFor(reg, plain(sel.name), model, ev, String(sel.end || ''), ins, year) : vahanByNumber(chassis, engine, plain(sel.name), model, ev, String(sel.end || ''), year)), done);
 }
 
 export default function (v: any, ctx: MobileCtx): any {
@@ -166,7 +169,9 @@ export default function (v: any, ctx: MobileCtx): any {
     reg: carVal(/^Reg/) || '',
     rows: [vrow('reg', 'Reg no', carVal(/^Reg/)), vrow('chassis', 'Chassis no', carVal(/^Chassis/)), vrow('engine', engineK, carVal(/^(Engine|Motor)/))],
     more: carRows.filter((x: any) => /^(Maker|Engine capacity|Registered on|Owner \(RC\)|RTO|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Owner (RC)' ? 'Owner on RC' : x.k, v: x.v })),
-    needFetch: !carVal(/^Chassis/) || !carVal(/^(Engine|Motor)/), fetching: (vahanOf(ctx, sel.name) || {} as any).status === 'busy',
+    needFetch: (!carVal(/^Reg/) || !carVal(/^Chassis/) || !carVal(/^(Engine|Motor)/)) && !!(carVal(/^Reg/) || carVal(/^Chassis/) || carVal(/^(Engine|Motor)/)) && !(card && card.vahan),
+    fetchLabel: carVal(/^Reg/) ? 'Fetch details from Vahan' : 'Find reg no from ' + (carVal(/^Chassis/) ? 'chassis no' : engineK.toLowerCase()),
+    fetching: (vahanOf(ctx, sel.name) || {} as any).status === 'busy',
     fetch: () => fetchVahan(ctx, v), src: card && card.vahanAt ? 'From Vahan · ' + card.vahanAt : '',
   };
 

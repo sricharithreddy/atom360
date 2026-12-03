@@ -150,11 +150,11 @@ export default function (v: any, ctx: MobileCtx): any {
   const ncbKnown = /\d/.test(ncbRecRaw);
   const prevInsRec = pp.ins && !/^(Not known|Unknown)$/.test(String(pp.ins)) ? String(pp.ins) : '';
   const fetchIib = () => {
-    if (!reg) { ctx.note('Add the reg no first: IIB looks the car up by it.'); return; }
+    if (!reg && !(chassis && engNo)) { ctx.note('IIB needs the reg no, or the chassis and engine no.'); return; }
     const pick0 = claimOpts.slice();
     const first = renRec ? 2025 - renRec : year || 2023;
     const idvNow = idvOf(sel.idv) || (opt ? idvOf(opt.idv) : 0);
-    runIib(ctx, sel.name, () => iibFor(reg, first, prevInsRec || cv(/^Insurer/) || 'Tata AIG', String(sel.end || ''), ncbKnown ? ncbRec : null, idvNow, odOnly), (rec) => {
+    runIib(ctx, sel.name, () => iibFor(reg || chassis, first, prevInsRec || cv(/^Insurer/) || 'Tata AIG', String(sel.end || ''), ncbKnown ? ncbRec : null, idvNow, odOnly), (rec) => {
       const now: Record<string, Ans> = self.state.mIssA || {};
       const was = now[k] || {};
       ctx.set({ mIssA: { ...now, [k]: { ...was, ncbPrev: rec.ncbLast, ncbXfer: rec.xfer || was.ncbXfer, prevIns: rec.insurer, prevNo: rec.polNo, prevEnd: rec.ends, prevIdv: rec.idvLast, tpNo: was.tpNo || (odOnly ? rec.tpNo : ''), prevFetched: 'ok' } } });
@@ -285,7 +285,7 @@ export default function (v: any, ctx: MobileCtx): any {
     carRows: carRows.filter((r) => !/^(Model and variant|Fuel|Model year|Maker|Colour)$/.test(r.k)), carShort: [reg, chassis ? 'Chassis …' + chassis.slice(-6) : '', engNo ? (isMotor ? 'Motor …' : 'Engine …') + engNo.slice(-6) : ''].filter(Boolean).join(' · '),
     yearClash: yearClash ? 'The chassis no says a ' + year + ' model, but this car has had ' + renN + ' renewals. Check the RC and the last policy.' : '',
     carMiss: carMissing.length ? 'Not on file: ' + carMissing.join(', ') + '.' + (vahanOk ? ' Vahan did not have it either: add it from the RC copy.' : '') : '',
-    needVahan: carMissing.length > 0 && !vahanOk && !!reg, vahanBusy: !!vahan && vahan.status === 'busy', fetchVahan: () => fetchVahan(ctx, v),
+    needVahan: carMissing.length > 0 && !vahanOk && !!(reg || chassis || engNo), vahanLabel: reg ? 'Fetch details from Vahan' : 'Find reg no from ' + (chassis ? 'chassis no' : isMotor ? 'motor no' : 'engine no'), vahanBusy: !!vahan && vahan.status === 'busy', fetchVahan: () => fetchVahan(ctx, v),
     rcSrc: vahanOk ? 'Vahan · ' + vahan!.at : 'From the RC',
     ownerWarn: ownerClash ? 'The RC is in ' + rcOwner + '’s name, not ' + name + '’s. If the car changed hands, its NCB does not come with it.' : '',
     iibHas: !!iibRec, iibNeed: !iibRec, iibBusy: !!iib && iib.status === 'busy', fetchIib, iibLabel: !!iib && iib.status === 'busy' ? 'Checking IIB…' : 'Check with IIB', iibAt: iib ? iib.at : '',

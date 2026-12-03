@@ -226,5 +226,6 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
   - Quotes, "Before the price": step 1 offers "Fetch details from Vahan" or "Type in"; step 2 has "Check with IIB" next to the claim question.
   - Issue sheet: "Check with IIB" in Plan › Claim and NCB; "Fetch details from Vahan" in Details › Car; "Fetch from IIB" in Details › Previous policy.
 - Records are kept per customer (`mVahan`, `mIib`), so every screen shows the same data with source and time ("Vahan · 1:24 pm").
-- Demo: Fatima Begum (TS13 FB 5521) has only the reg no on file.
+- Works both ways: with no reg no, the button reads "Find reg no from chassis no" (or engine no) and Vahan returns the reg no with the rest; IIB is then searched by chassis + engine no, as insurers do for a new car. Providers advertise chassis-to-RC and engine-to-RC lookups (Gridlines, IDSPay, Logyfy, PeriOne, RTO Sarthi, SignCare, Surepass); confirm with ours.
+- Demo: Fatima Begum (TS13 FB 5521) has only the reg no on file; Anjali Gupta (Aura) has the chassis and engine no but no reg no.
 - To ask the provider: policy start and end dates (needed for lapse and break-in), claims per year or only a total, NCB % if they have it, fuel and hypothecation from Vahan, lookup by chassis no when the reg no fails (new cars, BH series, re-registered cars), and the consent they need from the customer.

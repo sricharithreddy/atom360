@@ -118,7 +118,7 @@
 
 <sc-if value="{{ ic.id }}" eq="veh">
 <p class="m-ix-src">{{ m.iss.conf.rcSrc }}</p>
-<sc-if value="{{ m.iss.conf.needVahan }}"><button type="button" class="m-btn -soft -block" aria-busy="{{ m.iss.conf.vahanBusy }}" onClick="{{ m.iss.conf.fetchVahan }}"><sc-if value="{{ m.iss.conf.vahanBusy }}">Fetching from Vahan…</sc-if><sc-if value="{{ m.iss.conf.vahanBusy }}" not>Fetch details from Vahan</sc-if></button></sc-if>
+<sc-if value="{{ m.iss.conf.needVahan }}"><button type="button" class="m-btn -soft -block" aria-busy="{{ m.iss.conf.vahanBusy }}" onClick="{{ m.iss.conf.fetchVahan }}"><sc-if value="{{ m.iss.conf.vahanBusy }}">Fetching from Vahan…</sc-if><sc-if value="{{ m.iss.conf.vahanBusy }}" not>{{ m.iss.conf.vahanLabel }}</sc-if></button></sc-if>
 <dl class="m-ix-dl"><sc-for list="{{ m.iss.veh.rows }}" as="vr"><div class="m-kv"><dt>{{ vr.k }}</dt><dd class="{{ vr.cls }}">{{ vr.v }}</dd></div></sc-for></dl>
 </sc-if>
 
