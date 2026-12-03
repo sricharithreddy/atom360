@@ -5,7 +5,7 @@ import type { MobileCtx } from '../logic';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const SNOOZE_MS = 10 * 60 * 1000;
-const EMPTY_F = { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] };
+const EMPTY_F = { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], fuel: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] };
 // state the alerts depend on; when none of these change, the last list is reused
 const DEPS = ['me', 'cs', 'hadd', 'aiq', 'aiDone', 'snz', 'own', 'dnc', 'emp', 'rules', 'pay', 'insp'];
 

@@ -7,7 +7,7 @@ import { plain } from './profile';
 
 export interface LeadRow { k: number; name: string; ins: string; ren: string; src: string; owner: string }
 const DEPS = ['own', 'emp', 'rules'];
-const EMPTY_F = { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] };
+const EMPTY_F = { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], fuel: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] };
 
 export function leadRows(ctx: MobileCtx): LeadRow[] {
   const self: any = ctx.self;

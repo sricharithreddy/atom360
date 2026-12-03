@@ -1,6 +1,6 @@
 <sc-if value="{{ m.mgr.isTeam }}">
 <section class="m-card m-stack" aria-labelledby="mcpH">
-<div><h2 class="m-h2" id="mcpH">Coupons and discounts by caller</h2><p class="m-small">This month. Discount allowed on a quote: up to {{ m.mgr.limit }}.</p></div>
+<div><h2 class="m-h2" id="mcpH">Coupons and discounts by caller</h2><p class="m-small">{{ st.cpNote }}. Discount allowed on a quote: up to {{ m.mgr.limit }}.</p></div>
 <ul class="m-list m-mgr-list">
 <sc-for list="{{ m.mgr.coupons }}" as="cpr">
 <li class="m-mgr-row">
@@ -9,6 +9,6 @@
 </li>
 </sc-for>
 </ul>
-<p class="m-tiny">Sample figures.</p>
+<p class="m-tiny">Discount figures are samples.</p>
 </section>
 </sc-if>

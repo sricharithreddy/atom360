@@ -234,3 +234,8 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
   - IIB claims come per policy year, so the NCB can be worked out year by year.
   - No OTP from the customer: the caller asks on the call, and every lookup is stamped with its time ("Vahan · 1:24 pm").
   - Fuel and loan stay off the provider's list: fuel is worked out, the loan is asked.
+
+### Dec 2026: IndusInd, fuel filter, coupons summary
+- Reliance General Insurance is now IndusInd General Insurance (renamed Sep 2025 after IndusInd International Holdings bought Reliance Capital). Demo data says "IndusInd General".
+- Filters: new "Fuel type" category after Model, always listing Petrol, Diesel, EV, CNG (board `listCats` and phone `IDS`; filter state key `fuel`). Demo: fuel from the model name; Grand i10 and Aura are CNG. The car's Fuel shows on Overview and feeds Issue policy.
+- Stats › Overview, team lead only: "Coupons issued" card with three figures (issued and share of policies issued, value given with average and share of premium, redeemed) and a bar per coupon type. It follows the period, filters and caller picked. "Coupons and discounts by caller" now takes its counts and value from the same data, so callers add up to the team; discount figures there are still samples.

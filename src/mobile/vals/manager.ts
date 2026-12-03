@@ -35,7 +35,9 @@ export default function (v: any, ctx: MobileCtx): any {
   const isTeam = !!(v.adm && v.adm.navShow && v.adm.navShow !== 'none');
 
   // ---- coupons and discounts by caller
-  const coupons = COUPONS.map((c) => ({
+  // counts and value follow the Stats period and filters (same data as the team summary); discounts are still samples
+  const own: any[] = (v.st && Array.isArray(v.st.cpOwn)) ? v.st.cpOwn : [];
+  const coupons = COUPONS.map((c0) => ({ ...c0, ...(own.filter((o) => o.who === c0.who)[0] || {}) })).map((c) => ({
     who: c.who, n: String(c.n), value: '₹' + nf(c.value), avg: c.avg.toFixed(1) + '%', max: c.max + '%',
     over: c.over ? c.over + (c.over === 1 ? ' quote' : ' quotes') + ' over ' + LIMIT + '%' : 'None over ' + LIMIT + '%', overBad: c.over > 0,
   }));

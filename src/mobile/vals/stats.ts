@@ -85,6 +85,7 @@ export default function (v: any, ctx: MobileCtx): any {
   return {
     isBoard, notBoard: !isBoard,
     custom: ctx.shown(st.customShow),
+    cpOn: ctx.shown(st.cpShow),
     // filters
     filters, fOpen, fOpenStr: fOpen ? 'true' : 'false', fCls: fOpen ? '-open' : '',
     fToggle: () => ctx.set({ mStatsF: !fOpen }),

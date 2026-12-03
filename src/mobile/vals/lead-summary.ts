@@ -21,7 +21,7 @@ export function vehicleOf(ctx: MobileCtx, name: any): any {
     const self: any = ctx.self, saved = self.state;
     VEHICLES = {};
     try {
-      self.state = { ...saved, me: 'ravi', tab: 'all', f: { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] } };
+      self.state = { ...saved, me: 'ravi', tab: 'all', f: { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], fuel: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] } };
       const all = ctx.fresh();
       (all.groups || []).forEach((g: any) => (g.cards || []).forEach((c: any) => { VEHICLES![plain(c.name)] = { car: c.car, prevCo: c.prevCo }; }));
     } finally { self.state = saved; }
@@ -168,7 +168,7 @@ export default function (v: any, ctx: MobileCtx): any {
     ev: engineK === 'Motor no',
     reg: carVal(/^Reg/) || '',
     rows: [vrow('reg', 'Reg no', carVal(/^Reg/)), vrow('chassis', 'Chassis no', carVal(/^Chassis/)), vrow('engine', engineK, carVal(/^(Engine|Motor)/))],
-    more: carRows.filter((x: any) => /^(Maker|Engine capacity|Registered on|Owner \(RC\)|RTO|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Owner (RC)' ? 'Owner on RC' : x.k, v: x.v })),
+    more: carRows.filter((x: any) => /^(Fuel|Maker|Engine capacity|Registered on|Owner \(RC\)|RTO|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Owner (RC)' ? 'Owner on RC' : x.k, v: x.v })),
     needFetch: (!carVal(/^Reg/) || !carVal(/^Chassis/) || !carVal(/^(Engine|Motor)/)) && !!(carVal(/^Reg/) || carVal(/^Chassis/) || carVal(/^(Engine|Motor)/)) && !(card && card.vahan),
     fetchLabel: carVal(/^Reg/) ? 'Fetch details from Vahan' : 'Find reg no from ' + (carVal(/^Chassis/) ? 'chassis no' : engineK.toLowerCase()),
     fetching: (vahanOf(ctx, sel.name) || {} as any).status === 'busy',

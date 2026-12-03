@@ -79,6 +79,11 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <sc-for list="{{ st.lostRows }}" as="lr" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 70px; align-items: center; gap: 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">{{ lr.k }}</span><span aria-hidden="true" style="height: 12px; border-radius: 6px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 12px; width: {{ lr.w }}; border-radius: 6px; background: #E58BB4"></span></span><span style="text-align: right; font-size: 13px"><strong>{{ lr.n }}</strong> <span style="color: #5B6482">{{ lr.p }}</span></span></div></sc-for>
 </div>
 </div>
+<section aria-labelledby="stCpH" style="display: {{ st.cpShow }}; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 id="stCpH" style="margin: 0; font-size: 15px; font-weight: 700">Coupons issued</h2><span style="font-size: 12px; color: #5B6482">With the policies issued · {{ st.cpNote }}</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px"><sc-for list="{{ st.cpTiles }}" as="cpt" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: #FFF7EB; border: 1px solid #F6DDB4"><span style="font-size: 12px; font-weight: 600; color: #8A5A14">{{ cpt.k }}</span><strong style="font-size: 22px; color: #0B1A47">{{ cpt.v }}</strong><span style="font-size: 12px; color: #5B6482">{{ cpt.s }}</span></div></sc-for></div>
+<sc-for list="{{ st.cpRows }}" as="cr" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 110px; align-items: center; gap: 10px; min-height: 28px"><span style="font-size: 13px; font-weight: 600">{{ cr.k }}</span><span aria-hidden="true" style="height: 12px; border-radius: 6px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 12px; width: {{ cr.w }}; border-radius: 6px; background: #EDA94A"></span></span><span style="text-align: right; font-size: 13px"><strong>{{ cr.n }}</strong> <span style="color: #5B6482">· {{ cr.u }}</span></span></div></sc-for>
+</section>
 </div>
 
 <div style="display: {{ st.leadsShow }}; flex-direction: column; gap: 12px">
@@ -857,21 +862,21 @@ class Component extends DCLogic {
     const orig = this.setState.bind(this);
     const LOCK = ['oc', 'qStore', 'dfts', 'addNew', 'addr', 'addrEdit', 'addrDraft', 'cps', 'docs', 'addDoc', 'cd', 'insp', 'pay', 'dnc', 'lng', 'alt', 'altEdit', 'altDraft'];
     this.setState = (p, cb) => { if (p && typeof p === 'object' && this._can && Object.keys(p).some(k => LOCK.indexOf(k) >= 0) && !this._can(p.sel != null ? p.sel : this.state.sel)) return; return orig(p, cb); };
-    this.state = { tab: 'all', sel: 3, calling: false, s1: null, out: null, rec: 'hist', oc: null, toast: '', drag: false, sendSel: null, cps: null, cpOpen: false, stars: {}, qtab: null, addNew: null, dfts: {}, addr: {}, addrEdit: null, addrDraft: null, qview: null, msg: null, hadd: {}, docs: {}, addDoc: false, dType: 'Driving licence', dCustom: '', cd: null, cp: null, copied: null, exposed: null, unm: { m: false, e: false }, qStore: {}, sheet: null, draft: null,  open: false, emp: {}, me: 'anitha', q: '', own: {}, cs: null, snz: false, insp: {}, pay: {}, dupAsk: {}, lng: {}, alt: {}, altEdit: null, altDraft: '', dnc: {}, fOpen: false, fCat: 'exp', f: { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] }, pref: 'chola', claim: null, change: 'None', idv: 842000, addons: { zd: true, eng: true, rsa: true }, more: false };
+    this.state = { tab: 'all', sel: 3, calling: false, s1: null, out: null, rec: 'hist', oc: null, toast: '', drag: false, sendSel: null, cps: null, cpOpen: false, stars: {}, qtab: null, addNew: null, dfts: {}, addr: {}, addrEdit: null, addrDraft: null, qview: null, msg: null, hadd: {}, docs: {}, addDoc: false, dType: 'Driving licence', dCustom: '', cd: null, cp: null, copied: null, exposed: null, unm: { m: false, e: false }, qStore: {}, sheet: null, draft: null,  open: false, emp: {}, me: 'anitha', q: '', own: {}, cs: null, snz: false, insp: {}, pay: {}, dupAsk: {}, lng: {}, alt: {}, altEdit: null, altDraft: '', dnc: {}, fOpen: false, fCat: 'exp', f: { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], fuel: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] }, pref: 'chola', claim: null, change: 'None', idv: 842000, addons: { zd: true, eng: true, rsa: true }, more: false };
   }
   renderVals() {
     const C = '#E2531F', M = '#A3134F', G = '#166534', B = '#C9CEE0';
     const W = { bg: '#FFF4EE', fg: '#9A3412' }, I = { bg: '#ECEEFE', fg: '#2A37B8' }, K = { bg: '#FDE7F1', fg: '#A3134F' }, O = { bg: '#EEF8F1', fg: '#166534' }, N = { bg: '#F4F5FA', fg: '#3A4466' };
     const leads = [
-      { name: 'Priya Sharma +1 vehicle', why: 'Callback promised 1 pm · quote both cars', whyLong: 'Asked for a 1 pm callback · Venue and i20 both due · quote together', wc: I, vehicle: 'Venue S(O) + i20', source: 'Service', end: '20 Nov', days: '12 days', daysFg: '#9A3412', ncb: '20→25%', idv: '₹6.10 L', idvLast: 'i20 ₹5.20 L', prev: 'Bajaj Allianz', prevNote: 'i20: TP till 2027', premium: '₹22,150', off: 'Reliance General', offAmt: '₹22,980', next: 'Now', bar: C, tags: ['due', 'fu'], say: ['One combined quote for both cars', 'i20 needs own damage only: TP runs till 2027', 'Both serviced with us: cashless claims'] },
+      { name: 'Priya Sharma +1 vehicle', why: 'Callback promised 1 pm · quote both cars', whyLong: 'Asked for a 1 pm callback · Venue and i20 both due · quote together', wc: I, vehicle: 'Venue S(O) + i20', source: 'Service', end: '20 Nov', days: '12 days', daysFg: '#9A3412', ncb: '20→25%', idv: '₹6.10 L', idvLast: 'i20 ₹5.20 L', prev: 'Bajaj Allianz', prevNote: 'i20: TP till 2027', premium: '₹22,150', off: 'IndusInd General', offAmt: '₹22,980', next: 'Now', bar: C, tags: ['due', 'fu'], say: ['One combined quote for both cars', 'i20 needs own damage only: TP runs till 2027', 'Both serviced with us: cashless claims'] },
       { name: 'Mohammed Irfan', why: 'Agreed · payment link opened, not paid', whyLong: 'Agreed to renew · opened the payment link twice, not paid', wc: O, vehicle: 'Verna SX · TS08 JQ 9012', source: 'Sales', end: '25 Nov', days: '17 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹11.20 L', idvLast: 'was ₹12.40 L', prev: 'SBI General', prevNote: 'Insured elsewhere', premium: '₹24,600', off: 'SBI General', offAmt: '₹25,100', next: 'Now', bar: G, tags: ['due', 'hot'], say: ['Ask if the link worked; offer QR or bank details', 'Confirm the add-ons before he pays', '₹1,000 service coupon comes with the policy'] },
       { name: 'Sunita Rao', why: 'Expired 4 days · book inspection', whyLong: 'Expired 4 Nov · uninsured now · 50% NCB safe till 2 Feb', wc: K, vehicle: 'Venue SX · TS10 GA 7781', source: 'Own renewal', end: '4 Nov', days: 'Expired 4d', daysFg: M, ncb: '50%', idv: '₹7.30 L', idvLast: 'was ₹8.00 L', prev: 'Tata AIG', prevNote: 'Sold by us', premium: '₹21,300', off: 'Tata AIG', offAmt: '₹21,750', next: 'Now', bar: M, tags: ['due'], say: ['Car is uninsured: book inspection today', 'Inspection is a short phone video', '50% NCB kept if renewed before 2 Feb'] },
       { name: 'Ramesh Kumar', why: 'Ends in 6 days · answers after 3 pm', whyLong: 'Ends in 6 days · 3 AI calls missed · answers after 3 pm', wc: W, vehicle: 'Creta SX D · TS09 EX 4521', source: 'Own renewal · 3rd', end: '14 Nov', days: '6 days', daysFg: '#9A3412', ncb: '35→45%', idv: '₹8.42 L', idvLast: 'was ₹9.10 L', prev: 'ICICI Lombard', prevNote: 'Sold by us', premium: '₹18,450', off: 'ICICI Lombard', offAmt: '₹18,920', next: '3:15 pm', bar: C, tags: [], say: ['NCB 45% saves about ₹2,100 vs last year', 'Same zero-dep and RSA as last year', 'Renew today: ₹1,000 off next service'] },
       { name: 'Suresh Babu', why: 'Agreed · paying today', whyLong: 'Agreed to renew · said he will pay today', wc: O, vehicle: 'Tucson · TS09 SB 1010', source: 'Own renewal', end: '15 Nov', days: '7 days', daysFg: '#9A3412', ncb: '50%', idv: '₹21.80 L', idvLast: 'was ₹24.10 L', prev: 'HDFC ERGO', prevNote: 'Sold by us', premium: '₹38,900', off: 'HDFC ERGO', offAmt: '₹39,700', next: '3:30 pm', bar: G, tags: ['hot'], say: ['Check payment went through', 'Confirm the policy start date', 'Mention the ₹1,000 service coupon'] },
       { name: 'Arjun Reddy', why: 'Lost to online last year at ₹16,900', whyLong: 'Renewed online last year at ₹16,900 · price-led', wc: N, vehicle: 'i20 Asta · TS07 HK 2210', source: 'Winback', end: '29 Nov', days: '21 days', daysFg: '#3A4466', ncb: '45→50%', idv: '₹5.05 L', idvLast: 'was ₹5.60 L', prev: 'Acko', prevNote: 'Online', premium: '₹17,200', off: 'HDFC ERGO', offAmt: '₹17,640', next: '3:40 pm', bar: B, tags: [], say: ['₹300 more than last year, with zero-dep + RSA', 'Cashless claims at our workshop', 'Ask what this year’s online quote includes'] },
-      { name: 'Kavya Nair', why: 'AI reached her · wants to renew · OD only', whyLong: 'AI reached her at 1:02 pm · wants to renew · OD only (TP till 2027)', wc: N, vehicle: 'Exter SX · TS09 FB 3301', source: 'Own renewal · 1st', end: '6 Dec', days: '28 days', daysFg: '#3A4466', ncb: '0→20%', idv: '₹6.40 L', idvLast: 'was ₹7.10 L', prev: 'Cholamandalam', prevNote: 'TP till 2027', premium: '₹9,850', off: 'Reliance General', offAmt: '₹10,340', next: '4:20 pm', bar: B, tags: [], say: ['Only own damage due: TP paid till 2027', 'First NCB: 20% off own damage', 'Keep it short; quote on this call'] },
+      { name: 'Kavya Nair', why: 'AI reached her · wants to renew · OD only', whyLong: 'AI reached her at 1:02 pm · wants to renew · OD only (TP till 2027)', wc: N, vehicle: 'Exter SX · TS09 FB 3301', source: 'Own renewal · 1st', end: '6 Dec', days: '28 days', daysFg: '#3A4466', ncb: '0→20%', idv: '₹6.40 L', idvLast: 'was ₹7.10 L', prev: 'Cholamandalam', prevNote: 'TP till 2027', premium: '₹9,850', off: 'IndusInd General', offAmt: '₹10,340', next: '4:20 pm', bar: B, tags: [], say: ['Only own damage due: TP paid till 2027', 'First NCB: 20% off own damage', 'Keep it short; quote on this call'] },
       { name: 'Venkat Swamy', why: 'Comparing quotes · follow up', whyLong: 'Heard the quote 2 days ago · comparing with another dealer', wc: I, vehicle: 'Creta EX · TS11 MK 4410', source: 'Sales', end: '1 Dec', days: '23 days', daysFg: '#3A4466', ncb: '25→35%', idv: '₹9.10 L', idvLast: 'was ₹9.90 L', prev: 'ICICI Lombard', prevNote: 'Insured elsewhere', premium: '₹19,900', off: 'ICICI Lombard', offAmt: '₹20,450', next: '4:40 pm', bar: B, tags: ['fu'], say: ['Ask which quote he is comparing', 'Match add-ons before matching price', 'Offer up to 5% to close today'] },
-      { name: 'Fatima Begum', why: 'Callback asked for 5 pm', whyLong: 'Asked for a call after 5 pm', wc: I, vehicle: 'Venue · TS13 FB 5521', source: 'Service', end: '27 Nov', days: '19 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹7.80 L', idvLast: 'was ₹8.60 L', prev: 'New India', prevNote: 'Insured elsewhere', premium: '₹16,300', off: 'Reliance General', offAmt: '₹16,720', next: '5:00 pm', bar: B, tags: ['fu'], say: ['Serviced with us: cashless claims', 'NCB rises to 25%', 'Free car wash with renewal'] },
+      { name: 'Fatima Begum', why: 'Callback asked for 5 pm', whyLong: 'Asked for a call after 5 pm', wc: I, vehicle: 'Venue · TS13 FB 5521', source: 'Service', end: '27 Nov', days: '19 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹7.80 L', idvLast: 'was ₹8.60 L', prev: 'New India', prevNote: 'Insured elsewhere', premium: '₹16,300', off: 'IndusInd General', offAmt: '₹16,720', next: '5:00 pm', bar: B, tags: ['fu'], say: ['Serviced with us: cashless claims', 'NCB rises to 25%', 'Free car wash with renewal'] },
       { name: 'Rahul Verma', why: 'Discussing with family', whyLong: 'Heard the quote · discussing with family · call tomorrow', wc: I, vehicle: 'Creta Electric · TS09 RV 7720', source: 'Own renewal', end: '22 Nov', days: '14 days', daysFg: '#9A3412', ncb: '45→50%', idv: '₹15.40 L', idvLast: 'was ₹16.90 L', prev: 'Bajaj Allianz', prevNote: 'Sold by us', premium: '₹31,400', off: 'Bajaj Allianz', offAmt: '₹32,050', next: 'Tom 10 am', bar: C, tags: ['fu'], say: ['NCB reaches 50%, the maximum', 'Same cover as last year', 'Offer to send the comparison to the family'] },
       { name: 'Lakshmi Devi', why: 'Lost 2 years · first call', whyLong: 'Insured with us 2 years ago · lost twice since', wc: N, vehicle: 'Grand i10 · TS12 LD 0921', source: 'Own lost', end: '3 Dec', days: '25 days', daysFg: '#3A4466', ncb: '0%', idv: '₹3.20 L', idvLast: 'was ₹3.60 L', prev: 'Digit', prevNote: 'Online', premium: '₹8,700', off: 'HDFC ERGO', offAmt: '₹8,700', next: 'Tom 11 am', bar: B, tags: [], say: ['Welcome back offer: ₹500 off', 'Cashless claims at our workshop', 'Ask what made her switch'] },
       { name: 'Anjali Gupta', why: 'No earlier policy found', whyLong: 'No earlier policy found', wc: N, vehicle: 'Aura', source: 'Other data', end: '9 Dec', days: '31 days', daysFg: '#3A4466', ncb: '—', idv: '₹5.90 L', idvLast: 'estimate', prev: 'Unknown', prevNote: 'Ask on call', premium: '₹11,200', off: 'Tata AIG', offAmt: '₹11,200', next: 'Tom 12 pm', bar: B, tags: [], say: ['Ask current insurer and end date', 'Ask about claims for NCB', 'Offer a quick comparison'] }
@@ -954,7 +959,7 @@ class Component extends DCLogic {
     const idvNum = (t) => Math.round(parseFloat(String(t).replace(/[^0-9.]/g, '')) * 100000);
     const ncbOf = (t) => { const r = String(t).split('→').pop(); return /^\d+%$/.test(r) ? r : '0%'; };
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
-    const thirdPool = ['Reliance General', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz'];
+    const thirdPool = ['IndusInd General', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz'];
     const seedQuotes = (k) => {
       if (k === 10 || k === 11) return [];
       const l = leads[k], idv = idvNum(l.idv), m = k % 3;
@@ -969,7 +974,7 @@ class Component extends DCLogic {
     const qStore = this.state.qStore;
     const quotesFor = (k) => qStore[k] || seedQuotes(k);
     const putQuotes = (k, arr) => this.setState({ qStore: { ...qStore, [k]: arr } });
-    const INSURERS = ['Reliance General', 'ICICI Lombard', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz', 'SBI General', 'New India Assurance', 'Digit', 'Acko', 'Future Generali', 'Other (type the name)'];
+    const INSURERS = ['IndusInd General', 'ICICI Lombard', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz', 'SBI General', 'New India Assurance', 'Digit', 'Acko', 'Future Generali', 'Other (type the name)'];
     const availIns = (k) => INSURERS.filter(n => n.indexOf('Other') === 0 || !quotesFor(k).some(q => q.ins === n));
     const blankDraft = (k) => ({ ins: availIns(k)[0], insOther: '', amt: '', idv: idvNum(leads[k].idv), ncb: ncbOf(leads[k].ncbNew), addons: '', link: '', dur: '30', pdf: null, ai: false, checked: false });
     const addInsurer = (k) => (e) => { stop(e); this.setState({ sheet: { k, qi: -1 }, draft: blankDraft(k) }); };
@@ -1130,13 +1135,14 @@ class Component extends DCLogic {
       { model: 'Creta EX', reg: 'TS11 MK 4410', dn: 23, month: 'Dec 2026', ptype: 'OD only', ins: 'ICICI Lombard', src: 'Renewal from sales', status: 'Follow-up', ren: '2nd renewal', lang: 'Telugu', kyc: 'Complete', nxt: 'Today', hist: 'Heard quote 6 Nov · AI tried today', nextTxt: 'Call today 4:40 pm' },
       { model: 'Venue', reg: 'TS13 FB 5521', dn: 19, month: 'Nov 2026', ptype: 'OD only', ins: 'New India', src: 'Renewal from service', status: 'Callback', ren: '2nd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Today', hist: 'Asked for a call after 5 pm', nextTxt: 'Call today 5:00 pm' },
       { model: 'Creta Electric', reg: 'TS09 RV 7720', dn: 14, month: 'Nov 2026', ptype: 'OD+TP', ins: 'Bajaj Allianz', src: 'Own renewal', status: 'Follow-up', ren: '3rd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Tomorrow', hist: 'Heard quote · discussing with family', nextTxt: 'Call tomorrow 10 am' },
-      { model: 'Grand i10', reg: 'TS12 LD 0921', dn: 25, month: 'Dec 2026', ptype: 'OD+TP', ins: 'Digit', src: 'Own lost', status: 'Not contacted', ren: '4th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'No contact yet', nextTxt: 'First call tomorrow 11 am' },
-      { model: 'Aura', reg: '', dn: 31, month: 'Dec 2026', ptype: 'Not known', ins: 'Not known', src: 'Other data', status: 'Not contacted', ren: 'Not known', lang: 'Hindi', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'New lead · no policy history', nextTxt: 'First call tomorrow 12 pm' }
+      { model: 'Grand i10', fuel: 'CNG', reg: 'TS12 LD 0921', dn: 25, month: 'Dec 2026', ptype: 'OD+TP', ins: 'Digit', src: 'Own lost', status: 'Not contacted', ren: '4th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'No contact yet', nextTxt: 'First call tomorrow 11 am' },
+      { model: 'Aura', fuel: 'CNG', reg: '', dn: 31, month: 'Dec 2026', ptype: 'Not known', ins: 'Not known', src: 'Other data', status: 'Not contacted', ren: 'Not known', lang: 'Hindi', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'New lead · no policy history', nextTxt: 'First call tomorrow 12 pm' }
     ];
+    extra.forEach((x) => { x.fuel = x.fuel || (/electric/i.test(x.model) ? 'EV' : /diesel/i.test(x.model) ? 'Diesel' : 'Petrol'); });
     extra.forEach((x, k) => { const a = aiKind(k); x.aiq = a === 'q'; x.ai = a === 'q' ? 'AI qualified' : (a === 'with' ? 'With AI' : (a === 'soon' ? 'AI calls tomorrow' : 'No AI activity')); });
-    const F = this.state.f;
+    const F = { fuel: [], ...this.state.f };
     const listCats = [
-      { id: 'ai', label: 'AI' }, { id: 'src', label: 'Source type' }, { id: 'model', label: 'Model' }, { id: 'ins', label: 'Insurance company' }, { id: 'ptype', label: 'Policy type' },
+      { id: 'ai', label: 'AI' }, { id: 'src', label: 'Source type' }, { id: 'model', label: 'Model' }, { id: 'fuel', label: 'Fuel type' }, { id: 'ins', label: 'Insurance company' }, { id: 'ptype', label: 'Policy type' },
       { id: 'status', label: 'Call status' }, { id: 'nxt', label: 'Next call' }, { id: 'ren', label: 'Renewal year' }, { id: 'lang', label: 'Language' }, { id: 'kyc', label: 'KYC documents' }
     ];
     const presets = [{ id: 'expired', label: 'Already expired' }, { id: '7', label: 'Within 7 days' }, { id: '10', label: 'Within 10 days' }, { id: '15', label: 'Within 15 days' }, { id: '30', label: 'Within 30 days' }, { id: '60', label: 'Within 60 days' }];
@@ -1147,7 +1153,7 @@ class Component extends DCLogic {
       if (F.preset) return inPreset(x, F.preset);
       return true;
     };
-    const passList = (x) => listCats.every(c => !F[c.id].length || F[c.id].indexOf(x[c.id]) >= 0);
+    const passList = (x) => listCats.every(c => !(F[c.id] || []).length || F[c.id].indexOf(x[c.id]) >= 0);
     const tabOk = (k) => inQ(k) && (tab === 'all' || leads[k].tags.indexOf(tab) >= 0);
     const visible = extra.map((x, k) => ({ x, k })).filter(({ x, k }) => tabOk(k) && passExp(x) && passList(x));
     const setF = (patch) => this.setState({ f: { ...F, ...patch } });
@@ -1167,7 +1173,7 @@ class Component extends DCLogic {
     const setFav = (arr) => this.setState({ fav: { ...(this.state.fav || {}), [meK]: arr } });
     const favOk = (id) => favS.indexOf(id) >= 0 || favS.length < FAVMAX;
     const favVals = (id) => { const on = favS.indexOf(id) >= 0; return { favOn: on ? 'true' : 'false', favFill: on ? '#F5A623' : 'none', favStroke: on ? '#E08E0B' : '#8A93B3', favOp: favOk(id) ? 1 : 0.4, favLabel: on ? 'Remove from key filters' : (favOk(id) ? 'Show on the main screen as a key filter' : 'Up to ' + FAVMAX + ' key filters. Remove one first.'), fav: (e) => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); if (on) setFav(favS.filter(z => z !== id)); else if (favS.length < FAVMAX) setFav(favS.concat([id])); } }; };
-    const catOpts = curList ? (cat === 'ai' ? ['AI qualified', 'With AI', 'AI calls tomorrow', 'No AI activity'] : uniq(cat)).map(v => ({ label: v, count: countBy(cat, v), on: F[cat].indexOf(v) >= 0, ...favVals(cat + ':' + v), toggle: () => setF({ [cat]: F[cat].indexOf(v) >= 0 ? F[cat].filter(z => z !== v) : F[cat].concat([v]) }) })) : [];
+    const catOpts = curList ? (cat === 'ai' ? ['AI qualified', 'With AI', 'AI calls tomorrow', 'No AI activity'] : cat === 'fuel' ? ['Petrol', 'Diesel', 'EV', 'CNG'] : uniq(cat)).map(v => ({ label: v, count: countBy(cat, v), on: F[cat].indexOf(v) >= 0, ...favVals(cat + ':' + v), toggle: () => setF({ [cat]: F[cat].indexOf(v) >= 0 ? F[cat].filter(z => z !== v) : F[cat].concat([v]) }) })) : [];
     const expActive = F.months.length ? F.months.length : (F.preset ? 1 : 0);
     const fCats = [{ id: 'exp', label: 'Expiry', n: expActive }].concat(listCats.map(c => ({ id: c.id, label: c.label, n: F[c.id].length }))).map(c => ({ label: c.label, badge: c.n ? String(c.n) : '', badgeBg: c.n ? '#3B4CE8' : 'transparent', current: c.id === cat ? 'true' : 'false', line: c.id === cat ? '#3B4CE8' : 'transparent', bg: c.id === cat ? '#FFFFFF' : 'transparent', fw: c.id === cat ? 700 : 500, pick: () => this.setState({ fCat: c.id }) }));
     const expPresets = presets.map(p => ({ label: p.label, count: extra.filter((x, k) => inQ(k) && inPreset(x, p.id)).length, on: F.preset === p.id && !F.months.length, ...favVals('exp:' + p.id), pick: () => setF({ preset: p.id, months: [] }) }));
@@ -1178,7 +1184,7 @@ class Component extends DCLogic {
     else if (F.preset) chipsAll.push({ key: 'exp:' + F.preset, label: presets.find(p => p.id === F.preset).label.replace('Within', 'Expires within'), remove: () => setF({ preset: null }) });
     listCats.forEach(c => F[c.id].forEach(v => chipsAll.push({ key: c.id + ':' + v, label: v, remove: () => setF({ [c.id]: F[c.id].filter(z => z !== v) }) })));
     const chips = chipsAll.filter(ch => favS.indexOf(ch.key) < 0);
-    const emptyF = { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] };
+    const emptyF = { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], fuel: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] };
     const quick = favS.map(id => {
       const t = id.split(':')[0], val = id.slice(t.length + 1);
       if (t === 'exp') { const on = F.preset === val && !F.months.length; return { label: val === 'expired' ? 'Already expired' : 'Expiring in ' + val + ' days', count: extra.filter((x, k) => inQ(k) && inPreset(x, val)).length, on, ai: false, pick: () => setF({ preset: on ? null : val, months: [] }) }; }
@@ -1271,7 +1277,7 @@ class Component extends DCLogic {
         srcLine: x.src + ' · ' + x.ren, kycShow: x.kyc === 'Complete' ? 'none' : 'inline-block',
         say1: l.say[0], say2: l.say[1] || '',
         quotes: rowsFor(k).slice(0, 3), moreIns: rowsFor(k).length > 3 ? '+' + (rowsFor(k).length - 3) + ' more insurers' : '', moreShow: rowsFor(k).length > 3 ? 'inline' : 'none', noQuoteShow: rowsFor(k).length ? 'none' : 'flex',
-        car: [{ k: 'Model', v: x.model, ...copyVals(k + ':m', 'model', x.model, false) }, { k: 'Reg no', v: x.reg, ...copyVals(k + ':r', 'registration number', x.reg, true) }, { k: 'Chassis no', v: chassisNos[k], ...copyVals(k + ':c', 'chassis number', chassisNos[k], true) }, { k: isEV(k) ? 'Motor no' : 'Engine no', v: engNo(k), ...copyVals(k + ':e', isEV(k) ? 'motor number' : 'engine number', engNo(k), true) }],
+        car: [{ k: 'Model', v: x.model, ...copyVals(k + ':m', 'model', x.model, false) }, { k: 'Fuel', v: x.fuel === 'EV' ? 'Electric' : x.fuel }, { k: 'Reg no', v: x.reg, ...copyVals(k + ':r', 'registration number', x.reg, true) }, { k: 'Chassis no', v: chassisNos[k], ...copyVals(k + ':c', 'chassis number', chassisNos[k], true) }, { k: isEV(k) ? 'Motor no' : 'Engine no', v: engNo(k), ...copyVals(k + ':e', isEV(k) ? 'motor number' : 'engine number', engNo(k), true) }],
         summary: aiSummary[k], ask: askQ[k], objQ: objQ[k], objA: objA[k],
         stars: [1, 2, 3, 4, 5].map(n => ({ label: n + (n === 1 ? ' star' : ' stars'), press: rateOf(k) === n ? 'true' : 'false', fill: n <= rateOf(k) ? '#F5A623' : 'none', stroke: n <= rateOf(k) ? '#E08E0B' : '#B6BDD6', pick: (e) => { stop(e); this.setState({ stars: { ...(this.state.stars || {}), [k]: n } }); } })),
         starLabel: 'Lead rating ' + rateOf(k) + ' of 5, click a star to change',
@@ -1922,7 +1928,10 @@ class Component extends DCLogic {
           const aiq = ai && interested && conns.some(c => c.ai) && rnd() < 0.6;
           const cbP = contacted && rnd() < 0.35;
           const yv = (L.length * 37 + d * 11) % 100, yr = ['1st year', '2nd year', '3rd year', '4th year', '5th year', '6th year', '7th year'][yv < 26 ? 0 : yv < 46 ? 1 : yv < 62 ? 2 : yv < 74 ? 3 : yv < 84 ? 4 : yv < 92 ? 5 : 6];   // renewal year, without touching the random sequence
-          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
+          const cv = (L.length * 53 + d * 7) % 100, cu = (L.length * 29 + d * 3) % 100;   // coupon given with the policy, and whether it was used: again without touching the random sequence
+          const cp = issued && cv < 46 ? ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'][cv < 18 ? 0 : cv < 31 ? 1 : cv < 40 ? 2 : 3] : '';
+          const cpUsed = !!cp && cu < (age > 20 ? 64 : age > 8 ? 38 : 12);
+          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpUsed, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
             issD: issued ? issAt : -1, lostD: lost ? lostAt : -1,
             lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: 8000 + Math.floor(rnd() * 28) * 1000, exp: d + 12 + Math.floor(rnd() * 34) });
         }
@@ -1996,6 +2005,19 @@ class Component extends DCLogic {
       { k: 'Premium collected', v: rs(CB0.prem), of: '', w: '0%', barShow: 'none', s: CB0.iss ? 'Avg ' + rs(CB0.prem / CB0.iss) + ' a policy' : 'No policy in this period', sFg: '#3A4466' },
       { k: 'Renewal rate', v: pc(dueRen, due.length), of: '', w: '0%', barShow: 'none', s: nf(dueRen) + ' of ' + nf(due.length) + ' policies that fell due were renewed', sFg: '#3A4466' }
     ];
+    // ---- coupons given with the policies issued in the period (team lead view)
+    const CP_VAL = { '₹500 renewal coupon': 500, '₹1,000 service coupon': 1000, 'Accessories ₹750': 750, 'Free interior cleaning': 600 };
+    const cpIn = B.filter(l => inR(l.issD) && l.cp), cpN = cpIn.length, cpUsedN = cpIn.filter(l => l.cpUsed).length;
+    const cpSum = cpIn.reduce((s, l) => s + CP_VAL[l.cp], 0), cpBy = {};
+    cpIn.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].n++; if (l.cpUsed) cpBy[l.cp].u++; });
+    const cpMax = Math.max(1, ...Object.values(cpBy).map(x => x.n));
+    const cpTiles = [
+      { k: 'Issued', v: nf(cpN), s: cpN ? pc(cpN, CB0.iss) + ' of the ' + nf(CB0.iss) + ' policies issued got one' : 'None in this period' },
+      { k: 'Value given', v: rs(cpSum), s: cpN ? 'Avg ' + rs(cpSum / cpN) + ' a coupon · ' + pc(cpSum, CB0.prem) + ' of premium' : '—' },
+      { k: 'Redeemed', v: nf(cpUsedN), s: cpN ? pc(cpUsedN, cpN) + ' used · ' + nf(cpN - cpUsedN) + ' not used yet' : '—' }
+    ];
+    const cpOwn = CALLERS.map(n => { const x = cpIn.filter(l => l.own === n); return { who: n, n: x.length, value: x.reduce((s, l) => s + CP_VAL[l.cp], 0) }; });
+    const cpRows = Object.keys(cpBy).sort((x, y) => cpBy[y].n - cpBy[x].n).map(k => ({ k, n: nf(cpBy[k].n), u: nf(cpBy[k].u) + ' used', w: Math.max(3, Math.round(cpBy[k].n / cpMax * 100)) + '%' }));
     const lostIn = B.filter(l => inR(l.lostD)), lw = {};
     lostIn.forEach(l => { lw[l.lostWhy] = (lw[l.lostWhy] || 0) + 1; });
     const lwMax = Math.max(1, ...Object.values(lw));
@@ -2104,7 +2126,7 @@ class Component extends DCLogic {
       onFrom: (e) => setSt({ stFrom: e.target.value }), onTo: (e) => setSt({ stTo: e.target.value }),
       filters: fltr, clearShow: stActive ? 'inline' : 'none', clear: () => setSt({ stF: { src: 'all', ai: 'all', pt: 'all', own: 'all' } }),
       overShow: stTab === 'over' ? 'flex' : 'none', leadsShow: stTab === 'leads' ? 'flex' : 'none', callsShow: stTab === 'calls' ? 'flex' : 'none', boardShow: stTab === 'board' ? 'flex' : 'none',
-      overNote: who + ' · ' + rangeTxt, oTiles, att, lostRows, lostNote: nf(lostIn.length) + ' leads lost ' + rangeTxt, lostEmptyShow: lostRows.length ? 'none' : 'block',
+      overNote: who + ' · ' + rangeTxt, oTiles, cpTiles, cpRows, cpOwn, cpShow: isTL ? 'flex' : 'none', cpNote: who + ' · ' + rangeTxt, att, lostRows, lostNote: nf(lostIn.length) + ' leads lost ' + rangeTxt, lostEmptyShow: lostRows.length ? 'none' : 'block',
       cohortNote: (isTL ? (stF.own === 'all' ? 'Team' : stF.own) : 'Your leads') + ' · allotted ' + rangeTxt + ', and what has happened to them so far.',
       callNote: who + ' · calls made ' + rangeTxt + '. Policies issued counts policies issued in this period.',
       funnel, exits, expWin, ccRows, emptyShow: T.all ? 'none' : 'block',
