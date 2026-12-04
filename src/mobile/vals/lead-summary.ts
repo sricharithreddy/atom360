@@ -83,7 +83,7 @@ export function fetchVahan(ctx: MobileCtx, v: any, done?: () => void) {
   const ev = rows.some((x: any) => /^Motor/.test(x.k)) || /electric|\bev\b/i.test(model);
   const ins = pp.ins && !/^(Not known|Unknown)$/.test(String(pp.ins)) ? String(pp.ins) : '';
   const ren = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(String(pp.typeLine || '')) || [])[1] || 0);
-  const year = ren ? 2025 - ren : 0;
+  const year = ren ? 2026 - ren : 0;
   runVahan(ctx, sel.name, () => (reg ? vahanFor(reg, plain(sel.name), model, ev, String(sel.end || ''), ins, year) : vahanByNumber(chassis, engine, plain(sel.name), model, ev, String(sel.end || ''), year)), done);
 }
 
@@ -254,7 +254,7 @@ export default function (v: any, ctx: MobileCtx): any {
   };
 
   // ---- reason and next call, each fact once
-  const whyClean = cleanWhy(sel.why || sel.whyLong || '');
+  const whyClean = sel.sumFresh ? String(sel.sumHead) : cleanWhy(sel.why || sel.whyLong || '');
   const nextFirst = String(pn.nextText || '').split(/\s*·\s*/)[0];
   const nextShort = nextFirst && !(hasTime(whyClean) && hasTime(nextFirst)) ? nextFirst : '';
 
@@ -264,6 +264,8 @@ export default function (v: any, ctx: MobileCtx): any {
   return {
     banner,
     why: whyClean, whyFg: sel.whyFg || '',
+    // the caller's latest remark, so the next caller starts where the last one left off
+    note: sel.sumNote || '', noteBy: sel.sumNoteBy || '', hasNote: !!sel.sumNote,
     next: nextShort, hasNext: !!nextShort,
     strips, hasStrips: strips.length > 0,
     chips, hasChips: chips.length > 0,

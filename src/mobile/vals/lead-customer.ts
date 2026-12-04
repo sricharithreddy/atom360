@@ -98,6 +98,7 @@ export default function (v: any, ctx: MobileCtx): any {
       dob: dobText(prof.dob) || 'Not added', prof: prof.prof || 'Not added',
       // one line for the desktop: who sold the car, age, profession
       short: [soldLabel(prof), (dobText(prof.dob).split(' · ')[1] || '').replace(' years', ' yrs'), prof.prof].filter(Boolean).join(' · ') || 'Not added yet',
+      open: !!ctx.self.state.mProfOpen || !!pe, toggle: () => ctx.set({ mProfOpen: !ctx.self.state.mProfOpen }),
       editing: !!pe, edit: () => ctx.set({ mProfEdit: { k: pkey, mobile: '', email: '', dob: prof.dob, prof: prof.prof, tried: false } }),
       cancel: () => ctx.set({ mProfEdit: null }), save: profSave,
       f: pe || { mobile: '', email: '', dob: '', prof: '' },

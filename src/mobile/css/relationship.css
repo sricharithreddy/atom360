@@ -36,13 +36,10 @@
 .m-rel-t { flex: 1 1 0; min-width: 0; font-size: calc(14.5px * var(--fs)); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .m-rel-amt { flex: 0 0 auto; font-size: calc(14px * var(--fs)); color: var(--ink); }
 .m-rel-sub { font-size: calc(13px * var(--fs)); line-height: 1.35; color: var(--text); }
-.m-rel-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; font-size: calc(12px * var(--fs)); color: var(--muted, #5B6482); }
-.m-rel-meta > span + span::before { content: '·'; margin: 0 6px; }
-.m-rel-kind { font-weight: 600; }
-.m-rel-meta > .m-rel-tag { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-weight: 700; font-size: calc(11px * var(--fs)); }
-.m-rel-meta > .m-rel-tag::before { content: none; }
 .m-rel-tag.-us { background: #E6F5EC; color: #166534; }
 .m-rel-tag.-ext { background: #EEF0F6; color: #3A4466; }
 .m-rel-tag.-claim { background: #FFEBDD; color: #9A3412; }
 .m-rel-src { padding: 0 2px; }
 .m-relstrip-all { white-space: nowrap; }
+.m-rel-date { font-weight: 600; color: var(--ink); }
+.m-rel-sub > .m-rel-tag { display: inline-block; padding: 0 7px; border-radius: 999px; font-weight: 700; font-size: calc(11px * var(--fs)); vertical-align: 1px; }

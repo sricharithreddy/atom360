@@ -56,3 +56,8 @@
 .m-cust .m-cust-sub { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); padding: 12px var(--pad) 0; }
 .m-cust .m-cust-none { padding: 6px var(--pad) var(--pad); }
 .m-cust-upd { margin-left: 8px; vertical-align: 2px; }
+/* profile folded to one line; tap to see date of birth and profession */
+.m-card.m-cust-profmini { display: flex; flex-direction: row; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; border: 1px solid var(--line-soft); text-align: left; font: inherit; cursor: pointer; }
+.m-cust-profmini-k { flex: 0 0 auto; font-size: calc(13px * var(--fs)); color: var(--muted, #5B6482); }
+.m-cust-profmini .m-cust-profmini-v { flex: 1 1 0; min-width: 0; font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--ink); }
+.m-cust-acts { gap: 16px; }

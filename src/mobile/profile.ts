@@ -17,7 +17,7 @@ const SAMPLE: Record<string, Omit<Profile, 'mobile' | 'email'>> = {
   'Kavya Nair': { sold: 'us', soldYear: '2025', soldAt: 'Kukatpally showroom', dob: '1996-12-05', prof: 'Salaried' },
   'Venkat Swamy': { sold: 'us', soldYear: '2024', soldAt: 'Kukatpally showroom', dob: '1984-06-11', prof: 'Salaried' },
   'Fatima Begum': { sold: 'ext', soldYear: '', soldAt: '', dob: '1981-02-26', prof: 'Homemaker' },
-  'Rahul Verma': { sold: 'us', soldYear: '2023', soldAt: 'Kukatpally showroom', dob: '1987-10-03', prof: 'Self-employed professional' },
+  'Rahul Verma': { sold: 'us', soldYear: '2025', soldAt: 'Kukatpally showroom', dob: '1987-10-03', prof: 'Self-employed professional' },
   'Lakshmi Devi': { sold: 'us', soldYear: '2022', soldAt: 'Kukatpally showroom', dob: '1970-04-18', prof: 'Retired' },
   'Anjali Gupta': { sold: 'ext', soldYear: '', soldAt: '', dob: '', prof: '' },
 };

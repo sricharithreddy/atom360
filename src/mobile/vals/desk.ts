@@ -51,8 +51,6 @@ export default function (v: any, ctx: MobileCtx): any {
     stageOpts: [{ val: '', label: 'Any stage', on: !picked.length }].concat(STAGES.map((st) => ({ val: st.id, label: st.label + ' (' + (counts[st.id] || 0) + ')', on: picked.length === 1 && picked[0] === st.id }))),
     onStage: (e: any) => { const val = e && e.target ? String(e.target.value) : ''; ctx.set({ mStage: val ? [val] : [] }); },
     stageOn: picked.length > 0,
-    // Customer column: the profile folds to one line until opened
-    profOpen: !!s.dkProf || !!s.mProfEdit, profToggle: () => ctx.set({ dkProf: !s.dkProf }),
     // Send in the board's composer: a quote goes into the share log and becomes an outcome
     sendMsg: () => {
       const st = ctx.self.state, msg = st.msg;

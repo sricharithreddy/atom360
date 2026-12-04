@@ -23,6 +23,7 @@ import vehEdit from './vehicle-edit';
 import quoteSent from './quote-sent';
 import renewal from './renewal';
 import relationship from './relationship';
+import dialer from './dialer';
 import adminExtra from './vals/admin-extra';
 import manager from './vals/manager';
 import leadHistory from './vals/lead-history';
@@ -53,7 +54,7 @@ type Section = (v: any, ctx: MobileCtx) => any;
 const SECTIONS: Record<string, Section> = {
   // iss runs before quotes and qcard: it prices the plan that the quote card shows and sends
   today, filters, sum: leadSummary, iss: issue, quotes: leadQuotes, cust: leadCustomer, out: outcome,
-  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship,
+  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship, ad: dialer,
 };
 
 const shown = (d: any) => d != null && d !== '' && d !== 'none' && d !== false;

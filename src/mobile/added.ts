@@ -26,8 +26,8 @@ export const emptyPolicy = (): Policy => ({
 /** What a scan returns in this sample version: fixed, plausible figures (the real build reads the copy). */
 export function sampleScan(file: string, n: number): Policy {
   const set = [
-    { name: 'Srinivas Reddy', mobile: '98490 12345', reg: 'TS07 FK 2286', model: 'Creta SX', chassis: 'MALC381CRPM912384', engine: 'G4LCEM918273', insurer: 'HDFC ERGO', polNo: '2312203456789012', ptype: 'OD+TP', odEnd: '2026-12-14', tpEnd: '2026-12-14', ncb: '25', idv: '940000' },
-    { name: 'Meera Iyer', mobile: '99120 44871', reg: 'TS09 EM 7140', model: 'Venue SX', chassis: 'MALC381CRPM633190', engine: 'G4LCEM661205', insurer: 'ICICI Lombard', polNo: '3001/2025/88412', ptype: 'OD only', odEnd: '2026-11-29', tpEnd: '2028-11-29', ncb: '20', idv: '720000' },
+    { name: 'Srinivas Reddy', mobile: '98490 12345', reg: 'TS07 FK 2286', model: 'Creta SX', chassis: 'MALC381CRPM912384', engine: 'G4FLEM918273', insurer: 'HDFC ERGO', polNo: '2312203456789012', ptype: 'OD+TP', odEnd: '2026-12-14', tpEnd: '2026-12-14', ncb: '25', idv: '940000' },
+    { name: 'Meera Iyer', mobile: '99120 44871', reg: 'TG09 EM 7140', model: 'Venue SX', chassis: 'MALC381CRSM633190', engine: 'G4LAEM661205', insurer: 'ICICI Lombard', polNo: '3001/2025/88412', ptype: 'OD only', odEnd: '2026-11-29', tpEnd: '2028-11-29', ncb: '0', idv: '940000' },
   ][n % 2];
   return { ...emptyPolicy(), ...set, ptype: set.ptype as Policy['ptype'], leadType: 'Walk-in enquiry', scanned: true, file };
 }

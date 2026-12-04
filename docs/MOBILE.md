@@ -308,3 +308,11 @@ Demo: the AI read is simulated from the lead (premium = the insurer's quote), so
   - Desktop: strip at the top of the Customer column (each tile opens the timeline on that kind) and a Relationship tab next to Calls. Replaces the old Service tab.
   - Phone: the same strip on the Customer tab; History has two parts, Calls & messages and Relationship.
 - Panel widths are now 1.6 / 1.2 / 1 so the Customer column's tabs fit without scrolling.
+
+## Auto-dialer (Dec 2026)
+- Desktop **Start calling** (queue header) works through the queue as shown, filters included (`src/mobile/dialer.ts`, `m.ad`).
+- Each lead opens with a 5-second preview ("Calling Priya in 4 s", progress bar), then the call is placed. Call now, Skip, Pause, Stop.
+- During the call the dialer shrinks to one line ("Kavya is next · 1 of 8 · Stop"). Saving the outcome opens the next callable lead and starts its countdown.
+- Leads that cannot be called (another caller's, do not call, wrong number, outside 8 am–6 pm) are skipped. Closing the lead pauses; the queue header then shows "Resume calling · n of N" and Stop.
+- Phone: the Lead summary caller note opens History; the Last contact card shows only when there is no note. Profile folds to one line on the phone too.
+- Calls on the phone: chip, time and a play button with the duration in one row; progress bar only while playing; remark as a quoted line. Relationship rows are two lines (title and amount; date, detail, person, tag).

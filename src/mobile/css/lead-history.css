@@ -14,15 +14,12 @@
 .m-hist-amt { font-size: calc(15px * var(--fs)); }
 .m-hist-note { font-size: calc(13px * var(--fs)); color: var(--text); }
 .m-hist-src { padding: 0 2px; }
-/* each call: status chip, what happened, the caller's remark, next call, recording */
-.m-hist-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.m-hist-chip { padding: 1px 8px; border-radius: 999px; font-size: calc(11.5px * var(--fs)); font-weight: 700; }
+/* each call: status chip and play in one row, what happened, the caller's remark */
+.m-hist-top { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.m-hist-chip { flex: 0 0 auto; padding: 1px 8px; border-radius: 999px; font-size: calc(11.5px * var(--fs)); font-weight: 700; }
+.m-hist-play { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; border: 1px solid rgba(59, 76, 232, 0.35); background: #FFFFFF; color: #2A37B8; font-size: calc(12.5px * var(--fs)); font-weight: 700; }
+.m-hist-bar { display: block; height: 3px; margin: 2px 0; border-radius: 3px; background: #E3E6F2; overflow: hidden; }
+.m-hist-bar > span { display: block; width: 0; height: 100%; background: #3B4CE8; }
 .m-hist-d { font-size: calc(13px * var(--fs)); line-height: 1.35; color: var(--text); }
-.m-hist-rmk { margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: #F6F7FB; border-left: 3px solid #8A93B3; }
-.m-hist-rmk-k { display: block; font-size: calc(11.5px * var(--fs)); font-weight: 700; color: var(--muted, #5B6482); }
-.m-hist-rmk p { font-size: calc(13.5px * var(--fs)); line-height: 1.4; color: var(--ink); }
-.m-hist-rec { margin-top: 6px; display: flex; align-items: center; gap: 10px; }
-.m-hist-play { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(59, 76, 232, 0.35); background: #FFFFFF; color: #2A37B8; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 0 1px; }
-.m-hist-bar { flex: 1 1 0; height: 4px; border-radius: 4px; background: #E3E6F2; overflow: hidden; }
-.m-hist-bar > span { display: block; height: 100%; background: #3B4CE8; }
+.m-hist-rmk { margin-top: 2px; padding-left: 10px; border-left: 2px solid #8A93B3; font-size: calc(13.5px * var(--fs)); line-height: 1.4; color: var(--ink); }
 @keyframes dk-play { from { width: 0; } to { width: 100%; } }

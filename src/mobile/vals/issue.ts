@@ -3,8 +3,8 @@ import { allOptions, nextPeriod, type Opt } from './quote-card';
 import { vehicleOf, fetchVahan, editVehicle } from './lead-summary';
 import { iibFor, iibOf, runIib, vahanOf } from '../registry';
 import { profileOf, plain, dobText } from '../profile';
-import { INSURERS } from '../added';
-import { addonsFor, isEv, PA_PREMIUM, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, pctOf, type Cal, type Pick } from '../premium';
+import { INSURERS, DEMO_TODAY } from '../added';
+import { addonsFor, isEv, PA_PREMIUM, tpFor, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, pctOf, type Cal, type Pick } from '../premium';
 
 /** Issue a policy (m.iss.*), in three steps:
  *  1 Plan: insurer, IDV, add-ons, deductible; the premium re-prices live and every insurer is re-priced
@@ -98,7 +98,9 @@ export default function (v: any, ctx: MobileCtx): any {
   const renRec = +((/(\d+)(?:st|nd|rd|th) renewal/.exec(typeLine) || /(\d+)(?:st|nd|rd|th)/.exec(String(sel.source || '')) || [])[1] || 0);
   // IIB: the policy and claim history of this vehicle across insurers
   const iib = iibOf(ctx, sel.name), iibRec = iib && iib.status === 'ok' ? iib.rec || null : null;
-  const renN = renRec || (iibRec ? iibRec.renewals : 0); // renewals done so far
+  // "5th renewal" is the one due now, so 4 are done; IIB counts the ones done
+  const renKnown = renRec > 0 || !!iibRec;
+  const renN = renRec ? renRec - 1 : (iibRec ? iibRec.renewals : 0); // renewals done so far
 
   // ---------------- the car (hero card on every step)
   const veh0 = vehicleOf(ctx, sel.name) || {};
@@ -116,11 +118,11 @@ export default function (v: any, ctx: MobileCtx): any {
   // model year: the 10th character of a 17-character chassis number (VIN)
   const VIN_YEAR: Record<string, number> = { F: 2015, G: 2016, H: 2017, J: 2018, K: 2019, L: 2020, M: 2021, N: 2022, P: 2023, R: 2024, S: 2025, T: 2026 };
   const year = chassis.length === 17 ? VIN_YEAR[chassis.charAt(9).toUpperCase()] || 0 : 0;
-  const nowYear = new Date().getFullYear();
-  const carAge = year ? Math.max(1, nowYear - year) : renN ? renN + 1 : 4;
+  const nowYear = +DEMO_TODAY.slice(0, 4); // the demo's year, not the device clock
+  const carAge = year ? Math.max(1, nowYear - year) : renKnown ? renN + 1 : 4;
   // a car can't have had more renewals than years on the road
   const yearClash = !!year && renN > 0 && renN > nowYear - year;
-  const STATES: Record<string, string> = { TS: 'Telangana', AP: 'Andhra Pradesh', KA: 'Karnataka', TN: 'Tamil Nadu', MH: 'Maharashtra', DL: 'Delhi', KL: 'Kerala', GJ: 'Gujarat', UP: 'Uttar Pradesh', WB: 'West Bengal', RJ: 'Rajasthan', HR: 'Haryana' };
+  const STATES: Record<string, string> = { TG: 'Telangana', TS: 'Telangana', AP: 'Andhra Pradesh', KA: 'Karnataka', TN: 'Tamil Nadu', MH: 'Maharashtra', DL: 'Delhi', KL: 'Kerala', GJ: 'Gujarat', UP: 'Uttar Pradesh', WB: 'West Bengal', RJ: 'Rajasthan', HR: 'Haryana' };
   const rto = (/^([A-Z]{2})\s?(\d{1,2})/.exec(reg.toUpperCase()) || []) as string[];
   const otherCars = /\+/.test(String(sel.vehicle || '')) ? String(sel.vehicle).split('+').slice(1).map((x) => x.trim()).filter(Boolean).join(', ') : '';
   const carRows = [
@@ -166,7 +168,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const fetchIib = () => {
     if (!reg && !(chassis && engNo)) { ctx.note('IIB needs the reg no, or the chassis and engine no.'); return; }
     const pick0 = claimOpts.slice();
-    const first = renRec ? 2025 - renRec : year || 2023;
+    const first = renRec ? nowYear - renRec : year || 2023; // the Nth renewal is due N years after purchase
     const idvNow = idvOf(sel.idv) || (opt ? idvOf(opt.idv) : 0);
     runIib(ctx, sel.name, () => iibFor(reg || chassis, first, prevInsRec || cv(/^Insurer/) || 'Tata AIG', String(sel.end || ''), ncbKnown ? ncbRec : null, idvNow, odOnly), (rec) => {
       const now: Record<string, Ans> = self.state.mIssA || {};
@@ -179,12 +181,13 @@ export default function (v: any, ctx: MobileCtx): any {
   const ncbPrev = a.ncbPrev != null ? a.ncbPrev : ncbRec;
   // Standard rules (IRDAI motor tariff):
   // - NCB rises one slab per claim-free year: 0 → 20 → 25 → 35 → 45 → 50, and stays at 50.
-  // - So the last policy can carry at most the slab for the renewals done so far ("2nd renewal" → 25%),
+  // - So the last policy can carry at most the slab for the renewals done so far (the "3rd renewal" is due, 2 are done → 25%),
   //   unless the owner moved NCB over from an earlier car (NCB belongs to the owner, not the car).
   // - A claim on the last policy resets it to 0%, unless that policy had NCB protect (then it stays, without rising).
   // - A policy lapsed more than 90 days loses the NCB.
-  const renKnown = renN > 0;
   const lastMax = renKnown && !a.ncbXfer ? SLABS[Math.min(renN, 5)] : 50;
+  const afterRen = renN ? 'after ' + renN + (renN === 1 ? ' renewal' : ' renewals') : 'on its first policy';
+  const limitTxt = renN ? 'After ' + renN + (renN === 1 ? ' renewal' : ' renewals') + ', the last policy can carry at most ' + lastMax + '%.' : 'The last policy was the car’s first, so it carries no NCB.';
   const lapsedDays = +((/Expired\s*(\d+)\s*d/i.exec(String(sel.days || '')) || [])[1] || 0);
   const lapsed = lapsedDays > 90;
   const ncbBad = ncbPrev > lastMax;
@@ -195,7 +198,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const viewOnly = ctx.shown((v.ow || {}).roShow); // someone else's lead: nothing to confirm
   const confirmed = (!!a.carOk && !!claimAns && !ncbBad) || viewOnly;
   const cals: Record<string, Cal> = {};
-  opts.forEach((o) => { const c0 = calibrate(o, odOnly, idvOf(sel.idv), ev); cals[o.name] = ncbSet ? { ...c0, ncb: ncbNew } : c0; });
+  const tpAmt = tpFor(model, ev);
+  opts.forEach((o) => { const c0 = calibrate(o, odOnly, idvOf(sel.idv), ev, tpAmt); cals[o.name] = ncbSet ? { ...c0, ncb: ncbNew } : c0; });
   const cal = opt ? cals[opt.name] : null;
   const pick: Pick = {
     idv: cal ? Math.round(cal.idv0 * (a.idvR || 1) / 1000) * 1000 : 500000, // the caller's IDV choice, as a share of each insurer's IDV
@@ -319,11 +323,11 @@ export default function (v: any, ctx: MobileCtx): any {
     slabs: SLABS.map((n) => {
       const off = n > lastMax;
       return { label: n + '%', press: ncbPrev === n ? 'true' : 'false', dis: off ? 'true' : 'false', cls: off ? (ncbPrev === n ? '-bad' : '-off') : '',
-        pick: () => { if (off) { ctx.note('Not possible: after ' + renN + (renN === 1 ? ' renewal' : ' renewals') + ' the last policy can carry at most ' + lastMax + '%. If the NCB came from an earlier car, tap "NCB from an earlier car".'); return; } put({ ncbPrev: n }); } };
+        pick: () => { if (off) { ctx.note('Not possible. ' + limitTxt + ' If the NCB came from an earlier car, tap "NCB from an earlier car".'); return; } put({ ncbPrev: n }); } };
     }),
-    limit: renKnown && !a.ncbXfer && lastMax < 50 ? 'After ' + renN + (renN === 1 ? ' renewal' : ' renewals') + ', the last policy can carry at most ' + lastMax + '%.' : '',
+    limit: renKnown && !a.ncbXfer && lastMax < 50 ? limitTxt : '',
     xferLabel: a.ncbXfer ? 'NCB came from an earlier car · Undo' : 'NCB from an earlier car?', xfer: () => put({ ncbXfer: !a.ncbXfer }), xferOn: renKnown && (lastMax < 50 || !!a.ncbXfer),
-    bad: ncbBad ? (a.ncbPrev == null ? 'Records say ' + ncbPrev + '%' : ncbPrev + '%') + ' is more than this car can have earned after ' + renN + (renN === 1 ? ' renewal' : ' renewals') + '. Check the policy copy or NCB certificate.' : '',
+    bad: ncbBad ? (a.ncbPrev == null ? 'Records say ' + ncbPrev + '%' : ncbPrev + '%') + ' is more than this car can have earned ' + afterRen + '. Check the policy copy or NCB certificate.' : '',
     lapse: lapsedDays ? (lapsed ? 'Policy lapsed ' + lapsedDays + ' days ago: past 90 days the NCB is lost.' : 'Policy expired ' + lapsedDays + (lapsedDays === 1 ? ' day' : ' days') + ' ago: the NCB is kept up to 90 days, but the car needs an inspection first.') : '',
     lapseCls: lapsed ? '-bad' : '-warn',
     ncbNew: ncbNew + '%', ncbUp: ncbNew > ncbPrev, ncbCls: lapsed || (claimAns === 'yes' && !hadNcbp) ? '-drop' : ncbNew > ncbPrev ? '-up' : '',

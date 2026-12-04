@@ -5,8 +5,12 @@
 </sc-if>
 
 <!--@rel-strip-->
+<sc-if value="{{ m.cust.prof.open }}" not>
+<button type="button" class="m-card m-cust-profmini" aria-expanded="false" onClick="{{ m.cust.prof.toggle }}"><span class="m-cust-profmini-k">Profile</span><span class="m-cust-profmini-v">{{ m.cust.prof.short }}</span><svg class="m-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</sc-if>
+<sc-if value="{{ m.cust.prof.open }}">
 <section class="m-card -nopad m-cust-card" aria-labelledby="mcuP">
-<div class="m-cust-h m-inline -between"><h2 class="m-h3" id="mcuP">Profile</h2><sc-if value="{{ m.cust.canEdit }}"><sc-if value="{{ m.cust.prof.editing }}" not><button type="button" class="m-link m-cust-act" onClick="{{ m.cust.prof.edit }}">Edit</button></sc-if></sc-if></div>
+<div class="m-cust-h m-inline -between"><h2 class="m-h3" id="mcuP">Profile</h2><span class="m-inline m-cust-acts"><sc-if value="{{ m.cust.canEdit }}"><sc-if value="{{ m.cust.prof.editing }}" not><button type="button" class="m-link m-cust-act" onClick="{{ m.cust.prof.edit }}">Edit</button></sc-if></sc-if><sc-if value="{{ m.cust.prof.editing }}" not><button type="button" class="m-link m-cust-act" aria-expanded="true" onClick="{{ m.cust.prof.toggle }}">Hide</button></sc-if></span></div>
 <sc-if value="{{ m.cust.prof.editing }}" not>
 <div class="m-cust-row"><div class="m-cust-main"><span class="m-cust-k">Vehicle</span><strong class="m-cust-v"><span class="m-tag {{ m.cust.prof.soldCls }}">{{ m.cust.prof.soldText }}</span></strong><sc-if value="{{ m.cust.prof.soldUs }}"><span class="m-tiny">{{ m.cust.prof.soldAt }}</span></sc-if></div></div>
 <div class="m-cust-row"><div class="m-cust-main"><span class="m-cust-k">Date of birth</span><strong class="m-cust-v">{{ m.cust.prof.dob }}</strong></div></div>
@@ -25,6 +29,7 @@
 </div>
 </sc-if>
 </section>
+</sc-if>
 <section class="m-card -nopad m-cust-card" aria-labelledby="mcuC">
 <h2 class="m-h3 m-cust-h" id="mcuC">Contact</h2>
 <sc-if value="{{ m.cust.hidden }}">

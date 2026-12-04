@@ -158,3 +158,6 @@
 .m-vsrc { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--green); }
 .m-vahan-btn { margin-top: 8px; gap: 8px; border-color: #C9CEF5; background: var(--primary-soft); color: var(--primary-dark); }
 .m-vahan-btn[aria-busy="true"] { opacity: 0.75; }
+.m-sum-note { display: flex; flex-direction: column; gap: 2px; width: 100%; margin-top: 6px; padding: 6px 0 6px 10px; border: 0; border-left: 3px solid #8A93B3; background: none; text-align: left; font: inherit; cursor: pointer; }
+.m-sum-note-k { font-size: calc(11.5px * var(--fs)); font-weight: 700; color: var(--muted, #5B6482); }
+.m-sum-note-t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: calc(14px * var(--fs)); line-height: 1.4; color: var(--ink); }

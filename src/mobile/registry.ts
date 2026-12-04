@@ -29,22 +29,32 @@ const digits = (h: number, n: number) => String(h % Math.pow(10, n)).padStart(n,
 const YEAR_CODE: Record<number, string> = { 2018: 'J', 2019: 'K', 2020: 'L', 2021: 'M', 2022: 'N', 2023: 'P', 2024: 'R', 2025: 'S', 2026: 'T' };
 const NOW_AT = '1:24 pm';
 
+/** Hyundai engine family by model: 1.2 Kappa petrol (G4LA), 1.5 MPi petrol (G4FL), 1.5 CRDi diesel (D4FE), 2.0 CRDi diesel (D4HA). */
+function engineOf(model: string): { code: string; cc: string } {
+  const m = model.toLowerCase();
+  if (/tucson/.test(m)) return { code: 'D4HA', cc: '1,995 cc' };
+  if (/diesel|crdi/.test(m)) return { code: 'D4FE', cc: '1,493 cc' };
+  if (/creta|verna/.test(m)) return { code: 'G4FL', cc: '1,497 cc' };
+  return { code: 'G4LA', cc: '1,197 cc' };
+}
+
 /** What Vahan returns for this reg no. */
 export function vahanFor(reg: string, owner: string, model: string, ev: boolean, endText: string, insurer: string, yearHint = 0): VahanRec {
   const h = hash(reg.replace(/\s/g, '').toUpperCase());
   const year = yearHint || 2021 + (h % 4); // known from the renewals done, else 2021–2024
   const m = model.trim();
-  const VARIANT: Record<string, string> = { aura: 'Aura SX 1.2 MT', venue: 'Venue S 1.2 MT', exter: 'Exter SX 1.2 MT' }; // Vahan has the maker's full model name
+  const VARIANT: Record<string, string> = { aura: 'Aura SX 1.2 MT', venue: 'Venue S 1.2 MT', exter: 'Exter SX 1.2 MT', 'grand i10 nios': 'Grand i10 Nios Magna 1.2 CNG MT' }; // Vahan has the maker's full model name
   const variant = VARIANT[m.toLowerCase()] || m;
   // registered the day after the policy year turns (policies run from the purchase date)
   const em = /^(\d{1,2})\s+([A-Z][a-z]{2})/.exec(endText.trim());
   const day = em ? Math.min(28, +em[1] + 1) : 1 + (h % 27), mon = em ? em[2] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(h >>> 3) % 12];
   void insurer;
+  const eng = engineOf(m);
   const rto = (/^([A-Z]{2})\s?(\d{1,2})/.exec(reg.toUpperCase()) || []) as string[];
   return {
     reg, oem: 'Hyundai Motor India Ltd', make: 'Hyundai', model: variant, motor: ev,
-    chassis: 'MALA851CL' + YEAR_CODE[year] + 'M' + digits(h, 6), engine: ev ? 'MT' + digits(h >>> 2, 6) + 'E' : 'G4LA' + YEAR_CODE[year] + 'M' + digits(h >>> 2, 6),
-    cc: ev ? '—' : /diesel/i.test(m) ? '1,493 cc' : '1,197 cc', regDate: day + ' ' + mon + ' ' + year, year,
+    chassis: 'MALA851CL' + YEAR_CODE[year] + 'M' + digits(h, 6), engine: ev ? 'MT' + digits(h >>> 2, 6) + 'E' : eng.code + YEAR_CODE[year] + 'M' + digits(h >>> 2, 6),
+    cc: ev ? '—' : eng.cc, regDate: day + ' ' + mon + ' ' + year, year,
     owner, colour: ['Polar White', 'Titan Grey', 'Fiery Red', 'Typhoon Silver'][h % 4], rto: rto[1] ? rto[1] + rto[2] : '',
   };
 }
@@ -54,9 +64,11 @@ export function vahanByNumber(chassis: string, engine: string, owner: string, mo
   const key = (chassis || engine).replace(/\s/g, '').toUpperCase();
   const h = hash(key);
   const L = 'ABCDEFGHJKLMNPRSTUVWXYZ';
-  const reg = 'TS' + String(1 + (h % 15)).padStart(2, '0') + ' ' + L[(h >>> 4) % L.length] + L[(h >>> 9) % L.length] + ' ' + digits(h >>> 3, 4);
   const vinYear = chassis.length >= 10 ? +(Object.keys(YEAR_CODE).filter((y) => YEAR_CODE[+y] === chassis.charAt(9).toUpperCase())[0] || 0) : 0;
-  const r = vahanFor(reg, owner, model, ev, endText, '', vinYear || yearHint);
+  // Telangana plates read TG for cars registered from 15 Mar 2024 (TS before); the year is close enough here
+  const regYear = vinYear || yearHint || 2021 + (h % 4);
+  const reg = (regYear >= 2024 ? 'TG' : 'TS') + String(1 + (h % 15)).padStart(2, '0') + ' ' + L[(h >>> 4) % L.length] + L[(h >>> 9) % L.length] + ' ' + digits(h >>> 3, 4);
+  const r = vahanFor(reg, owner, model, ev, endText, '', regYear);
   return { ...r, chassis: chassis || r.chassis, engine: engine || r.engine };
 }
 

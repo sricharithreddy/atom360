@@ -116,8 +116,30 @@ section[aria-labelledby="cu35"] > * { flex-shrink: 0; }
 .dk-rel .m-rel-pill { min-height: 26px; padding: 0 8px; gap: 4px; font-size: 12px; }
 .dk-rel .m-rel-t { font-size: 13.5px; }
 .dk-rel .m-rel-sub { font-size: 12.5px; }
-.dk-rel .m-rel-meta { font-size: 11.5px; }
 .dk-rel .m-rel-amt { font-size: 13px; }
 .dk-relstrip .m-relstrip-h { flex-wrap: nowrap; }
 .dk-relstrip .m-relstrip-all { white-space: nowrap; }
 .dk-qacts button, .dk-qacts .m-btn { white-space: nowrap; }
+
+/* ---- Auto-dialer ---- */
+.dk-adstart { margin-left: auto; height: 38px; padding: 0 18px; border: 0; border-radius: 999px; background: #0B1A47; color: #FFFFFF; font-size: 13px; font-weight: 600; box-shadow: 0 6px 16px rgba(11, 26, 71, 0.25); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.dk-adstart:hover { background: #1A2A66; }
+.dk-adrun { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.dk-adrun .dk-adstart { margin-left: 0; background: #166534; }
+.dk-adstop { height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(11, 26, 71, 0.25); background: #FFFFFF; font-size: 13px; font-weight: 600; color: #0B1A47; cursor: pointer; }
+.dk-ad { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22); }
+.dk-ad-top { display: flex; align-items: center; gap: 8px; }
+.dk-ad-top strong { font-size: 15px; color: #FFFFFF; }
+.dk-ad-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.2); animation: dk-pulse 1.4s ease-in-out infinite; }
+@keyframes dk-pulse { 50% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0.05); } }
+.dk-ad-pos { margin-left: auto; font-size: 12px; font-weight: 600; color: #C7CCF0; }
+.dk-ad-bar { display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.dk-ad-bar > span { display: block; height: 100%; background: #4ADE80; transition: width 0.25s linear; }
+.dk-ad-sub { margin: 0; font-size: 12.5px; line-height: 1.35; color: #DCE0FA; }
+.dk-ad-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.dk-ad-btns button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: transparent; color: #FFFFFF; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.dk-ad-btns button.-go { background: #22C55E; border-color: #22C55E; color: #052E16; }
+.dk-ad-btns button:hover { background: rgba(255, 255, 255, 0.12); }
+.dk-ad-btns button.-go:hover { background: #4ADE80; }
+.dk-ad-next { font-size: 12px; color: #AEB6D6; }
+.dk-ad-stopmini { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: transparent; color: #FFFFFF; font-size: 12px; font-weight: 700; cursor: pointer; }
