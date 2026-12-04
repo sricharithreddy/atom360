@@ -18,6 +18,7 @@ import './css/add-policy.css';
 import './css/quote-card.css';
 import './css/issue.css';
 import './css/veh-edit.css';
+import './css/quote-sent.css';
 import './css/manager.css';
 import './css/lead-history.css';
 import shell from './tpl/shell.html?raw';
@@ -38,6 +39,7 @@ import addPolicy from './tpl/add-policy.html?raw';
 import quoteCard from './tpl/quote-card.html?raw';
 import issue from './tpl/issue.html?raw';
 import vehEdit from './tpl/veh-edit.html?raw';
+import quoteSent from './tpl/quote-sent.html?raw';
 import adminSponsor from './tpl/admin-sponsor.html?raw';
 import adminMove from './tpl/admin-move.html?raw';
 import managerCoupons from './tpl/manager-coupons.html?raw';
@@ -49,5 +51,5 @@ export { MOBILE_QUERY, withMobile } from './logic';
 
 export const mobileTemplate = assemble(shell, {
   lead, today, filters, 'lead-summary': leadSummary, 'lead-quotes': leadQuotes, 'lead-customer': leadCustomer,
-  outcome, message, stats, learn, admin, 'admin-messages': adminMessages, alerts, 'lead-history': leadHistory, 'add-policy': addPolicy, 'quote-card': quoteCard, issue, 'veh-edit': vehEdit, 'admin-sponsor': adminSponsor, 'admin-move': adminMove, 'manager-coupons': managerCoupons, datacheck,
+  outcome, message, stats, learn, admin, 'admin-messages': adminMessages, alerts, 'lead-history': leadHistory, 'add-policy': addPolicy, 'quote-card': quoteCard, issue, 'veh-edit': vehEdit, 'quote-sent': quoteSent, 'admin-sponsor': adminSponsor, 'admin-move': adminMove, 'manager-coupons': managerCoupons, datacheck,
 });

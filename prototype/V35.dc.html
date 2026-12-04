@@ -882,6 +882,9 @@ class Component extends DCLogic {
       { name: 'Lakshmi Devi', why: 'Lost 2 years · first call', whyLong: 'Insured with us 2 years ago · lost twice since', wc: N, vehicle: 'Grand i10 · TS12 LD 0921', source: 'Own lost', end: '3 Dec', days: '25 days', daysFg: '#3A4466', ncb: '0%', idv: '₹3.20 L', idvLast: 'was ₹3.60 L', prev: 'Digit', prevNote: 'Online', premium: '₹8,700', off: 'HDFC ERGO', offAmt: '₹8,700', next: 'Tom 11 am', bar: B, tags: [], say: ['Welcome back offer: ₹500 off', 'Cashless claims at our workshop', 'Ask what made her switch'] },
       { name: 'Anjali Gupta', why: 'No earlier policy found', whyLong: 'No earlier policy found', wc: N, vehicle: 'Aura', source: 'Other data', end: '9 Dec', days: '31 days', daysFg: '#3A4466', ncb: '—', idv: '₹5.90 L', idvLast: 'estimate', prev: 'Unknown', prevNote: 'Ask on call', premium: '₹11,200', off: 'Tata AIG', offAmt: '₹11,200', next: 'Tom 12 pm', bar: B, tags: [], say: ['Ask current insurer and end date', 'Ask about claims for NCB', 'Offer a quick comparison'] }
     ];
+    // a next call set outside the call outcome (after a quote is sent) moves the lead in the queue
+    const nxtSet = this.state.nxtSet || {};
+    Object.keys(nxtSet).forEach(k => { if (leads[k]) leads[k] = { ...leads[k], next: nxtSet[k].next }; });
     // ---- V25 · who owns a lead
     const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Team lead' }, vikram: { name: 'Vikram', role: 'Admin' } };
     const meK = ROLES[this.state.me] ? this.state.me : 'anitha', meR = ROLES[meK], isTL = meR.role !== 'Telecaller';
@@ -1139,6 +1142,7 @@ class Component extends DCLogic {
       { model: 'Grand i10', fuel: 'CNG', reg: 'TS12 LD 0921', dn: 25, month: 'Dec 2026', ptype: 'OD+TP', ins: 'Digit', src: 'Own lost', status: 'Not contacted', ren: '4th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'No contact yet', nextTxt: 'First call tomorrow 11 am' },
       { model: 'Aura', fuel: 'CNG', reg: '', dn: 31, month: 'Dec 2026', ptype: 'Not known', ins: 'Not known', src: 'Other data', status: 'Not contacted', ren: 'Not known', lang: 'Hindi', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'New lead · no policy history', nextTxt: 'First call tomorrow 12 pm' }
     ];
+    Object.keys(nxtSet).forEach(k => { const o = nxtSet[k]; if (extra[k]) extra[k] = { ...extra[k], nxt: o.nxt, nextTxt: o.txt }; });
     extra.forEach((x) => { x.fuel = x.fuel || (/electric/i.test(x.model) ? 'EV' : /diesel/i.test(x.model) ? 'Diesel' : 'Petrol'); });
     extra.forEach((x, k) => { const a = aiKind(k); x.aiq = a === 'q'; x.ai = a === 'q' ? 'AI qualified' : (a === 'with' ? 'With AI' : (a === 'soon' ? 'AI calls tomorrow' : 'No AI activity')); });
     const F = { fuel: [], ...this.state.f };
@@ -1531,7 +1535,7 @@ class Component extends DCLogic {
       stats: [
         { k: 'Attempts', v: nTry ? String(nTry) : 'None', sub: 'AI ' + attempts[i][0] + ' · ' + youOf(i) + ' ' + (attempts[i][1] + haddCalls.length), fg: '#0B1A47', line: 'none' },
         { k: 'Last spoke', v: spoke ? spoke.when : 'Never', sub: spoke ? 'with ' + (spoke.by === 'AI' ? 'AI' : (whoOf(spoke) === meR.name ? 'you' : whoOf(spoke))) : 'Not reached yet', fg: '#0B1A47', line: '1px solid rgba(11,26,71,0.17)' },
-        { k: 'Quotes', v: qn ? qn + ' added' : 'None', sub: heard ? 'Customer has heard one' : 'Not shared yet', fg: '#0B1A47', line: '1px solid rgba(11,26,71,0.17)' },
+        { k: 'Quotes', v: qn ? qn + ' added' : 'None', sub: heard ? 'Customer has heard one' : ((hadd[i] || []).some(h => h.qs) ? 'Sent on ' + ((hadd[i] || []).find(h => h.qs).t.indexOf('Email') >= 0 ? 'email' : 'WhatsApp') : 'Not shared yet'), fg: '#0B1A47', line: '1px solid rgba(11,26,71,0.17)' },
         { k: 'Interest', v: aiqOf(i) ? 'Hot' : moodL[i], sub: aiqOf(i) ? 'Told the AI they want to renew' : moodS[i], fg: moodFg[aiqOf(i) ? 'Hot' : moodL[i]], line: '1px solid rgba(11,26,71,0.17)' }
       ]
     };
@@ -1557,7 +1561,7 @@ class Component extends DCLogic {
     const histRows = logAll.map((h, idx) => {
       const w = whoOf(h);
       const na = /^(Not answered|No answer|Missed|AI no answer|Not connected)/.test(h.t), rcd = !h.msg && h.by !== 'AI' && !na && !h.manual;
-      const meta = h.msg ? 'Message' : (h.manual ? 'Manual entry' : (h.by === 'AI' ? 'AI call' : (na ? 'No talk time' : fmtDur(h.dur != null ? h.dur : 55 + ((idx * 37 + i * 53) % 190)) + ' · recorded')));
+      const meta = h.qs ? 'Outcome · not a call' : h.msg ? 'Message' : (h.manual ? 'Manual entry' : (h.by === 'AI' ? 'AI call' : (na ? 'No talk time' : fmtDur(h.dur != null ? h.dur : 55 + ((idx * 37 + i * 53) % 190)) + ' · recorded')));
       return { when: h.when, by: w === meR.name ? 'You' : w, t: h.t, bg: h.by === 'AI' ? '#F1E8FE' : '#E8EBFF', fg: h.by === 'AI' ? '#6A26D0' : '#2A37B8', meta, playShow: rcd ? 'inline-flex' : 'none' };
     });
 

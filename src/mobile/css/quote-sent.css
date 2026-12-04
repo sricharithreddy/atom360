@@ -1,0 +1,12 @@
+/* Quote sent: pick the next call */
+.m-qs .m-sheet-body { gap: 12px; }
+.m-qs-line { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: #E8F5EC; color: #166534; font-weight: 600; font-size: calc(14px * var(--fs)); }
+.m-qs-line > svg { flex: none; margin-top: 2px; }
+.m-qs-q { margin: 4px 0 0; font-size: calc(16px * var(--fs)); font-weight: 700; color: var(--ink); }
+.m-qs-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.m-qs-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 60px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-strong, #C9CEE0); background: #FFFFFF; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.m-qs-opt > strong { font-size: calc(16px * var(--fs)); }
+.m-qs-opt > span { font-size: calc(13px * var(--fs)); color: #3A4466; }
+.m-qs-opt:hover { border-color: var(--blue, #3B4CE8); background: #F5F6FE; }
+.m-qs-opt:focus-visible { outline: 3px solid var(--blue, #3B4CE8); outline-offset: 2px; }
+.m-qs-opt:active { background: #ECEEFE; }

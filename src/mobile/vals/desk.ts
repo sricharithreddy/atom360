@@ -1,4 +1,6 @@
 import type { MobileCtx } from '../logic';
+import { logShare } from '../shares';
+import { afterQuoteSent } from '../quote-sent';
 import { addedCards } from '../added';
 import { STAGES, stagesByName, plainName } from '../stages';
 import { cardPriority } from './today';
@@ -51,6 +53,14 @@ export default function (v: any, ctx: MobileCtx): any {
     stageOn: picked.length > 0,
     // Records → Service (visits to our workshop)
     recSvc: s.rec === 'svc', recSvcSel: s.rec === 'svc' ? 'true' : 'false', toSvc: () => ctx.set({ rec: 'svc', mHistSeg: 'svc' }),
+    // Send in the board's composer: a quote goes into the share log and becomes an outcome
+    sendMsg: () => {
+      const st = ctx.self.state, msg = st.msg;
+      const quote = !!msg && msg.tpl === 'quote', ch = msg && msg.ch === 'mail' ? 'Email' : 'WhatsApp';
+      if (quote) logShare(ctx, ctx.fresh(), 'Text', ch);
+      ctx.fresh().mg.send();
+      if (quote) afterQuoteSent(ctx, ctx.fresh(), ch);
+    },
     soldChip: prof.sold === 'us' ? 'Sold by us' + (prof.soldYear ? ' · ' + prof.soldYear : '') : 'Bought elsewhere', soldUs: prof.sold === 'us',
   };
 }

@@ -1,5 +1,6 @@
 import type { MobileCtx } from '../logic';
 import { logShare } from '../shares';
+import { afterQuoteSent } from '../quote-sent';
 
 const TAP_GUARD_MS = 500;
 const SEND_HOLD_MS = 400;
@@ -90,8 +91,11 @@ export default function (v: any, ctx: MobileCtx): any {
       ctx.set(st.mToast ? { mMsgBusy: false, mToast: '' } : { mMsgBusy: false });
       if (same) {
         // a quote sent as text goes into the quote share log, with its channel, insurer and price
-        if (st.msg.tpl === 'quote') logShare(ctx, ctx.fresh(), 'Text', st.msg.ch === 'mail' ? 'Email' : 'WhatsApp');
+        const quote = st.msg.tpl === 'quote', ch = st.msg.ch === 'mail' ? 'Email' : 'WhatsApp';
+        if (quote) logShare(ctx, ctx.fresh(), 'Text', ch);
         ctx.fresh().mg.send();
+        // a quote is an outcome: ask when the next call is (or add it to the call's outcome)
+        if (quote) afterQuoteSent(ctx, ctx.fresh(), ch);
       }
     }, SEND_HOLD_MS);
   };

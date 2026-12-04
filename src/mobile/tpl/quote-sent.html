@@ -1,0 +1,16 @@
+<!-- After a quote is sent outside a call: when should the next call be? -->
+<sc-if value="{{ m.qs.open }}">
+<div class="m-sheet -z3">
+<button type="button" class="m-backdrop" aria-label="Close" onClick="{{ m.qs.close }}"></button>
+<section class="m-sheet-card m-qs" role="dialog" aria-modal="true" aria-labelledby="mqsT" aria-describedby="mqsL" data-m-layer="qsent" tabindex="-1">
+<div class="m-sheet-head"><h2 class="m-h2" id="mqsT">{{ m.qs.title }}</h2><button type="button" class="m-iconbtn" aria-label="Close" onClick="{{ m.qs.close }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="m-sheet-body m-stack">
+<p class="m-qs-line" id="mqsL"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span>{{ m.qs.line }}</span></p>
+<sc-if value="{{ m.qs.hasNote }}"><p class="m-small">{{ m.qs.note }}</p></sc-if>
+<h3 class="m-qs-q" id="mqsQ">When should the next call be?</h3>
+<div class="m-qs-opts" role="group" aria-labelledby="mqsQ"><sc-for list="{{ m.qs.opts }}" as="qso"><button type="button" class="m-qs-opt" onClick="{{ qso.pick }}"><strong>{{ qso.label }}</strong><span>{{ qso.when }}</span></button></sc-for></div>
+</div>
+<div class="m-sheet-foot"><button type="button" class="m-btn m-grow" onClick="{{ m.qs.close }}">Keep the current next call</button></div>
+</section>
+</div>
+</sc-if>

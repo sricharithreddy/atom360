@@ -1,5 +1,6 @@
 import type { MobileCtx } from '../logic';
 import { logShare } from '../shares';
+import { afterQuoteSent } from '../quote-sent';
 
 /** Branded quote card (m.qcard.*): an image of the quote, made on the phone, shared on WhatsApp. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -220,7 +221,15 @@ export default function (v: any, ctx: MobileCtx): any {
   }
 
   // log it the same way as a text quote: History gets "WhatsApp sent · Quote details" and the lead moves to Quote sent
-  const logSent = () => { const f = ctx.fresh(); if (f.send && !f.send.cant) { logShare(ctx, f, 'Quote card', 'WhatsApp'); f.send.open(); const g = ctx.fresh(); if (g.mg && g.mg.send) g.mg.send(); } };
+  // then ask when the next call is (or add it to the call's outcome during a call)
+  const logSent = (note: string) => {
+    const f = ctx.fresh();
+    if (!(f.send && !f.send.cant)) { ctx.set({ mQcard: null, mToast: note }); return; }
+    logShare(ctx, f, 'Quote card', 'WhatsApp'); f.send.open();
+    const g = ctx.fresh(); if (g.mg && g.mg.send) g.mg.send();
+    ctx.set({ mQcard: null });
+    afterQuoteSent(ctx, ctx.fresh(), 'WhatsApp', note);
+  };
   const fileName = 'Quote ' + data.customer.replace(/[^A-Za-z ]/g, '').trim() + '.png';
   const share = async () => {
     const url = st && st.url; if (!url) return;
@@ -230,12 +239,12 @@ export default function (v: any, ctx: MobileCtx): any {
       const nav: any = navigator;
       if (nav.canShare && nav.canShare({ files: [file] })) {
         await nav.share({ files: [file], text: 'Your insurance renewal quote from ' + DEALER.name });
-        logSent(); ctx.set({ mQcard: null, mToast: 'Quote card shared. Logged in History.' });
+        logSent('Quote card shared.');
         return;
       }
     } catch (e: any) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
-    logSent(); ctx.set({ mQcard: null, mToast: 'Quote card saved as an image. Attach it in WhatsApp. Logged in History.' });
+    logSent('Quote card saved as an image. Attach it in WhatsApp.');
   };
 
   return {

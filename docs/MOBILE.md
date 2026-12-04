@@ -245,3 +245,18 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 - Opens from: Overview › Vehicle ("Edit vehicle details"); Quotes › Before the price, step 1 ("Change" or "Type in"); Issue policy › Details › Car ("Edit"); desktop lead header ("Edit vehicle"). Hidden on view-only leads.
 - Checks: reg no as on the RC (TS09 EX 4521, or Bharat series 22 BH 1234 AB), tidied on leaving the field; reg no or chassis no needed; chassis no not 17 characters, or with I / O / Q, gets a note but can still be saved (older cars).
 - Saved per customer (`mVehE`). Edits win over the lead data and Vahan, so Overview, the lead header, Quotes and Issue policy all show the corrected car, marked "Edited by you · time".
+
+## Quote sent is an outcome
+
+Sending a quote (quote card, or the quote as text on WhatsApp or email, on phone or desktop) is logged in History as
+"Quote sent · insurer ₹X · channel", marked "Outcome · not a call". It never counts as a call attempt, and the lead
+moves to the Quote shared stage (the Quotes tile says "Sent on WhatsApp").
+
+- **Outside a call** a sheet asks "When should the next call be?": 10 min, 30 min, 1 hour or Next day (11 am).
+  The pick moves the lead in the queue (the board's `nxtSet` state) and is added to the History line.
+  "Keep the current next call" leaves the queue as it was.
+- **During a call**, or with a call whose outcome is not saved yet, there is no sheet: "Quote sent on WhatsApp" goes
+  into that call's outcome note, so the call keeps one outcome with one next call.
+
+Code: `src/mobile/quote-sent.ts` (`afterQuoteSent`, sheet `m.qs`), `tpl/quote-sent.html`; called from the quote card,
+the phone composer (`vals/message.ts`) and the desktop composer (`m.dk.sendMsg`).

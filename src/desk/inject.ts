@@ -12,6 +12,7 @@ import addPolicy from '../mobile/tpl/add-policy.html?raw';
 import quoteCard from '../mobile/tpl/quote-card.html?raw';
 import issue from '../mobile/tpl/issue.html?raw';
 import vehEdit from '../mobile/tpl/veh-edit.html?raw';
+import quoteSent from '../mobile/tpl/quote-sent.html?raw';
 import datacheck from '../mobile/tpl/datacheck.html?raw';
 import stats from '../mobile/tpl/stats.html?raw';
 
@@ -45,6 +46,7 @@ const RULES: Rule[] = [
   { name: 'queue: stage filter', anchor: '<sc-for list="{{ tabs }}"', at: 'afterLoopBox', html: '' }, // after the tab row, filled below
   { name: 'queue: added by you', anchor: '<sc-for list="{{ groups }}"', at: 'before', html: '<sc-if value="{{ m.dk.hasAdded }}">' + wrap('dk-added', '<div class="dk-added-h"><strong>Added by you</strong><span>{{ m.dk.addedCount }}</span></div><div class="dk-added-grid"><sc-for list="{{ m.dk.added }}" as="card">' + card + '</sc-for></div>') + '</sc-if>\n' },
   { name: 'card: sponsored tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dSponsor }}"><span class="dk-spon">Sponsored</span></sc-if>' },
+  { name: 'composer: send (a quote becomes an outcome)', anchor: '<button type="button" onClick="{{ mg.send }}"', at: 'replace', html: '<button type="button" onClick="{{ m.dk.sendMsg }}"' },
   { name: 'quotes: share history', anchor: 'SENDING</span>', at: 'beforeLine', html: wrap('dk-inline dk-shared', shared) + '\n' },
   { name: 'quotes: quote card button', anchor: '<button type="button" disabled="{{ send.cant }}" onClick="{{ send.open }}"', at: 'before', html: '<button type="button" class="dk-qcard" onClick="{{ m.qcard.start }}">Quote card</button>' },
   { name: 'customer: profile', anchor: '<h3 id="cu35"', at: 'afterLine', html: wrap('dk-inline dk-profile', profile) + '\n' },
@@ -65,7 +67,7 @@ RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ 
 void CHEV;
 
 /** Dialogs and notes the desktop needs, after the board's own markup. */
-const OVERLAYS = wrap('dk-overlays', addPolicy + quoteCard + issue + vehEdit + datacheck + `
+const OVERLAYS = wrap('dk-overlays', addPolicy + quoteCard + issue + vehEdit + quoteSent + datacheck + `
 <sc-if value="{{ m.confirmOpen }}">
 <div class="m-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dcfT" aria-describedby="dcfB">
 <button type="button" class="m-backdrop" aria-label="Cancel" onClick="{{ m.confirmNo }}"></button>
