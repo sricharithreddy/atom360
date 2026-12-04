@@ -143,3 +143,36 @@ section[aria-labelledby="cu35"] > * { flex-shrink: 0; }
 .dk-ad-btns button.-go:hover { background: #4ADE80; }
 .dk-ad-next { font-size: 12px; color: #AEB6D6; }
 .dk-ad-stopmini { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: transparent; color: #FFFFFF; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+/* Call outcome form: one rhythm. Every label sits above its field, every field and button is the same height,
+   and option buttons fill even rows edge to edge. */
+.co-form { display: flex; flex-direction: column; gap: 12px; flex: 1 0 auto; }
+.co-f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.co-l { font-size: 12px; line-height: 1.2; font-weight: 600; color: #C5CBEA; }
+.co-l.-sub { font-size: 11.5px; font-weight: 500; }
+.co-lrow { display: flex; align-items: baseline; gap: 8px; }
+.co-aside { margin-left: auto; font-size: 11.5px; color: #A9B1DA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.co-hint { margin: 0; font-size: 12.5px; line-height: 1.4; color: #C5CBEA; }
+.co-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.co-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.co-span { grid-column: 1 / -1; }
+.co-pickdt { margin-top: 3px; }
+/* outcomes two per row; an odd last one ("Close this lead") takes the full row */
+.co-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.co-opts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.co-pick { box-sizing: border-box; height: 36px; padding: 0 8px; border-radius: 10px; border: 1.5px solid; font-size: 13px; font-weight: 700; line-height: 1.15; display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.co-pick.-big { justify-content: flex-start; padding: 0 12px; font-size: 14px; }
+.co-pick.-two { height: 42px; flex-direction: column; gap: 1px; }
+.co-pick.-two small { font-size: 11px; font-weight: 600; opacity: 0.8; }
+.co-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.co-in { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid transparent; border-radius: 10px; background: #FFFFFF; color: #0B1A47; font-size: 13.5px; color-scheme: light; }
+.co-in::placeholder { color: #7A83A6; }
+.co-inrow { display: flex; gap: 8px; }
+.co-inrow > .co-in { flex: 1 1 0; }
+.co-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 36px; padding: 0 14px; border: 1px solid rgba(255,255,255,0.4); border-radius: 10px; background: rgba(255,255,255,0.12); color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer; }
+.co-effect { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 10px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16); font-size: 12.5px; line-height: 1.4; color: #E6E9FF; }
+.co-arrow { color: #A5B4FF; font-weight: 700; }
+.co-effect-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.co-effect-t strong { color: #FFFFFF; font-weight: 700; }
+.co-save { margin-top: auto; flex: 0 0 auto; height: 40px; border: 0; border-radius: 999px; background: #4F63FF; color: #FFFFFF; font-size: 14px; font-weight: 700; box-shadow: 0 10px 26px rgba(79,99,255,0.45); cursor: pointer; }
+.co-grid2:has(> .co-f) { row-gap: 12px; }
