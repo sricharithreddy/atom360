@@ -50,8 +50,7 @@ export default function (v: any, ctx: MobileCtx): any {
     c.call(ev);
     const k = ctx.self.state.sel;
     const top = ((ctx.self.state.hadd || {})[k] || [])[0];
-    // the auto-dialer works in the full lead (the Call button on a card opens the quick call view)
-    ctx.set({ qc: null, ad: { ...fresh(), phase: 'oncall', k, mark: top ? JSON.stringify(top) : '', called: a.called + 1 } });
+    ctx.set({ ad: { ...fresh(), phase: 'oncall', k, mark: top ? JSON.stringify(top) : '', called: a.called + 1 } });
   };
 
   // the countdown ticks while a lead is in preview
