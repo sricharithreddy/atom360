@@ -65,10 +65,7 @@ function shellVals(v: any, ctx: MobileCtx) {
   const { self, set } = ctx;
   const s = self.state;
   const view = shown(v.st && v.st.show) ? 'stats' : shown(v.ln && v.ln.show) ? 'learn' : shown(v.adm && v.adm.show) ? 'admin' : 'today';
-  // Quick call: the Call button on a Today card places the call and shows only the call outcome (with the lead
-  // summary on top). Tapping the card itself, or Open full lead, shows the full lead page.
-  const quick = !!v.detailOpen && s.qc != null && s.qc === s.sel;
-  const isLead = !!v.detailOpen && !quick;
+  const isLead = !!v.detailOpen;
   const tab: string = s.mTab || 'sum';
   const sheet: string | null = s.mSheet || null;
   const call = s.cs || null;
@@ -78,7 +75,7 @@ function shellVals(v: any, ctx: MobileCtx) {
   const titles: Record<string, string> = { today: 'Today', stats: 'Stats', learn: 'Learn', admin: 'Admin' };
   const toast = s.mToast || s.toast || '';
   const leadTab = (id: string, label: string) => ({ id, label, on: tab === id, cur: tab === id ? 'true' : 'false', pick: () => set({ mTab: id }) });
-  const closeSheet = () => { if (quick) { v.closeDetail(); set({ mSheet: null, mTab: 'sum' }); return; } set({ mSheet: null }); };
+  const closeSheet = () => set({ mSheet: null });
   const pickMe = (e: any) => {
     // The board ignores a role switch while someone else's lead is selected (its edit lock).
     // Closing the lead first moves the selection back to the user's own queue.
@@ -111,9 +108,7 @@ function shellVals(v: any, ctx: MobileCtx) {
     liveText: call && call.k === s.sel ? 'On call with ' + (v.sel ? v.sel.name : 'a customer') : ((v.co && v.co.otherText) || 'You are on a call.'),
     backToCall: () => { if (call) self.setState({ view: 'today', sel: call.k, open: true, exposed: call.k, unm: { m: false, e: false }, msg: null, mSheet: null, mTab: 'sum' }); },
     // sheets owned by the shell
-    menuOpen: sheet === 'menu', searchOpen: sheet === 'search', outOpen: (sheet === 'outcome' && isLead) || quick,
-    quick, quickFull: () => set({ qc: null, mSheet: null, mTab: 'sum' }),
-    quickBest: (v.pn && v.pn.bestLine) || '', quickNote: shown(v.sel && v.sel.sumNoteShow), alertsOpen: sheet === 'alerts',
+    menuOpen: sheet === 'menu', searchOpen: sheet === 'search', outOpen: sheet === 'outcome' && isLead, alertsOpen: sheet === 'alerts',
     openAlerts: () => set({ mSheet: 'alerts' }),
     filterN: Number(v.fCount) + (s.mStage || []).length,
     filterOn: Number(v.fCount) + (s.mStage || []).length > 0,
@@ -163,7 +158,7 @@ function layersOf(v: any, m: any, self: any): Layer[] {
   const base: Layer[] = [
     { id: 'lead', open: !!m.isLead, close: () => v.closeDetail() },
     { id: 'filters', open: !!v.fOpen, close: () => v.toggleFilters() },
-    { id: 'outcome', open: !!m.outOpen, close: () => m.closeSheet() },
+    { id: 'outcome', open: !!m.outOpen, close: () => set({ mSheet: null }) },
   ];
   const extra: Layer[] = [];
   Object.keys(SECTIONS).forEach((k) => { const ls = m[k] && m[k].layers; if (Array.isArray(ls)) ls.forEach((l: Layer) => extra.push(l)); });

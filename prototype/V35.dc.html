@@ -1300,7 +1300,7 @@ class Component extends DCLogic {
         odCover: coverOf(k).od, tpCover: coverOf(k).tp,
         hist: x.hist, nextTxt: x.aiq ? 'Call now · customer wants to renew' : x.nextTxt, nextFg: (x.aiq || x.nxt === 'Due now' || x.nxt === 'Overdue') ? '#9A3412' : '#0B1A47',
         pick: () => go(k, { sel: k, open: true, qc: null, s1: null, out: null, exposed: cs && cs.k === k ? k : null, unm: { m: false, e: false }, msg: null }),
-        call: (e) => { stop(e); if (bl) { go(k, { sel: k, open: true, qc: null, s1: null, out: null, exposed: null, unm: { m: false, e: false }, msg: null }); return; } go(k, { sel: k, open: true, qc: k, s1: null, out: null, exposed: k, unm: { m: false, e: false }, msg: null, ...(cs && cs.k === k && cs.st === 'live' ? {} : dial(k)) }); },
+        call: (e) => { stop(e); if (bl) { go(k, { sel: k, open: true, qc: null, s1: null, out: null, exposed: null, unm: { m: false, e: false }, msg: null }); return; } go(k, { sel: k, open: true, qc: this.__alt ? null : k, s1: null, out: null, exposed: k, unm: { m: false, e: false }, msg: null, ...(cs && cs.k === k && cs.st === 'live' ? {} : dial(k)) }); },
         wa: (e) => { stop(e); const ok = !(bl && bl.wa); go(k, { sel: k, open: true, s1: null, out: null, exposed: ok ? k : null, unm: { m: false, e: false }, msg: ok ? { ch: 'wa', k, tpl: 'reminder', text: null, subj: null } : null }); },
         mail: (e) => { stop(e); const ok = !(bl && bl.wa); go(k, { sel: k, open: true, s1: null, out: null, exposed: ok ? k : null, unm: { m: false, e: false }, msg: ok ? { ch: 'mail', k, tpl: 'reminder', text: null, subj: null } : null }); },
         addIns: addInsurer(k), getLive: getLive(k),

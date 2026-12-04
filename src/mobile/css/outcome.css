@@ -67,12 +67,3 @@
 .m-out-issue { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: #EEF8F1; border: 1px solid #B7DFC4; }
 .m-out-issue > p { margin: 0; font-size: calc(14px * var(--fs)); line-height: 1.4; color: #14532D; }
 .m-out-issue > .m-btn { background: #166534; border-color: #166534; color: #FFFFFF; }
-
-/* Quick call (Call on a Today card): the lead summary sits above the outcome form, kept to a few lines. */
-.m-qc-head .m-h2 { font-size: 18px; }
-.m-qc-full { flex: 0 0 auto; }
-.m-qc-sum { flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; padding: 8px var(--pad) 9px; background: #EEF0FF; border-bottom: 1px solid var(--line-soft); }
-.m-qc-head-t { font-size: 14px; line-height: 1.3; font-weight: 700; color: #1E2A8A; }
-.m-qc-note { font-size: 13px; line-height: 1.35; color: #0B1A47; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.m-qc-note strong { color: #5B6482; font-weight: 700; }
-.m-qc-best { font-size: 12.5px; line-height: 1.3; font-weight: 600; color: #3A4466; }
