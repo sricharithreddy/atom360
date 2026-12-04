@@ -260,3 +260,14 @@ moves to the Quote shared stage (the Quotes tile says "Sent on WhatsApp").
 
 Code: `src/mobile/quote-sent.ts` (`afterQuoteSent`, sheet `m.qs`), `tpl/quote-sent.html`; called from the quote card,
 the phone composer (`vals/message.ts`) and the desktop composer (`m.dk.sendMsg`).
+
+## Actions on each quote: live vs manual
+
+- **Live quote** (priced by the insurer's system, green dot): Edit the cover (IDV, add-ons, deductible; it re-prices)
+  and Issue policy from it. Phone: the cover editor sits inside the quote card, with Text / Card / Issue below.
+  Desktop: "Edit cover" opens the Plan step with "Save cover" (the panel then shows "Your cover · ₹X") and
+  "Issue policy" opens the 3-step flow on that quote.
+- **Manual quote**: its own Edit (the existing form); send it as text or card. No Issue: a renewal done on the
+  insurer's portal is recorded with "Renewed with us".
+- The header "Issue policy" (desktop) shows only when the lead has a live quote, and opens on the cheapest one.
+- Call outcome "Agreed to renew" offers "Issue policy now" when a live quote exists; the outcome stays to save after.

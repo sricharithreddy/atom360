@@ -33,3 +33,13 @@
 
 /* lead header: edit the vehicle (opens the same sheet as the phone) */
 .dk-vedit { margin-left: 8px; border: 0; background: none; padding: 0; font: inherit; font-size: 13px; font-weight: 700; color: #3B4CE8; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* live quote: change the cover, or issue from it */
+.dk-qacts { display: flex; gap: 8px; margin-top: 6px; }
+.dk-qacts > button { flex: 1; justify-content: center; }
+.dk-qedit { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border: 1px solid #3B4CE8; border-radius: 999px; background: #FFFFFF; color: #2A37B8; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.dk-qedit:hover { background: #ECEEFE; }
+.dk-qcover { display: flex; flex-direction: column; gap: 1px; margin: 4px 0 0; padding: 5px 10px; border-radius: 8px; background: #ECEEFE; font-size: 12.5px; line-height: 1.35; color: #2A37B8; }
+.dk-qcover > span { color: #3A4466; font-size: 11.5px; }
+.dk-out-issue { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.24); font-size: 12.5px; line-height: 1.35; color: #E6E9FA; }
+.dk-out-issue > span { flex: 1; }
+.dk-out-issue > .dk-issue { background: #FFFFFF; color: #166534; border-color: #FFFFFF; }

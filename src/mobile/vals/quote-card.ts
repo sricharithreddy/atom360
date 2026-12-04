@@ -26,7 +26,7 @@ function load(src: string): Promise<HTMLImageElement | null> {
 }
 
 /** One insurer option, as the quote editor holds it. */
-export interface Opt { name: string; total: number; idv: string; ncb: string; addons: string[]; lines: { k: string; v: string; minus?: boolean }[]; pick: boolean; ti?: number }
+export interface Opt { name: string; total: number; idv: string; ncb: string; addons: string[]; lines: { k: string; v: string; minus?: boolean }[]; pick: boolean; ti?: number; live?: boolean }
 interface CardData { customer: string; vehicle: string; rtype: string; period: string; prevIns: string; options: Opt[]; saving: string; ncb: string; caller: string; date: string }
 
 async function draw(d: CardData): Promise<string> {
@@ -181,7 +181,7 @@ export function allOptions(ctx: MobileCtx, v: any): Opt[] {
       const at = gstLine ? lines.indexOf(gstLine) : lines.length;
       lines.splice(at, 0, { k: 'Net premium', v: inr(total - gst) });
       lines.push({ k: 'Total payable', v: inr(total) });
-      out.push({ name: String(e.title || t.name), total, idv: live ? e.liveIdv : (e.idvVal ? '₹' + (Number(e.idvVal) / 100000).toFixed(2) + ' L' : ''), ncb: live ? e.liveNcb : ncbOn, addons, lines, ti: qi, pick: t.sel === 'true' || t.sel === true });
+      out.push({ name: String(e.title || t.name), total, idv: live ? e.liveIdv : (e.idvVal ? '₹' + (Number(e.idvVal) / 100000).toFixed(2) + ' L' : ''), ncb: live ? e.liveNcb : ncbOn, addons, lines, ti: qi, live, pick: t.sel === 'true' || t.sel === true });
     });
   } finally { self.state = saved; }
   const sorted = out.sort((a, b) => (a.pick === b.pick ? a.total - b.total : a.pick ? -1 : 1));

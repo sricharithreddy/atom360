@@ -1688,7 +1688,7 @@ class Component extends DCLogic {
     const shortIns = (n) => String(n).replace(' General', '').replace(' Assurance', '');
     const qTabs = panelQuotes.map(r => {
       const on = !isNewI && r.qi === tQi, dirty = !!dftsI[i + ':' + r.qi];
-      return { name: shortIns(r.ins), amt: dirty ? 'Unsaved' : r.amt, dot: r.dot, sel: on ? 'true' : 'false', bg: on ? '#0B1A47' : 'rgba(255,255,255,0.78)', border: on ? '#0B1A47' : 'rgba(11,26,71,0.12)', fg: on ? '#FFFFFF' : '#0B1A47', sub: dirty ? (on ? '#FFD3B8' : '#9A3412') : (on ? '#C9CEE0' : '#3A4466'), shadow: on ? '0 8px 18px rgba(11,26,71,0.28)' : 'none', pick: () => this.setState({ qtab: { k: i, qi: r.qi } }) };
+      return { name: shortIns(r.ins), amt: dirty ? 'Unsaved' : r.amt, dot: r.dot, live: !!(qsI[r.qi] && qsI[r.qi].kind === 'live'), sel: on ? 'true' : 'false', bg: on ? '#0B1A47' : 'rgba(255,255,255,0.78)', border: on ? '#0B1A47' : 'rgba(11,26,71,0.12)', fg: on ? '#FFFFFF' : '#0B1A47', sub: dirty ? (on ? '#FFD3B8' : '#9A3412') : (on ? '#C9CEE0' : '#3A4466'), shadow: on ? '0 8px 18px rgba(11,26,71,0.28)' : 'none', pick: () => this.setState({ qtab: { k: i, qi: r.qi } }) };
     });
     if (addingI) qTabs.push({ name: 'New quote', amt: 'Unsaved', dot: '#7B84A6', sel: isNewI ? 'true' : 'false', bg: isNewI ? '#0B1A47' : 'rgba(255,255,255,0.78)', border: isNewI ? '#0B1A47' : 'rgba(11,26,71,0.12)', fg: isNewI ? '#FFFFFF' : '#0B1A47', sub: isNewI ? '#FFD3B8' : '#9A3412', shadow: isNewI ? '0 8px 18px rgba(11,26,71,0.28)' : 'none', pick: () => this.setState({ qtab: { k: i, qi: -1 } }) });
     const ed = {

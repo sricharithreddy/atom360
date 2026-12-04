@@ -91,6 +91,8 @@ export default function (v: any, ctx: MobileCtx): any {
     noPick: on(co.pickHint), conn: on(co.connShow),
     opts,
     hasReason: on(co.ddShow), reasons,
+    // Agreed to renew, and a live quote exists: the policy can be issued right away
+    isAgree: outId === 'agree',
     elseOn: on(co.elseShow), soldOn: on(co.soldShow), wrongOn: on(co.wrongShow), dncOn: on(co.dncShow),
     dncOpts: (co.dncOpts || []).map((o: any) => ({ label: o.label, press: o.press, pick: o.pick })),
     linkOn: on(co.linkShow), linkEmpty: on(co.linkEmptyShow), linkHas: on(co.linkCopyShow),

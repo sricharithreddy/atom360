@@ -96,7 +96,8 @@
 <span class="m-ix-price-t"><strong>{{ m.iss.plan.total }}</strong><span class="m-tiny m-ix-nw">incl. GST</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></span>
 <sc-if value="{{ m.iss.plan.cmp }}"><span class="m-ix-cmp {{ m.iss.plan.cmpCls }}">{{ m.iss.plan.cmp }}</span></sc-if>
 </button>
-<button type="button" class="m-btn -primary m-ix-go" onClick="{{ m.iss.toDetails }}">Continue</button>
+<sc-if value="{{ m.iss.editMode }}"><button type="button" class="m-btn m-ix-go" onClick="{{ m.iss.saveCover }}">Save cover</button><button type="button" class="m-btn -primary m-ix-go" onClick="{{ m.iss.toDetails }}">Issue policy</button></sc-if>
+<sc-if value="{{ m.iss.editMode }}" not><button type="button" class="m-btn -primary m-ix-go" onClick="{{ m.iss.toDetails }}">Continue</button></sc-if>
 </div>
 </div>
 </sc-if>

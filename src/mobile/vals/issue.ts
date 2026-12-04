@@ -62,13 +62,25 @@ export default function (v: any, ctx: MobileCtx): any {
   const phone = !!self.__alt;
   const open = !!st && !!v.detailOpen && st.k === s.sel;
   const close = () => ctx.set({ mIss: null });
-  const start = () => {
-    if (!(v.qTabs || []).some((t: any) => rupees(t.amt) > 0 && !/Unsaved/.test(String(t.amt)))) { ctx.note('Add a quote with a premium first.'); return; }
-    ctx.set({ mIss: { k: s.sel, step: phone ? 'details' : 'plan', sec: '' }, mSheet: null });
+  // A policy is issued only from a live quote (priced by the insurer's own system). A manual quote is sent
+  // as it is, and a renewal done on the insurer's portal is recorded with "Renewed with us".
+  const liveTab = (t: any) => !!t.live && rupees(t.amt) > 0 && !/Unsaved/.test(String(t.amt));
+  const hasLive = (v.qTabs || []).some(liveTab);
+  const hereLive = (v.qTabs || []).some((t: any) => liveTab(t) && (t.sel === 'true' || t.sel === true));
+  // which: 'here' = the quote open now, 'best' = the cheapest live quote. edit: open on the cover, to change it.
+  const begin = (which: 'here' | 'best', edit: boolean) => {
+    if (!hasLive) { ctx.note('Issue policy needs a live quote from the insurer. A manual quote is sent as it is.'); return; }
+    const all = allOptions(ctx, v).filter((o) => o.live);
+    const here = all.filter((o) => o.pick)[0] || null;
+    const t = (which === 'here' || phone) && here ? here : all.slice().sort((x, y) => x.total - y.total)[0];
+    if (!t) { ctx.note('Add a quote with a premium first.'); return; }
+    const now = self.state.mIssA || {};
+    ctx.set({ mIssA: { ...now, [s.sel]: { ...(now[s.sel] || {}), ins: t.name } }, mIss: { k: s.sel, step: phone ? 'details' : 'plan', sec: '', edit }, mSheet: null });
   };
-  const base = { open, start, close, layers: [{ id: 'issue', open, close }] };
-  const inQuotes = phone && !!v.detailOpen && s.mTab === 'quotes';
-  if (!open && !inQuotes) return { ...base, step: '', card: { on: false }, conf: { on: false } };
+  const start = () => begin('best', false);
+  const base = { open, start, close, hasLive, startHere: () => begin('here', false), editHere: () => begin('here', true), layers: [{ id: 'issue', open, close }] };
+  const inQuotes = !!v.detailOpen && (phone ? s.mTab === 'quotes' : hereLive);
+  if (!open && !inQuotes) return { ...base, step: '', card: { on: false }, conf: { on: false }, dq: { edited: false } };
 
   const k = s.sel;
   const a: Ans = (s.mIssA || {})[k] || {};
@@ -135,9 +147,9 @@ export default function (v: any, ctx: MobileCtx): any {
   };
 
   // ---------------- step 1: plan
-  const opts: Opt[] = allOptions(ctx, v);
+  const opts: Opt[] = allOptions(ctx, v).filter((o) => o.live); // live quotes only: these are the ones that can be issued
   const picked = opts.filter((o) => o.pick)[0] || null; // the quote open in the Quotes tab
-  const opt = (phone ? picked : null) || opts.filter((o) => o.name === a.ins)[0] || opts[0] || null;
+  const opt = (phone || !open ? picked : null) || opts.filter((o) => o.name === a.ins)[0] || opts[0] || null;
   const lastAdd = String((tile(v, 'Add-ons taken') || {}).v || '');
   const lastIds = addonIds(lastAdd.split(/\s*,\s*/), ev);
 
@@ -263,8 +275,10 @@ export default function (v: any, ctx: MobileCtx): any {
     head: !recRows.length ? '' : i === 0 ? (rec ? 'Recommended' : 'Other add-ons') : '', headCls: rec ? '-rec' : '',
     name: x.short, what: x.brief, path: x.path, price: (x.on ? '' : '+') + x.chipPrice, on: x.on, check: x.check, cls: (x.on ? '-on' : '') + (rec ? ' -rec' : ''), toggle: x.toggle,
   });
+  // the cover editor in the quote card is for a live quote only; a manual quote keeps its own Edit
+  const liveCard = phone && !!pr && !!opt && opt.pick;
   const card = {
-    on: phone && !!pr && !!opt && opt.pick, changed, was: opt ? inr(opt.total) : '', reset, gate: !confirmed, ready: confirmed,
+    on: liveCard, changed, was: opt ? inr(opt.total) : '', reset, gate: liveCard && !confirmed, ready: liveCard && confirmed,
     ncb: ncbNew + '%', ncbEdit: () => put({ confDone: false }),
     chips: [...recRows.map((x, i) => chip(x, i, true)), ...otherRows.map((x, i) => chip(x, i, false))],
     nAdd: addSum ? addSum + ' added' : 'None added',
@@ -319,7 +333,14 @@ export default function (v: any, ctx: MobileCtx): any {
     hint: !a.carOk ? 'Check the car first' : 'Ask about claims on the last policy', nText: ncbBad ? 'Check the NCB' : String((a.carOk ? 1 : 0) + (claimAns ? 1 : 0)) + ' of 2 checked',
     carCls: a.carOk ? '-ok' : '-cur', claimCls: claimAns ? '-ok' : a.carOk ? '-cur' : '', slabCls: ncbBad ? '-bad' : claimAns ? '-ok' : '',
   };
-  if (!open) return { ...base, step: '', plan, card, conf };
+  // desktop: the live quote open in the panel, with the cover the caller built (Edit), if changed
+  const coverEdited = !!(a.ids || a.idvR || a.vd || a.pa === false);
+  const dq = {
+    edited: !phone && !!opt && !!pr && coverEdited && total !== opt.total,
+    line: opt && pr ? 'Your cover · ' + inr(total) + ' · IDV ' + lakh(pick.idv) + ' · ' + (addOnsRaw.filter((x) => x.on).map((x) => x.short).join(', ') || 'no add-ons') : '',
+    was: opt ? 'Insurer quote ' + inr(opt.total) : '',
+  };
+  if (!open) return { ...base, step: '', plan, card, conf, dq };
 
   // ---------------- step 2: details
   const vehRows = carRows;
@@ -442,8 +463,11 @@ export default function (v: any, ctx: MobileCtx): any {
   return {
     ...base, step, back, backLabel: step === 'plan' || step === 'wait' || step === 'done' || (phone && step === 'details') ? 'Close' : 'Back', stepper, hero,
     isPlan: step === 'plan', isDetails: step === 'details', isPay: step === 'pay', isWait: step === 'wait', isDone: step === 'done', showSteps: step !== 'done',
-    plan, card, conf,
+    plan, card, conf, dq,
     toDetails,
+    // opened with Edit on a live quote (desktop): save the cover without going on to issue
+    editMode: !!st.edit && step === 'plan',
+    saveCover: () => ctx.set({ mIss: null, mToast: 'Cover saved for ' + (opt ? opt.name : 'this quote') + ' · ' + inr(total) + '. Issue it when the customer agrees.' }),
     secs: secsOut, readyN: String(secs.length - left.length), allN: String(secs.length), filled: String(Math.max(9, filled)),
     allReady: left.length === 0, leftText: left.length === 1 ? '1 thing left' : left.length + ' things left', leftList: left.map((x) => x.title).join(', '),
     toPay, handOff, canHand: left.length > 0,
