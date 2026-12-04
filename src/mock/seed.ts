@@ -109,7 +109,7 @@ export function buildSeed(now: Date): Omit<Db, 'version'> {
       // comprehensive (OD + TP) renewals, so the car is past its first 3 years; the NCB fits the claim-free years
       const ncb = SLABS[k % 6], ren = Math.max(3, (k % 6) + 1), model = MODELS[k % MODELS.length];
       const idv = Math.round(PRICE[model] * DEPRECIATION[Math.min(5, ren - 1)] / 1000) * 1000;
-      const premium = Math.round(((idv * 0.03 * (1 - ncb / 100)) + idv * 0.004 + 3416 + 375) * 1.18 / 10) * 10 + ((k * 977) % 900);
+      const premium = Math.round(((idv * 0.02 * (1 - ncb / 100)) + idv * 0.003 + 3416 + 375) * 1.18 / 10) * 10 + ((k * 977) % 900);
       addLead({ name: `${FIRST[k % FIRST.length]} ${LAST[(k * 3) % LAST.length]}`, mobile: String(9100000000 + k * 7717), lang: 'Telugu', model, reg: `TS${String(7 + (k % 6)).padStart(2, '0')} ${'ABCDEFGH'[k % 8]}${'KLMNPQRS'[(k * 5) % 8]} ${String(1000 + ((k * 613) % 9000))}`, source: 'own_renewal', status: 'renewed', expIn: (k % 20) - 5, ren, insurer: INSURERS[k % INSURERS.length], type: 'OD+TP', premium, idv, ncb, by: name, byYear: 1, why: 'Renewed', nextMin: null }, uid(name), i % Math.max(1, dayOfMonth));
     }
   });
