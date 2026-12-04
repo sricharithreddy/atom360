@@ -1532,8 +1532,15 @@ class Component extends DCLogic {
     const qn = rowsFor(i).length;
     const heard = logAll.some(e => /quote|Agreed/.test(e.t));
     const pvh = (typeof window !== 'undefined' && window.innerHeight) || 905, pvw = (typeof window !== 'undefined' && window.innerWidth) || 1907;
-    const pz = Math.max(0.6, Math.min(1, pvh / 905, (pvw - 16) / 1335));
-    const pf = Math.max(0.7 * pvw / (pvw - 16), Math.min(1, 1335 * pz / (pvw - 16)));
+    // The lead opens at 85% of the screen width, full height. The page may be zoomed (larger desktop text), so work in
+    // its own units. Below a 1180 px design width it first widens (up to the full width), and only then scales down.
+    const rootEl = typeof document !== 'undefined' && document.querySelector ? document.querySelector('#root > div') : null;
+    const rz = (rootEl && parseFloat(getComputedStyle(rootEl).zoom)) || 1;
+    const vw = pvw / rz, vh = pvh / rz, parentW = Math.max(320, vw - 16), MIN_D = 1180;
+    const pzH = Math.min(1, (vh - 16) / 880);
+    let panelW = 0.85 * vw, pz = pzH;
+    if (panelW < MIN_D * pzH) { panelW = Math.min(parentW, MIN_D * pzH); pz = Math.max(0.6, Math.min(pzH, panelW / MIN_D)); }
+    const pf = Math.min(1, panelW / parentW);
     const pn = {
       z: pz.toFixed(4), w: (100 * pf).toFixed(2) + '%', h: '100%',
       nextText: aiqOf(i) ? 'Call now · customer wants to renew' : xi.nextTxt,
