@@ -13,6 +13,7 @@ import quoteCard from '../mobile/tpl/quote-card.html?raw';
 import issue from '../mobile/tpl/issue.html?raw';
 import vehEdit from '../mobile/tpl/veh-edit.html?raw';
 import quoteSent from '../mobile/tpl/quote-sent.html?raw';
+import renew from '../mobile/tpl/renew.html?raw';
 import datacheck from '../mobile/tpl/datacheck.html?raw';
 import stats from '../mobile/tpl/stats.html?raw';
 
@@ -49,6 +50,7 @@ const RULES: Rule[] = [
   { name: 'composer: send (a quote becomes an outcome)', anchor: '<button type="button" onClick="{{ mg.send }}"', at: 'replace', html: '<button type="button" onClick="{{ m.dk.sendMsg }}"' },
   { name: 'quotes: live quote actions', anchor: '<span style="font-size: 11.5px; line-height: 1.3; color: #5B6482">Price and link come from the insurer. To change cover, re-quote on its portal and the live price updates here.</span>', at: 'replace', html: '<sc-if value="{{ m.iss.dq.edited }}"><p class="dk-qcover"><strong>{{ m.iss.dq.line }}</strong><span>{{ m.iss.dq.was }}</span></p></sc-if><div class="dk-qacts"><button type="button" class="dk-qedit" onClick="{{ m.iss.editHere }}">Edit cover</button><button type="button" class="dk-issue" onClick="{{ m.iss.startHere }}">Issue policy</button></div>' },
   { name: 'outcome: agreed, issue now', anchor: '<select id="dd12"', at: 'afterLine', html: '<sc-if value="{{ m.out.isAgree }}"><sc-if value="{{ m.iss.hasLive }}"><div class="dk-out-issue"><span>Paying now? Issue from the live quote, then save this outcome.</span><button type="button" class="dk-issue" onClick="{{ m.iss.start }}">Issue policy now</button></div></sc-if></sc-if>\n' },
+  { name: 'lead header: renewal recorded', anchor: '<sc-for list="{{ flags }}"', at: 'afterLine', html: '<sc-if value="{{ m.ren.status.on }}"><div class="dk-renchip {{ m.ren.status.cls }}"><strong>{{ m.ren.status.title }}</strong><span>{{ m.ren.status.short }}</span><sc-if value="{{ m.ren.status.canDecide }}"><button type="button" class="dk-qedit" onClick="{{ m.ren.status.reject }}">Send back</button><button type="button" class="dk-issue" onClick="{{ m.ren.status.approve }}">Approve as converted</button></sc-if></div></sc-if>' },
   { name: 'quotes: share history', anchor: 'SENDING</span>', at: 'beforeLine', html: wrap('dk-inline dk-shared', shared) + '\n' },
   { name: 'quotes: quote card button', anchor: '<button type="button" disabled="{{ send.cant }}" onClick="{{ send.open }}"', at: 'before', html: '<button type="button" class="dk-qcard" onClick="{{ m.qcard.start }}">Quote card</button>' },
   { name: 'customer: profile', anchor: '<h3 id="cu35"', at: 'afterLine', html: wrap('dk-inline dk-profile', profile) + '\n' },
@@ -61,7 +63,7 @@ const RULES: Rule[] = [
   // Shruthi: the group caption ("promised callbacks first, then AI qualified, ...") read as noise; the order speaks for itself
   { name: 'queue: drop group caption', anchor: '{{ g.count }} · {{ g.caption }}', at: 'replace', html: '{{ g.count }}' },
   { name: 'lead header: vehicle, editable', anchor: '{{ sel.vehicle }} · speaks {{ sel.lang }} · {{ sel.source }}</span>', at: 'replace', html: '{{ m.sum.vehicle.head }} · speaks {{ sel.lang }} · {{ sel.source }}</span><sc-if value="{{ m.sum.vehicle.canEdit }}"><button type="button" class="dk-vedit" onClick="{{ m.sum.vehicle.edit }}">Edit vehicle</button></sc-if>' },
-  { name: 'lead header: issue policy', anchor: '<button type="button" onClick="{{ panelWa }}" style="height: 34px; padding: 0 12px;', at: 'before', html: '<sc-if value="{{ m.iss.hasLive }}"><button type="button" class="dk-issue" onClick="{{ m.iss.start }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Issue policy</button></sc-if>' },
+  { name: 'lead header: issue policy', anchor: '<button type="button" onClick="{{ panelWa }}" style="height: 34px; padding: 0 12px;', at: 'before', html: '<sc-if value="{{ m.ren.canMark }}"><button type="button" class="dk-qedit dk-hdr" onClick="{{ m.ren.mark }}">Mark as renewed</button></sc-if><sc-if value="{{ m.iss.hasLive }}"><button type="button" class="dk-issue" onClick="{{ m.iss.start }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Issue policy</button></sc-if>' },
   { name: 'stats: still open by expiry', anchor: '<sc-for list="{{ st.exits }}" as="ex"', at: 'afterLine', html: wrap('dk-inline dk-expwin', expWin) + '\n' },
   { name: 'stats: coupons by caller', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', managerCoupons) + '</sc-if>\n' },
 ];
@@ -69,7 +71,7 @@ RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ 
 void CHEV;
 
 /** Dialogs and notes the desktop needs, after the board's own markup. */
-const OVERLAYS = wrap('dk-overlays', addPolicy + quoteCard + issue + vehEdit + quoteSent + datacheck + `
+const OVERLAYS = wrap('dk-overlays', addPolicy + quoteCard + issue + vehEdit + quoteSent + renew + datacheck + `
 <sc-if value="{{ m.confirmOpen }}">
 <div class="m-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dcfT" aria-describedby="dcfB">
 <button type="button" class="m-backdrop" aria-label="Cancel" onClick="{{ m.confirmNo }}"></button>

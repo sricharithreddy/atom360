@@ -237,6 +237,8 @@
 </sc-if>
 <sc-if value="{{ m.quotes.hasShared }}" not><p class="m-qshare-none m-small">Not shared yet</p></sc-if>
 </section>
+<!--@renew-status-->
+<sc-if value="{{ m.ren.canMark }}"><button type="button" class="m-ren-markbtn" onClick="{{ m.ren.mark }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg><span class="m-grow"><strong>Mark as renewed</strong><span>Paid on the insurer's portal or at the counter</span></span></button></sc-if>
 <sc-if value="{{ m.quotes.form }}">
 <div class="m-quotes-bar">
 <sc-if value="{{ m.quotes.barNote }}"><p class="m-quotes-bar-line -cant">{{ send.line }}</p></sc-if>

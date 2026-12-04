@@ -1,0 +1,9 @@
+<!-- Renewed with us: what was recorded on this lead, and the team lead's check -->
+<sc-if value="{{ m.ren.status.on }}">
+<section class="m-ren-st {{ m.ren.status.cls }}" aria-label="Renewal recorded">
+<p class="m-ren-st-t">{{ m.ren.status.title }}</p>
+<p class="m-ren-st-l">{{ m.ren.status.line }}</p>
+<p class="m-ren-st-s">{{ m.ren.status.sub }}</p>
+<sc-if value="{{ m.ren.status.canDecide }}"><div class="m-ren-st-acts"><button type="button" class="m-btn -sm" onClick="{{ m.ren.status.reject }}">Send back</button><button type="button" class="m-btn -sm -primary" onClick="{{ m.ren.status.approve }}">Approve as converted</button></div></sc-if>
+</section>
+</sc-if>

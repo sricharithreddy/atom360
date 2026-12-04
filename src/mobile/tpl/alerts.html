@@ -18,6 +18,12 @@
 <div class="m-al-snoozed"><span class="m-grow">{{ m.alerts.due.snoozeText }}</span><button type="button" class="m-btn -sm -quiet m-fixed" onClick="{{ m.alerts.due.unsnooze }}">Show again</button></div>
 </sc-if>
 
+<sc-if value="{{ m.alerts.hasChecks }}">
+<section aria-labelledby="malR"><h3 class="m-al-h" id="malR">Renewals to check</h3>
+<div class="m-card -flat -nopad"><div class="m-list"><sc-for list="{{ m.alerts.checks }}" as="alr"><button type="button" class="m-item" onClick="{{ alr.open }}"><span class="m-al-ic {{ alr.cls }}" aria-hidden="true"></span><span class="m-item-main"><span class="m-item-title m-clip">{{ alr.name }}</span><span class="m-item-sub">{{ alr.text }}</span></span><svg class="m-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for></div></div>
+</section>
+</sc-if>
+
 <sc-if value="{{ m.alerts.hasPending }}">
 <section aria-labelledby="malP"><h3 class="m-al-h" id="malP">Outcome not logged</h3>
 <div class="m-card -flat -nopad"><div class="m-list"><sc-for list="{{ m.alerts.pending }}" as="al"><button type="button" class="m-item" onClick="{{ al.open }}"><span class="m-al-ic {{ al.cls }}" aria-hidden="true"></span><span class="m-item-main"><span class="m-item-title m-clip">{{ al.name }}</span><span class="m-item-sub">{{ al.text }}</span></span><svg class="m-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for></div></div>

@@ -1,0 +1,33 @@
+<!-- Renewed with us: record the payment and the policy copy; AI checks the policy against the lead -->
+<sc-if value="{{ m.ren.open }}">
+<div class="m-sheet -z3">
+<button type="button" class="m-backdrop" aria-label="Close" onClick="{{ m.ren.close }}"></button>
+<section class="m-sheet-card m-ren" role="dialog" aria-modal="true" aria-labelledby="mrenT" data-m-layer="renew" tabindex="-1">
+<div class="m-sheet-head"><div class="m-grow"><h2 class="m-h2" id="mrenT">{{ m.ren.title }}</h2><p class="m-small">{{ m.ren.who }}</p></div><button type="button" class="m-iconbtn" aria-label="Close" onClick="{{ m.ren.close }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="m-sheet-body m-stack">
+<p class="m-small">Paid and issued on the insurer's portal. Record the payment and add the policy: AI checks it against this lead.</p>
+<div class="m-field"><label for="mrenI">Insurer</label><select id="mrenI" class="m-input" onChange="{{ m.ren.onIns }}"><sc-for list="{{ m.ren.insOpts }}" as="rio"><option value="{{ rio.val }}" selected="{{ rio.on }}">{{ rio.label }}</option></sc-for></select></div>
+<h3 class="m-ren-h">Payment</h3>
+<div class="m-ren-row">
+<div class="m-field"><label for="mrenA">Amount paid</label><div class="m-ren-amt"><span aria-hidden="true">₹</span><input id="mrenA" class="m-input m-num" inputmode="numeric" autocomplete="off" placeholder="18,450" value="{{ m.ren.amt }}" onChange="{{ m.ren.onAmt }}"></div></div>
+<div class="m-field"><label for="mrenD">Paid on</label><input id="mrenD" class="m-input" type="date" max="{{ m.ren.today }}" value="{{ m.ren.paidOn }}" onChange="{{ m.ren.onPaidOn }}"></div>
+</div>
+<div class="m-field"><span class="m-field-label" id="mrenM">Method</span><div class="m-ren-chips" role="group" aria-labelledby="mrenM"><sc-for list="{{ m.ren.methods }}" as="rme"><button type="button" class="m-ved-chip" aria-pressed="{{ rme.press }}" onClick="{{ rme.pick }}">{{ rme.label }}</button></sc-for></div></div>
+<div class="m-field"><label for="mrenU">{{ m.ren.utrK }}</label><input id="mrenU" class="m-input m-ix-mono" autocomplete="off" autocapitalize="characters" placeholder="e.g. 431829475612" value="{{ m.ren.utr }}" onChange="{{ m.ren.onUtr }}"></div>
+<h3 class="m-ren-h">Policy copy</h3>
+<input id="mrenF" class="m-sr" type="file" accept=".pdf,application/pdf,image/*" onChange="{{ m.ren.upload }}">
+<sc-if value="{{ m.ren.noFile }}"><label for="mrenF" class="m-ren-drop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg><span><strong>Add the policy PDF or a photo</strong><span>AI reads it and checks it against this lead</span></span></label></sc-if>
+<sc-if value="{{ m.ren.hasFile }}"><div class="m-ren-file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z M14 3v5h5"></path></svg><span class="m-grow m-clip">{{ m.ren.file }}</span><label for="mrenF" class="m-ren-chg">Change</label></div></sc-if>
+<sc-if value="{{ m.ren.reading }}"><p class="m-ren-busy" role="status"><span class="m-ap-spin" aria-hidden="true"></span>AI is reading the policy…</p></sc-if>
+<sc-if value="{{ m.ren.hasRead }}">
+<ul class="m-ren-checks" aria-label="AI check of the policy">
+<sc-for list="{{ m.ren.checks }}" as="rck"><li class="{{ rck.cls }}"><span class="m-ren-mark" aria-hidden="true">{{ rck.mark }}</span><span class="m-sr">{{ rck.say }}</span><span class="m-grow"><strong>{{ rck.k }}</strong><span>{{ rck.v }}</span><span class="m-ren-why">{{ rck.why }}</span></span></li></sc-for>
+</ul>
+<p class="m-ren-verdict {{ m.ren.verdictCls }}" role="status">{{ m.ren.verdict }}</p>
+</sc-if>
+<sc-if value="{{ m.ren.hasErr }}"><p class="m-ved-err" role="alert">{{ m.ren.err }}</p></sc-if>
+</div>
+<div class="m-sheet-foot m-ved-foot"><button type="button" class="m-btn" onClick="{{ m.ren.close }}">Cancel</button><button type="button" class="m-btn -primary m-grow" onClick="{{ m.ren.save }}">{{ m.ren.saveLabel }}</button></div>
+</section>
+</div>
+</sc-if>

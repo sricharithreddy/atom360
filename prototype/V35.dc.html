@@ -908,7 +908,9 @@ class Component extends DCLogic {
     const isOwn = (k) => ownerOf(k) === meR.name;
     const canEdit = (k) => isTL || isOwn(k);
     const inQ = (k) => isTL || isOwn(k);
-    const qIdx = leads.map((_, k) => k).filter(inQ);
+    // a renewal recorded with "Renewed with us" and closed as converted leaves the queue
+    const renSet = this.state.renSet || {}, renDone = (k) => !!(renSet[k] && renSet[k].status === 'converted');
+    const qIdx = leads.map((_, k) => k).filter(k => inQ(k) && !renDone(k));
     const youOf = (k) => isOwn(k) ? 'you' : ownerOf(k);
     this._can = canEdit;
     leads.forEach(l => { l.ncbNew = l.ncb; const pv = String(l.ncb).split('→')[0]; l.ncb = (pv.indexOf('%') >= 0 || pv === '—') ? pv : pv + '%'; });
@@ -1159,7 +1161,7 @@ class Component extends DCLogic {
       return true;
     };
     const passList = (x) => listCats.every(c => !(F[c.id] || []).length || F[c.id].indexOf(x[c.id]) >= 0);
-    const tabOk = (k) => inQ(k) && (tab === 'all' || leads[k].tags.indexOf(tab) >= 0);
+    const tabOk = (k) => inQ(k) && !renDone(k) && (tab === 'all' || leads[k].tags.indexOf(tab) >= 0);
     const visible = extra.map((x, k) => ({ x, k })).filter(({ x, k }) => tabOk(k) && passExp(x) && passList(x));
     const setF = (patch) => this.setState({ f: { ...F, ...patch } });
     const cards = visible.map(({ x, k }) => {
@@ -1335,6 +1337,7 @@ class Component extends DCLogic {
     const pendI = !csI ? pendOf(i) : null, otherLive = cs && cs.k !== i && cs.st === 'live' ? cs : null;
     const CONN = [
       { id: 'agree', label: 'Agreed to renew', effect: 'Marks the lead Hot', dd: 'Send payment by', ddSet: ['Payment link', 'QR code', 'Bank details', "Dealer's own method"], wl: 'Schedule follow-up call on', eff: 'Lead turns Hot. A follow-up call is set to check the payment.', done: 'marked Hot' },
+      { id: 'renewed', label: 'Renewed with us', effect: 'Paid on the insurer portal: record it', open: true },
       { id: 'decide', label: 'Still deciding', effect: 'Sets a follow-up', dd: 'What is holding them back?', ddSet: ['Comparing quotes', 'Wants a lower price', 'Will pay on a date', 'Busy, call later'], wl: 'Next call',  eff: 'Lead moves to Follow-up. The reason shows on its card.', done: 'follow-up set' },
       { id: 'later', label: 'Call back later', effect: 'Sets a callback', dd: 'Why not now?', ddSet: ['Busy right now', 'Driving', 'In a meeting', 'Asked for another time'], wl: 'Call back on', eff: 'Lead comes back to your queue at the time you pick.', done: 'callback set' },
       { id: 'lost', label: 'Close this lead', effect: 'Lost, sold, wrong number, do not call', dd: 'Why is it closing?', ddSet: ['Renewed elsewhere', 'Premium too high', 'Vehicle sold', 'Wrong number (not the owner)', 'Asked not to call', 'Total loss', 'Moved city'], wl: null, eff: 'Lead closes as Lost. It stays on file for next year.', done: 'lead closed' }
@@ -1413,7 +1416,7 @@ class Component extends DCLogic {
       cBg: cS.bg, cBorder: cS.border, cFg: cS.fg, cSub: cS.sub, nBg: nS.bg, nBorder: nS.border, nFg: nS.fg, nSub: nS.sub,
       pickHint: oc.s1 ? 'none' : 'block',
       connShow: oc.s1 === 'conn' ? 'flex' : 'none',
-      opts: CONN.map(o => { const on = oc.out === o.id; const st = on ? selOn : selOff; return { label: o.label, effect: o.effect, press: on ? 'true' : 'false', bg: st.bg, border: st.border, fg: st.fg, sub: on ? '#3A4466' : '#C5CBEA', pick: () => setOc({ out: o.id, rsn: null }) }; }),
+      opts: CONN.map(o => { const on = oc.out === o.id; const st = on ? selOn : selOff; return { label: o.label, effect: o.effect, press: on ? 'true' : 'false', bg: st.bg, border: st.border, fg: st.fg, sub: on ? '#3A4466' : '#C5CBEA', pick: () => (o.open ? this.setState({ mRen: { k: i, call: true } }) : setOc({ out: o.id, rsn: null })) }; }),
       ddShow: curO ? 'flex' : 'none', ddLabel: curO ? curO.dd : '', ddOpts: ddSet.map(v => ({ val: v, label: v, on: v === rsnV })), onDd: (e) => setOc({ rsn: e.target.value }),
       whenShow: curO && curO.wl ? 'flex' : 'none', whenLabel: curO && curO.wl ? curO.wl : '', whenText,
       quick: (isRel ? [30, 60, 180] : [1, 3, 7]).map(n => { const on = isRel ? relV === n : ymd(addDays(TODAY, n)) === ymd(dateV); return { label: isRel ? relLabel(n) : n + (n === 1 ? ' day' : ' days'), sub: isRel ? relSub(n) : prettyD(addDays(TODAY, n)), press: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', border: on ? '#FFFFFF' : 'rgba(255,255,255,0.24)', fg: on ? '#0B1A47' : '#FFFFFF', pick: () => (isRel ? setOc({ rel: n }) : setOc({ date: ymd(addDays(TODAY, n)), rel: null })) }; }),
@@ -1944,7 +1947,9 @@ class Component extends DCLogic {
       });
       this.__stData = L;
     }
-    const SD = this.__stData;
+    const SD = this.__stData.concat(Object.keys(this.state.renSet || {}).map(k => this.state.renSet[k]).filter(r => r.status === 'converted').map(r => ({
+      d: TODAY_I - 20, own: r.own, br: MYBR, src: 'Own renewal', pt: 'OD+TP', ai: false, yr: '1st year', cp: '', cpUseD: -1, cpExpD: -1, calls: [], contacted: true, interested: true, issued: true, lost: false,
+      aiq: false, cbP: false, cbKept: false, cbDay: TODAY_I, lastConn: TODAY_I, issD: TODAY_I, lostD: -1, lostWhy: '', prem: r.prem, exp: TODAY_I + 5 })));
     const nf = (n) => Math.round(n).toLocaleString('en-IN');
     const pc = (n, d) => { if (!d) return '—'; const v = n / d * 100; return (v > 0 && v < 10 ? v.toFixed(1) : Math.round(v)) + '%'; };
     const dec = (n, d) => d ? (n / d).toFixed(1) : '—';

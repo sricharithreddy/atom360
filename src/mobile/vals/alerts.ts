@@ -7,7 +7,7 @@ import type { MobileCtx } from '../logic';
 const SNOOZE_MS = 10 * 60 * 1000;
 const EMPTY_F = { preset: null, expMax: 30, months: [], ai: [], src: [], model: [], fuel: [], ins: [], ptype: [], status: [], nxt: [], ren: [], lang: [], kyc: [] };
 // state the alerts depend on; when none of these change, the last list is reused
-const DEPS = ['me', 'cs', 'hadd', 'aiq', 'aiDone', 'snz', 'own', 'dnc', 'emp', 'rules', 'pay', 'insp'];
+const DEPS = ['me', 'cs', 'hadd', 'renSet', 'aiq', 'aiDone', 'snz', 'own', 'dnc', 'emp', 'rules', 'pay', 'insp'];
 
 /** The queue as "All" with no filters, computed on the side (the screen's own tab and filters stay as they are). */
 function wholeQueue(ctx: MobileCtx): any[] {
@@ -61,10 +61,17 @@ export default function (v: any, ctx: MobileCtx): any {
   const later = cards.filter((c) => on(c.cbShow) && String(c.name || '').indexOf(dueName) !== 0)
     .map((c) => item(c, c.cbText, '-blue'));
 
-  const count = (due.show ? 1 : 0) + pending.length + ai.length;
-  const none = !due.show && !snoozed && !pending.length && !ai.length && !later.length;
+  // team lead: renewals recorded with "Renewed with us" whose AI check did not match
+  const isTL = /Team lead|Admin/.test(String((v.me && v.me.label) || ''));
+  const recs: Record<string, any> = self.state.renSet || {};
+  const checks = !isTL ? [] : Object.keys(recs).filter((k) => recs[k].status === 'check').map((k) => {
+    const c = cards.filter((x) => String(x.name || '').replace(/ \(\+1 car\)$/, '') === recs[k].name)[0];
+    return c ? item(c, 'Renewal to check: ' + recs[k].issues.join('; '), '-orange') : null;
+  }).filter(Boolean);
+  const count = (due.show ? 1 : 0) + pending.length + ai.length + checks.length;
+  const none = !due.show && !snoozed && !pending.length && !ai.length && !later.length && !checks.length;
   return {
-    due, pending, ai, later,
+    due, pending, ai, later, checks, hasChecks: checks.length > 0,
     hasPending: pending.length > 0, hasAi: ai.length > 0, hasLater: later.length > 0,
     count: count > 9 ? '9+' : count ? String(count) : '',
     aria: count ? 'Alerts, ' + count + (count === 1 ? ' needs you' : ' need you') : 'Alerts',

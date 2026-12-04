@@ -43,3 +43,11 @@
 .dk-out-issue { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.24); font-size: 12.5px; line-height: 1.35; color: #E6E9FA; }
 .dk-out-issue > span { flex: 1; }
 .dk-out-issue > .dk-issue { background: #FFFFFF; color: #166534; border-color: #FFFFFF; }
+.dk-hdr { margin-right: 2px; }
+.dk-ren { margin: 0 0 8px; }
+.dk-renchip { flex: 1 0 100%; box-sizing: border-box; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 0; padding: 5px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.35; border: 1px solid #B7DFC4; background: #EEF8F1; color: #3A4466; }
+.dk-renchip > strong { color: #14532D; white-space: nowrap; }
+.dk-renchip.-check { border-color: #F2C48C; background: #FFF6EA; }
+.dk-renchip.-check > strong { color: #7C2D12; }
+.dk-renchip > span { flex: 1 1 260px; }
+.dk-renchip > button { height: 28px; }

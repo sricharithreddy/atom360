@@ -271,3 +271,20 @@ the phone composer (`vals/message.ts`) and the desktop composer (`m.dk.sendMsg`)
   insurer's portal is recorded with "Renewed with us".
 - The header "Issue policy" (desktop) shows only when the lead has a live quote, and opens on the cheapest one.
 - Call outcome "Agreed to renew" offers "Issue policy now" when a live quote exists; the outcome stays to save after.
+
+## Renewed with us
+
+For a renewal paid and issued on the insurer's portal (or at the counter), outside the app.
+Opens from Call outcome › Connected › "Renewed with us", from "Mark as renewed" (phone: Quotes tab; desktop: header).
+
+- The caller records the payment (insurer, amount, method, transaction ID / UTR or cheque no, date) and adds the
+  policy copy. AI reads it and checks it against the lead: customer name, car (reg and chassis), insurer and
+  policy no, no break in cover (starts by the day after the old policy ends), and premium = amount paid.
+- All match → "Close as converted": the lead leaves the queue, the renewal is credited to the caller and counted in
+  Stats (policies issued, premium), the next expiry comes from the policy, and it comes back ~60 days before.
+- Anything off → "Send to team lead": the lead shows "Renewed with us · needs a check", and the team lead gets it under
+  Alerts › Renewals to check, with "Approve as converted" or "Send back" on the lead.
+- During a call it is that call's outcome; otherwise History marks it "Outcome · not a call".
+
+Code: `src/mobile/renewal.ts` (`m.ren`), `tpl/renew.html`, `tpl/renew-status.html`; board state `renSet` (queue, Stats).
+Demo: the AI read is simulated from the lead (premium = the insurer's quote), so typing a different amount shows a mismatch.

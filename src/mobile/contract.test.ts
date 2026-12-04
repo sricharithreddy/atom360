@@ -145,7 +145,11 @@ function* states(): Generator<{ name: string; vals: any }> {
       yield { name: `${me}/lead${sel}/veh-edit`, vals: app.renderVals() };
       app.state = { ...app.state, mVehEd: null, mQs: { k: sel, name: 'X', line: 'Quote sent · Digit ₹9,000 · WhatsApp', note: 'Saved as an image.' } };
       yield { name: `${me}/lead${sel}/quote-sent`, vals: app.renderVals() };
-      app.state = { ...app.state, mQs: null };
+      app.state = { ...app.state, mQs: null, mRen: { k: sel, call: false, f: { ins: 'Digit', amt: '9,000', method: 'UPI', utr: 'U1', paidOn: '2026-11-08', file: 'p.pdf' }, reading: true, read: { name: 'X', reg: 'R', chassis: 'C', ins: 'Acko', polNo: 'P', start: '1 Dec 2026', end: '30 Nov 2027', prem: 9100 }, tried: true }, renSet: { [sel]: { status: 'check', own: 'Anitha', prem: 9100, ins: 'Acko', polNo: 'P', method: 'UPI', utr: 'U1', paidOn: '8 Nov 2026', next: '30 Nov 2027', back: '1 Oct 2027', issues: ['Premium: differs'], at: '', name: 'X' } } };
+      yield { name: `${me}/lead${sel}/renew`, vals: app.renderVals() };
+      app.state = { ...app.state, mRen: null, renSet: { [sel]: { ...app.state.renSet[sel], status: 'converted', issues: [] } } };
+      yield { name: `${me}/lead${sel}/renewed`, vals: app.renderVals() };
+      app.state = { ...app.state, renSet: null };
     }
   }
 }
@@ -188,7 +192,7 @@ describe('phone template and board logic', () => {
       }
       for (const sel of [0, 6]) {
         const app = makeApp(); app.__alt = false;
-        app.state = { ...app.state, me, view: 'today', sel, open: true, rec: 'svc', mAdd: { step: 'form', mode: 'new' }, mQcard: { key: '' }, mSheet: 'datacheck', mIss: { k: sel, step: 'plan', sec: '' }, mVehEd: { name: 'X', model: '', fuel: '', reg: 'BAD', chassis: 'MAL', engine: '', motor: false, tried: true, at: '' }, mQs: { k: sel, name: 'X', line: 'Quote sent', note: 'n' } };
+        app.state = { ...app.state, me, view: 'today', sel, open: true, rec: 'svc', mAdd: { step: 'form', mode: 'new' }, mQcard: { key: '' }, mSheet: 'datacheck', mIss: { k: sel, step: 'plan', sec: '' }, mVehEd: { name: 'X', model: '', fuel: '', reg: 'BAD', chassis: 'MAL', engine: '', motor: false, tried: true, at: '' }, mQs: { k: sel, name: 'X', line: 'Quote sent', note: 'n' }, mRen: { k: sel, call: false, f: { ins: 'Digit', amt: '9,000', method: 'UPI', utr: 'U1', paidOn: '2026-11-08', file: 'p.pdf' }, reading: true, read: { name: 'X', reg: 'R', chassis: 'C', ins: 'Acko', polNo: 'P', start: '1 Dec 2026', end: '30 Nov 2027', prem: 9100 }, tried: true }, renSet: { [sel]: { status: 'check', own: 'Anitha', prem: 9100, ins: 'Acko', polNo: 'P', method: 'UPI', utr: 'U1', paidOn: '8 Nov 2026', next: '30 Nov 2027', back: '1 Oct 2027', issues: ['Premium: differs'], at: '', name: 'X' } } };
         for (const k of ast.kids) walk(k, [app.renderVals()], holes, []);
       }
     }
