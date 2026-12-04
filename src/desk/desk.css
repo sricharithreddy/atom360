@@ -143,3 +143,17 @@ section[aria-labelledby="cu35"] > * { flex-shrink: 0; }
 .dk-ad-btns button.-go:hover { background: #4ADE80; }
 .dk-ad-next { font-size: 12px; color: #AEB6D6; }
 .dk-ad-stopmini { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: transparent; color: #FFFFFF; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+/* Quick call: the Call button on a queue card opens a slim panel with the lead summary and the call outcome.
+   Clicking anywhere else on the card opens the full lead. */
+aside[data-mode="quick"] .pn-top { grid-template-columns: minmax(0, 1fr) !important; }
+aside[data-mode="quick"] .pn-top > :nth-child(2) { display: none !important; }
+aside[data-mode="quick"] .pn-cols { grid-template-columns: minmax(0, 1fr) !important; }
+aside[data-mode="quick"] .pn-cols > section[aria-labelledby="qo12"],
+aside[data-mode="quick"] .pn-cols > section[aria-labelledby="cu35"] { display: none !important; }
+.pn-full { height: 34px; padding: 0 14px; border: 1px solid #3B4CE8; border-radius: 999px; background: #FFFFFF; color: #2A37B8; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.pn-full:hover { background: #EEF0FF; }
+.pn-best { font-size: 13px; line-height: 1.35; font-weight: 600; color: #3A4466; }
+aside[data-mode="quick"] h2 { font-size: 19px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+aside[data-mode="quick"] .dk-vedit { display: none !important; }
+aside[data-mode="quick"] .pn-top > :first-child > div { flex-direction: column; align-items: flex-start !important; gap: 4px !important; }

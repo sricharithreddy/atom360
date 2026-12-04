@@ -457,7 +457,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <sc-if value="{{ detailOpen }}" hint-placeholder-val="{{ false }}">
 <div style="position: fixed; inset: 0; z-index: 4; display: flex; justify-content: flex-end; padding: 8px; box-sizing: border-box; background: rgba(226,230,245,0.30); -webkit-backdrop-filter: blur(5px) saturate(115%); backdrop-filter: blur(5px) saturate(115%)">
 <button type="button" aria-label="Close lead" onClick="{{ closeDetail }}" style="position: absolute; inset: 0; border: 0; background: transparent; cursor: default"></button>
-<aside aria-label="Lead workspace" style="position: relative; zoom: {{ pn.z }}; width: {{ pn.w }}; height: {{ pn.h }}; overflow: hidden; border-radius: 22px; background: linear-gradient(165deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.72) 100%); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255,255,255,0.95); box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 0 0 1px rgba(255,255,255,0.35), 0 30px 80px rgba(11,26,71,0.22); display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; box-sizing: border-box">
+<aside aria-label="Lead workspace" data-mode="{{ pn.mode }}" style="position: relative; zoom: {{ pn.z }}; width: {{ pn.w }}; height: {{ pn.h }}; overflow: hidden; border-radius: 22px; background: linear-gradient(165deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.72) 100%); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255,255,255,0.95); box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 0 0 1px rgba(255,255,255,0.35), 0 30px 80px rgba(11,26,71,0.22); display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; box-sizing: border-box">
 <div role="alert" style="display: {{ cb.panelShow }}; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 3px 6px 3px 12px; border-radius: 10px; background: #FDE7F1; border: 1px solid #F3B6D2; box-shadow: none">
 <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #A3134F"></span>
 <div style="flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #A3134F">CALLBACK DUE</span><span style="font-size: 13px; font-weight: 700; color: #0B1A47">{{ cb.text }}</span><span style="font-size: 12px; color: #3A4466">{{ cb.sub }}</span></div>
@@ -470,17 +470,17 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <h2 style="margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15">{{ sel.name }}</h2>
 <span style="font-size: 13px; line-height: 1.3; color: #3A4466">{{ sel.vehicle }} · speaks {{ sel.lang }} · {{ sel.source }}</span>
 </div>
-<button type="button" onClick="{{ panelWa }}" style="height: 34px; padding: 0 12px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.85); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</button>
+<sc-if value="{{ pn.quick }}" not><button type="button" onClick="{{ panelWa }}" style="height: 34px; padding: 0 12px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.85); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</button>
 <button type="button" onClick="{{ panelMail }}" style="height: 34px; padding: 0 12px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.85); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>Email</button>
-<button type="button" onClick="{{ startCall }}" style="height: 34px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: {{ callBg }}; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; box-shadow: 0 8px 20px rgba(59,76,232,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>{{ callLabel }}</button>
+</sc-if><sc-if value="{{ pn.quick }}"><button type="button" class="pn-full" onClick="{{ pn.openFull }}">Open full lead</button></sc-if><button type="button" onClick="{{ startCall }}" style="height: 34px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: {{ callBg }}; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; box-shadow: 0 8px 20px rgba(59,76,232,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>{{ callLabel }}</button>
 <button type="button" aria-label="Close lead" onClick="{{ closeDetail }}" style="width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(11,26,71,0.07); font-size: 20px; color: #0B1A47">×</button>
 </div>
 <div aria-label="Things to know before you call" style="display: flex; flex-wrap: wrap; gap: 5px 6px">
 <sc-for list="{{ flags }}" as="fl" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 8px; padding: 3px 9px; border-radius: 10px; background: {{ fl.bg }}; border: 1px solid {{ fl.line }}; font-size: 12px; line-height: 1.3; max-width: 100%; box-sizing: border-box"><strong style="white-space: nowrap; color: {{ fl.fg }}">{{ fl.label }}</strong><span style="display: {{ fl.subShow }}; color: #3A4466">{{ fl.sub }}</span><select aria-label="Reassign this lead" onChange="{{ fl.onSel }}" style="display: {{ fl.selShow }}; height: 22px; border: 1px solid #8A93B3; border-radius: 7px; padding: 0 4px; font-size: 12px; color: #0B1A47; background: #FFFFFF"><sc-for list="{{ fl.selOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">Reassign: {{ o.label }}</option></sc-for></select><button type="button" onClick="{{ fl.act }}" style="display: {{ fl.actShow }}; align-items: center; height: 22px; padding: 0 10px; border: 1px solid {{ fl.fg }}; border-radius: 999px; background: #FFFFFF; color: {{ fl.fg }}; font-size: 12px; font-weight: 700; white-space: nowrap">{{ fl.actLabel }}</button></div></sc-for>
 </div>
-<div style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; align-items: stretch"><div style="min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 12px; background: {{ sel.whyBg }}">
+<div class="pn-top" style="display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; align-items: stretch"><div style="min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 12px; background: {{ sel.whyBg }}">
 <span style="white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: {{ sel.whyFg }}">LEAD SUMMARY</span>
-<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14.5px; line-height: 1.3; font-weight: 700; color: {{ sel.whyFg }}">{{ sel.sumHead }}</span><span style="display: {{ sel.sumNoteShow }}; font-size: 13px; line-height: 1.35; color: #0B1A47"><span style="font-weight: 700; color: #5B6482">Caller note ({{ sel.sumNoteBy }}): </span>{{ sel.sumNote }}</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14.5px; line-height: 1.3; font-weight: 700; color: {{ sel.whyFg }}">{{ sel.sumHead }}</span><span style="display: {{ sel.sumNoteShow }}; font-size: 13px; line-height: 1.35; color: #0B1A47"><span style="font-weight: 700; color: #5B6482">Caller note ({{ sel.sumNoteBy }}): </span>{{ sel.sumNote }}</span><sc-if value="{{ pn.quick }}"><span class="pn-best">{{ pn.bestLine }}</span></sc-if></span>
 </div></div><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-radius: 12px; background: rgba(255,255,255,0.7); border: 1px solid rgba(11,26,71,0.14)">
 <sc-for list="{{ pn.stats }}" as="st" hint-placeholder-count="4"><div style="min-width: 0; padding: 4px 8px; border-left: {{ st.line }}; display: flex; flex-direction: column; justify-content: center; gap: 0; line-height: 1.25"><span style="font-size: 11px; font-weight: 600; color: #5B6482">{{ st.k }}</span><strong style="font-size: 13.5px; color: {{ st.fg }}">{{ st.v }}</strong><span style="font-size: 11px; color: #5B6482">{{ st.sub }}</span></div></sc-for>
 </div></div>
@@ -496,7 +496,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 </section>
 </sc-for>
-<div style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; align-items: stretch">
+<div class="pn-cols" style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: 8px; align-items: stretch">
 <section aria-labelledby="qo12" style="min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 12px; border-radius: 18px; background: linear-gradient(170deg, rgba(255,255,255,0.96) 0%, rgba(255,242,230,0.92) 100%); border: 1px solid rgba(255,255,255,0.98); box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 34px rgba(246,141,76,0.18), 0 2px 6px rgba(11,26,71,0.05)">
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; background: rgba(226,83,31,0.12); color: #9A3412"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"></path><circle cx="8" cy="8" r="1.4"></circle></svg></span><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px"><h3 id="qo12" style="margin: 0; font-size: 15px; font-weight: 700">Policy &amp; quotes</h3></div>
 <div role="tablist" aria-label="Policy and quotes" style="margin-left: auto; display: flex; gap: 2px; padding: 2px; border-radius: 999px; background: rgba(154,52,18,0.10)"><sc-for list="{{ qvTabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 999px; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 13px; font-weight: {{ t.fw }}; box-shadow: {{ t.shadow }}">{{ t.label }}</button></sc-for></div></div>
@@ -732,7 +732,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div style="display: {{ co.noteShow }}; flex-direction: column"><label for="nt12" class="sr">Remark (optional)</label><input id="nt12" type="text" value="{{ co.note }}" onChange="{{ co.onNote }}" placeholder="Remark (optional)" style="height: 32px; border: 1px solid rgba(255,255,255,0.28); border-radius: 10px; padding: 0 10px; font-size: 13px; color: #FFFFFF; background: rgba(255,255,255,0.10); box-sizing: border-box; width: 100%"></div>
 
 <span style="display: {{ co.manualShow }}; font-size: 11.5px; line-height: 1.3; color: #C5CBEA">You did not call from here, so this is saved as a manual entry.</span>
-<button type="button" disabled="{{ co.cantSave }}" onClick="{{ co.saveNext }}" style="margin-top: auto; flex: 0 0 auto; height: 38px; border: 0; border-radius: 999px; background: #4F63FF; color: #FFFFFF; font-size: 14px; font-weight: 700; opacity: {{ co.saveOp }}; box-shadow: 0 10px 26px rgba(79,99,255,0.45)">Save &amp; call next</button>
+<button type="button" disabled="{{ co.cantSave }}" onClick="{{ co.saveNext }}" style="margin-top: auto; flex: 0 0 auto; height: 38px; border: 0; border-radius: 999px; background: #4F63FF; color: #FFFFFF; font-size: 14px; font-weight: 700; opacity: {{ co.saveOp }}; box-shadow: 0 10px 26px rgba(79,99,255,0.45)">{{ co.saveLabel }}</button>
 <span style="display: {{ ow.attrShow }}; font-size: 11.5px; line-height: 1.3; color: #C5CBEA">{{ ow.attrText }}</span>
 </div>
 </section>
@@ -1299,8 +1299,8 @@ class Component extends DCLogic {
         attempts: n === 0 ? 'No attempts yet' : n + (n === 1 ? ' attempt' : ' attempts') + ' · AI ' + ai + ' · ' + youOf(k) + ' ' + you,
         odCover: coverOf(k).od, tpCover: coverOf(k).tp,
         hist: x.hist, nextTxt: x.aiq ? 'Call now · customer wants to renew' : x.nextTxt, nextFg: (x.aiq || x.nxt === 'Due now' || x.nxt === 'Overdue') ? '#9A3412' : '#0B1A47',
-        pick: () => go(k, { sel: k, open: true, s1: null, out: null, exposed: cs && cs.k === k ? k : null, unm: { m: false, e: false }, msg: null }),
-        call: (e) => { stop(e); if (bl) { go(k, { sel: k, open: true, s1: null, out: null, exposed: null, unm: { m: false, e: false }, msg: null }); return; } go(k, { sel: k, open: true, s1: null, out: null, exposed: k, unm: { m: false, e: false }, msg: null, ...(cs && cs.k === k && cs.st === 'live' ? {} : dial(k)) }); },
+        pick: () => go(k, { sel: k, open: true, qc: null, s1: null, out: null, exposed: cs && cs.k === k ? k : null, unm: { m: false, e: false }, msg: null }),
+        call: (e) => { stop(e); if (bl) { go(k, { sel: k, open: true, qc: null, s1: null, out: null, exposed: null, unm: { m: false, e: false }, msg: null }); return; } go(k, { sel: k, open: true, qc: k, s1: null, out: null, exposed: k, unm: { m: false, e: false }, msg: null, ...(cs && cs.k === k && cs.st === 'live' ? {} : dial(k)) }); },
         wa: (e) => { stop(e); const ok = !(bl && bl.wa); go(k, { sel: k, open: true, s1: null, out: null, exposed: ok ? k : null, unm: { m: false, e: false }, msg: ok ? { ch: 'wa', k, tpl: 'reminder', text: null, subj: null } : null }); },
         mail: (e) => { stop(e); const ok = !(bl && bl.wa); go(k, { sel: k, open: true, s1: null, out: null, exposed: ok ? k : null, unm: { m: false, e: false }, msg: ok ? { ch: 'mail', k, tpl: 'reminder', text: null, subj: null } : null }); },
         addIns: addInsurer(k), getLive: getLive(k),
@@ -1317,7 +1317,7 @@ class Component extends DCLogic {
       groups, detailOpen: isOpen && this.state.view !== 'stats' && this.state.view !== 'learn',
       qFlex: '1 1 auto',
       fWidth: 'auto', fRight: '14px',
-      closeDetail: () => this.setState({ ...(cs && cs.st === 'ended' ? park() : {}), sel: canEdit(this.state.sel) || !qIdx.length ? this.state.sel : qIdx[0], open: false, calling: false, exposed: null, unm: { m: false, e: false }, msg: null, addrEdit: null })
+      closeDetail: () => this.setState({ ...(cs && cs.st === 'ended' ? park() : {}), sel: canEdit(this.state.sel) || !qIdx.length ? this.state.sel : qIdx[0], open: false, qc: null, calling: false, exposed: null, unm: { m: false, e: false }, msg: null, addrEdit: null })
     };
     const cbK = 0, cbOn = isOwn(cbK) && callsLogged(cbK) === 0 && !dncS[cbK] && NOW >= CB[cbK].at && !(cs && cs.k === cbK), cbSn = !!this.state.snz;
     const cbName = leads[cbK].name.replace(' +1 vehicle', '');
@@ -1436,7 +1436,7 @@ class Component extends DCLogic {
       linkCopy: copyTxt(i + ':plink', linkNow), linkCopyShow: linkNow ? 'inline-flex' : 'none', linkCopyText: copiedKey === i + ':plink' ? 'Copied' : 'Copy',
       effectShow: curO ? 'flex' : 'none', effect: effTxt,
       noteShow: curO ? 'flex' : 'none', note: oc.note, onNote: (e) => setOc({ note: e.target.value }),
-      cantSave: !curO, saveOp: curO ? 1 : 0.45,
+      cantSave: !curO, saveOp: curO ? 1 : 0.45, saveLabel: this.state.qc === i ? 'Save outcome' : 'Save & call next',
       saveNext: () => {
         if (!curO) return;
         const nextI = qIdx.length ? qIdx[(qIdx.indexOf(i) + 1) % qIdx.length] : i;
@@ -1444,7 +1444,7 @@ class Component extends DCLogic {
         const durS = csI ? (ended ? csI.dur : Math.max(1, Math.round((Date.now() - csI.t0) / 1000))) : (pendI ? pendI.dur : null);
         const entry = { when: pendI ? pendI.when : 'Today ' + fmtTime(NOW).replace(/^tomorrow /, ''), by: meR.name, t: line, dur: durS, manual: !csI && !pendI, out: oc.s1 === 'nc' ? 'nc' : 'c', rmk: oc.note || '', nextTxt: curO.wl ? whenShort : '' };
         const restI = pendI ? (hadd[i] || []).slice(1) : (hadd[i] || []);
-        this.setState({ aiDone: { ...aiDoneS, [i]: true }, oc: null, calling: false, cs: csI ? null : cs, dnc: lostDnc ? { ...dncS, [i]: dncMode } : (lostWrong ? { ...dncS, [i]: 'num' } : dncS), pay: (curO.id === 'agree' && rsnV === 'Payment link') ? { ...payS, [i]: Math.max(payOf(i), 1) } : payS, sel: nextI, exposed: null, unm: { m: false, e: false }, hadd: { ...hadd, [i]: [entry].concat(restI) }, toast: 'Saved for ' + li.name.replace(' +1 vehicle', '') + ' · ' + curO.done + '. Now on ' + leads[nextI].name.replace(' +1 vehicle', '') + '.' });
+        this.setState({ ...(this.state.qc === i ? { open: false, qc: null } : {}), aiDone: { ...aiDoneS, [i]: true }, oc: null, calling: false, cs: csI ? null : cs, dnc: lostDnc ? { ...dncS, [i]: dncMode } : (lostWrong ? { ...dncS, [i]: 'num' } : dncS), pay: (curO.id === 'agree' && rsnV === 'Payment link') ? { ...payS, [i]: Math.max(payOf(i), 1) } : payS, sel: nextI, exposed: null, unm: { m: false, e: false }, hadd: { ...hadd, [i]: [entry].concat(restI) }, toast: 'Saved for ' + li.name.replace(' +1 vehicle', '') + ' · ' + curO.done + '. Now on ' + leads[nextI].name.replace(' +1 vehicle', '') + '.' });
       }
     };
 
@@ -1540,9 +1540,14 @@ class Component extends DCLogic {
     const pzH = Math.min(1, (vh - 16) / 880);
     let panelW = 0.85 * vw, pz = pzH;
     if (panelW < MIN_D * pzH) { panelW = Math.min(parentW, MIN_D * pzH); pz = Math.max(0.6, Math.min(pzH, panelW / MIN_D)); }
+    // Quick call (the Call button on a queue card): a slim panel with the summary and the call outcome only.
+    const qcOn = this.state.qc != null && this.state.qc === i;
+    if (qcOn) panelW = Math.min(parentW, 680 * pz);
     const pf = Math.min(1, panelW / parentW);
     const pn = {
       z: pz.toFixed(4), w: (100 * pf).toFixed(2) + '%', h: '100%',
+      quick: qcOn, mode: qcOn ? 'quick' : 'full', openFull: () => this.setState({ qc: null }),
+      bestLine: bestQ ? 'Best quote ' + bestQ.ins + ' ' + fmt(bestQ.amt) + (qn > 1 ? ' · ' + qn + ' quotes' : '') : 'No quotes yet',
       nextText: aiqOf(i) ? 'Call now · customer wants to renew' : xi.nextTxt,
       interactions: logAll.length ? logAll.length + (logAll.length === 1 ? ' interaction' : ' interactions') : 'the lead data',
       summary: longSummary[i],

@@ -54,7 +54,9 @@
 <div class="m-sheet -full -z2">
 <button type="button" class="m-backdrop" aria-label="Close call outcome" onClick="{{ m.closeSheet }}"></button>
 <section class="m-sheet-card" role="dialog" aria-modal="true" aria-labelledby="moutT" data-m-layer="outcome" tabindex="-1">
-<div class="m-sheet-head"><div class="m-grow"><h2 class="m-h2" id="moutT">Call outcome</h2><p class="m-small m-clip">{{ sel.name }}</p></div><button type="button" class="m-iconbtn" aria-label="Close call outcome" onClick="{{ m.closeSheet }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<sc-if value="{{ m.quick }}" not><div class="m-sheet-head"><div class="m-grow"><h2 class="m-h2" id="moutT">Call outcome</h2><p class="m-small m-clip">{{ sel.name }}</p></div><button type="button" class="m-iconbtn" aria-label="Close call outcome" onClick="{{ m.closeSheet }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div></sc-if>
+<sc-if value="{{ m.quick }}"><div class="m-sheet-head m-qc-head"><div class="m-grow"><h2 class="m-h2 m-clip" id="moutT">{{ sel.name }}</h2><p class="m-small m-clip">{{ m.sum.vehicle.head }}</p></div><button type="button" class="m-btn -sm m-qc-full" onClick="{{ m.quickFull }}">Full lead</button><button type="button" class="m-iconbtn" aria-label="Close and go back to Today" onClick="{{ m.closeSheet }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="m-qc-sum" role="note" aria-label="Lead summary"><span class="m-qc-head-t">{{ sel.sumHead }}</span><sc-if value="{{ m.quickNote }}"><span class="m-qc-note"><strong>{{ sel.sumNoteBy }}:</strong> {{ sel.sumNote }}</span></sc-if><span class="m-qc-best">{{ m.quickBest }}</span></div></sc-if>
 <!--@outcome-->
 </section>
 </div>
