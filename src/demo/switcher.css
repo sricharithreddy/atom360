@@ -35,3 +35,5 @@ html.dv-mobile, html.dv-mobile body { overflow: hidden; }
 /* Inside the frame: no scrollbars eating into the phone width. */
 html.dv-in-frame, html.dv-in-frame * { scrollbar-width: none; }
 html.dv-in-frame ::-webkit-scrollbar { display: none; }
+/* A lead covers the left rail: step the switch out of the way so it never sits on the lead's fields. */
+body:has(aside[aria-label="Lead workspace"]) .dv-dock { display: none; }

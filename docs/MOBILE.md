@@ -288,3 +288,11 @@ Opens from Call outcome › Connected › "Renewed with us", from "Mark as renew
 
 Code: `src/mobile/renewal.ts` (`m.ren`), `tpl/renew.html`, `tpl/renew-status.html`; board state `renSet` (queue, Stats).
 Demo: the AI read is simulated from the lead (premium = the insurer's quote), so typing a different amount shows a mismatch.
+
+## Desktop clean-up (Dec 2026)
+- Lead header: "Why now" and "AI summary" are one row, **Lead summary**: one line on the lead plus the next step.
+- Manual (non-live) quote form: no IDV slider. Type the IDV; the allowed range sits in the label.
+- Sending bar: one clear **Discount** box (max 5%), a full-width **Coupons with this renewal** picker with a Choose button,
+  and two buttons that do different things: **Share quote card** (the image, any app) and **Send on WhatsApp** (the quote as a message).
+- The Policy & quotes panel scrolls; insurer tabs and cards never shrink, and the sending bar stays pinned at the bottom.
+- Desktop text is about 8% larger (screens 900 px and wider). The demo Desktop/Mobile switch hides while a lead is open.
