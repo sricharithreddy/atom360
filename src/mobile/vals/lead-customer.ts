@@ -21,14 +21,14 @@ export default function (v: any, ctx: MobileCtx): any {
   const lang = (ct.langOpts || []).filter((o: any) => o.on).map((o: any) => o.label)[0] || '';
 
   // ---- records
-  // History has its own tab on the lead page; Records keeps documents, claims and coupons.
-  const histSel = !!v.recIsHist;
-  const tabs = (v.recTabs || []).filter((t: any) => t.label !== 'History').map((t: any) => {
+  // Calls and the relationship timeline live in the History tab on the phone; Records keeps documents, claims and coupons.
+  const histSel = !!v.recIsHist || !!v.recIsRel;
+  const tabs = (v.recTabs || []).filter((t: any) => t.label !== 'Calls' && t.label !== 'Relationship').map((t: any) => {
     const has = ctx.shown(t.countShow), n = String(t.count);
-    const extra = !has ? '' : t.label === 'Documents' ? n.replace('/', ' of ') + ' accepted' : t.label === 'Coupons' ? n + (canEdit ? ' to apply' : ' unused') : t.label === 'History' ? n + (n === '1' ? ' entry' : ' entries') : n + ' on record';
+    const extra = !has ? '' : t.label === 'Docs' ? n.replace('/', ' of ') + ' accepted' : t.label === 'Coupons' ? n + (canEdit ? ' to apply' : ' unused') : t.label === 'History' ? n + (n === '1' ? ' entry' : ' entries') : n + ' on record';
     return {
-      label: t.label === 'Documents' ? 'Docs' : t.label, say: t.label + (extra ? ', ' + extra : ''),
-      selected: (histSel || ctx.self.state.rec === 'svc') && t.label === 'Documents' ? 'true' : t.selected, pick: t.pick, count: t.count, hasCount: has, countBg: t.countBg, countFg: t.countFg,
+      label: t.label, say: (t.label === 'Docs' ? 'Documents' : t.label) + (extra ? ', ' + extra : ''),
+      selected: histSel && t.label === 'Docs' ? 'true' : t.selected, pick: t.pick, count: t.count, hasCount: has, countBg: t.countBg, countFg: t.countFg,
     };
   });
   const addOpen = canEdit && ctx.shown(v.addDocShow);
@@ -96,6 +96,8 @@ export default function (v: any, ctx: MobileCtx): any {
     prof: {
       soldText: soldLabel(prof), soldUs: prof.sold === 'us', soldCls: prof.sold === 'us' ? '-green' : '', soldAt: prof.sold === 'us' ? prof.soldAt : 'Vehicle bought from another dealer',
       dob: dobText(prof.dob) || 'Not added', prof: prof.prof || 'Not added',
+      // one line for the desktop: who sold the car, age, profession
+      short: [soldLabel(prof), (dobText(prof.dob).split(' · ')[1] || '').replace(' years', ' yrs'), prof.prof].filter(Boolean).join(' · ') || 'Not added yet',
       editing: !!pe, edit: () => ctx.set({ mProfEdit: { k: pkey, mobile: '', email: '', dob: prof.dob, prof: prof.prof, tried: false } }),
       cancel: () => ctx.set({ mProfEdit: null }), save: profSave,
       f: pe || { mobile: '', email: '', dob: '', prof: '' },
@@ -112,7 +114,7 @@ export default function (v: any, ctx: MobileCtx): any {
     mobileText: prof.mobile ? (unmM ? showMobile(prof.mobile) : maskMobile(prof.mobile)) : v.mobileText,
     emailText: prof.email ? (unmE ? prof.email : maskEmail(prof.email)) : v.emailText,
     mobileNew: !!prof.mobile, emailNew: !!prof.email,
-    isDocs: !!v.recIsDocs || histSel || ctx.self.state.rec === 'svc',
+    isDocs: !!v.recIsDocs || histSel,
     canEdit,
     // contact
     exposed, hidden: !exposed && !blocked, blocked,

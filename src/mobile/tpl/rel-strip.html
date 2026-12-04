@@ -1,0 +1,5 @@
+<!-- rel-strip: one-glance relationship with us; each tile opens the timeline on that kind -->
+<section class="m-relstrip" aria-label="Relationship with us">
+<div class="m-relstrip-h"><strong class="m-relstrip-since">{{ m.rel.since }}</strong><sc-if value="{{ m.rel.hasSpent }}"><span class="m-relstrip-spent m-num">{{ m.rel.spent }}</span></sc-if><sc-if value="{{ m.rel.has }}"><button type="button" class="m-link m-relstrip-all" onClick="{{ m.rel.openAll }}">Full history</button></sc-if></div>
+<div class="m-relstrip-tiles"><sc-for list="{{ m.rel.tiles }}" as="rt"><button type="button" class="m-relstrip-tile {{ rt.cls }}" onClick="{{ rt.pick }}"><span class="m-relstrip-tk">{{ rt.label }}</span><strong>{{ rt.v }}</strong></button></sc-for></div>
+</section>

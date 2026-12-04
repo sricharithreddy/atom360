@@ -57,3 +57,67 @@
 /* Policy & quotes panel: nothing squeezes (tabs, cards); the panel scrolls and the sending bar stays at the bottom */
 section[aria-labelledby="qo12"] > *, section[aria-labelledby="qo12"] > div > * { flex-shrink: 0; }
 .dk-sendbar { position: sticky; bottom: -8px; z-index: 2; margin-bottom: -8px; padding-bottom: 8px; background: linear-gradient(180deg, rgba(255,244,234,0.97), #FFF2E6); }
+
+/* ---- Customer column ---- */
+.m-desk.dk-relstrip { margin: 2px 0 0; }
+.dk-relstrip .m-relstrip { padding: 8px 10px; gap: 6px; border-radius: 12px; border-color: rgba(59, 76, 232, 0.16); }
+.dk-relstrip .m-relstrip-tile { min-height: 0; padding: 5px 8px; }
+.m-desk.dk-profmini { margin: 0; }
+.dk-profmini-b { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; border: 1px solid rgba(59, 76, 232, 0.16); background: rgba(255, 255, 255, 0.92); text-align: left; cursor: pointer; font: inherit; }
+.dk-profmini-k { flex: 0 0 auto; font-size: 12px; color: #5B6482; }
+.dk-profmini-v { flex: 1 1 0; min-width: 0; font-size: 13px; font-weight: 600; color: #0B1A47; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dk-profmini-more { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: #2A37B8; }
+.dk-profmini-b:hover { border-color: rgba(59, 76, 232, 0.4); }
+.dk-profhide { margin-left: 8px; border: 0; background: none; padding: 0; font-size: 12.5px; font-weight: 700; color: #2A37B8; cursor: pointer; }
+/* records tabs fit the column: no sideways scroll */
+#rec12 { overflow-x: hidden; }
+#rec12 > [role="tablist"] { gap: 12px !important; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+#rec12 > [role="tablist"]::-webkit-scrollbar { display: none; }
+.m-desk.dk-rel { margin: 8px 0 0; }
+.dk-rel .m-rel-tl { padding: 0 10px 2px; }
+.dk-rel .m-rel-row { padding: 8px 0; gap: 10px; }
+.dk-rel .m-rel-ic { width: 26px; height: 26px; }
+.dk-rel .m-rel-pill { min-height: 28px; padding: 0 10px; }
+
+/* Calls: one card per call with status, remark, next call and the recording */
+.dk-hist { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+.dk-hist-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.dk-hist-sum { font-size: 12.5px; color: #3A4466; }
+.dk-hfilt { margin-left: auto; display: inline-flex; gap: 4px; }
+.dk-hfilt button { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid rgba(11, 26, 71, 0.2); font-size: 12px; font-weight: 600; cursor: pointer; }
+.dk-hrow { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px 8px 11px; border-radius: 10px; background: #FFFFFF; border: 1px solid rgba(59, 76, 232, 0.14); border-left: 3px solid; }
+.dk-hrow-top { display: flex; align-items: center; gap: 8px; }
+.dk-hchip { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.dk-hwhen { font-size: 12px; color: #5B6482; white-space: nowrap; }
+.dk-hby { margin-left: auto; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.dk-htitle { margin: 0; font-size: 13.5px; line-height: 1.35; font-weight: 600; color: #0B1A47; }
+.dk-hdetail { margin: 0; font-size: 12.5px; line-height: 1.35; color: #3A4466; }
+.dk-hrmk { flex-direction: column; gap: 1px; margin-top: 2px; padding: 6px 9px; border-radius: 8px; background: #F6F7FB; border-left: 3px solid #8A93B3; font-size: 12.5px; line-height: 1.4; color: #0B1A47; }
+.dk-hrmk[style*="block"] { display: flex !important; }
+.dk-hrmk-k { font-size: 11px; font-weight: 700; color: #5B6482; }
+.dk-hrec { align-items: center; gap: 8px; margin-top: 3px; }
+.dk-hplay { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(59, 76, 232, 0.35); background: #EEF0FF; color: #2A37B8; display: inline-flex; align-items: center; justify-content: center; padding: 0 0 0 1px; cursor: pointer; }
+.dk-hrec-k { font-size: 12px; font-weight: 600; color: #3A4466; }
+.dk-hbar { flex: 1 1 0; height: 4px; border-radius: 4px; background: #E3E6F2; overflow: hidden; }
+.dk-hbar > span { display: block; height: 100%; background: #3B4CE8; }
+.dk-hrec-d { font-size: 12px; color: #5B6482; font-variant-numeric: tabular-nums; }
+.dk-hdl { width: 26px; height: 26px; border-radius: 8px; border: 0; background: none; color: #5B6482; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.dk-hdl:hover { background: #EEF0F6; color: #0B1A47; }
+.dk-hmeta { font-size: 12px; color: #5B6482; }
+/* the records block keeps a usable height; the Customer column scrolls instead of squeezing it */
+#rec12 { flex: 1 0 380px !important; }
+.dk-relstrip .m-relstrip-k { display: none; }
+.dk-relstrip .m-relstrip-since, .dk-relstrip .m-relstrip-spent, .dk-relstrip .m-relstrip-all { font-size: 13px; }
+.dk-profmini-v { white-space: normal; }
+section[aria-labelledby="cu35"] > * { flex-shrink: 0; }
+#rec12 > [role="tablist"] { gap: 10px !important; }
+.dk-rel .m-rel-since { display: none; }
+.dk-rel .m-rel-pills { gap: 4px; flex-wrap: nowrap; }
+.dk-rel .m-rel-pill { min-height: 26px; padding: 0 8px; gap: 4px; font-size: 12px; }
+.dk-rel .m-rel-t { font-size: 13.5px; }
+.dk-rel .m-rel-sub { font-size: 12.5px; }
+.dk-rel .m-rel-meta { font-size: 11.5px; }
+.dk-rel .m-rel-amt { font-size: 13px; }
+.dk-relstrip .m-relstrip-h { flex-wrap: nowrap; }
+.dk-relstrip .m-relstrip-all { white-space: nowrap; }
+.dk-qacts button, .dk-qacts .m-btn { white-space: nowrap; }

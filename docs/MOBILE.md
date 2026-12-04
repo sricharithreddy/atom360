@@ -296,3 +296,15 @@ Demo: the AI read is simulated from the lead (premium = the insurer's quote), so
   and two buttons that do different things: **Share quote card** (the image, any app) and **Send on WhatsApp** (the quote as a message).
 - The Policy & quotes panel scrolls; insurer tabs and cards never shrink, and the sending bar stays pinned at the bottom.
 - Desktop text is about 8% larger (screens 900 px and wider). The demo Desktop/Mobile switch hides while a lead is open.
+
+## Customer column, call history and relationship (Dec 2026)
+- **Lead summary** is one line: status and the action in one sentence. The separate "Call now · …" text is gone.
+- **Desktop Customer column**, top to bottom: relationship strip, profile folded to one line ("Bought elsewhere · 38 yrs · Salaried", Show/Hide), contact and address, then records.
+- **Calls** (was History): each entry is a card with a status chip (Connected, Not connected, AI call, Message, Quote sent, Outcome not logged),
+  what happened, the caller's remark, the next call, and the recording (play/pause with progress, download). Filter: All / Calls / Messages.
+  Saved outcomes now keep `rmk`, `out` and `nextTxt` as their own fields; seeded calls carry sample remarks.
+- **Relationship**: one timeline of sales (cars, accessories, warranty), service visits and insurance (policies with us or elsewhere, claims),
+  grouped by year, filter All / Sales / Service / Insurance, with "with us since" and total spent. Sample data in `src/mobile/relationship.ts` (`m.rel`).
+  - Desktop: strip at the top of the Customer column (each tile opens the timeline on that kind) and a Relationship tab next to Calls. Replaces the old Service tab.
+  - Phone: the same strip on the Customer tab; History has two parts, Calls & messages and Relationship.
+- Panel widths are now 1.6 / 1.2 / 1 so the Customer column's tabs fit without scrolling.

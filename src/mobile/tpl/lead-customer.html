@@ -4,6 +4,7 @@
 <div class="m-banner -info" role="note"><svg class="m-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg><div class="m-grow"><strong class="m-strong">View only.</strong> This is not your lead. You can read everything here, but not change it.</div></div>
 </sc-if>
 
+<!--@rel-strip-->
 <section class="m-card -nopad m-cust-card" aria-labelledby="mcuP">
 <div class="m-cust-h m-inline -between"><h2 class="m-h3" id="mcuP">Profile</h2><sc-if value="{{ m.cust.canEdit }}"><sc-if value="{{ m.cust.prof.editing }}" not><button type="button" class="m-link m-cust-act" onClick="{{ m.cust.prof.edit }}">Edit</button></sc-if></sc-if></div>
 <sc-if value="{{ m.cust.prof.editing }}" not>
