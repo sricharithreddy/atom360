@@ -19,7 +19,7 @@
 <div class="sa-search">
 <label for="saQ" class="m-sr">Search vehicles</label>
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-<input id="saQ" class="sa-search-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" value="{{ m.sa.q }}" onChange="{{ m.sa.onQ }}" placeholder="Search vehicles: reg no, name or mobile">
+<input id="saQ" class="sa-search-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" value="{{ m.sa.q }}" onChange="{{ m.sa.onQ }}" placeholder="Reg no, name, mobile or job card">
 <sc-if value="{{ m.sa.q }}"><button type="button" class="m-iconbtn sa-search-x" aria-label="Clear search" onClick="{{ m.sa.clearQ }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
 </div>
 
@@ -118,7 +118,9 @@
 
 <h3 class="m-ap-h">Customer</h3>
 <div class="m-field"><label for="saName">Name</label><input id="saName" class="m-input" autocomplete="off" value="{{ m.sa.f.name }}" onChange="{{ m.sa.on2.name }}"><sc-if value="{{ m.sa.err.name }}"><p class="m-error">{{ m.sa.err.name }}</p></sc-if></div>
-<div class="m-field"><label for="saMob">Mobile</label><input id="saMob" class="m-input" type="tel" inputmode="numeric" autocomplete="off" value="{{ m.sa.f.mobile }}" onChange="{{ m.sa.on2.mobile }}" placeholder="10 digits"><sc-if value="{{ m.sa.err.mobile }}"><p class="m-error">{{ m.sa.err.mobile }}</p></sc-if></div>
+<sc-if value="{{ m.sa.mobOnLead }}" not><div class="m-field"><label for="saMob">Mobile</label><input id="saMob" class="m-input" type="tel" inputmode="numeric" autocomplete="off" value="{{ m.sa.f.mobile }}" onChange="{{ m.sa.on2.mobile }}" placeholder="10 digits"><sc-if value="{{ m.sa.err.mobile }}"><p class="m-error">{{ m.sa.err.mobile }}</p></sc-if></div></sc-if>
+<sc-if value="{{ m.sa.mobOnLead }}"><div class="m-field"><span class="m-field-label">Mobile</span><p class="m-small">{{ m.sa.mobOnLeadText }}</p></div></sc-if>
+<sc-if value="{{ m.sa.nameOff }}"><div class="m-banner -warn" role="note">{{ m.sa.nameOffText }}</div></sc-if>
 
 <h3 class="m-ap-h">Vehicle</h3>
 <div class="m-grid2">
@@ -126,6 +128,7 @@
 <div class="m-field"><label for="saModel">Model</label><input id="saModel" class="m-input" autocomplete="off" value="{{ m.sa.f.model }}" onChange="{{ m.sa.on2.model }}" placeholder="e.g. Creta SX"></div>
 </div>
 <sc-if value="{{ m.sa.err.reg }}"><p class="m-error">{{ m.sa.err.reg }}</p></sc-if>
+<sc-if value="{{ m.sa.err.model }}"><p class="m-error">{{ m.sa.err.model }}</p></sc-if>
 <div class="m-field"><label for="saCh">Chassis no <span class="m-ap-count">{{ m.sa.chassisN }}</span></label><input id="saCh" class="m-input m-ap-mono" autocapitalize="characters" autocomplete="off" value="{{ m.sa.f.chassis }}" onChange="{{ m.sa.on2.chassis }}"><sc-if value="{{ m.sa.err.chassis }}"><p class="m-error">{{ m.sa.err.chassis }}</p></sc-if></div>
 <div class="m-field"><label for="saEng">Engine or motor no</label><input id="saEng" class="m-input m-ap-mono" autocapitalize="characters" autocomplete="off" value="{{ m.sa.f.engine }}" onChange="{{ m.sa.on2.engine }}"></div>
 

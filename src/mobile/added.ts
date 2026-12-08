@@ -8,7 +8,7 @@ import { copyText } from './copy';
 export const DEMO_TODAY = '2026-11-08';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export const INSURERS = ['Bajaj Allianz', 'Cholamandalam', 'Digit', 'HDFC ERGO', 'ICICI Lombard', 'New India', 'SBI General', 'Tata AIG', 'Acko', 'Other'];
+export const INSURERS = ['Acko', 'Bajaj Allianz', 'Cholamandalam', 'Digit', 'Future Generali', 'HDFC ERGO', 'ICICI Lombard', 'IFFCO Tokio', 'IndusInd General', 'National Insurance', 'New India', 'Oriental Insurance', 'Royal Sundaram', 'SBI General', 'Tata AIG', 'United India', 'Other'];
 export const LEAD_TYPES = ['Walk-in enquiry', 'Own renewal', 'From service', 'From sales', 'Winback', 'Other data'];
 export const NCBS = ['0', '20', '25', '35', '45', '50'];
 

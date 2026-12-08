@@ -11,12 +11,13 @@
 .sa-search { position: relative; display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 0 6px 0 14px; border: 1px solid var(--line-strong); border-radius: var(--pill); background: #FFFFFF; color: var(--muted); }
 .sa-search:focus-within { outline: 2px solid var(--primary); border-color: var(--primary); }
 .sa-search-in { flex: 1 1 auto; min-width: 0; height: 44px; border: 0; background: transparent; font-size: 16px; outline: none; }
-.sa-search-x { width: 40px; height: 40px; }
+.sa-search-x { width: 44px; height: 44px; }
+.sa-search-in::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 
 .sa-sec { display: flex; flex-direction: column; gap: 10px; }
 .sa-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .sa-chips { flex: 0 0 auto; }
-.sa-chips > button { min-height: 38px; padding: 0 12px; font-size: calc(13px * var(--fs)); flex: 0 0 auto; }
+.sa-chips > button { min-height: 44px; padding: 0 12px; font-size: calc(13px * var(--fs)); flex: 0 0 auto; }
 .sa-chip-n { margin-left: 2px; color: var(--muted); font-weight: 600; }
 
 .sa-car { display: flex; flex-direction: column; gap: 8px; padding: 14px; }
@@ -64,6 +65,8 @@
 .dk-sa .sa-sec-h, .dk-sa .sa-sec > .m-empty, .dk-sa .sa-nohit { grid-column: 1 / -1; }
 .dk-sa .sa-car .m-btn { margin-top: auto; }
 .dk-sa .m-btn { min-height: 40px; }
+/* keep clear of the floating Desktop / Mobile switch at the bottom left */
+@media (max-width: 1440px) { .dk-sa .sa-main { padding-left: 92px; } }
 @media (max-width: 1050px) { .dk-sa .sa-main { grid-template-columns: minmax(0, 1fr); } .dk-sa .sa-side { position: static; } }
 
 /* Telecaller side: the desk's "customer is here" tag on the board's queue card, and its leads block */

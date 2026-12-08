@@ -369,15 +369,16 @@ A separate login, **Naresh · Service advisor** in "View the app as". It opens t
 | What | How it works |
 | --- | --- |
 | **Scan policy** | Camera, photo or PDF; the AI reads the policy (sample figures here). The advisor checks the details and answers two questions: where the customer is (waiting here, back at pickup, not here) and whether they agreed to a renewal call. |
-| What a save does | Says it before saving. New car: **lead for the next active telecaller** (round robin). Policy ends later than the Lead rules allot day: **saved, goes to a caller on that date**. Customer said no: **saved without calls**. Car already a lead: the copy is **added to that lead** and its caller is told the customer is here. |
+| What a save does | Says it before saving. New car: **lead for an active telecaller by the Lead rules method** (fewest open leads, counting the desk's, or an equal share in turn). Policy ends later than the Lead rules allot day: **saved, goes to a caller on that date**. Customer said no: **saved without calls**. Car already a lead: the copy is **added to that lead** (its mobile is not shown or asked) and its caller is told the customer is here, or that they want no calls. The banner shows once both questions are answered; an expired policy says an inspection is needed. |
 | **In the workshop today** | Today's job cards (sample stand-in for the DMS): job, work, in and ready times, advisor. Each car says what to do: *No policy on file → Scan policy*, *Renewal lead · Anitha → Tell Anitha the customer is here*, *Due later*, *Insured through us*. **To do** shows only cars that need something. |
-| **Search vehicles** | Reg no, name or mobile, across the workshop, every lead and the desk's scans. An unknown reg no offers Scan policy. |
-| What the advisor sees | Vehicle and policy status, and which telecaller has the lead. No customer numbers, quotes or premiums. |
+| **Search vehicles** | Reg no, name, job card, or a full 10-digit mobile (+91 or 0 is fine; part of a number finds nothing), across the workshop, every lead and the desk's scans. An unknown reg no offers Scan policy. |
+| What the advisor sees | Vehicle and policy status, and which telecaller has the lead. No CRM mobile numbers, quotes or premiums; the advisor only types a number for a car we do not have. |
 | Your numbers | Scanned today, leads this month, renewed this month (month figures are sample). |
 
 Telecaller side (the only additions to the existing screens; they show only when the desk has done something):
 - Today gets a **From the service desk** group (phone and desktop) with the desk's leads for that caller; team lead and admin see all of them. "Waiting here" leads get 5 stars and an *At workshop now* tag.
-- A lead whose customer the desk says is at the workshop gets an **At workshop now** tag, top priority, a line in its History, and an alert under **Customer at the workshop**.
+- A lead whose customer the desk says is at the workshop moves to a **Customer at the workshop** group at the top of Today, with an *At workshop now* tag (or *In for service* when the customer collects the car later), a line in its History, and an alert.
+- A telecaller can remove a desk lead from Today; the desk keeps its record and shows *Removed by Anitha*.
 - Admin → Team lists Naresh as a service advisor.
 
-Needs the backend: DMS job cards for the workshop list, the real policy reader, the referral bonus for advisors, and the desk's leads in Stats by advisor.
+Not yet: desk leads have no full lead screen (like *Added by you*, they are phone-layer records until a backend exists) and the custom Lead rules (for example "Expired → Harsha") are not applied to them. Needs the backend: DMS job cards for the workshop list, the real policy reader, the referral bonus for advisors, and the desk's leads in Stats by advisor.

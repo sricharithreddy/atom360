@@ -2606,7 +2606,7 @@ class Component extends DCLogic {
 
     // team
     const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Team lead', rep: 'Vikram' }, { n: 'Vikram', role: 'Admin', rep: '' }, { n: 'Naresh', role: 'Service advisor', rep: '' }];
-    const repS = this.state.adRep || {}, openOf = (n) => leads.map((_, k) => k).filter(k => ownerOf(k) === n).length;
+    const repS = this.state.adRep || {}, openOf = (n) => leads.map((_, k) => k).filter(k => ownerOf(k) === n).length + (this.state.svcMade || []).filter(r => r.kind === 'lead' && !r.removed && r.owner === n).length;   // with the service desk's leads
     const stOf = (n) => { const s = empS[n] || 'Active'; return s.indexOf('Left') === 0 ? 'Left' : s; };
     const people = PEOPLE.map(p => { const st = stOf(p.n), tc = p.role === 'Telecaller'; return { name: p.n + (p.n === meR.name ? ' (you)' : ''), role: p.role, branch: 'Kukatpally', open: tc ? String(openOf(p.n)) : '—',
       stShow: tc ? 'inline-block' : 'none', stPlain: tc ? 'none' : 'inline', stOpts: ['Active', 'On leave', 'Left'].map(v => ({ val: v, label: v, on: v === st })), stFg: st === 'Active' ? '#166534' : (st === 'Left' ? '#A3134F' : '#9A3412'),
@@ -3179,8 +3179,8 @@ class Component extends DCLogic {
     const nv = (v) => ({ cur: view === v ? 'page' : 'false', bg: view === v ? 'rgba(255,255,255,0.14)' : 'transparent', fg: view === v ? '#FFFFFF' : '#AEB6D6', fw: view === v ? 600 : 500 });
     navVals = { today: goView('today'), stats: goView('stats'), learn: goView('learn'), admin: goView('admin'), adminCur: nv('admin').cur, adminBg: nv('admin').bg, adminFg: nv('admin').fg, adminFw: nv('admin').fw, todayCur: nv('today').cur, todayBg: nv('today').bg, todayFg: nv('today').fg, todayFw: nv('today').fw, statsCur: nv('stats').cur, statsBg: nv('stats').bg, statsFg: nv('stats').fg, statsFw: nv('stats').fw, learnCur: nv('learn').cur, learnBg: nv('learn').bg, learnFg: nv('learn').fg, learnFw: nv('learn').fw, learnDot: (unread || mustLeft) ? 'block' : 'none' };
     // ---- V38 · service desk: what a service advisor may see of each lead (no numbers, no quotes), who gets a new lead, when
-    svcVals = { allotD, callers: TCS.filter(n => stOf(n) === 'Active'),
-      leads: leads.map((l, k) => ({ k, name: l.name.replace(' +1 vehicle', ''), model: extra[k].model, reg: extra[k].reg, end: l.end, dn: extra[k].dn, ins: extra[k].ins, ptype: extra[k].ptype, src: extra[k].src, owner: ownerOf(k), status: extra[k].status, last: extra[k].hist, mob: phones10[k] || '', renewed: renDone(k) })) };
+    svcVals = { allotD, method: lrMethod, callers: TCS.filter(n => stOf(n) === 'Active'), open: TCS.reduce((o, n) => ({ ...o, [n]: openOf(n) }), {}),
+      leads: leads.map((l, k) => ({ k, name: l.name.replace(' +1 vehicle', ''), model: extra[k].model, reg: extra[k].reg, end: l.end, dn: extra[k].dn, ins: extra[k].ins, ptype: extra[k].ptype, src: extra[k].src, owner: ownerOf(k), status: extra[k].status, last: extra[k].hist, mob: phones10[k] || '', ncb: String(l.ncb || '').split('→')[0].replace(/\D/g, ''), idv: (/₹([\d.]+) L/.exec(l.idvLast || '') || [])[1] || '', polNo: policyNos[k] === 'Not known' ? '' : policyNos[k] || '', renewed: renDone(k) })) };
     }
 
     return {

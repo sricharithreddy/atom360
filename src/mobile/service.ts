@@ -40,6 +40,8 @@ export type Where = 'wait' | 'pickup' | 'gone';
 export interface SvcRec {
   id: string; at: string; by: string; f: Policy; job: string; ready: string; where: Where; consent: 'yes' | 'no';
   kind: 'lead' | 'held' | 'nocall' | 'attach'; owner: string; holdOn: string;
+  /** a telecaller took the lead off Today; the desk's record stays */
+  removed?: { by: string; at: string };
 }
 /** A board lead whose customer the desk says is at the workshop, by customer name. */
 export interface HereRec { at: string; by: string; till: string; where: Where }
@@ -59,12 +61,14 @@ export function whoAmI(v: any): { name: string; role: string } {
   return m ? { name: m[1], role: m[2] } : { name: '', role: '' };
 }
 
-/** The next caller for a new service-desk lead: round robin over the active telecallers (Lead rules). */
+/** The next caller for a new service-desk lead, by the Lead rules method: fewest open leads first
+ *  (the board's counts include the desk's leads), or an equal share in turn. Only active telecallers. */
 export function nextCaller(ctx: MobileCtx, svc: any): string {
   const callers: string[] = (svc && svc.callers) || [];
   if (!callers.length) return '';
-  const n = recsOf(ctx).filter((r) => r.kind === 'lead').length;
-  return callers[n % callers.length];
+  if (svc.method === 'equal') { const n = recsOf(ctx).filter((r) => r.kind === 'lead').length; return callers[n % callers.length]; }
+  const open: Record<string, number> = svc.open || {};
+  return callers.slice().sort((a, b) => (open[a] || 0) - (open[b] || 0))[0];
 }
 
 /** How the caller should treat it, in one line. */
@@ -78,7 +82,8 @@ export function whereLine(where: Where, ready: string, delivered?: boolean): str
 export function svcCards(ctx: MobileCtx, v: any): any[] {
   const me = whoAmI(v);
   const all = me.role === 'Team lead' || me.role === 'Admin';
-  return recsOf(ctx).filter((r) => r.kind === 'lead' && (all || r.owner === me.name)).map((r) => {
+  const W: Record<string, number> = { wait: 0, pickup: 1, gone: 2 };
+  return recsOf(ctx).filter((r) => r.kind === 'lead' && !r.removed && (all || r.owner === me.name)).sort((a, b) => W[a.where] - W[b.where]).map((r) => {
     const c = policyCard(ctx, r.f);
     const days = daysTo(r.f.odEnd);
     const here = r.where === 'wait', pickup = r.where === 'pickup';
@@ -102,6 +107,8 @@ export function hereFor(ctx: MobileCtx, name: any): HereRec | null {
   const h = hereOf(ctx)[plain(name)];
   return h && h.where !== 'gone' ? h : null;
 }
+/** The same without what the card's tag already says. */
+export const hereLine = (h: HereRec) => (h.till ? (h.where === 'wait' ? 'Car ready ' + h.till : 'Collects the car at ' + h.till) + ' · ' : '') + 'told by ' + h.by + ', service desk, at ' + h.at;
 export const hereText = (h: HereRec) => (h.where === 'wait' ? 'At the workshop now' + (h.till ? ', car ready ' + h.till : '') : 'In for service, collects the car' + (h.till ? ' at ' + h.till : '')) + ' · told by ' + h.by + ' at ' + h.at;
 
 /** The policy the scan reads for a car (sample version: what is on the car's copy, or from the lead). */
@@ -110,9 +117,12 @@ export function scanFor(car: ShopCar | null, lead: any): Partial<Policy> {
   if (lead) {
     const end = isoIn(Number(lead.dn) || 0);
     const pt = lead.ptype === 'OD only' ? 'OD only' : 'OD+TP';
-    return { mobile: String(lead.mob || '').replace(/^(\d{5})(\d{5})$/, '$1 $2'), insurer: lead.ins === 'Not known' ? '' : lead.ins, ptype: pt as Policy['ptype'], odEnd: end, tpEnd: pt === 'OD only' ? addDays(end, 365 * 2) : end, ncb: '0', polNo: '' };
+    // what the copy says; the mobile is left out: the lead already has it, and the desk does not see CRM numbers
+    return { name: lead.name, model: lead.model, insurer: lead.ins === 'Not known' ? '' : lead.ins, ptype: pt as Policy['ptype'], odEnd: end, tpEnd: pt === 'OD only' ? addDays(end, 365 * 2) : end,
+      ncb: NCB_OK.indexOf(String(lead.ncb)) >= 0 ? String(lead.ncb) : '0', polNo: lead.polNo || '', idv: lead.idv ? String(Math.round(parseFloat(lead.idv) * 100000)) : '' };
   }
   return {};
 }
+const NCB_OK = ['0', '20', '25', '35', '45', '50'];
 export const blankFor = (car: { name: string; model: string; reg: string } | null): Policy => ({ ...emptyPolicy(), leadType: 'From service', name: car ? car.name : '', model: car ? car.model : '', reg: car ? car.reg : '' });
 export { normReg, digits };

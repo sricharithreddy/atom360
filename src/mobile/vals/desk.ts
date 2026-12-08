@@ -25,15 +25,19 @@ export function deskPatch(v: any, m: any, ctx: MobileCtx): any {
         const { prio, sponsored } = cardPriority(ctx, c);
         const label = 'Priority ' + prio + ' of 5, set by the app';
         return {
-          ...c, dSponsor: sponsored, starLabel: label, dHere: !!hereFor(ctx, c.name), dHereText: hereFor(ctx, c.name) ? hereText(hereFor(ctx, c.name)!) : '',
+          ...c, dSponsor: sponsored, starLabel: label, dHere: !!hereFor(ctx, c.name), dHereWait: !!(hereFor(ctx, c.name) && hereFor(ctx, c.name)!.where === 'wait'), dHereLabel: hereFor(ctx, c.name) && hereFor(ctx, c.name)!.where !== 'wait' ? 'In for service' : 'At workshop now', dHereText: hereFor(ctx, c.name) ? hereText(hereFor(ctx, c.name)!) : '',
           stars: [1, 2, 3, 4, 5].map((n) => ({ label, press: 'false', fill: n <= prio ? '#F5A623' : 'none', stroke: n <= prio ? '#E08E0B' : '#B6BDD6', pick: (e: any) => { if (e && e.stopPropagation) e.stopPropagation(); } })),
         };
       })
       .sort((a: any, b: any) => (a.dSponsor === b.dSponsor ? 0 : a.dSponsor ? -1 : 1));
     return { ...g, cards, count: cards.length };
   }).filter((g: any) => g.cards.length > 0);
+  // a customer the service desk says is at the workshop goes to the top
+  const atShop: any[] = [];
+  const rest = groups.map((g: any) => { const cards = g.cards.filter((c: any) => { if (c.dHere) { atShop.push(c); return false; } return true; }); return { ...g, cards, n: cards.length, count: cards.length }; }).filter((g: any) => g.cards.length > 0);
+  const top = atShop.length ? [{ ...(groups[0] || {}), title: 'Customer at the workshop', caption: '', fg: '#9A3412', n: atShop.length, count: atShop.length, cards: atShop.sort((x: any, y: any) => (x.dHereWait ? 0 : 1) - (y.dHereWait ? 0 : 1)) }] : [];
   const cust = m.cust || {};
-  return { groups, mobileText: cust.mobileText || v.mobileText, emailText: cust.emailText || v.emailText };
+  return { groups: top.concat(rest), mobileText: cust.mobileText || v.mobileText, emailText: cust.emailText || v.emailText };
 }
 
 export default function (v: any, ctx: MobileCtx): any {

@@ -76,8 +76,8 @@ export default function (v: any, ctx: MobileCtx): any {
     doSave();
   };
   const remove = () => svcRec ? ctx.confirm({
-    title: 'Remove ' + (f.name || 'this lead') + '?', body: 'The service desk made this lead. It leaves Today for everyone.', yes: 'Remove', danger: true,
-    run: () => ctx.set({ svcMade: (self.state.svcMade || []).filter((r: any) => r.id !== svcRec.id), mAdd: null, mToast: 'Removed.' }),
+    title: 'Remove ' + (f.name || 'this lead') + '?', body: 'The service desk made this lead. It leaves Today, and the desk sees it was removed.', yes: 'Remove', danger: true,
+    run: () => { const who = String((v.me && v.me.label) || '').replace(/^Signed in as ([^,]+),.*$/, '$1') || 'a caller'; ctx.set({ svcMade: (self.state.svcMade || []).map((r: any) => (r.id === svcRec.id ? { ...r, removed: { by: who, at: '1:10 pm' } } : r)), mAdd: null, mToast: 'Removed from Today. The service desk sees that you removed it.' }); },
   }) : ctx.confirm({
     title: 'Remove ' + (f.name || 'this policy') + '?', body: 'It leaves your Today list.', yes: 'Remove', danger: true,
     run: () => ctx.set({ mAdded: (self.state.mAdded || []).filter((p: Policy) => p.id !== f.id), mAdd: null, mToast: 'Removed.' }),

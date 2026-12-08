@@ -84,8 +84,9 @@ function shellVals(v: any, ctx: MobileCtx) {
     if (call && call.st === 'live') { set({ mSheet: null, mToast: 'You are on a call. End it or record the outcome before switching.' }); return; }
     v.closeDetail();
     ctx.fresh().me.pick({ target: { value: val } });
-    set({ mSheet: null, mTab: 'sum', saMenu: false, saScan: null, saQ: '' });
-    if (typeof window !== 'undefined') window.scrollTo(0, 0);
+    set({ mSheet: null, mTab: 'sum', saMenu: false, saScan: null, saQ: '', mToast: '' });
+    // the new role's screen can be a different length: back to the top once it has drawn
+    if (typeof window !== 'undefined') { window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60); }
   };
   // Dock buttons ignore taps for a moment after the buttons under the thumb have changed (see afterRender).
   const calm = (fn: (e?: any) => void) => (e?: any) => { if (Date.now() < (self.__m.guard || 0)) return; fn(e); };

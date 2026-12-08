@@ -3,7 +3,7 @@ import { copyText } from '../copy';
 import { cleanWhy, hasTime } from '../text';
 import { stageView, stageLabel, stagesByName, QUICK } from '../stages';
 import { addedCards } from '../added';
-import { svcCards, hereFor, hereText } from '../service';
+import { svcCards, hereFor, hereLine } from '../service';
 
 const SNOOZE_MS = 10 * 60 * 1000;
 const LIVE_BG = '#166534';
@@ -141,11 +141,11 @@ export default function (v: any, ctx: MobileCtx): any {
     const prio = here && !blocked ? Math.max(prio0, here.where === 'wait' ? 5 : 4) : sponsored && !blocked ? Math.min(5, Math.max(4, prio0 + 1)) : prio0;
 
     return {
-      sponsored,
+      sponsored, atShop: here ? here.where : '',
       moodCls, moodSay,
       rtypeText, rtypeCls, leadType, hasLeadType: !!leadType, cover, coverKnown,
-      summary: here ? hereText(here) + (reason ? ' · ' + reason : '') : reason, hasSummary: !!(here || reason),
-      boxTime: reason && hasTime(reason) ? '' : time, late,
+      summary: here ? hereLine(here) + (reason ? ' · ' + reason : '') : reason, hasSummary: !!(here || reason),
+      boxTime: here || (reason && hasTime(reason)) ? '' : time, late,
       pulseCls: mood === 'Hot' ? '-good' : mood === 'Warm' ? '-warn' : '',
       vehOpen, vehOpenStr: vehOpen ? 'true' : 'false', vrows,
       toggleVeh: () => { const all = { ...(ctx.self.state.mCardVeh || {}) }; all[key] = !vehOpen; ctx.set({ mCardVeh: all }); },
@@ -154,7 +154,7 @@ export default function (v: any, ctx: MobileCtx): any {
       name: String(c.name || '').replace(/ \(\+1 car\)$/, ' +1'), model: c.model, reg: c.reg,
       why: c.why, whyFg: c.whyFg,
       daysLeft: c.daysLeft, daysFg: c.daysFg, polDate: c.polDate,
-      time, hasTime: !!time,
+      time: here ? '' : time, hasTime: !!time && !here,
       tags: tags.slice(0, MAX_TAGS), hasTags: tags.length > 0, hasMeta: tags.length > 0,
       hasQuote: !!best, quoteIns: best ? best.ins : '', quoteAmt: best ? best.amt : '',
       live, blocked, ready: !live && !blocked,
@@ -187,6 +187,11 @@ export default function (v: any, ctx: MobileCtx): any {
     title: g.title, fg: g.fg, count: g.count, caption: cap(g.caption),
     cards: (g.cards || []).map(card).sort((x: any, y: any) => (x.sponsored === y.sponsored ? 0 : x.sponsored ? -1 : 1)),
   }));
+  // A customer the service desk says is at the workshop goes to the top: the best moment to reach them
+  const atShop: any[] = [];
+  groups.forEach((g: any) => { g.cards = g.cards.filter((c: any) => { if (c.atShop) { atShop.push(c); return false; } return true; }); g.count = g.cards.length === 1 ? '1 lead' : g.cards.length + ' leads'; });
+  for (let i = groups.length - 1; i >= 0; i--) if (!groups[i].cards.length) groups.splice(i, 1);
+  if (atShop.length) groups.unshift({ title: 'Customer at the workshop', fg: '#9A3412', count: atShop.length === 1 ? '1 lead' : atShop.length + ' leads', caption: '', cards: atShop.sort((x: any, y: any) => (x.atShop === 'wait' ? 0 : 1) - (y.atShop === 'wait' ? 0 : 1)) });
 
   // Policies added on the phone: their own group on top, following the quick views and the Stage filter
   const quickId: string = self.state.mQuick || 'all';
