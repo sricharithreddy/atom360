@@ -1354,6 +1354,8 @@ class Component extends DCLogic {
     // ---- V12 · expanded lead panel ----
     const rec = this.state.rec === 'pol' ? 'docs' : this.state.rec;
     const xi = extra[i], li = leads[i];
+    // no claim last year: NCB moves up one step (20% to 25%), or stays at 50%
+    const ncbNx = ncbOf(li.ncbNew), ncbUpTxt = ncbNx === li.ncb ? 'NCB stays at ' + ncbNx : 'NCB goes up from ' + li.ncb + ' to ' + ncbNx;
     const ocS = this.state.oc;
     const oc = (ocS && ocS.k === i) ? ocS : { k: i, s1: null, out: null, rsn: null, date: null, time: null, note: '', plink: null };
     const setOc = (patch) => this.setState({ oc: { ...oc, ...patch }, toast: '' });
@@ -1468,7 +1470,7 @@ class Component extends DCLogic {
       // the previous-claim question is a must-ask once the customer is engaged (agreed or still deciding)
       claimShow: claimAsk ? 'flex' : 'none', claimHintShow: claimMiss ? 'block' : 'none',
       claimChips: [{ id: 'no', label: 'No claim' }, { id: 'yes', label: 'Made a claim' }].map(o => { const on = cdNow === o.id; return { label: o.label, press: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', border: on ? '#FFFFFF' : 'rgba(255,255,255,0.24)', fg: on ? '#0B1A47' : '#FFFFFF', pick: () => this.setState({ cdm: { ...cdAll, [i]: o.id } }) }; }),
-      claimNote: cdNow === 'yes' ? 'NCB drops to 0% (not for a glass-only claim). Re-check the quote before you send it.' : (cdNow === 'no' ? 'NCB ' + li.ncb + ' carries over to the new policy.' : ''), claimNoteShow: cdNow ? 'block' : 'none',
+      claimNote: cdNow === 'yes' ? 'NCB drops to 0% (not for a glass-only claim). Re-check the quote before you send it.' : (cdNow === 'no' ? ncbUpTxt + '.' : ''), claimNoteShow: cdNow ? 'block' : 'none',
       cantSave: !curO || claimMiss, saveOp: curO && !claimMiss ? 1 : 0.45,
       saveNext: () => {
         if (!curO || claimMiss) return;
@@ -1677,7 +1679,7 @@ class Component extends DCLogic {
     const cdV = (this.state.cdm || {})[i] || null;
     const claimRows = { 6: [{ date: '14 Mar 2026', what: 'Windshield glass · NCB unaffected', amt: '₹6,200', status: 'Settled' }], 8: [{ date: '6 Jan 2026', what: 'Windshield glass · NCB unaffected', amt: '₹14,200', status: 'Settled' }] }[i] || [];
     const claimOpts = [{ id: 'no', label: 'No claim' }, { id: 'yes', label: 'Made a claim' }].map(o => ({ label: o.label, press: cdV === o.id ? 'true' : 'false', border: cdV === o.id ? '#3B4CE8' : '#8A93B3', bg: cdV === o.id ? '#FFFFFF' : 'rgba(255,255,255,0.6)', fw: cdV === o.id ? 700 : 500, pick: () => this.setState({ cdm: { ...(this.state.cdm || {}), [i]: o.id } }) }));
-    const claimEffect = cdV === 'no' ? 'No claim: previous NCB ' + li.ncb + ' carries over and applies to every quote.' : (cdV === 'yes' ? 'Claim made: NCB goes to 0% (not for a glass-only claim). Re-check each quote before you send it.' : 'Not asked yet.');
+    const claimEffect = cdV === 'no' ? 'No claim: ' + ncbUpTxt + ' on every quote.' : (cdV === 'yes' ? 'Claim made: NCB goes to 0% (not for a glass-only claim). Re-check each quote before you send it.' : 'Not asked yet.');
     const claimEffectFg = cdV === 'no' ? '#166534' : (cdV === 'yes' ? '#9A3412' : '#5B6482');
 
     const recDefs = [
