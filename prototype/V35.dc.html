@@ -258,13 +258,13 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 <section class="ad-card" aria-labelledby="rpH1" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-head -row"><div class="ad-grow"><h2 id="rpH1">Daily report</h2><span class="ad-sub">A short summary for the people who do not open the CRM.</span></div><button type="button" role="switch" aria-checked="{{ adm.rpOn.press }}" aria-label="Daily report" class="ad-sw" style="background: {{ adm.rpOn.bg }}" onClick="{{ adm.flipRpOn }}"><span style="left: {{ adm.rpOn.knob }}"></span></button></div>
-<div class="ad-rp" style="opacity: {{ adm.rpOp }}">
+<div class="ad-rp" style="opacity: {{ adm.rpOp }}; pointer-events: {{ adm.rpPe }}">
 <div class="ad-col">
 <div class="ad-dim" role="group" aria-label="Send to"><span class="ad-lab">Send to</span><div class="ad-chips"><sc-for list="{{ adm.rpTo }}" as="c" hint-placeholder-count="4"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div></div>
 <div class="ad-line -top"><span>At</span><select class="ad-sel" aria-label="Send at" onChange="{{ adm.onRpAt }}"><sc-for list="{{ adm.rpAt }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><select class="ad-sel" aria-label="Send by" onChange="{{ adm.onRpCh }}"><sc-for list="{{ adm.rpCh }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="ad-acts -top"><button type="button" class="ad-btn" onClick="{{ adm.rpSend }}">Send me a test</button></div>
 </div>
-<div class="ad-rpprev" aria-label="Today’s report"><span class="ad-lab">Today’s report</span><sc-for list="{{ adm.rpLines }}" as="l" hint-placeholder-count="4"><p>{{ l.t }}</p></sc-for></div>
+<div class="ad-rpprev" aria-label="Today’s report"><span class="ad-lab">{{ adm.rpHead }}</span><sc-for list="{{ adm.rpLines }}" as="l" hint-placeholder-count="4"><p>{{ l.t }}</p></sc-for></div>
 </div>
 </section>
 </div>
@@ -356,7 +356,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-line"><span>Calls from</span><select class="ad-sel" aria-label="From" onChange="{{ adm.onAiFrom }}"><sc-for list="{{ adm.aiFrom }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span>to</span><select class="ad-sel" aria-label="To" onChange="{{ adm.onAiTo }}"><sc-for list="{{ adm.aiTo }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="ad-chips" role="group" aria-label="Calling days"><sc-for list="{{ adm.aiWeek }}" as="c" hint-placeholder-count="7"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
 <div class="ad-line -top"><div class="ad-grow"><strong>Skip public holidays</strong></div><button type="button" role="switch" aria-checked="{{ adm.aiHol.press }}" aria-label="Skip public holidays" class="ad-sw" style="background: {{ adm.aiHol.bg }}" onClick="{{ adm.flipAiHol }}"><span style="left: {{ adm.aiHol.knob }}"></span></button></div>
-<span class="ad-sm">Next: 25 Dec Christmas, Sankranti in January, 26 Jan Republic Day. From the Telangana government holiday list.</span>
+<span class="ad-sm" style="display: {{ adm.aiHolShow }}">Next: 24 Nov Guru Nanak Jayanti, 25 Dec Christmas, 26 Dec Boxing Day, Sankranti in January. From the Telangana government holiday list.</span>
 <div class="ad-dim -top" role="group" aria-label="Languages AI speaks"><span class="ad-lab">Languages AI speaks</span><div class="ad-chips"><sc-for list="{{ adm.aiLangs }}" as="c" hint-placeholder-count="7"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div><span class="ad-sm" style="color: {{ adm.aiLangMissFg }}">{{ adm.aiLangMiss }}</span></div>
 <div class="ad-line -top"><span>Tries a customer at most</span><label class="ad-numin -inl"><input type="number" min="1" max="5" value="{{ adm.aiTries }}" onChange="{{ adm.onAiTries }}" aria-label="Tries">times,</label><label class="ad-numin -inl"><input type="number" min="1" max="24" value="{{ adm.aiGap }}" onChange="{{ adm.onAiGap }}" aria-label="Hours between tries">hours apart,</label><select class="ad-sel" aria-label="Most calls a day" onChange="{{ adm.onAiPerDay }}"><sc-for list="{{ adm.aiPerDay }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <p class="ad-note">After the last try, AI sends “We tried to reach you” on WhatsApp and gives the lead back to the telecaller.</p>
@@ -376,19 +376,20 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <section class="ad-card" aria-labelledby="pyH1" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-head"><h2 id="pyH1">Insurers you sell</h2><span class="ad-sub">Payout is what the insurer pays you on the premium before GST. Telecallers never see it. Turn an insurer off and telecallers cannot add its quotes.</span></div>
 <table class="ad-tbl ad-ins"><thead><tr><th scope="col">Insurer</th><th scope="col">Selling</th><th scope="col">Quotes come</th><th scope="col">Payout on own damage</th><th scope="col">Payout on third party</th><th scope="col" class="-r">Policies in Nov</th><th scope="col" class="-r">Payout in Nov</th></tr></thead>
-<tbody><sc-for list="{{ adm.pyRows }}" as="r" hint-placeholder-count="10"><tr><th scope="row" style="opacity: {{ r.rowOp }}">{{ r.name }}<small class="ad-tie" style="display: {{ r.tieShow }}">{{ r.tie }}</small></th><td><button type="button" role="switch" aria-checked="{{ r.press }}" aria-label="Selling {{ r.name }}" class="ad-sw" style="background: {{ r.bg }}" onClick="{{ r.flip }}"><span style="left: {{ r.knob }}"></span></button></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><select class="ad-sel" aria-label="How {{ r.name }} quotes come" onChange="{{ r.onQ }}"><sc-for list="{{ r.qOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="35" step="0.5" value="{{ r.od }}" onChange="{{ r.onOd }}" aria-label="{{ r.name }} payout on own damage, percent">%</label></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="5" step="0.5" value="{{ r.tp }}" onChange="{{ r.onTp }}" aria-label="{{ r.name }} payout on third party, percent">%</label></td><td class="-r">{{ r.pol }}</td><td class="-r -big">{{ r.pay }}</td></tr></sc-for></tbody></table>
+<tbody><sc-for list="{{ adm.pyRows }}" as="r" hint-placeholder-count="10"><tr><th scope="row" style="opacity: {{ r.rowOp }}">{{ r.name }}<small class="ad-tie" style="display: {{ r.tieShow }}; color: {{ r.tieFg }}">{{ r.tie }}</small></th><td><button type="button" role="switch" aria-checked="{{ r.press }}" aria-label="Selling {{ r.name }}" class="ad-sw" style="background: {{ r.bg }}" onClick="{{ r.flip }}"><span style="left: {{ r.knob }}"></span></button></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><select class="ad-sel" aria-label="How {{ r.name }} quotes come" onChange="{{ r.onQ }}"><sc-for list="{{ r.qOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="35" step="0.5" value="{{ r.od }}" onChange="{{ r.onOd }}" aria-label="{{ r.name }} payout on own damage, percent">%</label></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="5" step="0.5" value="{{ r.tp }}" onChange="{{ r.onTp }}" aria-label="{{ r.name }} payout on third party, percent">%</label></td><td class="-r">{{ r.pol }}</td><td class="-r -big">{{ r.pay }}</td></tr></sc-for></tbody></table>
 <p class="ad-note">Which insurer’s leads go first is set on Lead rules. Payout on third party is low because the premium is fixed by IRDAI.</p>
 </section>
 <section class="ad-card" aria-labelledby="pyH4" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-head"><h2 id="pyH4">Business promised to insurers, and payouts owed</h2><span class="ad-sub">Insurers keep your payout rate when you give them the policies you promised. October payouts are checked against what came into the bank.</span></div>
 <table class="ad-tbl ad-ins"><thead><tr><th scope="col">Insurer</th><th scope="col">November target</th><th scope="col">Done</th><th scope="col" style="width: 22%"></th><th scope="col" class="-r">At this pace</th><th scope="col" class="-r">October payout</th><th scope="col" class="-r">Received</th><th scope="col"></th></tr></thead>
-<tbody><sc-for list="{{ adm.itgRows }}" as="r" hint-placeholder-count="9"><tr><th scope="row">{{ r.name }}</th><td><label class="ad-numin -inl"><input type="number" min="0" max="2000" step="5" value="{{ r.tg }}" onChange="{{ r.onTg }}" aria-label="{{ r.name }} November target, policies"></label></td><td>{{ r.done }}</td><td><div class="ad-bar"><span style="width: {{ r.w }}; background: {{ r.bar }}"></span></div></td><td class="-r -big" style="color: {{ r.paceFg }}">{{ r.pace }}</td><td class="-r">{{ r.due }}</td><td class="-r" style="color: {{ r.gotFg }}; font-weight: 700">{{ r.got }}<small class="ad-tie">{{ r.short }}</small></td><td class="-r"><button type="button" class="ad-ib" style="display: {{ r.chaseShow }}" onClick="{{ r.chase }}">Remind insurer</button><span class="ad-muted" style="display: {{ r.chasedShow }}">Reminded today</span></td></tr></sc-for></tbody></table>
+<tbody><sc-for list="{{ adm.itgRows }}" as="r" hint-placeholder-count="9"><tr><th scope="row">{{ r.name }}</th><td><span class="ad-muted" style="display: {{ r.offShow }}">Not selling</span><label class="ad-numin -inl" style="display: {{ r.tgShow }}"><input type="number" min="0" max="2000" step="5" value="{{ r.tg }}" onChange="{{ r.onTg }}" aria-label="{{ r.name }} November target, policies"></label></td><td>{{ r.done }}</td><td><div class="ad-bar"><span style="width: {{ r.w }}; background: {{ r.bar }}"></span></div></td><td class="-r -big" style="color: {{ r.paceFg }}">{{ r.pace }}</td><td class="-r">{{ r.due }}</td><td class="-r" style="color: {{ r.gotFg }}; font-weight: 700">{{ r.got }}<small class="ad-tie">{{ r.short }}</small></td><td class="-r"><button type="button" class="ad-ib" style="display: {{ r.chaseShow }}" onClick="{{ r.chase }}">Remind insurer</button><span class="ad-muted" style="display: {{ r.chasedShow }}">Reminded today</span></td></tr></sc-for></tbody></table>
 <p class="ad-note">{{ adm.octShort }}</p>
 </section>
 <div class="ad-grid ad-g-ai" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <section class="ad-card" aria-labelledby="pyH2">
 <div class="ad-head"><h2 id="pyH2">Discount limits</h2><span class="ad-sub">The most a person may take off the own-damage premium on a quote. A bigger discount lowers your payout with it.</span></div>
-<table class="ad-tbl"><tbody><sc-for list="{{ adm.discRows }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.label }}</th><td><label class="ad-numin -inl"><input type="number" min="0" max="25" value="{{ r.v }}" onChange="{{ r.on }}" aria-label="{{ r.label }} discount limit, percent">% at most</label></td></tr></sc-for></tbody></table>
+<table class="ad-tbl"><tbody><sc-for list="{{ adm.discRows }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.label }}</th><td><label class="ad-numin -inl"><input type="number" min="{{ r.min }}" max="{{ r.max }}" value="{{ r.v }}" onChange="{{ r.on }}" aria-label="{{ r.label }} discount limit, percent">% at most</label></td></tr></sc-for></tbody></table>
+<p class="ad-note">A team lead’s limit can’t be lower than a telecaller’s, and the admin’s can’t be lower than a team lead’s.</p>
 <div class="ad-line -top"><span>Above the limit,</span><select class="ad-sel" aria-label="Above the limit" onChange="{{ adm.onDiscOver }}"><sc-for list="{{ adm.discOver }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="ad-line -top"><div class="ad-grow"><strong>Never give more than the payout</strong><span>A discount that would leave you with no payout on that policy is blocked for everyone.</span></div><button type="button" role="switch" aria-checked="{{ adm.discCap.press }}" aria-label="Never give more than the payout" class="ad-sw" style="background: {{ adm.discCap.bg }}" onClick="{{ adm.flipDiscCap }}"><span style="left: {{ adm.discCap.knob }}"></span></button></div>
 <p class="ad-note">Cash back or a refund of premium to the customer is not allowed under the Insurance Act. Coupons are for service and accessories at the dealership.</p>
@@ -397,7 +398,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-head"><h2 id="pyH3">Telecaller incentive</h2><span class="ad-sub">Paid each month on policies issued, after the telecaller crosses part of their target.</span></div>
 <div class="ad-line"><span>Starts after</span><label class="ad-numin -inl"><input type="number" min="0" max="100" value="{{ adm.incFrom.v }}" onChange="{{ adm.incFrom.on }}" aria-label="Starts after percent of target">% of the target,</label><span>then</span><label class="ad-numin -inl">₹<input type="number" min="0" max="2000" step="10" value="{{ adm.incPer.v }}" onChange="{{ adm.incPer.on }}" aria-label="Rupees per renewal">a renewal</label></div>
 <div class="ad-line -top"><span>Winback or Own lost renewal</span><label class="ad-numin -inl">₹<input type="number" min="0" max="3000" step="10" value="{{ adm.incWb.v }}" onChange="{{ adm.incWb.on }}" aria-label="Rupees per Winback or Own lost renewal"></label><span>· target met bonus</span><label class="ad-numin -inl -wide">₹<input type="number" min="0" max="50000" step="500" value="{{ adm.incBonus.v }}" onChange="{{ adm.incBonus.on }}" aria-label="Bonus for meeting the target"></label></div>
-<table class="ad-tbl -top"><thead><tr><th scope="col">November</th><th scope="col">Policies so far</th><th scope="col"></th><th scope="col" class="-r">Earned</th><th scope="col" class="-r">At this pace</th></tr></thead><tbody><sc-for list="{{ adm.incOwn }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.name }}</th><td>{{ r.got }}</td><td style="color: {{ r.leftFg }}; font-weight: 600">{{ r.left }}</td><td class="-r">{{ r.amt }}</td><td class="-r -big">{{ r.proj }}<small class="ad-tie">{{ r.projSub }}</small></td></tr></sc-for><tr><th scope="row">Total</th><td></td><td></td><td class="-r">{{ adm.incTot }}</td><td class="-r -big">{{ adm.incTotP }}</td></tr></tbody></table>
+<table class="ad-tbl -top"><thead><tr><th scope="col">Telecaller</th><th scope="col">November so far</th><th scope="col"></th><th scope="col" class="-r">Earned</th><th scope="col" class="-r">At this pace</th></tr></thead><tbody><sc-for list="{{ adm.incOwn }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.name }}</th><td>{{ r.got }}</td><td style="color: {{ r.leftFg }}; font-weight: 600">{{ r.left }}</td><td class="-r">{{ r.amt }}</td><td class="-r -big">{{ r.proj }}<small class="ad-tie">{{ r.projSub }}</small></td></tr></sc-for><tr><th scope="row">Total</th><td></td><td></td><td class="-r">{{ adm.incTot }}</td><td class="-r -big">{{ adm.incTotP }}</td></tr></tbody></table>
 </section>
 </div>
 </div>
@@ -415,7 +416,8 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-chips"><sc-for list="{{ adm.upCols }}" as="c" hint-placeholder-count="7"><span class="ad-col-chip"><b style="color: {{ c.fg }}">{{ c.ok }}</b> {{ c.label }}</span></sc-for></div>
 <span class="ad-sm" style="color: {{ adm.upMissFg }}">{{ adm.upMiss }}</span>
 <table class="ad-tbl ad-stg -top"><tbody><sc-for list="{{ adm.upChecks }}" as="c" hint-placeholder-count="6"><tr><th scope="row">{{ c.k }}<small>{{ c.ex }}</small></th><td class="-r -big" style="color: {{ c.fg }}">{{ c.n }}</td></tr></sc-for></tbody></table>
-<div class="ad-acts"><button type="button" class="ad-btn -primary" onClick="{{ adm.upAdd }}">{{ adm.upAddLabel }}</button><button type="button" class="ad-btn" onClick="{{ adm.upBad }}">Download rows to fix</button></div>
+<span class="ad-sm" style="display: {{ adm.upDupShow }}; color: #9A3412; font-weight: 600">This file was added today. Its rows are already leads.</span>
+<div class="ad-acts"><button type="button" class="ad-btn -primary" disabled="{{ adm.upAddOff }}" onClick="{{ adm.upAdd }}">{{ adm.upAddLabel }}</button><button type="button" class="ad-btn" onClick="{{ adm.upBad }}">Download rows to fix</button></div>
 </div>
 <div class="ad-result" role="status" style="display: {{ adm.upDoneShow }}"><strong>{{ adm.upDoneT }}</strong><span>{{ adm.upDoneS }}</span><div class="ad-acts"><button type="button" class="ad-btn" onClick="{{ adm.upAgain }}">Upload another file</button></div></div>
 </section>
@@ -423,7 +425,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-col">
 <section class="ad-card" aria-labelledby="upH2">
 <div class="ad-head"><h2 id="upH2">When uploaded leads come in</h2></div>
-<div class="ad-line"><span>Show them in Call now</span><label class="ad-numin -inl"><input type="number" min="15" max="90" value="{{ adm.upHold }}" onChange="{{ adm.onUpHold }}" aria-label="Days before the policy ends">days before the policy ends</label></div>
+<p class="ad-note" style="margin-top: 0">{{ adm.upHoldT }}</p>
 <div class="ad-guard"><strong>Always</strong><ul><li>A customer who renewed with us last year goes back to the same telecaller.</li><li>Numbers on the do-not-contact list are never added.</li><li>The file is kept for 30 days, then deleted. Only its rows stay.</li></ul></div>
 </section>
 <section class="ad-card" aria-labelledby="upH3">
@@ -460,7 +462,8 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-head"><h2 id="wlH4">When the balance is low</h2></div>
 <div class="ad-line"><span>Tell the admin when it falls below ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="100000" step="500" value="{{ adm.wlLow }}" onChange="{{ adm.onWlLow }}" aria-label="Low balance alert in rupees"></label></div>
 <div class="ad-line -top"><div class="ad-grow"><strong>Recharge on its own</strong><span>By UPI AutoPay, when the balance falls below the alert.</span></div><button type="button" role="switch" aria-checked="{{ adm.wlAuto.press }}" aria-label="Recharge on its own" class="ad-sw" style="background: {{ adm.wlAuto.bg }}" onClick="{{ adm.flipWlAuto }}"><span style="left: {{ adm.wlAuto.knob }}"></span></button></div>
-<div class="ad-line" style="opacity: {{ adm.wlAutoOp }}"><span>Add ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="1000000" step="500" value="{{ adm.wlAutoAmt }}" onChange="{{ adm.onWlAutoAmt }}" aria-label="Auto-recharge amount in rupees"></label><span>each time</span></div>
+<div class="ad-line" style="opacity: {{ adm.wlAutoOp }}"><span>Add ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="1000000" step="500" value="{{ adm.wlAutoAmt }}" disabled="{{ adm.wlAutoOff }}" onChange="{{ adm.onWlAutoAmt }}" aria-label="Auto-recharge amount in rupees"></label><span>each time</span></div>
+<span class="ad-sm" style="color: #A3134F">{{ adm.wlAutoWarn }}</span>
 <div class="ad-line -top"><div class="ad-grow"><strong>Keep ₹1,000 for customers who are paying</strong><span>Below it, only payment links, policy copies and OTPs go out. AI calls and offers stop first.</span></div><button type="button" role="switch" aria-checked="{{ adm.wlKeep.press }}" aria-label="Keep 1,000 rupees for customers who are paying" class="ad-sw" style="background: {{ adm.wlKeep.bg }}" onClick="{{ adm.flipWlKeep }}"><span style="left: {{ adm.wlKeep.knob }}"></span></button></div>
 </section>
 </div>
@@ -475,7 +478,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-head"><h2 id="scH2">Do not contact</h2><span class="ad-sub">These numbers are never called or messaged, by people or by AI, on any lead, now or in later years. {{ adm.scDncN }}.</span></div>
 <div class="ad-line ad-dncadd"><label class="ad-numin -inl -wide"><input type="tel" inputmode="numeric" placeholder="Mobile number" value="{{ adm.dncPh }}" onChange="{{ adm.onDncPh }}" aria-label="Mobile number to block"></label><select class="ad-sel" aria-label="What to stop" onChange="{{ adm.onDncWhat }}"><sc-for list="{{ adm.dncWhat }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><select class="ad-sel" aria-label="Why" onChange="{{ adm.onDncWhy }}"><sc-for list="{{ adm.dncWhy }}" as="o" hint-placeholder-count="5"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><button type="button" class="ad-btn -primary" disabled="{{ adm.dncAddOff }}" onClick="{{ adm.dncGo }}">Add</button></div>
 <span class="ad-sm" style="color: #A3134F">{{ adm.dncHint }}</span>
-<table class="ad-tbl -top"><tbody><sc-for list="{{ adm.scDnc }}" as="d" hint-placeholder-count="4"><tr><th scope="row">{{ d.who }}<small class="ad-tie">{{ d.ph }}</small></th><td><strong class="ad-dncw">{{ d.what }}</strong><span class="ad-muted ad-blk">{{ d.why }}</span></td><td class="ad-muted">{{ d.by }}</td><td class="-r"><button type="button" class="ad-ib" onClick="{{ d.drop }}" aria-label="Remove {{ d.who }}">Remove</button></td></tr></sc-for></tbody></table>
+<table class="ad-tbl -top"><tbody><sc-for list="{{ adm.scDnc }}" as="d" hint-placeholder-count="4"><tr><th scope="row">{{ d.who }}<small class="ad-tie">{{ d.ph }}</small></th><td><strong class="ad-dncw">{{ d.what }}</strong><span class="ad-muted ad-blk">{{ d.why }}</span></td><td class="ad-muted">{{ d.by }}</td><td class="-r"><button type="button" class="ad-ib" style="color: {{ d.dropFg }}" onClick="{{ d.drop }}" aria-label="Remove {{ d.who }}">{{ d.dropLabel }}</button></td></tr></sc-for></tbody></table>
 <div class="ad-line -top"><div class="ad-grow"><strong>Add customers who reply STOP</strong><span>On WhatsApp or SMS. They stop getting messages at once.</span></div><button type="button" role="switch" aria-checked="{{ adm.scStop.press }}" aria-label="Add customers who reply STOP" class="ad-sw" style="background: {{ adm.scStop.bg }}" onClick="{{ adm.flipScStop }}"><span style="left: {{ adm.scStop.knob }}"></span></button></div>
 </section>
 <section class="ad-card" aria-labelledby="scH1">
@@ -1230,11 +1233,11 @@ class Component extends DCLogic {
     const qStore = this.state.qStore;
     const quotesFor = (k) => qStore[k] || seedQuotes(k);
     const putQuotes = (k, arr) => this.setState({ qStore: { ...qStore, [k]: arr } });
-    const INSURERS = ['IndusInd General', 'ICICI Lombard', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz', 'SBI General', 'New India Assurance', 'Digit', 'Acko', 'Future Generali', 'Other (type the name)'];
+    const INSURERS = ['IndusInd General', 'ICICI Lombard', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz', 'Cholamandalam', 'SBI General', 'New India Assurance', 'Digit', 'Acko', 'Future Generali', 'Other (type the name)'];
     // what the dealership has agreed with each insurer (Admin → Insurers): quotes on or off, how quotes come in, payout on own damage and third party
-    const PAYINS0 = { 'IndusInd General': { q: 'api', od: 17.5, tp: 2.5 }, 'ICICI Lombard': { q: 'api', od: 18, tp: 2.5 }, 'HDFC ERGO': { q: 'api', od: 17, tp: 2.5 }, 'Tata AIG': { q: 'api', od: 19, tp: 2.5 }, 'Bajaj Allianz': { q: 'api', od: 16, tp: 2.5 },
+    const PAYINS0 = { 'IndusInd General': { q: 'api', od: 17.5, tp: 2.5 }, 'ICICI Lombard': { q: 'api', od: 18, tp: 2.5 }, 'HDFC ERGO': { q: 'api', od: 17, tp: 2.5 }, 'Tata AIG': { q: 'api', od: 19, tp: 2.5 }, 'Bajaj Allianz': { q: 'api', od: 16, tp: 2.5 }, Cholamandalam: { q: 'api', od: 18.5, tp: 2.5 },
       'SBI General': { q: 'pdf', od: 15, tp: 2.5 }, 'New India Assurance': { q: 'pdf', od: 12.5, tp: 2.5 }, Digit: { q: 'api', od: 20, tp: 2.5 }, Acko: { q: 'pdf', od: 0, tp: 0, on: false, tie: 'No tie-up · sells online only' }, 'Future Generali': { q: 'pdf', od: 15, tp: 2.5 } };
-    const INS_W = [['ICICI Lombard', 22], ['HDFC ERGO', 19], ['Tata AIG', 16], ['IndusInd General', 14], ['Bajaj Allianz', 11], ['Digit', 7], ['SBI General', 5], ['New India Assurance', 4], ['Future Generali', 2]];   // share of last month's policies
+    const INS_W = [['ICICI Lombard', 22], ['HDFC ERGO', 19], ['Tata AIG', 16], ['IndusInd General', 14], ['Bajaj Allianz', 11], ['Cholamandalam', 9], ['Digit', 7], ['SBI General', 5], ['New India Assurance', 4], ['Future Generali', 2]];   // share of last month's policies
     const DISC0 = { tc: 5, tl: 10, ad: 15 }, INC0 = { per: 150, wb: 250, bonus: 3000, from: 60 };
     const insOn = (n) => { const c = ((this.state.payo || {}).ins || {})[n] || PAYINS0[n]; return !c || c.on !== false; };
     const availIns = (k) => INSURERS.filter(n => n.indexOf('Other') === 0 || (insOn(n) && !quotesFor(k).some(q => q.ins === n)));
@@ -2587,6 +2590,8 @@ class Component extends DCLogic {
     const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
     const adTabD = ['team', 'alloc', 'ai', 'rules', 'pay', 'up', 'msg', 'wal', 'sec', 'log'].indexOf(this.state.adTab) >= 0 ? this.state.adTab : 'team';
+    // the lock is not only for the mouse: settings change only when the admin changes them (keyboard included)
+    const aSet = (o) => { if (isAdmin) this.setState(o); };
     const lock = { pe: isAdmin ? 'auto' : 'none', op: isAdmin ? 1 : 0.6, noteShow: isAdmin ? 'none' : 'inline' };
     const LOG0 = [
       { when: '1 Nov 10:05 am', by: 'Vikram', t: 'Set November targets: 112 policies a month and 120 calls a day for each telecaller' },
@@ -2617,9 +2622,9 @@ class Component extends DCLogic {
     const selO = (vals, cur) => vals.map(v => ({ val: v[0], label: v[1], on: v[0] === cur }));
 
     // targets and rules
-    const tgRows = TCS.map(n => { const t = tgOf(n); return { name: n, pol: String(t.pol), calls: String(t.calls), onPol: (e) => { const v = Math.max(0, Math.min(999, Number(e.target.value) || 0)); this.setState({ tg: { ...tgS, [n]: { ...t, pol: v } }, ...(v !== t.pol ? logIt('Changed ' + n + '’s policy target to ' + v + ' a month') : {}) }); }, onCalls: (e) => { const v = Math.max(0, Math.min(999, Number(e.target.value) || 0)); this.setState({ tg: { ...tgS, [n]: { ...t, calls: v } }, ...(v !== t.calls ? logIt('Changed ' + n + '’s call target to ' + v + ' a day') : {}) }); } }; });
+    const tgRows = TCS.map(n => { const t = tgOf(n); return { name: n, pol: String(t.pol), calls: String(t.calls), onPol: (e) => { const v = Math.max(0, Math.min(999, Number(e.target.value) || 0)); aSet({ tg: { ...tgS, [n]: { ...t, pol: v } }, ...(v !== t.pol ? logIt('Changed ' + n + '’s policy target to ' + v + ' a month') : {}) }); }, onCalls: (e) => { const v = Math.max(0, Math.min(999, Number(e.target.value) || 0)); aSet({ tg: { ...tgS, [n]: { ...t, calls: v } }, ...(v !== t.calls ? logIt('Changed ' + n + '’s call target to ' + v + ' a day') : {}) }); } }; });
     const rl = { renewer: true, lang: false, cap: 40, aiDays: 2, aiFirst: { Winback: true, 'Own lost': true, 'Other data': true }, escDays: 3, cbMin: 30, ...(this.state.rules || {}) };
-    const setRl = (patch, txt) => this.setState({ rules: { ...rl, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const setRl = (patch, txt) => aSet({ rules: { ...rl, ...patch }, ...(txt ? logIt(txt) : {}) });
     const tog = (on) => ({ press: on ? 'true' : 'false', bg: on ? '#166534' : '#C9CEE0', knob: on ? '18px' : '2px', text: on ? 'On' : 'Off' });
     const allocRules = [
       { n: '1', k: 'Earlier renewer first', d: 'If the person who renewed this customer before is still active, the lead goes to them.', ...tog(rl.renewer), lockShow: 'none', togShow: 'inline-flex', flip: () => setRl({ renewer: !rl.renewer }, 'Turned “Earlier renewer first” ' + (rl.renewer ? 'off' : 'on')) },
@@ -2662,7 +2667,7 @@ class Component extends DCLogic {
     const bodyOf = (t) => tplE[t.id] != null ? tplE[t.id] : t.body;
     const fillT = (b) => String(b).replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => VARS[k] != null ? VARS[k] : m);
     const mr = { waMode: 'own', qFrom: '9 pm', qTo: '9 am', capDay: 1, capWeek: 3, fb: true, fbH: 2, pause: true, lang: 'cust', ...(this.state.mr || {}) };
-    const setMr = (patch, txt) => this.setState({ mr: { ...mr, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const setMr = (patch, txt) => aSet({ mr: { ...mr, ...patch }, ...(txt ? logIt(txt) : {}) });
     const STEPS = [
       { id: 'j1', g: 'Before expiry', when: '45 days before expiry', sub: 'the day the lead is allotted', tp: ['w_rem45'], mode: 'auto' },
       { id: 'j2', g: 'Before expiry', when: '15 days before expiry', sub: 'at 10 am', tp: ['w_rem15', 's_rem15'], mode: 'auto' },
@@ -2816,7 +2821,7 @@ class Component extends DCLogic {
     const lrEd = this.state.lrEd || null, lrDel = this.state.lrDel || null;
     const blank = { br: 'Kukatpally', mode: 'guaranteed', users: [] };
     const dr0 = lrEd ? lrEd.d : blank;
-    const setEd = (patch) => this.setState({ lrEd: { ...lrEd, d: { ...dr0, ...patch } } });
+    const setEd = (patch) => aSet({ lrEd: { ...lrEd, d: { ...dr0, ...patch } } });
     const flipIn = (arr, v) => arr.indexOf(v) >= 0 ? arr.filter(x => x !== v) : arr.concat([v]);
     const moreOn = !!(lrEd && (lrEd.more || DIMS.some(d => !d.main && dimOf(dr0, d.k).length)));
     const edDims = DIMS.filter(d => d.main || moreOn).map(d => ({ label: d.label, sum: dimOf(dr0, d.k).length ? dimOf(dr0, d.k).length + ' picked' : d.all,
@@ -2831,13 +2836,13 @@ class Component extends DCLogic {
       const r = { ...dr0, id, by: meR.name, on: '8 Nov' };
       const list = isNew ? lrS.concat([r]) : lrS.map(x => x.id === id ? r : x);
       const m = LRM.find(x => x.id === r.mode);
-      this.setState({ lrules: list, lrEd: null, ...logIt((isNew ? 'Added a lead rule: ' : 'Changed lead rule ' + lrNo(lrS.find(x => x.id === id)) + ': ') + lrScope(r) + ' in ' + r.br + ' · ' + m.short + ' · ' + r.users.join(', ')) });
+      aSet({ lrules: list, lrEd: null, ...logIt((isNew ? 'Added a lead rule: ' : 'Changed lead rule ' + lrNo(lrS.find(x => x.id === id)) + ': ') + lrScope(r) + ' in ' + r.br + ' · ' + m.short + ' · ' + r.users.join(', ')) });
     };
     const lrRows = lrS.map((r, ix) => { const m = LRM.find(x => x.id === r.mode); return { n: String(ix + 1), scope: lrScope(r), br: r.br, mode: m.short, modeFg: m.fg, modeBg: m.bg,
       who: (r.mode === 'exclude' ? 'Never to ' : 'To ') + r.users.join(', '), meta: 'Added by ' + (r.by === meR.name ? 'you' : r.by) + ' on ' + r.on, hits: (lrHits[r.id] || 0) + ' this week',
-      edit: () => this.setState({ lrEd: { id: r.id, d: { ...r } }, lrDel: null }), del: () => this.setState({ lrDel: r.id }),
+      edit: () => aSet({ lrEd: { id: r.id, d: { ...r } }, lrDel: null }), del: () => aSet({ lrDel: r.id }),
       delShow: lrDel === r.id ? 'flex' : 'none', cur: lrEd && lrEd.id === r.id ? '#ECEEFE' : 'transparent',
-      delYes: () => this.setState({ lrules: lrS.filter(x => x.id !== r.id), lrDel: null, lrEd: null, ...logIt('Deleted lead rule ' + (ix + 1) + ': ' + lrScope(r) + '. Its leads go back to the base rule') }), delNo: () => this.setState({ lrDel: null }) }; });
+      delYes: () => aSet({ lrules: lrS.filter(x => x.id !== r.id), lrDel: null, lrEd: null, ...logIt('Deleted lead rule ' + (ix + 1) + ': ' + lrScope(r) + '. Its leads go back to the base rule') }), delNo: () => aSet({ lrDel: null }) }; });
     const lrPeople = TCS.map(n => ({ name: n, st: stOf(n), stFg: stOf(n) === 'Active' ? '#166534' : (stOf(n) === 'Left' ? '#A3134F' : '#9A3412'), langs: TC_LANG[n].join(', '), open: nf(LOAD0[n]),
       gets: String(lrGot[n] || 0), how: [['renewer', 'renewed before'], ['rule', 'by a rule'], ['base', 'shared']].map(w => (lrWhy[n + w[0]] ? lrWhy[n + w[0]] + ' ' + w[1] : '')).filter(Boolean).join(' · ') || (newOk(n) ? 'None this week' : 'Gets no new leads while ' + stOf(n).toLowerCase()) }));
     // try a lead
@@ -2854,8 +2859,8 @@ class Component extends DCLogic {
     const aicS = this.state.aic || {};
     const aic = { ...AIC0, ...aicS }, aiT = { ...TRIG0, ...(aicS.trig || {}) }, aiStg = { ...STG0, ...(aicS.stage || {}) }, aiStart = { ...START0, ...(aicS.start || {}) };
     const aiOnAll = rl.aiOn !== false;
-    const setAi = (patch, txt) => this.setState({ aic: { ...aicS, ...patch }, ...(txt ? logIt(txt) : {}) });
-    const aiNum = (min, max, cur, apply) => (e) => { const v = Math.max(min, Math.min(max, Number(e.target.value) || min)); if (v !== cur) apply(v); };
+    const setAi = (patch, txt) => aSet({ aic: { ...aicS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const aiNum = (min, max, cur, apply) => (e) => { const raw = String(e.target.value).trim(); if (raw === '' || isNaN(Number(raw))) { e.target.value = String(cur); return; } const v = Math.max(min, Math.min(max, Number(raw))); e.target.value = String(v); if (v !== cur) apply(v); };
     const aiFirstRows = LTYPES.map(t => { const on = !!rl.aiFirst[t], d = aiStart[t];
       return { label: t, aiPress: on ? 'true' : 'false', tcPress: on ? 'false' : 'true', aiBg: on ? '#6A26D0' : 'transparent', aiFg: on ? '#FFFFFF' : '#0B1A47', tcBg: on ? 'transparent' : '#0B1A47', tcFg: on ? '#0B1A47' : '#FFFFFF',
         pickAi: () => { if (!on) setRl({ aiFirst: { ...rl.aiFirst, [t]: true } }, 'AI first call for ' + t + ': on'); }, pickTc: () => { if (on) setRl({ aiFirst: { ...rl.aiFirst, [t]: false } }, 'AI first call for ' + t + ': off'); },
@@ -2892,7 +2897,7 @@ class Component extends DCLogic {
     const MON1 = 61;   // 1 Nov in the stats data
     const pyS = this.state.payo || {}, pyIns = { ...PAYINS0, ...(pyS.ins || {}) }, pyDisc = { ...DISC0, ...(pyS.disc || {}) }, pyInc = { ...INC0, ...(pyS.inc || {}) };
     const pyOver = pyS.over || 'tl', pyCap = pyS.cap !== false;
-    const setPy = (patch, txt) => this.setState({ payo: { ...pyS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const setPy = (patch, txt) => aSet({ payo: { ...pyS, ...patch }, ...(txt ? logIt(txt) : {}) });
     const pyKey = JSON.stringify([pyIns, SD.length]);
     this.__py = this.__py || {};
     if (!this.__py[pyKey]) {
@@ -2911,25 +2916,26 @@ class Component extends DCLogic {
     const pyRows = INSURERS.filter(n => n.indexOf('Other') !== 0).map(n => { const c = pyIns[n], e = pyD.per[n] || { pol: 0, pay: 0 }, on = c.on !== false;
       const setI = (patch, txt) => setPy({ ins: { ...(pyS.ins || {}), [n]: { ...c, ...patch } } }, txt);
       return { name: n, ...tog(on), flip: () => setI({ on: !on }, n + (on ? ' turned off. Telecallers cannot add its quotes.' : ' turned on for quotes')), rowOp: on ? 1 : 0.5, pe: on ? 'auto' : 'none',
-        tie: c.tie || '', tieShow: c.tie ? 'block' : 'none',
+        tie: on && !(c.od > 0) ? 'Set the payout before telecallers quote it' : (c.tie || ''), tieShow: (on && !(c.od > 0)) || c.tie ? 'block' : 'none', tieFg: on && !(c.od > 0) ? '#A3134F' : '#5B6482',
         qOpts: [['api', 'Live from the insurer'], ['pdf', 'Upload the PDF']].map(o => ({ val: o[0], label: o[1], on: o[0] === c.q })), onQ: (e2) => setI({ q: e2.target.value }, n + ' quotes: ' + (e2.target.value === 'api' ? 'live from the insurer' : 'upload the PDF')),
         od: String(c.od), onOd: aiNum(0, 35, c.od, v => setI({ od: v }, n + ' payout on own damage set to ' + v + '%')),
         tp: String(c.tp), onTp: aiNum(0, 5, c.tp, v => setI({ tp: v }, n + ' payout on third party set to ' + v + '%')),
         pol: e.pol ? nf(e.pol) : '—', pay: e.pol ? rs(e.pay) : '—' }; });
     const wdGone = wDays(MON1, TODAY_I), wdFac = NOV_WD / Math.max(1, wdGone);   // working days gone this month, for the month-end pace
     // what each insurer was promised for the month, and what it still owes for October
-    const ITG0 = { 'ICICI Lombard': 165, 'HDFC ERGO': 140, 'Tata AIG': 115, 'IndusInd General': 105, 'Bajaj Allianz': 85, Digit: 50, 'SBI General': 35, 'New India Assurance': 30, 'Future Generali': 15 };
-    const OCT = { 'ICICI Lombard': [438600, 438600], 'HDFC ERGO': [372400, 372400], 'Tata AIG': [331900, 298700], 'IndusInd General': [267500, 267500], 'Bajaj Allianz': [196300, 196300], Digit: [142800, 128500], 'SBI General': [74100, 74100], 'New India Assurance': [52800, 0], 'Future Generali': [27300, 27300] };
+    const ITG0 = { 'ICICI Lombard': 165, 'HDFC ERGO': 140, 'Tata AIG': 115, 'IndusInd General': 105, 'Bajaj Allianz': 85, Cholamandalam: 70, Digit: 50, 'SBI General': 35, 'New India Assurance': 30, 'Future Generali': 15 };
+    const OCT = { 'ICICI Lombard': [438600, 438600], 'HDFC ERGO': [372400, 372400], 'Tata AIG': [331900, 298700], 'IndusInd General': [267500, 267500], 'Bajaj Allianz': [196300, 196300], Cholamandalam: [161200, 161200], Digit: [142800, 128500], 'SBI General': [74100, 74100], 'New India Assurance': [52800, 0], 'Future Generali': [27300, 27300] };
     const pyTg = { ...ITG0, ...(pyS.tg || {}) }, pyChased = pyS.chased || {};
-    const itgRows = Object.keys(ITG0).filter(n => insOn(n)).map(n => { const done = (pyD.per[n] || { pol: 0 }).pol, tg = pyTg[n], pace = Math.round(done * wdFac), o = OCT[n], short = o[0] - o[1];
-      return { name: n, tg: String(tg), onTg: aiNum(0, 2000, tg, v => setPy({ tg: { ...pyTg, [n]: v } }, n + ' target for November set to ' + v + ' policies')),
+    const itgRows = Object.keys(ITG0).filter(n => insOn(n) || OCT[n][0] > OCT[n][1]).map(n => { const off = !insOn(n), done = (pyD.per[n] || { pol: 0 }).pol, tg = pyTg[n], pace = Math.round(done * wdFac), o = OCT[n], short = o[0] - o[1];
+      return { name: n, tgShow: off ? 'none' : 'inline-flex', offShow: off ? 'inline' : 'none', tg: String(tg), onTg: aiNum(0, 2000, tg, v => setPy({ tg: { ...pyTg, [n]: v } }, n + ' target for November set to ' + v + ' policies')),
         done: nf(done), pace: nf(pace), paceFg: pace >= tg ? '#166534' : (pace >= tg * 0.85 ? '#9A3412' : '#A3134F'), w: Math.min(100, Math.round(done / Math.max(1, tg) * 100)) + '%', bar: pace >= tg ? '#166534' : (pace >= tg * 0.85 ? '#D97706' : '#A3134F'),
         due: rs(o[0]), got: short ? (o[1] ? rs(o[1]) : 'Not paid') : 'Paid in full', gotFg: short ? '#A3134F' : '#166534', short: short ? 'Short ' + rs(short) : '', chaseShow: short && !pyChased[n] ? 'inline-flex' : 'none', chasedShow: short && pyChased[n] ? 'inline' : 'none',
         chase: () => setPy({ chased: { ...pyChased, [n]: true } }, 'Reminded ' + n + ' about ₹' + nf(short) + ' of October payout') }; });
     const octShort = Object.keys(OCT).reduce((a, n) => a + OCT[n][0] - OCT[n][1], 0);
     const discOf = (role) => role === 'Admin' ? pyDisc.ad : (role === 'Team lead' ? pyDisc.tl : pyDisc.tc);
-    const discRows = [['tc', 'Telecaller'], ['tl', 'Team lead'], ['ad', 'Admin']].map(r => ({ label: r[1], v: String(pyDisc[r[0]]),
-      on: aiNum(0, 25, pyDisc[r[0]], v => setPy({ disc: { ...pyDisc, [r[0]]: v } }, r[1] + 's may give up to ' + v + '% off own damage')) }));
+    const DLIM = { tc: [0, pyDisc.tl], tl: [pyDisc.tc, pyDisc.ad], ad: [pyDisc.tl, 25] };   // a team lead approves above the telecaller limit, so never less
+    const discRows = [['tc', 'Telecaller'], ['tl', 'Team lead'], ['ad', 'Admin']].map(r => ({ label: r[1], v: String(pyDisc[r[0]]), min: String(DLIM[r[0]][0]), max: String(DLIM[r[0]][1]),
+      on: aiNum(DLIM[r[0]][0], DLIM[r[0]][1], pyDisc[r[0]], v => setPy({ disc: { ...pyDisc, [r[0]]: v } }, r[1] + 's may give up to ' + v + '% off own damage')) }));
     const incAmt = (got, b, tg) => { const paid = Math.max(0, got - Math.ceil(tg * pyInc.from / 100)), wbPaid = Math.min(b, paid); return paid > 0 ? (paid - wbPaid) * pyInc.per + wbPaid * pyInc.wb + (got >= tg ? pyInc.bonus : 0) : 0; };
     const incOwn = TCS.map(nm => { const got = pyD.perOwn[nm] || 0, b = pyD.perOwnB[nm] || 0, tg = tgOf(nm).pol, from = Math.ceil(tg * pyInc.from / 100);
       const amt = incAmt(got, b, tg), gotP = Math.round(got * wdFac), amtP = incAmt(gotP, Math.round(b * wdFac), tg);
@@ -2938,14 +2944,14 @@ class Component extends DCLogic {
     const incNum = (k, min, max, txt) => ({ v: String(pyInc[k]), on: aiNum(min, max, pyInc[k], v => setPy({ inc: { ...pyInc, [k]: v } }, txt(v))) });
 
     const wlS = this.state.wal || {}, wl = { bal: 18420, low: 5000, auto: true, autoAmt: 25000, keep: true, amt: 10000, ...wlS };
-    const setWl = (patch, txt) => this.setState({ wal: { ...wlS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const setWl = (patch, txt) => aSet({ wal: { ...wlS, ...patch }, ...(txt ? logIt(txt) : {}) });
     const WUSE = [
       { k: 'WhatsApp · updates', ex: 'Quotes, payment links, policy copies, reminders', n: 3180, unit: 'messages', rate: 0.16 },
       { k: 'WhatsApp · offers', ex: 'Winback offers and coupons', n: 640, unit: 'messages', rate: 0.94 },
       { k: 'SMS', ex: 'Payment links and OTPs, when WhatsApp fails', n: 2050, unit: 'messages', rate: 0.15 },
       { k: 'AI calls', ex: 'Billed by the minute', n: 2191, unit: 'minutes', rate: 4.5 }
     ];
-    const wlSpent = WUSE.reduce((s, u) => s + u.n * u.rate, 0), wlDay = wlSpent / 8, wlDays = Math.floor(wl.bal / wlDay);
+    const wlSpent = WUSE.reduce((s, u) => s + Math.round(u.n * u.rate), 0), wlDay = wlSpent / 8, wlDays = Math.floor(wl.bal / wlDay);
     const WTX0 = [
       { when: 'Today', what: 'Used so far · WhatsApp, SMS, AI calls', amt: -1286 }, { when: '7 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1742 },
       { when: '6 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1655 }, { when: '5 Nov', what: 'Recharge by Vikram · UPI', amt: 10000 },
@@ -2955,16 +2961,17 @@ class Component extends DCLogic {
     const wlAmtOk = wl.amt >= 500 && wl.amt <= 1000000;
 
     const scS = this.state.secu || {}, sc = { exp: 'admin', mask: ['Phone number', 'Address', 'Policy number'], idle: 30, office: true, otp: true, rec: '3y', kyc: '1y', del: '3y', stop: true, cert: true, officer: 'Vikram Reddy', ...scS };
-    const setSc = (patch, txt) => this.setState({ secu: { ...scS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const setSc = (patch, txt) => aSet({ secu: { ...scS, ...patch }, ...(txt ? logIt(txt) : {}) });
     const MASKS = ['Phone number', 'Customer name', 'Address', 'Email', 'Policy number', 'Registration number'];
     const DNC0 = [
-      { id: 1, who: 'Lakshmi Devi', ph: '94401 ••• 208', what: 'calls', why: 'Asked for no calls. WhatsApp is fine.', when: '2 Oct', by: 'Harsha' },
-      { id: 2, who: 'Srinivas Goud', ph: '98665 ••• 741', what: 'all', why: 'Complained about too many calls', when: '14 Sep', by: 'Ravi' },
-      { id: 3, who: 'Mohammed Arif', ph: '90009 ••• 113', what: 'all', why: 'Asked us to delete his data', when: '22 Aug', by: 'Vikram' },
-      { id: 4, who: 'Kavitha Reddy', ph: '81210 ••• 559', what: 'calls', why: 'Wants WhatsApp only', when: '3 Nov', by: 'Anitha' }
+      { id: 1, who: 'Lakshmi Devi', ph: '94401 ••• 208', d: '9440155208', what: 'calls', why: 'Asked for no calls. WhatsApp is fine.', when: '2 Oct', by: 'Harsha' },
+      { id: 2, who: 'Srinivas Goud', ph: '98665 ••• 741', d: '9866530741', what: 'all', why: 'Complained about too many calls', when: '14 Sep', by: 'Ravi' },
+      { id: 3, who: 'Mohammed Arif', ph: '90009 ••• 113', d: '9000921113', what: 'all', why: 'Asked us to delete his data', when: '22 Aug', by: 'Vikram' },
+      { id: 4, who: 'Kavitha Reddy', ph: '81210 ••• 559', d: '8121047559', what: 'calls', why: 'Wants WhatsApp only', when: '3 Nov', by: 'Anitha' }
     ];
-    const dncL = (sc.dnc || DNC0), dncAdd = { ph: '', what: 'all', why: 'Asked not to be contacted', ...(this.state.dncAdd || {}) }, dncDig = dncAdd.ph.replace(/\D/g, '');
-    const dncOk = dncDig.length === 10 && /^[6-9]/.test(dncDig);
+    const dncL = (sc.dnc || DNC0), dncAdd = { ph: '', what: 'all', why: 'Asked not to be contacted', ...(this.state.dncAdd || {}) }, dncDig = dncAdd.ph.replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+    const dncMask = (d) => d.slice(0, 5) + ' ••• ' + d.slice(7), dncDup = dncDig.length === 10 && dncL.some(x => x.d === dncDig);   // compare full numbers; the list shows them masked
+    const dncOk = dncDig.length === 10 && /^[6-9]/.test(dncDig) && !dncDup;
     const DWHY = ['Asked not to be contacted', 'Complained about the calls', 'Asked us to delete their data', 'Wants WhatsApp only', 'Not the owner any more'];
     const CERT = [
       { n: 'Anitha', till: '14 Mar 2028', left: 491 }, { n: 'Harsha', till: '2 Aug 2027', left: 267 }, { n: 'Meghana', till: '30 Nov 2026', left: 22 }, { n: 'Ravi', till: '19 Jan 2029', left: 803 }
@@ -2977,23 +2984,25 @@ class Component extends DCLogic {
     const sessL = SESS0.filter(s => (sc.out || []).indexOf(s.id) < 0);
     const selV = (opts, cur) => opts.map(o => ({ val: o[0], label: o[1], on: o[0] === cur }));
     // ---- V37 · Data upload: the month's renewal list from the DMS, an insurer or Hyundai, checked before anyone is called
-    const upS = this.state.upl || {}, up = { src: 'dms', type: 'Renewal from service', br: 'pin', hold: 60, step: 'pick', ...upS };
-    const setUp = (patch, txt) => this.setState({ upl: { ...upS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const upS = this.state.upl || {}, up = { src: 'dms', type: 'Renewal from service', br: 'pin', step: 'pick', ...upS }, upHoldD = allotD;   // uploaded leads go out on the Lead rules day
+    const setUp = (patch, txt) => aSet({ upl: { ...upS, ...patch }, ...(txt ? logIt(txt) : {}) });
     const UPSRC = {
-      dms: { label: 'Dealer DMS export', file: 'DMS_insurance_due_Dec2026.xlsx', rows: 412, ch: [61, 9, 12, 8], miss: [] },
-      ins: { label: 'Insurer renewal list', file: 'ICICI_renewal_notices_Dec2026.csv', rows: 186, ch: [128, 6, 3, 4], miss: [] },
-      oem: { label: 'Hyundai customer list', file: 'Hyundai_lapsed_customers_FY26.xlsx', rows: 520, ch: [74, 0, 31, 0], miss: ['Insurer', 'NCB'] },
-      old: { label: 'Old customer list', file: 'Old_customers_2021-23.xlsx', rows: 960, ch: [212, 41, 88, 0], miss: ['Insurer', 'NCB', 'Policy end date'] }
+      dms: { label: 'Dealer DMS export', file: 'DMS_insurance_due_Dec2026.xlsx', rows: 412, ch: [61, 9, 12, 8], dnc: 3, miss: [] },
+      ins: { label: 'Insurer renewal list', file: 'ICICI_renewal_notices_Dec2026.csv', rows: 186, ch: [128, 6, 3, 4], dnc: 1, miss: [] },
+      oem: { label: 'Hyundai customer list', file: 'Hyundai_lapsed_customers_FY26.xlsx', rows: 520, ch: [74, 0, 31, 0], dnc: 4, miss: ['Insurer', 'NCB'] },
+      old: { label: 'Old customer list', file: 'Old_customers_2021-23.xlsx', rows: 960, ch: [212, 41, 88, 0], dnc: 4, miss: ['Insurer', 'NCB', 'Policy end date'] }
     };
     const UPCOLS = ['Customer name', 'Mobile', 'Reg no', 'Model', 'Policy end date', 'Insurer', 'NCB'];
-    const upC = UPSRC[up.src], upDnc = dncL.length, upNew = upC.rows - upC.ch.reduce((a, b) => a + b, 0) - upDnc;
+    const upC = UPSRC[up.src], upDone = (up.hist || []).some(h => h.file === upC.file), upNoEnd = upC.miss.indexOf('Policy end date') >= 0;
+    const upHeld = upNoEnd ? 0 : Math.round(upC.ch[3] * (90 - upHoldD) / 30), upNew0 = upC.rows - upC.ch[0] - upC.ch[1] - upC.ch[2] - upHeld - upC.dnc;
+    const upDnc = upC.dnc, upNew = upDone ? 0 : upNew0, upAlready = upC.ch[0] + (upDone ? upNew0 : 0);
     const upChecks = [
       { k: 'New leads', ex: 'Not in the CRM yet', n: upNew, fg: '#166534', go: true },
-      { k: 'Already a lead', ex: 'Matched on reg no, then mobile. The telecaller stays the same; a newer policy end date is updated.', n: upC.ch[0], fg: '#0B1A47' },
-      { k: 'Already renewed with us', ex: 'This year’s policy is issued. Skipped.', n: upC.ch[1], fg: '#0B1A47' },
+      { k: 'Already a lead', ex: 'Matched on reg no, then mobile. The telecaller stays the same; a newer policy end date is updated.', n: upAlready, fg: '#0B1A47' },
+      { k: 'Already renewed with us', ex: 'Matched on reg no to a policy we issued this year. Skipped.', n: upC.ch[1], fg: '#0B1A47' },
       { k: 'On the do-not-contact list', ex: 'Skipped, whatever the file says.', n: upDnc, fg: '#0B1A47' },
       { k: 'Mobile missing or wrong', ex: 'Not added. Download them to fix and upload again.', n: upC.ch[2], fg: '#A3134F' },
-      { k: 'Policy ends more than ' + up.hold + ' days away', ex: 'Kept aside and added on their own when the date comes.', n: upC.ch[3], fg: '#0B1A47' }
+      { k: upNoEnd ? 'Policy end date not in the file' : 'Policy ends more than ' + upHoldD + ' days away', ex: upNoEnd ? 'Added now and called oldest sale first. The telecaller asks for the date.' : 'Kept aside and given out on their own when the date comes.', n: upHeld, fg: '#0B1A47' }
     ];
     const UPH0 = [
       { when: '1 Nov', file: 'DMS_insurance_due_Nov2026.xlsx', by: 'Vikram', rows: 436, add: 341, dup: 71 },
@@ -3001,12 +3010,14 @@ class Component extends DCLogic {
       { when: '15 Oct', file: 'Hyundai_lapsed_customers_FY26.xlsx', by: 'Vikram', rows: 498, add: 402, dup: 61 },
       { when: '1 Oct', file: 'DMS_insurance_due_Oct2026.xlsx', by: 'Vikram', rows: 418, add: 330, dup: 66 }
     ];
-    const upGotT = TCS.reduce((a, n) => a + (lrGot[n] || 0), 0) || 1, upSplit = TCS.map(n => n + ' ' + Math.round(upNew * (lrGot[n] || 0) / upGotT)).join(', ');
+    const upGotT = TCS.reduce((a, n) => a + (lrGot[n] || 0), 0) || 1, upSplit = up.br === 'Gachibowli' ? 'none yet. Gachibowli has no telecaller, so they wait in its queue' : TCS.map(n => n + ' ' + Math.round(upNew * (lrGot[n] || 0) / upGotT)).join(', ');
     // ---- V37 · Daily report for the dealer principal, built from the same numbers as Stats
     const rpS = this.state.rpt || {}, rp = { on: true, to: ['Vikram', 'Dealer principal'], at: '7 pm', ch: 'wa', ...rpS };
-    const setRp = (patch, txt) => this.setState({ rpt: { ...rpS, ...patch }, ...(txt ? logIt(txt) : {}) });
-    const rpD = (() => { let tN = 0, tP = 0, mN = 0, mP = 0, mL = 0, nr = 0; SD.forEach(l => { if (l.issD === TODAY_I) { tN++; tP += l.prem; } if (l.issD >= MON1) { mN++; mP += l.prem; } if (l.lostD >= MON1) mL++; if (!l.issued && !l.lost && !l.contacted && l.exp >= TODAY_I && l.exp - TODAY_I <= 3) nr++; }); return { tN, tP, mN, mP, rate: Math.round(mN / Math.max(1, mN + mL) * 100), nr }; })();
-    const RPTO = ['Vikram', 'Ravi', 'Dealer principal', 'GM, Sales'];
+    const setRp = (patch, txt) => aSet({ rpt: { ...rpS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const rpDay = rp.at === '9 am' ? TODAY_I - 1 : TODAY_I, rpEsc = rl.escDays;
+    // same rules as Stats (issued in the period; renewal rate = policies that fell due and were renewed), for all branches
+    const rpD = (() => { let tN = 0, tP = 0, mN = 0, mP = 0, due = 0, dueR = 0, nr = 0; SD.forEach(l => { if (l.issD === rpDay) { tN++; tP += l.prem; } if (l.issD >= MON1 && l.issD <= rpDay) { mN++; mP += l.prem; } if (l.exp >= MON1 && l.exp <= rpDay) { due++; if (l.issued) dueR++; } if (!l.contacted && !l.lost && l.exp >= rpDay && l.exp <= rpDay + rpEsc) nr++; }); return { tN, tP, mN, mP, rate: Math.round(dueR / Math.max(1, due) * 100), nr }; })();
+    const RPTO = ['Vikram', 'Ravi', 'Dealer principal', 'Sales GM'];
     const labOf = (opts, v) => (opts.find(o => o[0] === v) || ['', ''])[1];
     const SC_REC = [['1y', '1 year'], ['3y', '3 years'], ['5y', '5 years']], SC_KYC = [['1y', '1 year after the policy ends'], ['3y', '3 years after the policy ends']];
     const SC_DEL = [['2y', '2 years'], ['3y', '3 years'], ['5y', '5 years']], SC_IDLE = [['15', '15 minutes'], ['30', '30 minutes'], ['60', '1 hour']];
@@ -3017,14 +3028,14 @@ class Component extends DCLogic {
       tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       allocShow: adTabD === 'alloc' ? 'flex' : 'none', aiShow: adTabD === 'ai' ? 'flex' : 'none',
       lrRows, lrNone: lrRows.length ? 'none' : 'block', lrBase: 'Every active telecaller at the branch · ' + (lrMethod === 'load' ? 'fewest open leads first' : 'equal turns'),
-      lrAddShow: lrEd ? 'none' : 'flex', lrAdd: () => this.setState({ lrEd: { id: null, d: { ...blank } }, lrDel: null }),
+      lrAddShow: lrEd ? 'none' : 'flex', lrAdd: () => aSet({ lrEd: { id: null, d: { ...blank } }, lrDel: null }),
       edShow: lrEd ? 'flex' : 'none', edTitle: lrEd && lrEd.id != null ? 'Change rule ' + lrNo(lrS.find(r => r.id === lrEd.id)) : 'New rule',
       edBrs: BRS.map(b => ({ val: b, label: b, on: b === dr0.br })), onEdBr: (e) => setEd({ br: e.target.value, users: [] }),
-      edDims, edMoreShow: moreOn ? 'none' : 'inline-flex', edMore: () => this.setState({ lrEd: { ...lrEd, more: true } }),
+      edDims, edMoreShow: moreOn ? 'none' : 'inline-flex', edMore: () => aSet({ lrEd: { ...lrEd, more: true } }),
       edPeople, edPeopleNone: brTcs.length ? 'none' : 'block', edPeopleNoneT: 'No telecaller works at ' + dr0.br + ' yet. Add one in Team first.',
       edModes: LRM.map(m => ({ label: m.label, d: m.d, press: m.id === dr0.mode ? 'true' : 'false', bd: m.id === dr0.mode ? '#3B4CE8' : 'rgba(11,26,71,0.18)', bg: m.id === dr0.mode ? '#F3F4FF' : '#FFFFFF', pick: () => setEd({ mode: m.id }) })),
       edFits: 'Fits ' + edFits + ' of this week’s ' + BATCH.length + ' leads', edSame: same ? 'Rule ' + lrNo(same) + ' covers the same leads. The newer rule wins.' : '', edSameShow: same ? 'block' : 'none',
-      edOff: !dr0.users.length || !brTcs.length, edOp: (!dr0.users.length || !brTcs.length) ? 0.5 : 1, edSave: saveRule, edCancel: () => this.setState({ lrEd: null }),
+      edOff: !dr0.users.length || !brTcs.length, edOp: (!dr0.users.length || !brTcs.length) ? 0.5 : 1, edSave: saveRule, edCancel: () => aSet({ lrEd: null }),
       lrRenewer: tog(rl.renewer), flipRenewer: () => setRl({ renewer: !rl.renewer }, 'Turned “Earlier renewer first” ' + (rl.renewer ? 'off' : 'on')),
       lrLang: tog(rl.lang), flipLang: () => setRl({ lang: !rl.lang }, 'Turned “Match the customer’s language” ' + (rl.lang ? 'off' : 'on')),
       lrMethods: [['load', 'Fewest open leads first', 'Recommended. The next lead goes to whoever holds the fewest open leads due in the next 45 days.'], ['equal', 'Equal turns', 'Everyone gets the next lead in turn, whatever they already hold.']].map(m => ({ label: m[1], d: m[2], press: m[0] === lrMethod ? 'true' : 'false', bd: m[0] === lrMethod ? '#3B4CE8' : 'rgba(11,26,71,0.18)', bg: m[0] === lrMethod ? '#F3F4FF' : '#FFFFFF', pick: () => { if (m[0] !== lrMethod) setRl({ method: m[0] }, 'Sharing method: ' + m[1].toLowerCase()); } })),
@@ -3046,7 +3057,7 @@ class Component extends DCLogic {
       aiFrom: ['9 am', '10 am', '11 am'].map(h => ({ val: h, label: h, on: h === aic.from })), onAiFrom: (e) => setAi({ from: e.target.value }, 'AI calls from ' + e.target.value),
       aiTo: ['5 pm', '6 pm', '7 pm', '8 pm'].map(h => ({ val: h, label: h, on: h === aic.to })), onAiTo: (e) => setAi({ to: e.target.value }, 'AI calls till ' + e.target.value),
       aiWeek: WD.map(d => ({ label: d, press: aic.days.indexOf(d) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(aic.days, d); if (nx.length) setAi({ days: WD.filter(x => nx.indexOf(x) >= 0) }, 'AI calling days: ' + WD.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
-      aiHol: tog(aic.hol), flipAiHol: () => setAi({ hol: !aic.hol }, 'AI on public holidays: ' + (aic.hol ? 'calls' : 'no calls')),
+      aiHolShow: aic.hol ? 'block' : 'none', aiHol: tog(aic.hol), flipAiHol: () => setAi({ hol: !aic.hol }, 'AI on public holidays: ' + (aic.hol ? 'calls' : 'no calls')),
       aiLangs: AI_LANGS.map(l => ({ label: l, press: aic.langs.indexOf(l) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(aic.langs, l); if (nx.length) setAi({ langs: AI_LANGS.filter(x => nx.indexOf(x) >= 0) }, 'AI languages: ' + AI_LANGS.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
       aiLangMiss: aiMiss.length ? 'Customers who speak ' + aiMiss.join(' or ') + ' are left to telecallers.' : 'Every customer language in your leads is covered.', aiLangMissFg: aiMiss.length ? '#9A3412' : '#166534',
       aiTries: String(aic.tries), onAiTries: aiNum(1, 5, aic.tries, v => setAi({ tries: v }, 'AI tries a customer at most ' + v + ' times')),
@@ -3058,30 +3069,32 @@ class Component extends DCLogic {
       upSrc: selV(Object.keys(UPSRC).map(k => [k, UPSRC[k].label]), up.src), onUpSrc: (e) => setUp({ src: e.target.value, step: 'pick', type: { dms: 'Renewal from service', ins: 'Own renewal', oem: 'Winback', old: 'Other data' }[e.target.value] }),
       upType: selV(LTYPES.map(t => [t, t]), up.type), onUpType: (e) => setUp({ type: e.target.value }),
       upBr: selV([['pin', 'By the customer’s pin code']].concat(BRS.map(b => [b, b])), up.br), onUpBr: (e) => setUp({ br: e.target.value }),
-      upHold: String(up.hold), onUpHold: aiNum(15, 90, up.hold, v => setUp({ hold: v }, 'Uploaded leads now come in ' + v + ' days before the policy ends')),
+      upHoldT: 'Uploaded leads go to a telecaller ' + upHoldD + ' days before the policy ends, the same as every lead. Change it on Lead rules.',
+      upDupShow: upDone ? 'block' : 'none', upAddOff: upNew === 0,
       upPickShow: up.step === 'pick' ? 'flex' : 'none', upChkShow: up.step === 'checked' ? 'flex' : 'none', upDoneShow: up.step === 'done' ? 'flex' : 'none',
       upChoose: () => setUp({ step: 'checked' }), upCancel: () => setUp({ step: 'pick' }),
       upFile: upC.file + ' · ' + nf(upC.rows) + ' rows', upCols: UPCOLS.map(c => ({ label: c, ok: upC.miss.indexOf(c) < 0 ? '✓' : '—', fg: upC.miss.indexOf(c) < 0 ? '#166534' : '#9A3412' })),
       upMiss: upC.miss.length ? 'This file has no ' + upC.miss.map(m => m === 'NCB' ? m : m.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Telecallers ask for ' + (upC.miss.length > 1 ? 'them' : 'it') + ' on the first call.' : 'Every column we need is in the file.', upMissFg: upC.miss.length ? '#9A3412' : '#166534',
-      upChecks: upChecks.map(c => ({ k: c.k, ex: c.ex, n: nf(c.n), fg: c.fg })), upAddLabel: 'Add ' + nf(upNew) + ' leads as ' + up.type,
-      upAdd: () => setUp({ step: 'done', last: { file: upC.file, n: upNew, split: upSplit }, hist: [{ when: 'Today', file: upC.file, by: meR.name, rows: upC.rows, add: upNew, dup: upC.ch[0] }].concat(up.hist || []) }, 'Uploaded ' + upC.file + ': added ' + nf(upNew) + ' leads as ' + up.type + ', ' + upC.ch[0] + ' already leads, ' + upC.ch[2] + ' without a usable mobile'),
-      upBad: () => this.setState(logIt('Downloaded ' + upC.ch[2] + ' rows with a missing or wrong mobile from ' + upC.file)),
-      upDoneT: up.last ? nf(up.last.n) + ' leads added from ' + up.last.file + '.' : '', upDoneS: up.last ? 'Lead rules gave them out: ' + up.last.split + '. They show in Call now from ' + up.hold + ' days before the policy ends.' : '',
-      upAgain: () => setUp({ step: 'pick' }), upTpl: () => this.setState(logIt('Downloaded the renewal data template')),
+      upChecks: upChecks.map(c => ({ k: c.k, ex: c.ex, n: nf(c.n), fg: c.fg })), upAddLabel: upNew ? 'Add ' + nf(upNew) + ' leads as ' + up.type : 'Nothing new to add',
+      upAdd: () => upNew && setUp({ step: 'done', last: { file: upC.file, n: upNew, split: upSplit, noEnd: upNoEnd }, hist: [{ when: 'Today', file: upC.file, by: meR.name, rows: upC.rows, add: upNew, dup: upC.ch[0] }].concat(up.hist || []) }, 'Uploaded ' + upC.file + ': added ' + nf(upNew) + ' leads as ' + up.type + ', ' + upC.ch[0] + ' already leads, ' + upC.ch[2] + ' without a usable mobile'),
+      upBad: () => aSet(logIt('Downloaded ' + upC.ch[2] + ' rows with a missing or wrong mobile from ' + upC.file)),
+      upDoneT: up.last ? nf(up.last.n) + ' leads added from ' + up.last.file + '.' : '', upDoneS: up.last ? 'Lead rules gave them out: ' + up.last.split + '. ' + (up.last.noEnd ? 'They show in Call now from today.' : 'They show in Call now from ' + upHoldD + ' days before the policy ends.') : '',
+      upAgain: () => setUp({ step: 'pick' }), upTpl: () => aSet(logIt('Downloaded the renewal data template')),
       upHist: (up.hist || []).concat(UPH0).slice(0, 6).map(h => ({ when: h.when, file: h.file, by: h.by, rows: nf(h.rows), add: nf(h.add), dup: nf(h.dup) })),
-      rpOn: tog(rp.on), flipRpOn: () => setRp({ on: !rp.on }, 'Daily report ' + (rp.on ? 'off' : 'on')), rpOp: rp.on ? 1 : 0.5,
-      rpTo: RPTO.map(n => ({ label: n, press: rp.to.indexOf(n) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(rp.to, n); if (nx.length) setRp({ to: RPTO.filter(x => nx.indexOf(x) >= 0) }, 'Daily report goes to ' + RPTO.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
-      rpAt: selV([['7 pm', '7 pm, after calling ends'], ['9 am', '9 am, for the day before']], rp.at), onRpAt: (e) => setRp({ at: e.target.value }, 'Daily report sent at ' + e.target.value),
-      rpCh: selV([['wa', 'on WhatsApp'], ['mail', 'by email'], ['both', 'on WhatsApp and email']], rp.ch), onRpCh: (e) => setRp({ ch: e.target.value }, 'Daily report sent ' + labOf([['wa', 'on WhatsApp'], ['mail', 'by email'], ['both', 'on WhatsApp and email']], e.target.value)),
+      rpOn: tog(rp.on), flipRpOn: () => setRp({ on: !rp.on }, 'Daily report ' + (rp.on ? 'off' : 'on')), rpOp: rp.on ? 1 : 0.5, rpPe: rp.on ? 'auto' : 'none',
+      rpTo: RPTO.map(n => ({ label: n, press: rp.to.indexOf(n) >= 0 ? 'true' : 'false', pick: () => { if (!rp.on) return; const nx = flipIn(rp.to, n); if (nx.length) setRp({ to: RPTO.filter(x => nx.indexOf(x) >= 0) }, 'Daily report goes to ' + RPTO.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
+      rpAt: selV([['7 pm', '7 pm, after calling ends'], ['9 am', '9 am, for the day before']], rp.at), onRpAt: (e) => rp.on && setRp({ at: e.target.value }, 'Daily report sent at ' + e.target.value),
+      rpCh: selV([['wa', 'on WhatsApp'], ['mail', 'by email'], ['both', 'on WhatsApp and email']], rp.ch), onRpCh: (e) => rp.on && setRp({ ch: e.target.value }, 'Daily report sent ' + labOf([['wa', 'on WhatsApp'], ['mail', 'by email'], ['both', 'on WhatsApp and email']], e.target.value)),
       rpLines: [
-        'Today: ' + rpD.tN + ' renewals, ' + rs(rpD.tP) + ' premium.',
-        'November so far: ' + nf(rpD.mN) + ' renewals, ' + rs(rpD.mP) + ' · renewal rate ' + rpD.rate + '%.',
-        rpD.nr + ' policies end in 3 days and no one has reached the customer.',
+        (rp.at === '9 am' ? 'Yesterday: ' : 'Today: ') + rpD.tN + ' policies issued, ' + rs(rpD.tP) + ' premium.',
+        'November so far: ' + nf(rpD.mN) + ' policies, ' + rs(rpD.mP) + ' · renewal rate ' + rpD.rate + '%.',
+        rpD.nr + ' policies end in ' + rpEsc + (rpEsc === 1 ? ' day' : ' days') + ' and no one has reached the customer.',
         'Insurers owe ' + rs(octShort) + ' of October payout. Wallet ₹' + nf(wl.bal) + '.'
       ].map(t => ({ t })),
-      rpSend: () => this.setState(logIt('Sent a test daily report to ' + meR.name)),
+      rpHead: (rp.at === '9 am' ? 'Tomorrow 9 am' : 'Today 7 pm') + ' · all branches',
+      rpSend: () => rp.on && aSet(logIt('Sent a test daily report to ' + meR.name)),
       payShow: adTabD === 'pay' ? 'flex' : 'none', walShow: adTabD === 'wal' ? 'flex' : 'none', secShow: adTabD === 'sec' ? 'flex' : 'none',
-      pyKpis: [{ k: 'Policies this month', v: nf(pyD.n), s: 'all branches, so far' }, { k: 'Payout earned', v: rs(pyTot), s: 'at the rates below' }, { k: 'Average a policy', v: '₹' + nf(pyD.n ? pyTot / pyD.n : 0), s: 'before TDS' }, { k: 'Insurers you sell', v: String(pyRows.filter(r => r.press === 'true').length), s: 'of ' + pyRows.length }],
+      pyKpis: [{ k: 'Policies this month', v: nf(pyD.n), s: 'all branches, so far' }, { k: 'Payout earned', v: rs(pyTot), s: 'at the rates below' }, { k: 'Average per policy', v: '₹' + nf(pyD.n ? pyTot / pyD.n : 0), s: 'before TDS' }, { k: 'Insurers you sell', v: String(pyRows.filter(r => r.press === 'true').length), s: 'of ' + pyRows.length }],
       pyRows, itgRows, octShort: 'October payout still owed: ' + rs(octShort) + ' from ' + Object.keys(OCT).filter(n => OCT[n][0] > OCT[n][1]).length + ' insurers. Insurers usually pay by the 20th of the next month.',
       discRows, discOver: selV([['tl', 'the team lead approves it on the lead'], ['no', 'it is not allowed']], pyOver), onDiscOver: (e) => setPy({ over: e.target.value }, 'Discount above the limit: ' + (e.target.value === 'tl' ? 'team lead approves' : 'not allowed')),
       discCap: tog(pyCap), flipDiscCap: () => setPy({ cap: !pyCap }, 'Discount may ' + (pyCap ? 'now' : 'no longer') + ' go above the payout on that policy'),
@@ -3094,23 +3107,25 @@ class Component extends DCLogic {
       wlUseTot: '₹' + nf(wlSpent),
       wlLow: String(wl.low), onWlLow: aiNum(500, 100000, wl.low, v => setWl({ low: v }, 'Wallet low-balance alert set to ₹' + nf(v))),
       wlAuto: tog(wl.auto), flipWlAuto: () => setWl({ auto: !wl.auto }, 'Wallet auto-recharge ' + (wl.auto ? 'off' : 'on')), wlAutoOp: wl.auto ? 1 : 0.5,
-      wlAutoAmt: String(wl.autoAmt), onWlAutoAmt: aiNum(500, 1000000, wl.autoAmt, v => setWl({ autoAmt: v }, 'Auto-recharge amount set to ₹' + nf(v))),
+      wlAutoAmt: String(wl.autoAmt), wlAutoOff: !wl.auto, onWlAutoAmt: aiNum(500, 1000000, wl.autoAmt, v => { if (wl.auto) setWl({ autoAmt: v }, 'Auto-recharge amount set to ₹' + nf(v)); }),
+      wlAutoWarn: wl.auto && wl.autoAmt < wl.low ? 'This is less than the alert level, so the balance stays low after a recharge.' : '',
       wlKeep: tog(wl.keep), flipWlKeep: () => setWl({ keep: !wl.keep }, 'Keep ₹1,000 for payment links and policy copies: ' + (wl.keep ? 'off' : 'on')),
-      wlAmt: String(wl.amt), onWlAmt: (e) => setWl({ amt: Number(String(e.target.value).replace(/\D/g, '')) || 0 }),
+      wlAmt: String(wl.amt), onWlAmt: (e) => { const t = String(e.target.value).replace(/[,\s₹]/g, ''); setWl({ amt: /^\d+(\.\d*)?$/.test(t) ? Math.round(Number(t)) : 0 }); },
       wlQuick: [5000, 10000, 25000, 50000].map(v => ({ label: '₹' + nf(v), press: wl.amt === v ? 'true' : 'false', pick: () => setWl({ amt: v }) })),
       wlGst: wlAmtOk ? 'You pay ₹' + nf(wl.amt * 1.18) + ' (₹' + nf(wl.amt) + ' + 18% GST). The tax invoice comes by email.' : 'Enter ₹500 to ₹10,00,000.', wlGstFg: wlAmtOk ? '#5B6482' : '#A3134F',
       wlPayOff: !wlAmtOk, wlPay: () => { if (wlAmtOk) setWl({ bal: wl.bal + wl.amt, tx: [{ when: 'Today', what: 'Recharge by ' + meR.name + ' · UPI', amt: wl.amt }].concat(wl.tx || []) }, 'Recharged the wallet with ₹' + nf(wl.amt)); },
-      wlTx, wlStmt: () => this.setState(logIt('Downloaded the wallet statement for November')),
+      wlTx, wlStmt: () => aSet(logIt('Downloaded the wallet statement for November')),
       scExp: selV([['admin', 'Only the admin'], ['tl', 'The admin and team leads'], ['none', 'Nobody']], sc.exp), onScExp: (e) => setSc({ exp: e.target.value }, 'Lead downloads: ' + { admin: 'only the admin', tl: 'the admin and team leads', none: 'nobody' }[e.target.value]),
       scMask: MASKS.map(m => ({ label: m, press: sc.mask.indexOf(m) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(sc.mask, m); setSc({ mask: MASKS.filter(x => nx.indexOf(x) >= 0) }, (nx.indexOf(m) >= 0 ? 'Hidden' : 'Shown') + ' in downloads: ' + m.toLowerCase()); } })),
       scDnc: dncL.map(d => ({ who: d.who, ph: d.ph, what: d.what === 'all' ? 'Calls and messages' : 'Calls only', why: d.why, by: d.when + ' · ' + d.by,
-        drop: () => setSc({ dnc: dncL.filter(x => x.id !== d.id) }, 'Removed ' + d.who + ' from the do-not-contact list') })),
+        dropLabel: sc.dncDel === d.id ? 'Yes, remove' : 'Remove', dropFg: sc.dncDel === d.id ? '#A3134F' : '#2A37B8',
+        drop: () => sc.dncDel === d.id ? setSc({ dnc: dncL.filter(x => x.id !== d.id), dncDel: null }, 'Removed ' + d.who + ' from the do-not-contact list') : setSc({ dncDel: d.id }) })),
       scDncN: dncL.length + (dncL.length === 1 ? ' number' : ' numbers'),
-      dncPh: dncAdd.ph, onDncPh: (e) => this.setState({ dncAdd: { ...dncAdd, ph: e.target.value } }),
-      dncWhat: selV([['all', 'Calls and messages'], ['calls', 'Calls only']], dncAdd.what), onDncWhat: (e) => this.setState({ dncAdd: { ...dncAdd, what: e.target.value } }),
-      dncWhy: selV(DWHY.map(w => [w, w]), dncAdd.why), onDncWhy: (e) => this.setState({ dncAdd: { ...dncAdd, why: e.target.value } }),
-      dncAddOff: !dncOk, dncHint: dncAdd.ph && !dncOk ? 'Enter a 10-digit mobile number.' : '', dncGo: () => { if (!dncOk) return; const ph = dncDig.slice(0, 5) + ' ••• ' + dncDig.slice(7);
-        this.setState({ dncAdd: null, secu: { ...scS, dnc: [{ id: Math.max(0, ...dncL.map(x => x.id)) + 1, who: 'Added by number', ph, what: dncAdd.what, why: dncAdd.why, when: 'Today', by: meR.name }].concat(dncL) }, ...logIt('Added ' + ph + ' to the do-not-contact list') }); },
+      dncPh: dncAdd.ph, onDncPh: (e) => aSet({ dncAdd: { ...dncAdd, ph: e.target.value } }),
+      dncWhat: selV([['all', 'Calls and messages'], ['calls', 'Calls only']], dncAdd.what), onDncWhat: (e) => aSet({ dncAdd: { ...dncAdd, what: e.target.value } }),
+      dncWhy: selV(DWHY.map(w => [w, w]), dncAdd.why), onDncWhy: (e) => aSet({ dncAdd: { ...dncAdd, why: e.target.value } }),
+      dncAddOff: !dncOk, dncHint: dncDup ? 'This number is already on the list.' : (dncAdd.ph && !dncOk ? 'Enter a 10-digit mobile number.' : ''), dncGo: () => { if (!dncOk) return; const ph = dncMask(dncDig);
+        aSet({ dncAdd: null, secu: { ...scS, dnc: [{ id: Math.max(0, ...dncL.map(x => x.id)) + 1, who: 'Added by number', ph, d: dncDig, what: dncAdd.what, why: dncAdd.why, when: 'Today', by: meR.name }].concat(dncL) }, ...logIt('Added ' + ph + ' to the do-not-contact list') }); },
       scStop: tog(sc.stop), flipScStop: () => setSc({ stop: !sc.stop }, 'Customers who reply STOP ' + (sc.stop ? 'are no longer' : 'are') + ' added to the list'),
       scCert: CERT.map(c => ({ n: c.n, till: c.till, st: c.left <= 30 ? 'Ends in ' + c.left + ' days' : 'Valid', fg: c.left <= 30 ? '#A3134F' : '#166534' })),
       scCertSw: tog(sc.cert), flipScCert: () => setSc({ cert: !sc.cert }, 'New leads to people whose certificate has ended: ' + (sc.cert ? 'allowed' : 'stopped')),
@@ -3139,13 +3154,13 @@ class Component extends DCLogic {
       waBanner: mr.waMode === 'own' ? 'WhatsApp goes from each caller’s own number, so WhatsApp steps wait for one tap from the caller. SMS goes by itself.' : 'WhatsApp Business is connected, so automatic steps go by themselves.', waBannerBg: mr.waMode === 'own' ? '#FFF4EE' : '#E3F4E8', waBannerFg: mr.waMode === 'own' ? '#9A3412' : '#166534',
       tplChs: selO([['all', 'WhatsApp and SMS'], ['wa', 'WhatsApp only'], ['sms', 'SMS only']], tplCh), onTplCh: (e) => this.setState({ tplCh: e.target.value }), tplQ: this.state.tplQ || '', onTplQ: (e) => this.setState({ tplQ: e.target.value }), tplRows, tplCount: tplRows.length + ' of ' + TPLS.length,
       tName: selT.name, tCh: selT.ch === 'wa' ? 'WhatsApp' : 'SMS', tCat: selT.cat + (selT.ch === 'wa' ? ' template' : ' message'), tSt: sl0[0], tStBg: sl0[1], tStFg: sl0[2], tBody: selBody,
-      onTBody: (e) => this.setState({ tplEdit: { ...tplE, [selT.id]: e.target.value }, tplSt: { ...tplSt, [selT.id]: null } }),
-      tVars: Object.keys(VARS).map(k => ({ label: k.replace(/_/g, ' '), add: () => this.setState({ tplEdit: { ...tplE, [selT.id]: selBody + (/\s$/.test(selBody) || !selBody ? '' : ' ') + '{{' + k + '}}' }, tplSt: { ...tplSt, [selT.id]: null } }) })),
+      onTBody: (e) => aSet({ tplEdit: { ...tplE, [selT.id]: e.target.value }, tplSt: { ...tplSt, [selT.id]: null } }),
+      tVars: Object.keys(VARS).map(k => ({ label: k.replace(/_/g, ' '), add: () => aSet({ tplEdit: { ...tplE, [selT.id]: selBody + (/\s$/.test(selBody) || !selBody ? '' : ' ') + '{{' + k + '}}' }, tplSt: { ...tplSt, [selT.id]: null } }) })),
       tPrev: fillT(selBody), tBubble: selT.ch === 'wa' ? '#E7F8EC' : '#F1F3FA', tBtns: selT.btns.map(b => ({ b })), tBtnsShow: selT.btns.length ? 'flex' : 'none',
       tCount: selT.ch === 'sms' ? fillT(selBody).length + ' characters · ' + segs(selBody) + (segs(selBody) === 1 ? ' SMS' : ' SMS parts, charged as ' + segs(selBody)) : fillT(selBody).length + ' characters', tCountFg: selT.ch === 'sms' && segs(selBody) > 1 ? '#9A3412' : '#5B6482',
       tUsed: usedIn.length ? 'Used in: ' + usedIn.join(' · ') : 'Not used in the journey. Callers can still send it from a lead.',
-      tSendShow: edited && needAp(selT) && stT !== 'pending' ? 'inline-flex' : 'none', tSend: () => this.setState({ tplSt: { ...tplSt, [selT.id]: 'pending' }, ...logIt('Changed “' + selT.name + '” on ' + (selT.ch === 'wa' ? 'WhatsApp' : 'SMS') + ' and sent it for approval') }),
-      tUndoShow: edited ? 'inline-flex' : 'none', tUndo: () => this.setState({ tplEdit: { ...tplE, [selT.id]: null }, tplSt: { ...tplSt, [selT.id]: null } }),
+      tSendShow: edited && needAp(selT) && stT !== 'pending' ? 'inline-flex' : 'none', tSend: () => aSet({ tplSt: { ...tplSt, [selT.id]: 'pending' }, ...logIt('Changed “' + selT.name + '” on ' + (selT.ch === 'wa' ? 'WhatsApp' : 'SMS') + ' and sent it for approval') }),
+      tUndoShow: edited ? 'inline-flex' : 'none', tUndo: () => aSet({ tplEdit: { ...tplE, [selT.id]: null }, tplSt: { ...tplSt, [selT.id]: null } }),
       tWarn: edited && !needAp(selT) ? 'WhatsApp from a caller’s own number needs no approval. Callers get this wording at once.' : edited ? (stT === 'pending' ? 'The old wording keeps going out until this is approved.' : (selT.ch === 'wa' ? 'WhatsApp must approve changed wording before it can be sent.' : 'Changed SMS wording must be registered on DLT before it can be sent.')) : '', tWarnShow: edited ? 'block' : 'none',
       tLangs: LANGS.map(l => ({ val: l, label: l, on: l === tplLang })), onTLang: (e) => this.setState({ tplLang: e.target.value }), tLangNote: tplLang === 'English' ? '' : 'Preview stays in English. The ' + tplLang + ' wording is added once and approved separately.', tLangShow: tplLang === 'English' ? 'none' : 'block',
       slChs: selO([['all', 'WhatsApp and SMS'], ['wa', 'WhatsApp only'], ['sms', 'SMS only']], slCh), onSlCh: (e) => this.setState({ slCh: e.target.value }), slSts: selO([['all', 'Any status']].concat(Object.keys(SFG).map(s => [s, s])), slSt), onSlSt: (e) => this.setState({ slSt: e.target.value }), sentRows, sentEmpty: sentRows.length ? 'none' : 'block',

@@ -3,7 +3,7 @@ import type { MobileCtx } from '../logic';
 /** Manager tools from dealer feedback (m.mgr.*): coupons and discounts by caller, and a month-wise
  *  data check of leads against last year. SAMPLE FIGURES until the backend reports them. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const LIMIT = 5; // discount allowed on a quote, in percent (as on the quote's discount box)
+const LIMIT0 = 5; // discount allowed on a quote, in percent, until the admin sets it (Admin → Insurers → Discount limits)
 const COUPONS = [
   { who: 'Anitha', n: 18, value: 14500, avg: 2.4, max: 5, over: 0 },
   { who: 'Harsha', n: 25, value: 21000, avg: 3.9, max: 7, over: 3 },
@@ -32,6 +32,7 @@ const nf = (n: number) => n.toLocaleString('en-IN');
 
 export default function (v: any, ctx: MobileCtx): any {
   const s = ctx.self.state;
+  const LIMIT: number = ((s.payo || {}).disc || {}).tc ?? LIMIT0;
   const isTeam = !!(v.adm && v.adm.navShow && v.adm.navShow !== 'none');
 
   // ---- coupons and discounts by caller
@@ -39,7 +40,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const own: any[] = (v.st && Array.isArray(v.st.cpOwn)) ? v.st.cpOwn : [];
   const coupons = COUPONS.map((c0) => ({ ...c0, ...(own.filter((o) => o.who === c0.who)[0] || {}) })).map((c) => ({
     who: c.who, n: String(c.n), value: '₹' + nf(c.value), avg: c.avg.toFixed(1) + '%', max: c.max + '%',
-    over: c.over ? c.over + (c.over === 1 ? ' quote' : ' quotes') + ' over ' + LIMIT + '%' : 'None over ' + LIMIT + '%', overBad: c.over > 0,
+    over: c.max > LIMIT ? Math.max(1, c.over) + (Math.max(1, c.over) === 1 ? ' quote' : ' quotes') + ' over ' + LIMIT + '%' : 'None over ' + LIMIT + '%', overBad: c.max > LIMIT,
   }));
 
   // ---- data check, month by month
