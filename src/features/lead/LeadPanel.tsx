@@ -194,7 +194,7 @@ const CONNECTED: { id: CallOutcome; label: string; ask: string; reasons: string[
   { id: 'agreed', label: 'Agreed to renew', ask: 'Send payment by', reasons: ['Payment link', 'QR code', 'Bank details', "Dealer's own method"], nextMins: 1440, effect: 'Lead turns Hot. A follow-up call is set to check the payment.' },
   { id: 'deciding', label: 'Still deciding', ask: 'What is holding them back?', reasons: ['Comparing quotes', 'Wants a lower price', 'Will pay on a date', 'Busy, call later'], nextMins: 1440, effect: 'Lead moves to Follow-up.' },
   { id: 'call_later', label: 'Call back later', ask: 'Why not now?', reasons: ['Busy right now', 'Driving', 'In a meeting', 'Asked for another time'], nextMins: 120, effect: 'Lead comes back to your queue at the time you pick, as a promised callback.' },
-  { id: 'closed', label: 'Close this lead', ask: 'Why is it closing?', reasons: ['Renewed elsewhere', 'Premium too high', 'Vehicle sold', 'Wrong number', 'Asked not to call', 'Total loss', 'Moved city'], nextMins: null, effect: 'Lead closes as Lost. It stays on file for next year.' },
+  { id: 'closed', label: 'Lead lost', ask: 'Why was it lost?', reasons: ['Renewed elsewhere', 'Premium too high', 'Vehicle sold', 'Wrong number', 'Asked not to call', 'Total loss', 'Moved city'], nextMins: null, effect: 'Lead closes as Lost. It stays on file for next year.' },
 ];
 const MISSED: { id: CallOutcome; label: string }[] = [{ id: 'no_answer', label: 'No answer' }, { id: 'switched_off', label: 'Switched off' }, { id: 'busy', label: 'Busy' }];
 
