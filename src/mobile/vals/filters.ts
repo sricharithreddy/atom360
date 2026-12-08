@@ -2,7 +2,7 @@ import type { MobileCtx } from '../logic';
 import { STAGES, stageView } from '../stages';
 
 /** Category ids in the fixed order of the board's `fCats` (the board does not expose them on the items). */
-const IDS = ['exp', 'ai', 'src', 'model', 'fuel', 'ins', 'ptype', 'status', 'nxt', 'ren', 'lang', 'kyc'];
+const IDS = ['exp', 'ai', 'src', 'model', 'fuel', 'ins', 'ptype', 'status', 'nxt', 'ren', 'lang', 'kyc', 'ew'];
 const LIMIT = 'Up to 4 key filters. Remove one first.';
 
 /** Phone-only values for the Filters sheet, available in the template as m.filters.* */

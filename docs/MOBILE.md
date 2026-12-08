@@ -270,7 +270,12 @@ the phone composer (`vals/message.ts`) and the desktop composer (`m.dk.sendMsg`)
 - **Manual quote**: its own Edit (the existing form); send it as text or card. No Issue: a renewal done on the
   insurer's portal is recorded with "Renewed with us".
 - The header "Issue policy" (desktop) shows only when the lead has a live quote, and opens on the cheapest one.
-- Call outcome "Agreed to renew" offers "Issue policy now" when a live quote exists; the outcome stays to save after.
+- Call outcome only records what happened on the call. Policies are issued from the quote (Issue policy), not from the outcome.
+- Call outcome: "Lead lost" (was "Close this lead"); "Wrong number" is a Not connected reason (asks first, stops calls and messages to the number).
+- Call outcome: "Any claim on last year's policy?" is a must-ask for Agreed to renew and Still deciding; Save stays off until it is answered. The answer is shared with the Claims tab and the NCB note on quotes.
+- Extended warranty (Hyundai): basic warranty 3 years from delivery; EW can only be bought while it runs (6th and 7th year: petrol only). Overview shows "No EW · pitch it" only when the car can still get EW; the Vehicle card shows year of sale and EW status. Filters have an Extended warranty category.
+- Stats (team lead): Coupons card shows coupon impact: renewals and premium with a coupon against those without.
+- Lead ownership is shown as Telecaller (Owner means the vehicle owner in automotive).
 
 ## Renewed with us
 

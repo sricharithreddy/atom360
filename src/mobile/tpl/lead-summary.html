@@ -86,6 +86,6 @@
 </sc-if>
 
 <sc-if value="{{ m.sum.hasReassign }}">
-<div class="m-card m-field m-sum-reassign"><label for="msumOwner">Owner</label><select id="msumOwner" class="m-select" onChange="{{ m.sum.reassign.onSel }}"><sc-for list="{{ m.sum.reassign.opts }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
+<div class="m-card m-field m-sum-reassign"><label for="msumOwner">Telecaller</label><select id="msumOwner" class="m-select" onChange="{{ m.sum.reassign.onSel }}"><sc-for list="{{ m.sum.reassign.opts }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
 </sc-if>
 </div>

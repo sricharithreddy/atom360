@@ -75,6 +75,11 @@
 <section class="m-card m-stats-card" aria-labelledby="mstCpH">
 <div><h2 class="m-h3" id="mstCpH">Coupons</h2><p class="m-small">Issued and used are counted on their own dates · {{ st.cpNote }}</p></div>
 <ul class="m-stats-cp"><sc-for list="{{ st.cpTiles }}" as="cpt"><li><span class="m-stats-cp-k">{{ cpt.k }}</span><strong class="m-num">{{ cpt.v }}</strong><span class="m-stats-cp-s">{{ cpt.s }}</span></li></sc-for></ul>
+<div class="m-stats-cpimp" aria-label="Coupon impact">
+<p class="m-small"><strong>Coupon impact</strong> · {{ st.cpImp.total }} renewed · {{ st.cpImp.totalPrem }}</p>
+<span class="m-stats-cpimp-bar" aria-hidden="true"><span style="width: {{ st.cpImp.wCp }}"></span></span>
+<ul><sc-for list="{{ st.cpImp.cols }}" as="ci"><li><span class="m-stats-cpimp-k"><i style="background: {{ ci.dot }}"></i>{{ ci.k }}</span><span class="m-num"><strong>{{ ci.n }}</strong> · {{ ci.prem }} · avg {{ ci.avg }}</span></li></sc-for></ul>
+</div>
 <ul class="m-stats-bars">
 <sc-for list="{{ st.cpRows }}" as="cr"><li><span class="m-stats-bar-top"><span class="m-stats-bar-k">{{ cr.k }}</span><span class="m-stats-bar-n m-num"><strong>{{ cr.n }}</strong> · {{ cr.u }}</span></span><span class="m-stats-bar -cp" aria-hidden="true"><span style="width: {{ cr.w }}"></span></span><span class="m-stats-bar -cpu" aria-hidden="true"><span style="width: {{ cr.wu }}"></span></span></li></sc-for>
 </ul>
@@ -228,6 +233,6 @@
 </li>
 </sc-for>
 </ol></div>
-<p class="m-tiny m-stats-hint">Everyone sees totals only. Lead details stay with the owner and the team lead.</p>
+<p class="m-tiny m-stats-hint">Everyone sees totals only. Lead details stay with the telecaller and the team lead.</p>
 </section>
 </sc-if>

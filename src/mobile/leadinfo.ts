@@ -26,7 +26,7 @@ export function leadRows(ctx: MobileCtx): LeadRow[] {
       const name = plain(v.sel.name), c = cards[name] || {};
       const parts = String(c.srcLine || '').split(/\s*·\s*/);
       const ins = v.pp && v.pp.ins && v.pp.ins !== 'Not known' ? String(v.pp.ins) : '';
-      const owner = String(((v.flags || [])[0] || {}).label || '').replace(/^Owner: /, '');
+      const owner = String(((v.flags || [])[0] || {}).label || '').replace(/^(Owner|Telecaller): /, '');
       rows.push({ k, name, ins, ren: parts[1] || '', src: parts[0] || '', owner });
     }
   } catch { /* keep what we have */ } finally { self.state = saved; }

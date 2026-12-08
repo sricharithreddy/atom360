@@ -75,7 +75,7 @@
 <div class="m-kv"><dt>AI picks up a call that has been pending for more than</dt><dd>{{ m.admin.aiDaysText }}</dd></div>
 <div class="m-kv"><dt>AI makes the first call for</dt><dd>{{ m.admin.aiFirstText }}</dd></div>
 </dl>
-<p class="m-small">The caller stays the owner. AI follows the same calling hours and do-not-call rules as callers.</p>
+<p class="m-small">The telecaller keeps the lead. AI follows the same calling hours and do-not-call rules as callers.</p>
 </section>
 
 <section class="m-card m-admin-card" aria-labelledby="madEscH">
@@ -114,7 +114,7 @@
 <section class="m-card m-admin-card" aria-labelledby="madAiH">
 <h2 class="m-h2" id="madAiH">AI calling</h2>
 <div class="m-admin-num -first"><label class="m-grow" for="madAiDays">AI picks up a call that has been pending for more than</label><input id="madAiDays" class="m-input m-admin-ctl m-admin-numin" type="number" inputmode="numeric" min="1" max="15" value="{{ m.admin.aiDaysN.val }}" onChange="{{ m.admin.aiDaysN.on }}" onBlur="{{ m.admin.aiDaysN.blur }}" onKeyDown="{{ m.admin.aiDaysN.key }}" enterkeyhint="done" onFocus="{{ m.admin.selAll }}"><span class="m-admin-unit">days</span></div>
-<p class="m-small">The caller stays the owner.</p>
+<p class="m-small">The telecaller keeps the lead.</p>
 <fieldset class="m-admin-fs"><legend>AI makes the first call for</legend>
 <sc-for list="{{ adm.aiFirst }}" as="aif"><label class="m-check m-admin-check"><input type="checkbox" checked="{{ aif.checked }}" onChange="{{ aif.flip }}"><span>{{ aif.label }}</span></label></sc-for>
 </fieldset>

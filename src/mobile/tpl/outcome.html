@@ -51,7 +51,15 @@
 </div>
 </div>
 </sc-if>
-<sc-if value="{{ m.out.isAgree }}"><sc-if value="{{ m.iss.hasLive }}"><div class="m-out-issue"><p><strong>Paying now?</strong> Issue the policy from the live quote. This outcome stays here to save after.</p><button type="button" class="m-btn -primary" onClick="{{ m.iss.start }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Issue policy now</button></div></sc-if></sc-if>
+<sc-if value="{{ m.out.claimOn }}">
+<div class="m-out-sec" role="group" aria-labelledby="moutCl">
+<h3 class="m-h3" id="moutCl">Any claim on last year’s policy? <span class="m-out-req">Must ask</span></h3>
+<div class="m-out-chips">
+<sc-for list="{{ m.out.claims }}" as="clm"><button type="button" class="m-chip m-out-chip" aria-pressed="{{ clm.press }}" onClick="{{ clm.pick }}">{{ clm.label }}</button></sc-for>
+</div>
+<sc-if value="{{ m.out.claimNote }}"><p class="m-tiny">{{ m.out.claimNote }}</p></sc-if>
+</div>
+</sc-if>
 
 <sc-if value="{{ m.out.elseOn }}">
 <div class="m-out-sub">

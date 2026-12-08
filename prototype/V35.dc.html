@@ -1170,7 +1170,7 @@ class Component extends DCLogic {
     const listCats = [
       { id: 'ai', label: 'AI' }, { id: 'src', label: 'Source type' }, { id: 'model', label: 'Model' }, { id: 'fuel', label: 'Fuel type' }, { id: 'ins', label: 'Insurance company' }, { id: 'ptype', label: 'Policy type' },
       { id: 'status', label: 'Call status' }, { id: 'nxt', label: 'Next call' }, { id: 'ren', label: 'Renewal year' }, { id: 'lang', label: 'Language' }, { id: 'kyc', label: 'KYC documents' }
-    ].concat(this.__alt ? [] : [{ id: 'ew', label: 'Extended warranty' }]);
+    ].concat([{ id: 'ew', label: 'Extended warranty' }]);
     const presets = [{ id: 'expired', label: 'Already expired' }, { id: '7', label: 'Within 7 days' }, { id: '10', label: 'Within 10 days' }, { id: '15', label: 'Within 15 days' }, { id: '30', label: 'Within 30 days' }, { id: '60', label: 'Within 60 days' }];
     const inPreset = (x, p) => p === 'expired' ? x.dn < 0 : (x.dn >= 0 && x.dn <= Number(p));
     const passExp = (x) => {
@@ -1305,7 +1305,7 @@ class Component extends DCLogic {
         srcLine: x.src + ' · ' + x.ren, ewText: x.ewI.v, ewBg: EW_TONE[x.ewI.tone].bg, ewFg: EW_TONE[x.ewI.tone].fg, ewTip: 'Extended warranty · ' + x.ewI.sub, kycShow: x.kyc === 'Complete' ? 'none' : 'inline-block',
         say1: l.say[0], say2: l.say[1] || '',
         quotes: rowsFor(k).slice(0, 3), moreIns: rowsFor(k).length > 3 ? '+' + (rowsFor(k).length - 3) + ' more insurers' : '', moreShow: rowsFor(k).length > 3 ? 'inline' : 'none', noQuoteShow: rowsFor(k).length ? 'none' : 'flex',
-        car: [{ k: 'Model', v: x.model, ...copyVals(k + ':m', 'model', x.model, false) }, { k: 'Fuel', v: x.fuel === 'EV' ? 'Electric' : x.fuel, ...copyVals(k + ':f', 'fuel', x.fuel, false) }].concat(this.__alt ? [] : [{ k: 'Year of sale', v: saleYr(x), ...copyVals(k + ':y', 'year of sale', saleYr(x), false) }], [{ k: 'Reg no', v: x.reg, ...copyVals(k + ':r', 'registration number', x.reg, true) }, { k: 'Chassis no', v: chassisNos[k], ...copyVals(k + ':c', 'chassis number', chassisNos[k], true) }, { k: isEV(k) ? 'Motor no' : 'Engine no', v: engNo(k), ...copyVals(k + ':e', isEV(k) ? 'motor number' : 'engine number', engNo(k), true) }]),
+        car: [{ k: 'Model', v: x.model, ...copyVals(k + ':m', 'model', x.model, false) }, { k: 'Fuel', v: x.fuel === 'EV' ? 'Electric' : x.fuel, ...copyVals(k + ':f', 'fuel', x.fuel, false) }].concat([{ k: 'Year of sale', v: saleYr(x), ...copyVals(k + ':y', 'year of sale', saleYr(x), false) }], [{ k: 'Reg no', v: x.reg, ...copyVals(k + ':r', 'registration number', x.reg, true) }, { k: 'Chassis no', v: chassisNos[k], ...copyVals(k + ':c', 'chassis number', chassisNos[k], true) }, { k: isEV(k) ? 'Motor no' : 'Engine no', v: engNo(k), ...copyVals(k + ':e', isEV(k) ? 'motor number' : 'engine number', engNo(k), true) }]),
         summary: aiSummary[k], ask: askQ[k], objQ: objQ[k], objA: objA[k],
         stars: [1, 2, 3, 4, 5].map(n => ({ label: n + (n === 1 ? ' star' : ' stars'), press: rateOf(k) === n ? 'true' : 'false', fill: n <= rateOf(k) ? '#F5A623' : 'none', stroke: n <= rateOf(k) ? '#E08E0B' : '#B6BDD6', pick: (e) => { stop(e); this.setState({ stars: { ...(this.state.stars || {}), [k]: n } }); } })),
         starLabel: 'Lead rating ' + rateOf(k) + ' of 5, click a star to change',
@@ -1356,15 +1356,14 @@ class Component extends DCLogic {
     const fmtDur = (n) => n < 60 ? n + ' s' : Math.floor(n / 60) + ' min ' + (n % 60) + ' s';
     const blI = blockOf(i), edI = canEdit(i);
     const pendI = !csI ? pendOf(i) : null, otherLive = cs && cs.k !== i && cs.st === 'live' ? cs : null;
-    const desk = !this.__alt;
     const CONN = [
       { id: 'agree', label: 'Agreed to renew', effect: 'Marks the lead Hot', dd: 'Send payment by', ddSet: ['Payment link', 'QR code', 'Bank details', "Dealer's own method"], wl: 'Schedule follow-up call on', eff: 'Lead turns Hot. A follow-up call is set to check the payment.', done: 'marked Hot' },
       { id: 'renewed', label: 'Renewed with us', effect: 'Paid on the insurer portal: record it', open: true },
       { id: 'decide', label: 'Still deciding', effect: 'Sets a follow-up', dd: 'What is holding them back?', ddSet: ['Comparing quotes', 'Wants a lower price', 'Will pay on a date', 'Busy, call later'], wl: 'Next call',  eff: 'Lead moves to Follow-up. The reason shows on its card.', done: 'follow-up set' },
       { id: 'later', label: 'Call back later', effect: 'Sets a callback', dd: 'Why not now?', ddSet: ['Busy right now', 'Driving', 'In a meeting', 'Asked for another time'], wl: 'Call back on', eff: 'Lead comes back to your queue at the time you pick.', done: 'callback set' },
-      { id: 'lost', label: desk ? 'Lead lost' : 'Close this lead', effect: desk ? 'Renewed elsewhere, sold, do not call' : 'Lost, sold, wrong number, do not call', dd: desk ? 'Why was it lost?' : 'Why is it closing?', ddSet: ['Renewed elsewhere', 'Premium too high', 'Vehicle sold'].concat(desk ? [] : ['Wrong number (not the owner)'], ['Asked not to call', 'Total loss', 'Moved city']), wl: null, eff: 'Lead closes as Lost. It stays on file for next year.', done: 'lead closed' }
+      { id: 'lost', label: 'Lead lost', effect: 'Renewed elsewhere, sold, do not call', dd: 'Why was it lost?', ddSet: ['Renewed elsewhere', 'Premium too high', 'Vehicle sold', 'Asked not to call', 'Total loss', 'Moved city'], wl: null, eff: 'Lead closes as Lost. It stays on file for next year.', done: 'lead closed' }
     ];
-    const NC = { id: 'nc', dd: 'What happened?', ddSet: ['Not answered', 'Busy / rejected', 'Switched off', 'Number not in service'].concat(desk ? ['Wrong number'] : []), wl: 'Try again on',  eff: 'Counts as attempt ' + (attempts[i][0] + attempts[i][1] + (hadd[i] || []).filter(e => !e.msg).length + 1) + '. The lead stays in your queue.', done: 'not connected, retry set' };
+    const NC = { id: 'nc', dd: 'What happened?', ddSet: ['Not answered', 'Busy / rejected', 'Switched off', 'Number not in service'].concat(['Wrong number']), wl: 'Try again on',  eff: 'Counts as attempt ' + (attempts[i][0] + attempts[i][1] + (hadd[i] || []).filter(e => !e.msg).length + 1) + '. The lead stays in your queue.', done: 'not connected, retry set' };
     let curO = oc.s1 === 'conn' ? CONN.find(o => o.id === oc.out) : (oc.s1 === 'nc' ? NC : null);
     const ddSet = curO ? curO.ddSet : [];
     const DAYN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -1395,8 +1394,8 @@ class Component extends DCLogic {
       whenText = r.rolled ? prettyD(r.day) + ' · ' + slotL(r.min) + ' · ' + relLabel(relV) + ' from now is after 6 pm. Set to the next calling time.' : 'Today · ' + slotL(r.min) + ' · ' + relLabel(relV) + ' from now';
     }
     const rsnV = ddSet.indexOf(oc.rsn) >= 0 ? oc.rsn : ddSet[0];
-    // desktop: "Wrong number" sits under Not connected. No retry is set; calls and messages to the number stop.
-    const ncWrong = desk && oc.s1 === 'nc' && rsnV === 'Wrong number';
+    // "Wrong number" sits under Not connected. No retry is set; calls and messages to the number stop.
+    const ncWrong = oc.s1 === 'nc' && rsnV === 'Wrong number';
     if (ncWrong) curO = { ...curO, wl: null, done: 'wrong number, calls stopped' };
     const inspS = this.state.insp || {}, payS = this.state.pay || {};
     const lapsed = xi.dn < 0, inspStep = inspS[i] || 0;
@@ -1416,7 +1415,7 @@ class Component extends DCLogic {
     if (lostDnc) effTxt = 'Lead is marked Do not call. Nobody can call this customer.' + (dncMode === 'all' ? ' WhatsApp and email stop too.' : ' You can still send WhatsApp and email.');
     if (curO && curO.id === 'agree' && lapsed && inspStep < 3) effTxt += ' Inspection is not approved yet, so the insurer will not issue the policy until it is.';
     const cdNow = this.state.cd && this.state.cd.k === i ? this.state.cd.v : null;
-    const claimAsk = desk && oc.s1 === 'conn' && !!curO && (curO.id === 'agree' || curO.id === 'decide'), claimMiss = claimAsk && !cdNow;
+    const claimAsk = oc.s1 === 'conn' && !!curO && (curO.id === 'agree' || curO.id === 'decide'), claimMiss = claimAsk && !cdNow;
     const digits = (key, n) => (e) => setOc({ [key]: String(e.target.value).replace(/\D/g, '').slice(0, n) });
     const selOn = { bg: '#FFFFFF', border: '#FFFFFF', fg: '#0B1A47', sub: '#3A4466' };
     const selOff = { bg: 'rgba(255,255,255,0.08)', border: 'rgba(255,255,255,0.24)', fg: '#FFFFFF', sub: '#C5CBEA' };
@@ -1460,7 +1459,7 @@ class Component extends DCLogic {
       linkCopy: copyTxt(i + ':plink', linkNow), linkCopyShow: linkNow ? 'inline-flex' : 'none', linkCopyText: copiedKey === i + ':plink' ? 'Copied' : 'Copy',
       effectShow: curO ? 'flex' : 'none', effect: effTxt,
       noteShow: curO ? 'flex' : 'none', note: oc.note, onNote: (e) => setOc({ note: e.target.value }),
-      // desktop: the previous-claim question is a must-ask once the customer is engaged (agreed or still deciding)
+      // the previous-claim question is a must-ask once the customer is engaged (agreed or still deciding)
       claimShow: claimAsk ? 'flex' : 'none', claimHintShow: claimMiss ? 'block' : 'none',
       claimChips: [{ id: 'no', label: 'No claim' }, { id: 'yes', label: 'Made a claim' }].map(o => { const on = cdNow === o.id; return { label: o.label, press: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', border: on ? '#FFFFFF' : 'rgba(255,255,255,0.24)', fg: on ? '#0B1A47' : '#FFFFFF', pick: () => this.setState({ cd: { k: i, v: o.id } }) }; }),
       claimNote: cdNow === 'yes' ? 'NCB drops to 0%. Re-check the quote before you send it.' : (cdNow === 'no' ? 'NCB ' + li.ncb + ' carries over to the new policy.' : ''), claimNoteShow: cdNow ? 'block' : 'none',
@@ -1507,7 +1506,7 @@ class Component extends DCLogic {
     const noAct = { subShow: 'inline', actShow: 'none', actLabel: '', act: () => {}, selShow: 'none', selOpts: [], onSel: () => {} };
     const ownI = ownerOf(i), OWNERS = ['Anitha', 'Harsha', 'Meghana'];
     const reassign = (e) => { const to = e.target.value; if (to === ownI) return; this.setState({ own: { ...ownS, [i]: to }, hadd: { ...hadd, [i]: [{ when: 'Today ' + fmtTime(NOW), by: meR.name, t: 'Lead reassigned from ' + ownI + ' to ' + to, msg: true }].concat(hadd[i] || []) } }); };
-    const flags = [isOwn(i) ? { label: 'Your lead', sub: 'Kukatpally branch · ' + OWNER[i], ...fN, ...noAct } : { label: (this.__alt ? 'Owner: ' : 'Telecaller: ') + ownI, sub: isTL ? 'You can edit this lead as ' + meR.role.toLowerCase() + '. The sale counts for ' + ownI + '.' : 'View only. You can send WhatsApp or email. The sale counts for ' + ownI + '.', ...fI, ...noAct }];
+    const flags = [isOwn(i) ? { label: 'Your lead', sub: 'Kukatpally branch · ' + OWNER[i], ...fN, ...noAct } : { label: 'Telecaller: ' + ownI, sub: isTL ? 'You can edit this lead as ' + meR.role.toLowerCase() + '. The sale counts for ' + ownI + '.' : 'View only. You can send WhatsApp or email. The sale counts for ' + ownI + '.', ...fI, ...noAct }];
     const fA = { bg: '#F1E8FE', line: '#D3C6F7', fg: '#6A26D0' }, akI = aiKind(i);
     if (akI === 'q') flags.push({ label: 'AI qualified', sub: 'Customer told the AI at ' + aiqOf(i).at + ' that they want to renew.' + (isOwn(i) ? ' Call now.' : ''), ...fA, ...noAct });
     else if (akI === 'with') flags.push({ label: 'With AI', sub: 'No call for ' + pdOf(i) + ' days, so the AI is calling too. ' + (isOwn(i) ? 'You can still call.' : ''), ...fA, ...noAct });
@@ -1590,6 +1589,7 @@ class Component extends DCLogic {
       pn.boxes = [{ k: exp ? 'Policy expired on' : 'Policy expires on', v: li.end + ' 2026', sub: exp ? (-xi.dn) + (xi.dn === -1 ? ' day ago' : ' days ago') : (xi.dn === 0 ? 'Today' : xi.dn + (xi.dn === 1 ? ' day left' : ' days left')), bg: tone.bg, line: tone.line, kfg: tone.fg, fg: tone.fg, sfg: tone.fg, sw: '700', vsize: '18px' }]
         .concat(pn.stats.map(st => ({ k: st.k, v: st.v, sub: st.sub, bg: '#FFFFFF', line: 'rgba(11,26,71,0.12)', kfg: '#5B6482', fg: st.fg, sfg: '#5B6482', sw: '400', vsize: '15px' })));
       const ewI = xi.ewI, ewT = EW_TONE[ewI.tone];
+      pn.ew = { v: ewI.v, sub: ewI.sub, pitch: !!ewI.pitch };
       pn.boxes.splice(1, 0, { k: 'Extended warranty', v: ewI.v, sub: ewI.sub, bg: ewI.tone === 'grey' ? '#FFFFFF' : ewT.bg, line: ewT.line, kfg: ewI.tone === 'grey' ? '#5B6482' : ewT.fg, fg: ewT.fg, sfg: ewT.fg, sw: ewI.pitch ? '700' : '400', vsize: '15px' });
     }
 

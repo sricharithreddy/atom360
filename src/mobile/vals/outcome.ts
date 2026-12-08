@@ -31,7 +31,7 @@ export default function (v: any, ctx: MobileCtx): any {
   }));
   const reason = ((co.ddOpts || []).find((o: any) => o.on) || {}).label || '';
 
-  const tones: Record<string, string> = { 'Close this lead': '-close' };
+  const tones: Record<string, string> = { 'Lead lost': '-close' };
   const opts = (co.opts || []).map((o: any) => ({ label: o.label, effect: o.effect, press: o.press, pick: o.pick, cls: tones[o.label] || '' }));
   const picked = (co.opts || []).find((o: any) => o.press === 'true');
 
@@ -48,12 +48,14 @@ export default function (v: any, ctx: MobileCtx): any {
 
   // Choices that cannot be undone in the app: ask first, naming what happens.
   const isLost = outId === 'lost';
-  const ask = !isLost ? null
+  // "Wrong number" (under Not connected) stops calls and messages to the number: ask first too
+  const ask = on(co.wrongShow) ? { title: 'Mark this number as wrong?', yes: 'Mark wrong' }
+    : !isLost ? null
     : on(co.dncShow) ? (oc && oc.dncMode === 'all'
       ? { title: 'Stop calls and messages to this customer?', yes: 'Stop both' }
       : { title: 'Stop calls to this customer?', yes: 'Stop calls' })
       : on(co.wrongShow) ? { title: 'Mark this number as wrong?', yes: 'Mark wrong' }
-        : { title: 'Close this lead?', yes: 'Close lead' };
+        : { title: 'Mark this lead lost?', yes: 'Mark lost' };
   const name = v.sel && v.sel.name ? String(v.sel.name) : 'this lead';
 
   const doSave = () => {
@@ -91,8 +93,9 @@ export default function (v: any, ctx: MobileCtx): any {
     noPick: on(co.pickHint), conn: on(co.connShow),
     opts,
     hasReason: on(co.ddShow), reasons,
-    // Agreed to renew, and a live quote exists: the policy can be issued right away
-    isAgree: outId === 'agree',
+    // must-ask: any claim on last year's policy (Agreed to renew, Still deciding)
+    claimOn: on(co.claimShow), claimMiss: on(co.claimHintShow), claimNote: on(co.claimNoteShow) ? String(co.claimNote || '') : '',
+    claims: (co.claimChips || []).map((o: any) => ({ label: o.label, press: o.press, pick: o.pick })),
     elseOn: on(co.elseShow), soldOn: on(co.soldShow), wrongOn: on(co.wrongShow), dncOn: on(co.dncShow),
     dncOpts: (co.dncOpts || []).map((o: any) => ({ label: o.label, press: o.press, pick: o.pick })),
     linkOn: on(co.linkShow), linkEmpty: on(co.linkEmptyShow), linkHas: on(co.linkCopyShow),
@@ -103,7 +106,7 @@ export default function (v: any, ctx: MobileCtx): any {
     irreversible: !!ask,
     canSave: !co.cantSave, sum, saveCls: co.cantSave ? '-off' : ask ? '-danger-fill' : '-primary',
     cantSave: !!co.cantSave || busy,
-    saveText: busy ? 'Saving…' : co.cantSave ? (step === 'conn' ? 'Pick what happened' : 'Pick Connected or Not connected') : 'Save and next lead',
+    saveText: busy ? 'Saving…' : co.cantSave ? (on(co.claimHintShow) ? 'Ask about last year’s claim' : step === 'conn' ? 'Pick what happened' : 'Pick Connected or Not connected') : 'Save and next lead',
     saveWhy: step === 'conn' ? 'Pick what happened on the call to save.' : 'Pick Connected or Not connected to save.',
     endsCall: live && !co.cantSave,
     footNote: (live && !co.cantSave) || (!!ask && !co.cantSave),

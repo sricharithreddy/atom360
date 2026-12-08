@@ -143,11 +143,13 @@ export default function (v: any, ctx: MobileCtx): any {
   const aiQualified = flagsIn.some((fl: any) => /^AI qualified/i.test(String(fl.label || '')));
   if (interest && interest.v && interest.v !== '—' && !aiQualified) chips.push({ t: interest.v + (/^(Hot|Warm|Cold)$/.test(interest.v) ? ' lead' : ''), cls: interest.v === 'Hot' ? '-green' : interest.v === 'Warm' ? '-orange' : '' });
   { const pr = profileOf(ctx, sel.name); chips.push({ t: soldLabel(pr), cls: pr.sold === 'us' ? '-green' : '' }); }
+  // extended warranty: a chip only when there is something to pitch (details sit in the Vehicle card)
+  if (pn.ew && pn.ew.pitch) chips.push({ t: 'No EW · pitch it', cls: '-orange' });
   let reassign: any = null, merge: any = null;
   flagsIn.forEach((fl: any, idx: number) => {
     const tone = TONES[fl.fg] || 'plain';
     if (idx === 0) {
-      const opts = (Array.isArray(fl.selOpts) ? fl.selOpts : []).map((opt: any) => ({ val: opt.val, on: !!opt.on, label: opt.label + (opt.on ? ' (owner now)' : '') }));
+      const opts = (Array.isArray(fl.selOpts) ? fl.selOpts : []).map((opt: any) => ({ val: opt.val, on: !!opt.on, label: opt.label + (opt.on ? ' (has it now)' : '') }));
       if (ctx.shown(fl.selShow) && opts.length > 1) {
         const cur = opts.filter((opt: any) => opt.on)[0];
         reassign = {
@@ -193,7 +195,8 @@ export default function (v: any, ctx: MobileCtx): any {
     ev: engineK === 'Motor no',
     reg: carVal(/^Reg/) || '',
     rows: [vrow('reg', 'Reg no', carVal(/^Reg/)), vrow('chassis', 'Chassis no', carVal(/^Chassis/)), vrow('engine', engineK, carVal(/^(Engine|Motor)/))],
-    more: carRows.filter((x: any) => /^(Fuel|Maker|Engine capacity|Registered on|Owner \(RC\)|RTO|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Owner (RC)' ? 'Owner on RC' : x.k, v: x.v })),
+    more: carRows.filter((x: any) => /^(Fuel|Year of sale|Maker|Engine capacity|Registered on|Owner \(RC\)|RTO|Colour)$/.test(x.k)).map((x: any) => ({ k: x.k === 'Owner (RC)' ? 'Owner on RC' : x.k, v: x.v }))
+      .concat(pn.ew ? [{ k: 'Extended warranty', v: String(pn.ew.v).replace(' · pitch it', '') + ' · ' + pn.ew.sub }] : []),
     needFetch: (!carVal(/^Reg/) || !carVal(/^Chassis/) || !carVal(/^(Engine|Motor)/)) && !!(carVal(/^Reg/) || carVal(/^Chassis/) || carVal(/^(Engine|Motor)/)) && !(card && card.vahan),
     fetchLabel: carVal(/^Reg/) ? 'Fetch details from Vahan' : 'Find reg no from ' + (carVal(/^Chassis/) ? 'chassis no' : engineK.toLowerCase()),
     fetching: (vahanOf(ctx, sel.name) || {} as any).status === 'busy',

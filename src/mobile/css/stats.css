@@ -169,3 +169,12 @@
 .m-stats-cpkey > span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
 .m-stats-cpkey > .-i::before { background: #EDA94A; }
 .m-stats-cpkey > .-u::before { background: #3FA36B; }
+/* coupon impact: renewals and premium with a coupon against those without */
+.m-stats-cpimp { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(11,26,71,0.10); }
+.m-stats-cpimp > p { margin: 0; }
+.m-stats-cpimp-bar { display: block; height: 8px; border-radius: 4px; background: #C9CEE0; overflow: hidden; }
+.m-stats-cpimp-bar > span { display: block; height: 100%; background: #EDA94A; }
+.m-stats-cpimp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.m-stats-cpimp li { display: flex; flex-direction: column; gap: 1px; font-size: calc(13px * var(--fs)); }
+.m-stats-cpimp-k { display: flex; align-items: center; gap: 6px; color: #3A4466; }
+.m-stats-cpimp-k i { width: 9px; height: 9px; border-radius: 3px; }
