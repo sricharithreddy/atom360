@@ -93,7 +93,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const viewOnly = ctx.shown(ow.roShow);
   const blocked = ctx.shown(co.blockShow) && !viewOnly;
   const first = flagsIn[0] || {};
-  const owner = /^Owner: /.test(first.label || '') ? String(first.label).replace(/^Owner: /, '') : '';
+  const owner = /^(Owner|Telecaller): /.test(first.label || '') ? String(first.label).replace(/^(Owner|Telecaller): /, '') : '';
 
   // ---- one banner: view only, or calling blocked
   const banner = viewOnly

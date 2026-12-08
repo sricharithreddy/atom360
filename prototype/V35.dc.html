@@ -703,7 +703,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 
 <div class="co-f co-claim" role="group" aria-labelledby="co12c" style="display: {{ co.claimShow }}"><span class="co-l" id="co12c">Any claim on last year’s policy? <em class="co-req">Must ask</em></span><div class="co-grid2"><sc-for list="{{ co.claimChips }}" as="o" hint-placeholder-count="2"><button type="button" class="co-pick -rsn" aria-pressed="{{ o.press }}" onClick="{{ o.pick }}" style="border-color: {{ o.border }}; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button></sc-for></div><span class="co-hint -sm" style="display: {{ co.claimNoteShow }}">{{ co.claimNote }}</span></div>
-<div class="co-f" style="display: {{ co.ddShow }}"><label class="co-l" for="dd12" id="dd12l">{{ co.ddLabel }}</label><div class="co-opts -rsn" role="group" aria-labelledby="dd12l" style="display: {{ co.ddTabShow }}"><sc-for list="{{ co.ddChips }}" as="o" hint-placeholder-count="4"><button type="button" class="co-pick -rsn" aria-pressed="{{ o.press }}" onClick="{{ o.pick }}" style="border-color: {{ o.border }}; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button></sc-for></div><select class="co-in" id="dd12" onChange="{{ co.onDd }}" style="display: {{ co.ddSelShow }}"><sc-for list="{{ co.ddOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<div class="co-f" style="display: {{ co.ddShow }}"><span class="co-l" id="dd12l">{{ co.ddLabel }}</span><div class="co-opts -rsn" role="group" aria-labelledby="dd12l" style="display: {{ co.ddTabShow }}"><sc-for list="{{ co.ddChips }}" as="o" hint-placeholder-count="4"><button type="button" class="co-pick -rsn" aria-pressed="{{ o.press }}" onClick="{{ o.pick }}" style="border-color: {{ o.border }}; background: {{ o.bg }}; color: {{ o.fg }}">{{ o.label }}</button></sc-for></div><select class="co-in" id="dd12" aria-labelledby="dd12l" onChange="{{ co.onDd }}" style="display: {{ co.ddSelShow }}"><sc-for list="{{ co.ddOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="co-grid2" style="display: {{ co.elseShow }}">
 <div class="co-f"><label class="co-l" for="lw22">Renewed through</label><select class="co-in" id="lw22" onChange="{{ co.onLw }}"><sc-for list="{{ co.lwOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="co-f"><label class="co-l" for="li22">Insurer</label><select class="co-in" id="li22" onChange="{{ co.onLins }}"><sc-for list="{{ co.linsOpts }}" as="o" hint-placeholder-count="6"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
@@ -1160,8 +1160,14 @@ class Component extends DCLogic {
       const d = EWD[k], n = parseInt(x.ren, 10), yE = parseInt(String(x.month).split(' ')[1], 10), mon = String(x.month).split(' ')[0], mi = EW_MON.indexOf(mon);
       const sold = n && yE ? yE - n : 0, basicEnd = sold + 3;
       if (d === 'unknown' || !sold) { x.ew = 'Not known'; x.ewI = { v: 'Not known', sub: 'Check the Hyundai dealer system', tone: 'grey' }; return; }
-      if (d) { const ends = d.till * 12 + mi; x.ew = 'EW active'; x.ewI = { v: 'EW till ' + mon + ' ' + d.till, sub: d.plan + (ends <= EW_NOW + 1 ? ' · ends this month' : ''), tone: 'green' }; return; }
-      if (basicEnd * 12 + mi > EW_NOW) { x.ew = 'No EW · can pitch'; x.ewI = { v: 'No EW · pitch it', sub: 'Can buy till ' + mon + ' ' + basicEnd + (x.fuel === 'EV' ? ' · up to 5th year' : ''), tone: 'orange', pitch: true }; return; }
+      // cover runs to the delivery anniversary, the same day the policy renews: in the policy's month it has ended once the policy date passed
+      const over = (endM) => endM < EW_NOW || (endM === EW_NOW && x.dn < 0);
+      if (d) {
+        const ends = d.till * 12 + mi;
+        if (over(ends)) { x.ew = 'Warranty over'; x.ewI = { v: 'EW ended', sub: d.plan + ' ended ' + mon + ' ' + d.till + ', no further extension', tone: 'grey' }; return; }
+        x.ew = 'EW active'; x.ewI = { v: 'EW till ' + mon + ' ' + d.till, sub: d.plan + (ends === EW_NOW ? ' · ends this month' : ''), tone: 'green' }; return;
+      }
+      if (!over(basicEnd * 12 + mi)) { x.ew = 'No EW · can pitch'; x.ewI = { v: 'No EW · pitch it', sub: 'Can buy till ' + mon + ' ' + basicEnd + (x.fuel === 'EV' ? ' · up to 5th year' : ''), tone: 'orange', pitch: true }; return; }
       x.ew = 'Warranty over'; x.ewI = { v: 'Warranty over', sub: 'Basic warranty ended ' + mon + ' ' + basicEnd + ', EW can no longer be bought', tone: 'grey' };
     });
     const EW_TONE = { green: { bg: '#E3F4E8', fg: '#166534', line: '#B9E2C6' }, orange: { bg: '#FFF1E6', fg: '#9A3412', line: '#F6C3A0' }, grey: { bg: '#F1F2F7', fg: '#5B6482', line: 'rgba(11,26,71,0.12)' } };
@@ -1403,7 +1409,7 @@ class Component extends DCLogic {
     const LW = ['Online', 'Another dealer', 'Agent or bank', 'Direct with the insurer'];
     const LINS = ['Not told'].concat(INSURERS.filter(n => n.indexOf('Other') !== 0));
     const isLost = !!(curO && curO.id === 'lost');
-    const lostElse = isLost && rsnV === 'Renewed elsewhere', lostSold = isLost && rsnV === 'Vehicle sold', lostWrong = (isLost && rsnV === 'Wrong number (not the owner)') || ncWrong, lostDnc = isLost && rsnV === 'Asked not to call';
+    const lostElse = isLost && rsnV === 'Renewed elsewhere', lostSold = isLost && rsnV === 'Vehicle sold', lostWrong = ncWrong, lostDnc = isLost && rsnV === 'Asked not to call';
     const lwV = LW.indexOf(oc.lw) >= 0 ? oc.lw : LW[0], linsV = LINS.indexOf(oc.lins) >= 0 ? oc.lins : LINS[0], lamtN = numOf(oc.lamt || '');
     const bestQ = quotesFor(i).filter(q => q.amt != null).sort((a, b2) => a.amt - b2.amt)[0] || null;
     const dncMode = oc.dncMode === 'all' ? 'all' : 'calls';
@@ -1414,7 +1420,7 @@ class Component extends DCLogic {
     if (lostWrong) effTxt = 'Calls and messages to this number stop.' + (ten(oc.cnum) ? ' The lead re-opens on the correct number.' : ' Your supervisor will find the correct number.');
     if (lostDnc) effTxt = 'Lead is marked Do not call. Nobody can call this customer.' + (dncMode === 'all' ? ' WhatsApp and email stop too.' : ' You can still send WhatsApp and email.');
     if (curO && curO.id === 'agree' && lapsed && inspStep < 3) effTxt += ' Inspection is not approved yet, so the insurer will not issue the policy until it is.';
-    const cdNow = this.state.cd && this.state.cd.k === i ? this.state.cd.v : null;
+    const cdAll = this.state.cdm || {}, cdNow = cdAll[i] || null;
     const claimAsk = oc.s1 === 'conn' && !!curO && (curO.id === 'agree' || curO.id === 'decide'), claimMiss = claimAsk && !cdNow;
     const digits = (key, n) => (e) => setOc({ [key]: String(e.target.value).replace(/\D/g, '').slice(0, n) });
     const selOn = { bg: '#FFFFFF', border: '#FFFFFF', fg: '#0B1A47', sub: '#3A4466' };
@@ -1461,8 +1467,8 @@ class Component extends DCLogic {
       noteShow: curO ? 'flex' : 'none', note: oc.note, onNote: (e) => setOc({ note: e.target.value }),
       // the previous-claim question is a must-ask once the customer is engaged (agreed or still deciding)
       claimShow: claimAsk ? 'flex' : 'none', claimHintShow: claimMiss ? 'block' : 'none',
-      claimChips: [{ id: 'no', label: 'No claim' }, { id: 'yes', label: 'Made a claim' }].map(o => { const on = cdNow === o.id; return { label: o.label, press: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', border: on ? '#FFFFFF' : 'rgba(255,255,255,0.24)', fg: on ? '#0B1A47' : '#FFFFFF', pick: () => this.setState({ cd: { k: i, v: o.id } }) }; }),
-      claimNote: cdNow === 'yes' ? 'NCB drops to 0%. Re-check the quote before you send it.' : (cdNow === 'no' ? 'NCB ' + li.ncb + ' carries over to the new policy.' : ''), claimNoteShow: cdNow ? 'block' : 'none',
+      claimChips: [{ id: 'no', label: 'No claim' }, { id: 'yes', label: 'Made a claim' }].map(o => { const on = cdNow === o.id; return { label: o.label, press: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', border: on ? '#FFFFFF' : 'rgba(255,255,255,0.24)', fg: on ? '#0B1A47' : '#FFFFFF', pick: () => this.setState({ cdm: { ...cdAll, [i]: o.id } }) }; }),
+      claimNote: cdNow === 'yes' ? 'NCB drops to 0% (not for a glass-only claim). Re-check the quote before you send it.' : (cdNow === 'no' ? 'NCB ' + li.ncb + ' carries over to the new policy.' : ''), claimNoteShow: cdNow ? 'block' : 'none',
       cantSave: !curO || claimMiss, saveOp: curO && !claimMiss ? 1 : 0.45,
       saveNext: () => {
         if (!curO || claimMiss) return;
@@ -1668,9 +1674,9 @@ class Component extends DCLogic {
       { name: 'Free car wash', note: 'Redeemed 12 Aug', status: 'Redeemed', chipBg: '#EEF0F6', chipFg: '#5B6482', bg: 'rgba(11,26,71,0.03)', applyShow: 'none', apply: () => {} }
     ];
 
-    const cdS = this.state.cd, cdV = cdS && cdS.k === i ? cdS.v : null;
+    const cdV = (this.state.cdm || {})[i] || null;
     const claimRows = { 6: [{ date: '14 Mar 2026', what: 'Windshield glass · NCB unaffected', amt: '₹6,200', status: 'Settled' }], 8: [{ date: '6 Jan 2026', what: 'Windshield glass · NCB unaffected', amt: '₹14,200', status: 'Settled' }] }[i] || [];
-    const claimOpts = [{ id: 'no', label: 'No claim' }, { id: 'yes', label: 'Made a claim' }].map(o => ({ label: o.label, press: cdV === o.id ? 'true' : 'false', border: cdV === o.id ? '#3B4CE8' : '#8A93B3', bg: cdV === o.id ? '#FFFFFF' : 'rgba(255,255,255,0.6)', fw: cdV === o.id ? 700 : 500, pick: () => this.setState({ cd: { k: i, v: o.id } }) }));
+    const claimOpts = [{ id: 'no', label: 'No claim' }, { id: 'yes', label: 'Made a claim' }].map(o => ({ label: o.label, press: cdV === o.id ? 'true' : 'false', border: cdV === o.id ? '#3B4CE8' : '#8A93B3', bg: cdV === o.id ? '#FFFFFF' : 'rgba(255,255,255,0.6)', fw: cdV === o.id ? 700 : 500, pick: () => this.setState({ cdm: { ...(this.state.cdm || {}), [i]: o.id } }) }));
     const claimEffect = cdV === 'no' ? 'No claim: previous NCB ' + li.ncb + ' carries over and applies to every quote.' : (cdV === 'yes' ? 'Claim made: NCB goes to 0% (not for a glass-only claim). Re-check each quote before you send it.' : 'Not asked yet.');
     const claimEffectFg = cdV === 'no' ? '#166534' : (cdV === 'yes' ? '#9A3412' : '#5B6482');
 
@@ -1824,7 +1830,7 @@ class Component extends DCLogic {
     const qvTabs = [{ id: 'quotes', label: 'Quotes' + (qsI.length ? ' · ' + qsI.length : '') }, { id: 'prev', label: 'Previous policy' }].map(t => { const on = t.id === qvV; return { label: t.label, sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#0B1A47' : '#3A4466', fw: on ? 700 : 600, shadow: on ? '0 2px 8px rgba(11,26,71,0.16)' : 'none', pick: () => this.setState({ qview: { k: i, v: t.id } }) }; });
     const qv = { quotesShow: qvV === 'quotes' ? 'flex' : 'none', prevShow: qvV === 'prev' ? 'flex' : 'none' };
     const prevPrem = [11600, 41200, 15600, 20550, 33600, 16900, 24600, 21400, 17100, 62000, 9400, 0];
-    const prevAdd = ['Zero dep, RSA', 'Zero dep, RSA, Engine protect', 'Zero dep', 'Zero dep, RSA', 'Zero dep, RSA, Engine protect, NCB protect', 'None', 'Zero dep', 'Zero dep, RSA', 'RSA', 'Zero dep, RSA, Battery protect', 'None', 'Not known'];
+    const prevAdd = ['RSA', 'Zero dep, RSA, Engine protect', 'Zero dep', 'Zero dep, RSA', 'Zero dep, RSA, Engine protect, NCB protect', 'None', 'Zero dep', 'Zero dep, RSA', 'RSA', 'Zero dep, RSA, Battery protect', 'None', 'Not known'];
     const nominee = ['Rohit Sharma · spouse', 'Ayesha Irfan · spouse', 'Kiran Rao · son', 'Sujatha Kumar · spouse', 'Padma Babu · spouse', 'Sneha Reddy · spouse', 'Meera Nair · mother', 'Divya Swamy · spouse', 'Salim Khan · spouse', 'Pooja Verma · spouse', 'Srinivas Rao · son', 'Not known'];
     const financier = ['HDFC Bank', 'None', 'None', 'State Bank of India', 'None', 'Kotak Mahindra Prime', 'None', 'ICICI Bank', 'None', 'HDFC Bank', 'None', 'Not known'];
     const ppKnown = policyNos[i] !== 'Not known' && xi.ins !== 'Not known';
@@ -2116,8 +2122,8 @@ class Component extends DCLogic {
       total: nf(issIn.length), totalPrem: rs(issPrem),
       wCp: (issIn.length ? Math.round(cpN / issIn.length * 100) : 0) + '%', wNo: (issIn.length ? 100 - Math.round(cpN / issIn.length * 100) : 0) + '%',
       cols: [
-        { k: 'Renewed with a coupon', dot: '#EDA94A', n: nf(cpN), share: pc(cpN, issIn.length) + ' of renewals', prem: rs(cpPrem), premShare: pc(cpPrem, issPrem) + ' of premium', avg: cpN ? rs(Math.round(cpPrem / cpN)) : '—' },
-        { k: 'Renewed without a coupon', dot: '#7B84A6', n: nf(noCpIn.length), share: pc(noCpIn.length, issIn.length) + ' of renewals', prem: rs(noCpPrem), premShare: pc(noCpPrem, issPrem) + ' of premium', avg: noCpIn.length ? rs(Math.round(noCpPrem / noCpIn.length)) : '—' }
+        { k: 'Renewed with a coupon', dot: '#EDA94A', n: nf(cpN), share: issIn.length ? pc(cpN, issIn.length) + ' of renewals' : '', prem: rs(cpPrem), premShare: pc(cpPrem, issPrem) + ' of premium', avg: cpN ? rs(Math.round(cpPrem / cpN)) : '—' },
+        { k: 'Renewed without a coupon', dot: '#7B84A6', n: nf(noCpIn.length), share: issIn.length ? pc(noCpIn.length, issIn.length) + ' of renewals' : '', prem: rs(noCpPrem), premShare: pc(noCpPrem, issPrem) + ' of premium', avg: noCpIn.length ? rs(Math.round(noCpPrem / noCpIn.length)) : '—' }
       ],
       cost: cpN ? 'Coupons worth ' + rs(cpSum) + ' came with ' + rs(cpPrem) + ' of premium: ' + pc(cpSum, cpPrem) + ' of it.' : 'No renewals with a coupon in this period.'
     };

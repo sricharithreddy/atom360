@@ -54,8 +54,7 @@ export default function (v: any, ctx: MobileCtx): any {
     : on(co.dncShow) ? (oc && oc.dncMode === 'all'
       ? { title: 'Stop calls and messages to this customer?', yes: 'Stop both' }
       : { title: 'Stop calls to this customer?', yes: 'Stop calls' })
-      : on(co.wrongShow) ? { title: 'Mark this number as wrong?', yes: 'Mark wrong' }
-        : { title: 'Mark this lead lost?', yes: 'Mark lost' };
+      : { title: 'Mark this lead lost?', yes: 'Mark lost' };
   const name = v.sel && v.sel.name ? String(v.sel.name) : 'this lead';
 
   const doSave = () => {
@@ -94,7 +93,7 @@ export default function (v: any, ctx: MobileCtx): any {
     opts,
     hasReason: on(co.ddShow), reasons,
     // must-ask: any claim on last year's policy (Agreed to renew, Still deciding)
-    claimOn: on(co.claimShow), claimMiss: on(co.claimHintShow), claimNote: on(co.claimNoteShow) ? String(co.claimNote || '') : '',
+    claimOn: on(co.claimShow), claimNote: on(co.claimNoteShow) ? String(co.claimNote || '') : '',
     claims: (co.claimChips || []).map((o: any) => ({ label: o.label, press: o.press, pick: o.pick })),
     elseOn: on(co.elseShow), soldOn: on(co.soldShow), wrongOn: on(co.wrongShow), dncOn: on(co.dncShow),
     dncOpts: (co.dncOpts || []).map((o: any) => ({ label: o.label, press: o.press, pick: o.pick })),
