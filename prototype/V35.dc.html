@@ -256,6 +256,17 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(11,26,71,0.12); font-size: 13px">A promised callback is <input type="number" min="5" max="240" value="{{ adm.cbMin }}" onChange="{{ adm.onCbMin }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"> minutes late</label>
 </div>
 </div>
+<section class="ad-card" aria-labelledby="rpH1" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-head -row"><div class="ad-grow"><h2 id="rpH1">Daily report</h2><span class="ad-sub">A short summary for the people who do not open the CRM.</span></div><button type="button" role="switch" aria-checked="{{ adm.rpOn.press }}" aria-label="Daily report" class="ad-sw" style="background: {{ adm.rpOn.bg }}" onClick="{{ adm.flipRpOn }}"><span style="left: {{ adm.rpOn.knob }}"></span></button></div>
+<div class="ad-rp" style="opacity: {{ adm.rpOp }}">
+<div class="ad-col">
+<div class="ad-dim" role="group" aria-label="Send to"><span class="ad-lab">Send to</span><div class="ad-chips"><sc-for list="{{ adm.rpTo }}" as="c" hint-placeholder-count="4"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div></div>
+<div class="ad-line -top"><span>At</span><select class="ad-sel" aria-label="Send at" onChange="{{ adm.onRpAt }}"><sc-for list="{{ adm.rpAt }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><select class="ad-sel" aria-label="Send by" onChange="{{ adm.onRpCh }}"><sc-for list="{{ adm.rpCh }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<div class="ad-acts -top"><button type="button" class="ad-btn" onClick="{{ adm.rpSend }}">Send me a test</button></div>
+</div>
+<div class="ad-rpprev" aria-label="Today’s report"><span class="ad-lab">Today’s report</span><sc-for list="{{ adm.rpLines }}" as="l" hint-placeholder-count="4"><p>{{ l.t }}</p></sc-for></div>
+</div>
+</section>
 </div>
 <div class="ad-sec" style="display: {{ adm.allocShow }}">
 <span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
@@ -345,6 +356,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-line"><span>Calls from</span><select class="ad-sel" aria-label="From" onChange="{{ adm.onAiFrom }}"><sc-for list="{{ adm.aiFrom }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span>to</span><select class="ad-sel" aria-label="To" onChange="{{ adm.onAiTo }}"><sc-for list="{{ adm.aiTo }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="ad-chips" role="group" aria-label="Calling days"><sc-for list="{{ adm.aiWeek }}" as="c" hint-placeholder-count="7"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
 <div class="ad-line -top"><div class="ad-grow"><strong>Skip public holidays</strong></div><button type="button" role="switch" aria-checked="{{ adm.aiHol.press }}" aria-label="Skip public holidays" class="ad-sw" style="background: {{ adm.aiHol.bg }}" onClick="{{ adm.flipAiHol }}"><span style="left: {{ adm.aiHol.knob }}"></span></button></div>
+<span class="ad-sm">Next: 25 Dec Christmas, Sankranti in January, 26 Jan Republic Day. From the Telangana government holiday list.</span>
 <div class="ad-dim -top" role="group" aria-label="Languages AI speaks"><span class="ad-lab">Languages AI speaks</span><div class="ad-chips"><sc-for list="{{ adm.aiLangs }}" as="c" hint-placeholder-count="7"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div><span class="ad-sm" style="color: {{ adm.aiLangMissFg }}">{{ adm.aiLangMiss }}</span></div>
 <div class="ad-line -top"><span>Tries a customer at most</span><label class="ad-numin -inl"><input type="number" min="1" max="5" value="{{ adm.aiTries }}" onChange="{{ adm.onAiTries }}" aria-label="Tries">times,</label><label class="ad-numin -inl"><input type="number" min="1" max="24" value="{{ adm.aiGap }}" onChange="{{ adm.onAiGap }}" aria-label="Hours between tries">hours apart,</label><select class="ad-sel" aria-label="Most calls a day" onChange="{{ adm.onAiPerDay }}"><sc-for list="{{ adm.aiPerDay }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <p class="ad-note">After the last try, AI sends “We tried to reach you” on WhatsApp and gives the lead back to the telecaller.</p>
@@ -353,6 +365,150 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-head"><h2 id="aiH6">Monthly budget</h2></div>
 <div class="ad-line"><span>Stop AI calls when this month’s cost reaches ₹</span><label class="ad-numin -inl -wide"><input type="number" min="1000" max="500000" step="1000" value="{{ adm.aiBudget }}" onChange="{{ adm.onAiBudget }}" aria-label="Monthly budget in rupees"></label></div>
 <p class="ad-note">{{ adm.aiSpent }}</p>
+</section>
+</div>
+</div>
+</div>
+
+<div class="ad-sec" style="display: {{ adm.payShow }}">
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<div class="ad-kpis -four"><sc-for list="{{ adm.pyKpis }}" as="k" hint-placeholder-count="4"><div class="ad-kpi"><span>{{ k.k }}</span><strong>{{ k.v }}</strong><small>{{ k.s }}</small></div></sc-for></div>
+<section class="ad-card" aria-labelledby="pyH1" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-head"><h2 id="pyH1">Insurers you sell</h2><span class="ad-sub">Payout is what the insurer pays you on the premium before GST. Telecallers never see it. Turn an insurer off and telecallers cannot add its quotes.</span></div>
+<table class="ad-tbl ad-ins"><thead><tr><th scope="col">Insurer</th><th scope="col">Selling</th><th scope="col">Quotes come</th><th scope="col">Payout on own damage</th><th scope="col">Payout on third party</th><th scope="col" class="-r">Policies in Nov</th><th scope="col" class="-r">Payout in Nov</th></tr></thead>
+<tbody><sc-for list="{{ adm.pyRows }}" as="r" hint-placeholder-count="10"><tr><th scope="row" style="opacity: {{ r.rowOp }}">{{ r.name }}<small class="ad-tie" style="display: {{ r.tieShow }}">{{ r.tie }}</small></th><td><button type="button" role="switch" aria-checked="{{ r.press }}" aria-label="Selling {{ r.name }}" class="ad-sw" style="background: {{ r.bg }}" onClick="{{ r.flip }}"><span style="left: {{ r.knob }}"></span></button></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><select class="ad-sel" aria-label="How {{ r.name }} quotes come" onChange="{{ r.onQ }}"><sc-for list="{{ r.qOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="35" step="0.5" value="{{ r.od }}" onChange="{{ r.onOd }}" aria-label="{{ r.name }} payout on own damage, percent">%</label></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="5" step="0.5" value="{{ r.tp }}" onChange="{{ r.onTp }}" aria-label="{{ r.name }} payout on third party, percent">%</label></td><td class="-r">{{ r.pol }}</td><td class="-r -big">{{ r.pay }}</td></tr></sc-for></tbody></table>
+<p class="ad-note">Which insurer’s leads go first is set on Lead rules. Payout on third party is low because the premium is fixed by IRDAI.</p>
+</section>
+<section class="ad-card" aria-labelledby="pyH4" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-head"><h2 id="pyH4">Business promised to insurers, and payouts owed</h2><span class="ad-sub">Insurers keep your payout rate when you give them the policies you promised. October payouts are checked against what came into the bank.</span></div>
+<table class="ad-tbl ad-ins"><thead><tr><th scope="col">Insurer</th><th scope="col">November target</th><th scope="col">Done</th><th scope="col" style="width: 22%"></th><th scope="col" class="-r">At this pace</th><th scope="col" class="-r">October payout</th><th scope="col" class="-r">Received</th><th scope="col"></th></tr></thead>
+<tbody><sc-for list="{{ adm.itgRows }}" as="r" hint-placeholder-count="9"><tr><th scope="row">{{ r.name }}</th><td><label class="ad-numin -inl"><input type="number" min="0" max="2000" step="5" value="{{ r.tg }}" onChange="{{ r.onTg }}" aria-label="{{ r.name }} November target, policies"></label></td><td>{{ r.done }}</td><td><div class="ad-bar"><span style="width: {{ r.w }}; background: {{ r.bar }}"></span></div></td><td class="-r -big" style="color: {{ r.paceFg }}">{{ r.pace }}</td><td class="-r">{{ r.due }}</td><td class="-r" style="color: {{ r.gotFg }}; font-weight: 700">{{ r.got }}<small class="ad-tie">{{ r.short }}</small></td><td class="-r"><button type="button" class="ad-ib" style="display: {{ r.chaseShow }}" onClick="{{ r.chase }}">Remind insurer</button><span class="ad-muted" style="display: {{ r.chasedShow }}">Reminded today</span></td></tr></sc-for></tbody></table>
+<p class="ad-note">{{ adm.octShort }}</p>
+</section>
+<div class="ad-grid ad-g-ai" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<section class="ad-card" aria-labelledby="pyH2">
+<div class="ad-head"><h2 id="pyH2">Discount limits</h2><span class="ad-sub">The most a person may take off the own-damage premium on a quote. A bigger discount lowers your payout with it.</span></div>
+<table class="ad-tbl"><tbody><sc-for list="{{ adm.discRows }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.label }}</th><td><label class="ad-numin -inl"><input type="number" min="0" max="25" value="{{ r.v }}" onChange="{{ r.on }}" aria-label="{{ r.label }} discount limit, percent">% at most</label></td></tr></sc-for></tbody></table>
+<div class="ad-line -top"><span>Above the limit,</span><select class="ad-sel" aria-label="Above the limit" onChange="{{ adm.onDiscOver }}"><sc-for list="{{ adm.discOver }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<div class="ad-line -top"><div class="ad-grow"><strong>Never give more than the payout</strong><span>A discount that would leave you with no payout on that policy is blocked for everyone.</span></div><button type="button" role="switch" aria-checked="{{ adm.discCap.press }}" aria-label="Never give more than the payout" class="ad-sw" style="background: {{ adm.discCap.bg }}" onClick="{{ adm.flipDiscCap }}"><span style="left: {{ adm.discCap.knob }}"></span></button></div>
+<p class="ad-note">Cash back or a refund of premium to the customer is not allowed under the Insurance Act. Coupons are for service and accessories at the dealership.</p>
+</section>
+<section class="ad-card" aria-labelledby="pyH3">
+<div class="ad-head"><h2 id="pyH3">Telecaller incentive</h2><span class="ad-sub">Paid each month on policies issued, after the telecaller crosses part of their target.</span></div>
+<div class="ad-line"><span>Starts after</span><label class="ad-numin -inl"><input type="number" min="0" max="100" value="{{ adm.incFrom.v }}" onChange="{{ adm.incFrom.on }}" aria-label="Starts after percent of target">% of the target,</label><span>then</span><label class="ad-numin -inl">₹<input type="number" min="0" max="2000" step="10" value="{{ adm.incPer.v }}" onChange="{{ adm.incPer.on }}" aria-label="Rupees per renewal">a renewal</label></div>
+<div class="ad-line -top"><span>Winback or Own lost renewal</span><label class="ad-numin -inl">₹<input type="number" min="0" max="3000" step="10" value="{{ adm.incWb.v }}" onChange="{{ adm.incWb.on }}" aria-label="Rupees per Winback or Own lost renewal"></label><span>· target met bonus</span><label class="ad-numin -inl -wide">₹<input type="number" min="0" max="50000" step="500" value="{{ adm.incBonus.v }}" onChange="{{ adm.incBonus.on }}" aria-label="Bonus for meeting the target"></label></div>
+<table class="ad-tbl -top"><thead><tr><th scope="col">November</th><th scope="col">Policies so far</th><th scope="col"></th><th scope="col" class="-r">Earned</th><th scope="col" class="-r">At this pace</th></tr></thead><tbody><sc-for list="{{ adm.incOwn }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.name }}</th><td>{{ r.got }}</td><td style="color: {{ r.leftFg }}; font-weight: 600">{{ r.left }}</td><td class="-r">{{ r.amt }}</td><td class="-r -big">{{ r.proj }}<small class="ad-tie">{{ r.projSub }}</small></td></tr></sc-for><tr><th scope="row">Total</th><td></td><td></td><td class="-r">{{ adm.incTot }}</td><td class="-r -big">{{ adm.incTotP }}</td></tr></tbody></table>
+</section>
+</div>
+</div>
+
+<div class="ad-sec" style="display: {{ adm.upShow }}">
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="upH1">
+<div class="ad-head"><h2 id="upH1">Add renewal data</h2><span class="ad-sub">Upload the month’s list. Every row is checked before anyone is called.</span></div>
+<div class="ad-tgrid -up"><label>From<select class="ad-sel" onChange="{{ adm.onUpSrc }}"><sc-for list="{{ adm.upSrc }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label><label>Lead type<select class="ad-sel" onChange="{{ adm.onUpType }}"><sc-for list="{{ adm.upType }}" as="o" hint-placeholder-count="6"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label><label>Branch<select class="ad-sel" onChange="{{ adm.onUpBr }}"><sc-for list="{{ adm.upBr }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label></div>
+<div class="ad-drop" style="display: {{ adm.upPickShow }}"><strong>Excel or CSV, up to 5,000 rows</strong><span>Columns are matched by their names. Use our template if your file has other names.</span><div class="ad-acts"><button type="button" class="ad-btn -primary" onClick="{{ adm.upChoose }}">Choose file</button><button type="button" class="ad-btn" onClick="{{ adm.upTpl }}">Download template</button></div></div>
+<div class="ad-upres" style="display: {{ adm.upChkShow }}">
+<div class="ad-line"><div class="ad-grow"><strong>{{ adm.upFile }}</strong></div><button type="button" class="ad-ib" onClick="{{ adm.upCancel }}">Choose another file</button></div>
+<div class="ad-chips"><sc-for list="{{ adm.upCols }}" as="c" hint-placeholder-count="7"><span class="ad-col-chip"><b style="color: {{ c.fg }}">{{ c.ok }}</b> {{ c.label }}</span></sc-for></div>
+<span class="ad-sm" style="color: {{ adm.upMissFg }}">{{ adm.upMiss }}</span>
+<table class="ad-tbl ad-stg -top"><tbody><sc-for list="{{ adm.upChecks }}" as="c" hint-placeholder-count="6"><tr><th scope="row">{{ c.k }}<small>{{ c.ex }}</small></th><td class="-r -big" style="color: {{ c.fg }}">{{ c.n }}</td></tr></sc-for></tbody></table>
+<div class="ad-acts"><button type="button" class="ad-btn -primary" onClick="{{ adm.upAdd }}">{{ adm.upAddLabel }}</button><button type="button" class="ad-btn" onClick="{{ adm.upBad }}">Download rows to fix</button></div>
+</div>
+<div class="ad-result" role="status" style="display: {{ adm.upDoneShow }}"><strong>{{ adm.upDoneT }}</strong><span>{{ adm.upDoneS }}</span><div class="ad-acts"><button type="button" class="ad-btn" onClick="{{ adm.upAgain }}">Upload another file</button></div></div>
+</section>
+</div>
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="upH2">
+<div class="ad-head"><h2 id="upH2">When uploaded leads come in</h2></div>
+<div class="ad-line"><span>Show them in Call now</span><label class="ad-numin -inl"><input type="number" min="15" max="90" value="{{ adm.upHold }}" onChange="{{ adm.onUpHold }}" aria-label="Days before the policy ends">days before the policy ends</label></div>
+<div class="ad-guard"><strong>Always</strong><ul><li>A customer who renewed with us last year goes back to the same telecaller.</li><li>Numbers on the do-not-contact list are never added.</li><li>The file is kept for 30 days, then deleted. Only its rows stay.</li></ul></div>
+</section>
+<section class="ad-card" aria-labelledby="upH3">
+<div class="ad-head"><h2 id="upH3">Past uploads</h2></div>
+<table class="ad-tbl"><thead><tr><th scope="col">File</th><th scope="col" class="-r">Rows</th><th scope="col" class="-r">Added</th><th scope="col" class="-r">Already leads</th></tr></thead><tbody><sc-for list="{{ adm.upHist }}" as="h" hint-placeholder-count="5"><tr><th scope="row" class="ad-fname">{{ h.file }}<small class="ad-tie">{{ h.when }} · {{ h.by }}</small></th><td class="-r">{{ h.rows }}</td><td class="-r -big">{{ h.add }}</td><td class="-r">{{ h.dup }}</td></tr></sc-for></tbody></table>
+</section>
+</div>
+</div>
+</div>
+
+<div class="ad-sec" style="display: {{ adm.walShow }}">
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<div class="ad-kpis -four"><div class="ad-kpi -hero"><span>Balance</span><strong style="color: {{ adm.wlBalFg }}">{{ adm.wlBal }}</strong><small>{{ adm.wlLast }}</small></div><sc-for list="{{ adm.wlKpis }}" as="k" hint-placeholder-count="3"><div class="ad-kpi"><span>{{ k.k }}</span><strong>{{ k.v }}</strong><small>{{ k.s }}</small></div></sc-for></div>
+<div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="wlH1">
+<div class="ad-head"><h2 id="wlH1">What it was spent on</h2><span class="ad-sub">One prepaid wallet pays for WhatsApp, SMS and AI calls. Email is free.</span></div>
+<table class="ad-tbl ad-stg"><thead><tr><th scope="col">1 to 8 Nov</th><th scope="col" class="-r">Used</th><th scope="col" class="-r">Rate</th><th scope="col" class="-r">Cost</th></tr></thead><tbody><sc-for list="{{ adm.wlUse }}" as="u" hint-placeholder-count="4"><tr><th scope="row">{{ u.k }}<small>{{ u.ex }}</small></th><td class="-r">{{ u.n }}</td><td class="-r ad-muted">{{ u.rate }}</td><td class="-r -big">{{ u.amt }}</td></tr></sc-for><tr><th scope="row">Total</th><td></td><td></td><td class="-r -big">{{ adm.wlUseTot }}</td></tr></tbody></table>
+<p class="ad-note">AI calls also stop at the AI calling budget. Rates include the WhatsApp fee charged by Meta.</p>
+</section>
+<section class="ad-card" aria-labelledby="wlH3">
+<div class="ad-head -row"><h2 id="wlH3">Recent activity</h2><button type="button" class="ad-btn" onClick="{{ adm.wlStmt }}">Download statement</button></div>
+<table class="ad-tbl"><tbody><sc-for list="{{ adm.wlTx }}" as="t" hint-placeholder-count="6"><tr><td class="ad-muted" style="width: 72px">{{ t.when }}</td><td>{{ t.what }}</td><td class="-r -big" style="color: {{ t.fg }}">{{ t.amt }}</td></tr></sc-for></tbody></table>
+</section>
+</div>
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="wlH2">
+<div class="ad-head"><h2 id="wlH2">Recharge</h2></div>
+<div class="ad-chips" role="group" aria-label="Amount"><sc-for list="{{ adm.wlQuick }}" as="c" hint-placeholder-count="4"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
+<div class="ad-line -top"><label class="ad-numin -inl -wide">₹<input type="text" inputmode="numeric" value="{{ adm.wlAmt }}" onChange="{{ adm.onWlAmt }}" aria-label="Recharge amount in rupees"></label><button type="button" class="ad-btn -primary" disabled="{{ adm.wlPayOff }}" onClick="{{ adm.wlPay }}">Pay by UPI</button></div>
+<span class="ad-sm" style="color: {{ adm.wlGstFg }}">{{ adm.wlGst }}</span>
+</section>
+<section class="ad-card" aria-labelledby="wlH4">
+<div class="ad-head"><h2 id="wlH4">When the balance is low</h2></div>
+<div class="ad-line"><span>Tell the admin when it falls below ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="100000" step="500" value="{{ adm.wlLow }}" onChange="{{ adm.onWlLow }}" aria-label="Low balance alert in rupees"></label></div>
+<div class="ad-line -top"><div class="ad-grow"><strong>Recharge on its own</strong><span>By UPI AutoPay, when the balance falls below the alert.</span></div><button type="button" role="switch" aria-checked="{{ adm.wlAuto.press }}" aria-label="Recharge on its own" class="ad-sw" style="background: {{ adm.wlAuto.bg }}" onClick="{{ adm.flipWlAuto }}"><span style="left: {{ adm.wlAuto.knob }}"></span></button></div>
+<div class="ad-line" style="opacity: {{ adm.wlAutoOp }}"><span>Add ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="1000000" step="500" value="{{ adm.wlAutoAmt }}" onChange="{{ adm.onWlAutoAmt }}" aria-label="Auto-recharge amount in rupees"></label><span>each time</span></div>
+<div class="ad-line -top"><div class="ad-grow"><strong>Keep ₹1,000 for customers who are paying</strong><span>Below it, only payment links, policy copies and OTPs go out. AI calls and offers stop first.</span></div><button type="button" role="switch" aria-checked="{{ adm.wlKeep.press }}" aria-label="Keep 1,000 rupees for customers who are paying" class="ad-sw" style="background: {{ adm.wlKeep.bg }}" onClick="{{ adm.flipWlKeep }}"><span style="left: {{ adm.wlKeep.knob }}"></span></button></div>
+</section>
+</div>
+</div>
+</div>
+
+<div class="ad-sec" style="display: {{ adm.secShow }}">
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="scH2">
+<div class="ad-head"><h2 id="scH2">Do not contact</h2><span class="ad-sub">These numbers are never called or messaged, by people or by AI, on any lead, now or in later years. {{ adm.scDncN }}.</span></div>
+<div class="ad-line ad-dncadd"><label class="ad-numin -inl -wide"><input type="tel" inputmode="numeric" placeholder="Mobile number" value="{{ adm.dncPh }}" onChange="{{ adm.onDncPh }}" aria-label="Mobile number to block"></label><select class="ad-sel" aria-label="What to stop" onChange="{{ adm.onDncWhat }}"><sc-for list="{{ adm.dncWhat }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><select class="ad-sel" aria-label="Why" onChange="{{ adm.onDncWhy }}"><sc-for list="{{ adm.dncWhy }}" as="o" hint-placeholder-count="5"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><button type="button" class="ad-btn -primary" disabled="{{ adm.dncAddOff }}" onClick="{{ adm.dncGo }}">Add</button></div>
+<span class="ad-sm" style="color: #A3134F">{{ adm.dncHint }}</span>
+<table class="ad-tbl -top"><tbody><sc-for list="{{ adm.scDnc }}" as="d" hint-placeholder-count="4"><tr><th scope="row">{{ d.who }}<small class="ad-tie">{{ d.ph }}</small></th><td><strong class="ad-dncw">{{ d.what }}</strong><span class="ad-muted ad-blk">{{ d.why }}</span></td><td class="ad-muted">{{ d.by }}</td><td class="-r"><button type="button" class="ad-ib" onClick="{{ d.drop }}" aria-label="Remove {{ d.who }}">Remove</button></td></tr></sc-for></tbody></table>
+<div class="ad-line -top"><div class="ad-grow"><strong>Add customers who reply STOP</strong><span>On WhatsApp or SMS. They stop getting messages at once.</span></div><button type="button" role="switch" aria-checked="{{ adm.scStop.press }}" aria-label="Add customers who reply STOP" class="ad-sw" style="background: {{ adm.scStop.bg }}" onClick="{{ adm.flipScStop }}"><span style="left: {{ adm.scStop.knob }}"></span></button></div>
+</section>
+<section class="ad-card" aria-labelledby="scH1">
+<div class="ad-head"><h2 id="scH1">Downloads</h2><span class="ad-sub">Every download is noted in Activity.</span></div>
+<div class="ad-line"><span>Who can download lead lists</span><select class="ad-sel" aria-label="Who can download lead lists" onChange="{{ adm.onScExp }}"><sc-for list="{{ adm.scExp }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<div class="ad-dim -top" role="group" aria-label="Hide in downloads"><span class="ad-lab">Hide in downloads</span><div class="ad-chips"><sc-for list="{{ adm.scMask }}" as="c" hint-placeholder-count="6"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div><span class="ad-sm">Hidden numbers show as 98480 ••• 120.</span></div>
+<div class="ad-guard"><strong>Never in a download, whatever the settings</strong><ul><li>Aadhaar, PAN and bank details. Screens show only their last 4 digits.</li><li>Payouts and discount limits, for anyone but the admin.</li><li>Call recordings and KYC documents.</li></ul></div>
+</section>
+</div>
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="scH3">
+<div class="ad-head"><h2 id="scH3">IRDAI certificates</h2><span class="ad-sub">Only people with a valid certificate may sell or quote insurance for the dealership.</span></div>
+<div class="ad-lic"><div class="ad-grow"><strong>Corporate agent licence · CA0614</strong><span>Valid till 31 Mar 2028 · Principal officer: Vikram Reddy</span></div><span class="ad-okpill">Valid</span></div>
+<table class="ad-tbl"><tbody><sc-for list="{{ adm.scCert }}" as="c" hint-placeholder-count="4"><tr><th scope="row">{{ c.n }}</th><td class="ad-muted">Valid till {{ c.till }}</td><td class="-r" style="color: {{ c.fg }}; font-weight: 700">{{ c.st }}</td></tr></sc-for></tbody></table>
+<div class="ad-line -top"><div class="ad-grow"><strong>Stop new leads when a certificate ends</strong><span>Their open leads move to others, the same as when someone is on leave.</span></div><button type="button" role="switch" aria-checked="{{ adm.scCertSw.press }}" aria-label="Stop new leads when a certificate ends" class="ad-sw" style="background: {{ adm.scCertSw.bg }}" onClick="{{ adm.flipScCert }}"><span style="left: {{ adm.scCertSw.knob }}"></span></button></div>
+</section>
+<section class="ad-card" aria-labelledby="scH4">
+<div class="ad-head"><h2 id="scH4">How long data is kept</h2><span class="ad-sub">Under the Digital Personal Data Protection Act, keep data only while you need it.</span></div>
+<table class="ad-tbl ad-stg"><tbody>
+<tr><th scope="row">Call recordings<small>Insurers ask for them when a customer says they were mis-sold.</small></th><td><select class="ad-sel" aria-label="Keep call recordings for" onChange="{{ adm.onScRec }}"><sc-for list="{{ adm.scRec }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td></tr>
+<tr><th scope="row">RC, old policy, KYC<small>Customer documents uploaded for a quote or a policy.</small></th><td><select class="ad-sel" aria-label="Keep customer documents for" onChange="{{ adm.onScKyc }}"><sc-for list="{{ adm.scKyc }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td></tr>
+<tr><th scope="row">Leads with no activity<small>Deleted after this long, unless the policy is with us.</small></th><td><select class="ad-sel" aria-label="Delete inactive lead data after" onChange="{{ adm.onScDel }}"><sc-for list="{{ adm.scDel }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td></tr>
+</tbody></table>
+<div class="ad-line -top"><span>Grievance officer</span><label class="ad-numin -inl -wide ad-txt"><input type="text" value="{{ adm.scOfficer }}" onChange="{{ adm.onScOfficer }}" onBlur="{{ adm.onScOfficerB }}" aria-label="Grievance officer"></label></div>
+<p class="ad-note">Named in the privacy notice and in replies to customers who ask for their data or ask us to delete it.</p>
+</section>
+<section class="ad-card" aria-labelledby="scH5">
+<div class="ad-head"><h2 id="scH5">Sign-in</h2></div>
+<div class="ad-line"><div class="ad-grow"><strong>OTP for the admin and team leads</strong></div><button type="button" role="switch" aria-checked="{{ adm.scOtp.press }}" aria-label="OTP for the admin and team leads" class="ad-sw" style="background: {{ adm.scOtp.bg }}" onClick="{{ adm.flipScOtp }}"><span style="left: {{ adm.scOtp.knob }}"></span></button></div>
+<div class="ad-line -top"><div class="ad-grow"><strong>Telecallers sign in from the office only</strong><span>The branch Wi-Fi. The phone app works anywhere for the admin and team leads.</span></div><button type="button" role="switch" aria-checked="{{ adm.scOffice.press }}" aria-label="Telecallers sign in from the office only" class="ad-sw" style="background: {{ adm.scOffice.bg }}" onClick="{{ adm.flipScOffice }}"><span style="left: {{ adm.scOffice.knob }}"></span></button></div>
+<div class="ad-line -top"><span>Sign out after</span><select class="ad-sel" aria-label="Sign out after" onChange="{{ adm.onScIdle }}"><sc-for list="{{ adm.scIdle }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span>with no activity</span></div>
+<span class="ad-lab ad-sess-h">Where the admin is signed in</span>
+<table class="ad-tbl"><tbody><sc-for list="{{ adm.scSess }}" as="s" hint-placeholder-count="3"><tr><th scope="row">{{ s.dev }}<small class="ad-tie">{{ s.where }}</small></th><td class="ad-muted">{{ s.when }}</td><td class="-r"><button type="button" class="ad-ib" style="display: {{ s.outShow }}" onClick="{{ s.out }}">Sign out</button></td></tr></sc-for></tbody></table>
 </section>
 </div>
 </div>
@@ -654,7 +810,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 </div>
 </div>
-<div class="dk-sendbar" style="margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(154,52,18,0.14)"><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0 2px; font-size: 13px; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #5B6482">SENDING</span><span style="font-weight: 700; color: #0B1A47">{{ send.line }}</span><span style="display: {{ send.warnShow }}; flex: 1 1 100%; font-weight: 600; color: #9A3412">{{ send.warn }}</span></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><div style="pointer-events: {{ ow.pe }}; opacity: {{ ow.op }}; display: flex; align-items: flex-end; gap: 8px; min-width: 0; flex: 1 1 100%"><div style="flex: 0 0 96px; display: flex; flex-direction: column; gap: 2px"><label for="dc12" style="font-size: 12px; font-weight: 600; color: #3A4466; white-space: nowrap">Discount <span style="font-weight: 500; color: #5B6482">max 5%</span></label><input id="dc12" type="text" value="0%" style="width: 100%; height: 38px; border: 1px solid #8A93B3; border-radius: 10px; padding: 0 10px; font-size: 14px; color: #0B1A47; background: #FFFFFF; box-sizing: border-box"></div><div style="position: relative; flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span id="cpl12" style="font-size: 12px; font-weight: 600; color: #3A4466">Coupons with this renewal</span>
+<div class="dk-sendbar" style="margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(154,52,18,0.14)"><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0 2px; font-size: 13px; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #5B6482">SENDING</span><span style="font-weight: 700; color: #0B1A47">{{ send.line }}</span><span style="display: {{ send.warnShow }}; flex: 1 1 100%; font-weight: 600; color: #9A3412">{{ send.warn }}</span></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><div style="pointer-events: {{ ow.pe }}; opacity: {{ ow.op }}; display: flex; align-items: flex-end; gap: 8px; min-width: 0; flex: 1 1 100%"><div style="flex: 0 0 96px; display: flex; flex-direction: column; gap: 2px"><label for="dc12" style="font-size: 12px; font-weight: 600; color: #3A4466; white-space: nowrap">Discount <span style="font-weight: 500; color: #5B6482">{{ send.discMax }}</span></label><input id="dc12" type="text" value="0%" style="width: 100%; height: 38px; border: 1px solid #8A93B3; border-radius: 10px; padding: 0 10px; font-size: 14px; color: #0B1A47; background: #FFFFFF; box-sizing: border-box"></div><div style="position: relative; flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span id="cpl12" style="font-size: 12px; font-weight: 600; color: #3A4466">Coupons with this renewal</span>
 <button type="button" aria-haspopup="listbox" aria-expanded="{{ cpOpenStr }}" aria-labelledby="cpl12" onClick="{{ cpToggle }}" style="height: 38px; width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #8A93B3; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #0B1A47; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E2531F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 9h18v4H3z M5 13v8h14v-8 M12 9v12 M12 9c-2-4-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4-3-6 1"></path></svg><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ cpSummary }}</span><span style="font-size: 13px; font-weight: 700; color: #2A37B8">Choose</span></button>
 <div role="group" aria-label="Choose coupons" style="display: {{ cpOpenShow }}; position: absolute; left: 0; bottom: 40px; z-index: 6; width: 310px; box-sizing: border-box; flex-direction: column; gap: 2px; padding: 8px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(11,26,71,0.14); box-shadow: 0 18px 40px rgba(11,26,71,0.22)">
 <label style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #0B1A47; cursor: pointer"><input type="checkbox" checked="{{ cpNoneOn }}" onChange="{{ cpNonePick }}" style="width: 18px; height: 18px; accent-color: #0B1A47">No coupon</label>
@@ -1075,7 +1231,13 @@ class Component extends DCLogic {
     const quotesFor = (k) => qStore[k] || seedQuotes(k);
     const putQuotes = (k, arr) => this.setState({ qStore: { ...qStore, [k]: arr } });
     const INSURERS = ['IndusInd General', 'ICICI Lombard', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz', 'SBI General', 'New India Assurance', 'Digit', 'Acko', 'Future Generali', 'Other (type the name)'];
-    const availIns = (k) => INSURERS.filter(n => n.indexOf('Other') === 0 || !quotesFor(k).some(q => q.ins === n));
+    // what the dealership has agreed with each insurer (Admin → Insurers): quotes on or off, how quotes come in, payout on own damage and third party
+    const PAYINS0 = { 'IndusInd General': { q: 'api', od: 17.5, tp: 2.5 }, 'ICICI Lombard': { q: 'api', od: 18, tp: 2.5 }, 'HDFC ERGO': { q: 'api', od: 17, tp: 2.5 }, 'Tata AIG': { q: 'api', od: 19, tp: 2.5 }, 'Bajaj Allianz': { q: 'api', od: 16, tp: 2.5 },
+      'SBI General': { q: 'pdf', od: 15, tp: 2.5 }, 'New India Assurance': { q: 'pdf', od: 12.5, tp: 2.5 }, Digit: { q: 'api', od: 20, tp: 2.5 }, Acko: { q: 'pdf', od: 0, tp: 0, on: false, tie: 'No tie-up · sells online only' }, 'Future Generali': { q: 'pdf', od: 15, tp: 2.5 } };
+    const INS_W = [['ICICI Lombard', 22], ['HDFC ERGO', 19], ['Tata AIG', 16], ['IndusInd General', 14], ['Bajaj Allianz', 11], ['Digit', 7], ['SBI General', 5], ['New India Assurance', 4], ['Future Generali', 2]];   // share of last month's policies
+    const DISC0 = { tc: 5, tl: 10, ad: 15 }, INC0 = { per: 150, wb: 250, bonus: 3000, from: 60 };
+    const insOn = (n) => { const c = ((this.state.payo || {}).ins || {})[n] || PAYINS0[n]; return !c || c.on !== false; };
+    const availIns = (k) => INSURERS.filter(n => n.indexOf('Other') === 0 || (insOn(n) && !quotesFor(k).some(q => q.ins === n)));
     const blankDraft = (k) => ({ ins: availIns(k)[0], insOther: '', amt: '', idv: idvNum(leads[k].idv), ncb: ncbOf(leads[k].ncbNew), addons: '', link: '', dur: '30', pdf: null, ai: false, checked: false });
     const addInsurer = (k) => (e) => { stop(e); this.setState({ sheet: { k, qi: -1 }, draft: blankDraft(k) }); };
     const getLive = (k) => (e) => { stop(e); const l = leads[k]; putQuotes(k, quotesFor(k).concat([{ ins: 'Cholamandalam', kind: 'live', amt: numOf(l.premium), idv: idvNum(l.idv), ncb: ncbOf(l.ncbNew), addons: isEV(k) ? 'Zero dep, RSA, Battery protect' : 'Zero dep, RSA, Engine protect', link: 'auto', exp: null }])); };
@@ -1910,7 +2072,8 @@ class Component extends DCLogic {
     const sendReason = !sQ ? 'Add a quote to send it' : (sQ.amt == null ? 'Fill the premium and save to send this quote' : (dirtyI ? 'Save your changes to send this quote' : ''));
     const sendLine = sendReason || (sQ.ins + ' · ' + fmt(sQ.amt) + ' · ' + (sQ.kind === 'live' ? 'payment link ready' : (sQ.link ? 'link ' + (sQ.exp != null && sQ.exp <= NOW ? 'expired' : 'active') : 'no payment link yet')));
     const sendWarn = !sendReason && sQ.ai && !sQ.checked ? 'Figures were read from a PDF by AI. Tick "I have checked the figures" on the quote before you send.' : (!sendReason && sQ.kind !== 'live' && !sQ.link ? 'No payment link on this quote. Add one first, or send the quote without it.' : '');
-    const send = { line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1 };
+    const dLim = { ...DISC0, ...((this.state.payo || {}).disc || {}) };
+    const send = { discMax: 'max ' + (meR.role === 'Admin' ? dLim.ad : (meR.role === 'Team lead' ? dLim.tl : dLim.tc)) + '%', line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1 };
     // ---- V19 · address, previous policy, remarks, message templates
     const viewHistory = (e) => {
       const root = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('aside') : null;
@@ -2423,7 +2586,7 @@ class Component extends DCLogic {
     // ---- V32 · Admin: team, targets and rules, messages, activity
     const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
-    const adTabD = ['team', 'alloc', 'ai', 'rules', 'msg', 'log'].indexOf(this.state.adTab) >= 0 ? this.state.adTab : 'team';
+    const adTabD = ['team', 'alloc', 'ai', 'rules', 'pay', 'up', 'msg', 'wal', 'sec', 'log'].indexOf(this.state.adTab) >= 0 ? this.state.adTab : 'team';
     const lock = { pe: isAdmin ? 'auto' : 'none', op: isAdmin ? 1 : 0.6, noteShow: isAdmin ? 'none' : 'inline' };
     const LOG0 = [
       { when: '1 Nov 10:05 am', by: 'Vikram', t: 'Set November targets: 112 policies a month and 120 calls a day for each telecaller' },
@@ -2725,11 +2888,133 @@ class Component extends DCLogic {
     const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const AI_LANGS = ['Telugu', 'Hindi', 'English', 'Tamil', 'Kannada', 'Malayalam', 'Urdu'];
     const leadLangs = uniq('lang'), aiMiss = leadLangs.filter(l => aic.langs.indexOf(l) < 0);
+    // ---- V37 · Insurers and payouts, Wallet, Security (desktop admin; the insurance take on the sales CRM's Commissions, Wallet and Security)
+    const MON1 = 61;   // 1 Nov in the stats data
+    const pyS = this.state.payo || {}, pyIns = { ...PAYINS0, ...(pyS.ins || {}) }, pyDisc = { ...DISC0, ...(pyS.disc || {}) }, pyInc = { ...INC0, ...(pyS.inc || {}) };
+    const pyOver = pyS.over || 'tl', pyCap = pyS.cap !== false;
+    const setPy = (patch, txt) => this.setState({ payo: { ...pyS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const pyKey = JSON.stringify([pyIns, SD.length]);
+    this.__py = this.__py || {};
+    if (!this.__py[pyKey]) {
+      // which insurer each policy this month went to (fixed by the policy, not by today's settings), and its OD and TP share of the premium
+      const W = INS_W.map(x => x[1]), WT = W.reduce((s, x) => s + x, 0), per = {}, perOwn = {}, perOwnB = {};
+      let n = 0;
+      SD.forEach((l, i) => { if (l.issD < MON1) return;
+        let r = ((i * 7919) % 1000) / 1000 * WT, ins = INS_W[0][0]; for (let j = 0; j < W.length; j++) { r -= W[j]; if (r < 0) { ins = INS_W[j][0]; break; } }
+        const net = l.prem / 1.18, tp = l.pt === 'OD only' ? 0 : Math.min(net, 3416), od = l.pt === 'TP only' ? 0 : net - tp, p = pyIns[ins] || { od: 0, tp: 0 };
+        const pay = od * p.od / 100 + tp * p.tp / 100;
+        const e = per[ins] || (per[ins] = { pol: 0, pay: 0 }); e.pol++; e.pay += pay; n++;
+        perOwn[l.own] = (perOwn[l.own] || 0) + 1; if (l.src === 'Winback' || l.src === 'Own lost') perOwnB[l.own] = (perOwnB[l.own] || 0) + 1; });
+      this.__py[pyKey] = { per, n, perOwn, perOwnB };
+    }
+    const pyD = this.__py[pyKey], pyTot = Object.keys(pyD.per).reduce((s, k) => s + pyD.per[k].pay, 0);
+    const pyRows = INSURERS.filter(n => n.indexOf('Other') !== 0).map(n => { const c = pyIns[n], e = pyD.per[n] || { pol: 0, pay: 0 }, on = c.on !== false;
+      const setI = (patch, txt) => setPy({ ins: { ...(pyS.ins || {}), [n]: { ...c, ...patch } } }, txt);
+      return { name: n, ...tog(on), flip: () => setI({ on: !on }, n + (on ? ' turned off. Telecallers cannot add its quotes.' : ' turned on for quotes')), rowOp: on ? 1 : 0.5, pe: on ? 'auto' : 'none',
+        tie: c.tie || '', tieShow: c.tie ? 'block' : 'none',
+        qOpts: [['api', 'Live from the insurer'], ['pdf', 'Upload the PDF']].map(o => ({ val: o[0], label: o[1], on: o[0] === c.q })), onQ: (e2) => setI({ q: e2.target.value }, n + ' quotes: ' + (e2.target.value === 'api' ? 'live from the insurer' : 'upload the PDF')),
+        od: String(c.od), onOd: aiNum(0, 35, c.od, v => setI({ od: v }, n + ' payout on own damage set to ' + v + '%')),
+        tp: String(c.tp), onTp: aiNum(0, 5, c.tp, v => setI({ tp: v }, n + ' payout on third party set to ' + v + '%')),
+        pol: e.pol ? nf(e.pol) : '—', pay: e.pol ? rs(e.pay) : '—' }; });
+    const wdGone = wDays(MON1, TODAY_I), wdFac = NOV_WD / Math.max(1, wdGone);   // working days gone this month, for the month-end pace
+    // what each insurer was promised for the month, and what it still owes for October
+    const ITG0 = { 'ICICI Lombard': 165, 'HDFC ERGO': 140, 'Tata AIG': 115, 'IndusInd General': 105, 'Bajaj Allianz': 85, Digit: 50, 'SBI General': 35, 'New India Assurance': 30, 'Future Generali': 15 };
+    const OCT = { 'ICICI Lombard': [438600, 438600], 'HDFC ERGO': [372400, 372400], 'Tata AIG': [331900, 298700], 'IndusInd General': [267500, 267500], 'Bajaj Allianz': [196300, 196300], Digit: [142800, 128500], 'SBI General': [74100, 74100], 'New India Assurance': [52800, 0], 'Future Generali': [27300, 27300] };
+    const pyTg = { ...ITG0, ...(pyS.tg || {}) }, pyChased = pyS.chased || {};
+    const itgRows = Object.keys(ITG0).filter(n => insOn(n)).map(n => { const done = (pyD.per[n] || { pol: 0 }).pol, tg = pyTg[n], pace = Math.round(done * wdFac), o = OCT[n], short = o[0] - o[1];
+      return { name: n, tg: String(tg), onTg: aiNum(0, 2000, tg, v => setPy({ tg: { ...pyTg, [n]: v } }, n + ' target for November set to ' + v + ' policies')),
+        done: nf(done), pace: nf(pace), paceFg: pace >= tg ? '#166534' : (pace >= tg * 0.85 ? '#9A3412' : '#A3134F'), w: Math.min(100, Math.round(done / Math.max(1, tg) * 100)) + '%', bar: pace >= tg ? '#166534' : (pace >= tg * 0.85 ? '#D97706' : '#A3134F'),
+        due: rs(o[0]), got: short ? (o[1] ? rs(o[1]) : 'Not paid') : 'Paid in full', gotFg: short ? '#A3134F' : '#166534', short: short ? 'Short ' + rs(short) : '', chaseShow: short && !pyChased[n] ? 'inline-flex' : 'none', chasedShow: short && pyChased[n] ? 'inline' : 'none',
+        chase: () => setPy({ chased: { ...pyChased, [n]: true } }, 'Reminded ' + n + ' about ₹' + nf(short) + ' of October payout') }; });
+    const octShort = Object.keys(OCT).reduce((a, n) => a + OCT[n][0] - OCT[n][1], 0);
+    const discOf = (role) => role === 'Admin' ? pyDisc.ad : (role === 'Team lead' ? pyDisc.tl : pyDisc.tc);
+    const discRows = [['tc', 'Telecaller'], ['tl', 'Team lead'], ['ad', 'Admin']].map(r => ({ label: r[1], v: String(pyDisc[r[0]]),
+      on: aiNum(0, 25, pyDisc[r[0]], v => setPy({ disc: { ...pyDisc, [r[0]]: v } }, r[1] + 's may give up to ' + v + '% off own damage')) }));
+    const incAmt = (got, b, tg) => { const paid = Math.max(0, got - Math.ceil(tg * pyInc.from / 100)), wbPaid = Math.min(b, paid); return paid > 0 ? (paid - wbPaid) * pyInc.per + wbPaid * pyInc.wb + (got >= tg ? pyInc.bonus : 0) : 0; };
+    const incOwn = TCS.map(nm => { const got = pyD.perOwn[nm] || 0, b = pyD.perOwnB[nm] || 0, tg = tgOf(nm).pol, from = Math.ceil(tg * pyInc.from / 100);
+      const amt = incAmt(got, b, tg), gotP = Math.round(got * wdFac), amtP = incAmt(gotP, Math.round(b * wdFac), tg);
+      return { name: nm, got: nf(got) + ' of ' + nf(tg), left: got >= from ? 'Earning now' : (from - got) + ' more to start', leftFg: got >= from ? '#166534' : '#5B6482', amt: '₹' + nf(amt),
+        proj: '₹' + nf(amtP), projSub: gotP + ' policies' + (gotP >= tg ? ' · target met' : ''), amtP }; });
+    const incNum = (k, min, max, txt) => ({ v: String(pyInc[k]), on: aiNum(min, max, pyInc[k], v => setPy({ inc: { ...pyInc, [k]: v } }, txt(v))) });
+
+    const wlS = this.state.wal || {}, wl = { bal: 18420, low: 5000, auto: true, autoAmt: 25000, keep: true, amt: 10000, ...wlS };
+    const setWl = (patch, txt) => this.setState({ wal: { ...wlS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const WUSE = [
+      { k: 'WhatsApp · updates', ex: 'Quotes, payment links, policy copies, reminders', n: 3180, unit: 'messages', rate: 0.16 },
+      { k: 'WhatsApp · offers', ex: 'Winback offers and coupons', n: 640, unit: 'messages', rate: 0.94 },
+      { k: 'SMS', ex: 'Payment links and OTPs, when WhatsApp fails', n: 2050, unit: 'messages', rate: 0.15 },
+      { k: 'AI calls', ex: 'Billed by the minute', n: 2191, unit: 'minutes', rate: 4.5 }
+    ];
+    const wlSpent = WUSE.reduce((s, u) => s + u.n * u.rate, 0), wlDay = wlSpent / 8, wlDays = Math.floor(wl.bal / wlDay);
+    const WTX0 = [
+      { when: 'Today', what: 'Used so far · WhatsApp, SMS, AI calls', amt: -1286 }, { when: '7 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1742 },
+      { when: '6 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1655 }, { when: '5 Nov', what: 'Recharge by Vikram · UPI', amt: 10000 },
+      { when: '5 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1598 }, { when: '1 Nov', what: 'Auto-recharge · UPI AutoPay', amt: 25000 }
+    ];
+    const wlTx = (wl.tx || []).concat(WTX0).slice(0, 8).map(t => ({ when: t.when, what: t.what, amt: (t.amt > 0 ? '+ ₹' : '− ₹') + nf(Math.abs(t.amt)), fg: t.amt > 0 ? '#166534' : '#0B1A47' }));
+    const wlAmtOk = wl.amt >= 500 && wl.amt <= 1000000;
+
+    const scS = this.state.secu || {}, sc = { exp: 'admin', mask: ['Phone number', 'Address', 'Policy number'], idle: 30, office: true, otp: true, rec: '3y', kyc: '1y', del: '3y', stop: true, cert: true, officer: 'Vikram Reddy', ...scS };
+    const setSc = (patch, txt) => this.setState({ secu: { ...scS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const MASKS = ['Phone number', 'Customer name', 'Address', 'Email', 'Policy number', 'Registration number'];
+    const DNC0 = [
+      { id: 1, who: 'Lakshmi Devi', ph: '94401 ••• 208', what: 'calls', why: 'Asked for no calls. WhatsApp is fine.', when: '2 Oct', by: 'Harsha' },
+      { id: 2, who: 'Srinivas Goud', ph: '98665 ••• 741', what: 'all', why: 'Complained about too many calls', when: '14 Sep', by: 'Ravi' },
+      { id: 3, who: 'Mohammed Arif', ph: '90009 ••• 113', what: 'all', why: 'Asked us to delete his data', when: '22 Aug', by: 'Vikram' },
+      { id: 4, who: 'Kavitha Reddy', ph: '81210 ••• 559', what: 'calls', why: 'Wants WhatsApp only', when: '3 Nov', by: 'Anitha' }
+    ];
+    const dncL = (sc.dnc || DNC0), dncAdd = { ph: '', what: 'all', why: 'Asked not to be contacted', ...(this.state.dncAdd || {}) }, dncDig = dncAdd.ph.replace(/\D/g, '');
+    const dncOk = dncDig.length === 10 && /^[6-9]/.test(dncDig);
+    const DWHY = ['Asked not to be contacted', 'Complained about the calls', 'Asked us to delete their data', 'Wants WhatsApp only', 'Not the owner any more'];
+    const CERT = [
+      { n: 'Anitha', till: '14 Mar 2028', left: 491 }, { n: 'Harsha', till: '2 Aug 2027', left: 267 }, { n: 'Meghana', till: '30 Nov 2026', left: 22 }, { n: 'Ravi', till: '19 Jan 2029', left: 803 }
+    ];
+    const SESS0 = [
+      { id: 'a', dev: 'Chrome on Windows', where: 'Kukatpally office', when: 'Now · this device', me: true },
+      { id: 'b', dev: 'Android app', where: 'Vikram’s phone', when: '2 hours ago' },
+      { id: 'c', dev: 'Chrome on Mac', where: 'Gachibowli office', when: '3 days ago' }
+    ];
+    const sessL = SESS0.filter(s => (sc.out || []).indexOf(s.id) < 0);
+    const selV = (opts, cur) => opts.map(o => ({ val: o[0], label: o[1], on: o[0] === cur }));
+    // ---- V37 · Data upload: the month's renewal list from the DMS, an insurer or Hyundai, checked before anyone is called
+    const upS = this.state.upl || {}, up = { src: 'dms', type: 'Renewal from service', br: 'pin', hold: 60, step: 'pick', ...upS };
+    const setUp = (patch, txt) => this.setState({ upl: { ...upS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const UPSRC = {
+      dms: { label: 'Dealer DMS export', file: 'DMS_insurance_due_Dec2026.xlsx', rows: 412, ch: [61, 9, 12, 8], miss: [] },
+      ins: { label: 'Insurer renewal list', file: 'ICICI_renewal_notices_Dec2026.csv', rows: 186, ch: [128, 6, 3, 4], miss: [] },
+      oem: { label: 'Hyundai customer list', file: 'Hyundai_lapsed_customers_FY26.xlsx', rows: 520, ch: [74, 0, 31, 0], miss: ['Insurer', 'NCB'] },
+      old: { label: 'Old customer list', file: 'Old_customers_2021-23.xlsx', rows: 960, ch: [212, 41, 88, 0], miss: ['Insurer', 'NCB', 'Policy end date'] }
+    };
+    const UPCOLS = ['Customer name', 'Mobile', 'Reg no', 'Model', 'Policy end date', 'Insurer', 'NCB'];
+    const upC = UPSRC[up.src], upDnc = dncL.length, upNew = upC.rows - upC.ch.reduce((a, b) => a + b, 0) - upDnc;
+    const upChecks = [
+      { k: 'New leads', ex: 'Not in the CRM yet', n: upNew, fg: '#166534', go: true },
+      { k: 'Already a lead', ex: 'Matched on reg no, then mobile. The telecaller stays the same; a newer policy end date is updated.', n: upC.ch[0], fg: '#0B1A47' },
+      { k: 'Already renewed with us', ex: 'This year’s policy is issued. Skipped.', n: upC.ch[1], fg: '#0B1A47' },
+      { k: 'On the do-not-contact list', ex: 'Skipped, whatever the file says.', n: upDnc, fg: '#0B1A47' },
+      { k: 'Mobile missing or wrong', ex: 'Not added. Download them to fix and upload again.', n: upC.ch[2], fg: '#A3134F' },
+      { k: 'Policy ends more than ' + up.hold + ' days away', ex: 'Kept aside and added on their own when the date comes.', n: upC.ch[3], fg: '#0B1A47' }
+    ];
+    const UPH0 = [
+      { when: '1 Nov', file: 'DMS_insurance_due_Nov2026.xlsx', by: 'Vikram', rows: 436, add: 341, dup: 71 },
+      { when: '1 Nov', file: 'ICICI_renewal_notices_Nov2026.csv', by: 'Ravi', rows: 188, add: 22, dup: 160 },
+      { when: '15 Oct', file: 'Hyundai_lapsed_customers_FY26.xlsx', by: 'Vikram', rows: 498, add: 402, dup: 61 },
+      { when: '1 Oct', file: 'DMS_insurance_due_Oct2026.xlsx', by: 'Vikram', rows: 418, add: 330, dup: 66 }
+    ];
+    const upGotT = TCS.reduce((a, n) => a + (lrGot[n] || 0), 0) || 1, upSplit = TCS.map(n => n + ' ' + Math.round(upNew * (lrGot[n] || 0) / upGotT)).join(', ');
+    // ---- V37 · Daily report for the dealer principal, built from the same numbers as Stats
+    const rpS = this.state.rpt || {}, rp = { on: true, to: ['Vikram', 'Dealer principal'], at: '7 pm', ch: 'wa', ...rpS };
+    const setRp = (patch, txt) => this.setState({ rpt: { ...rpS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const rpD = (() => { let tN = 0, tP = 0, mN = 0, mP = 0, mL = 0, nr = 0; SD.forEach(l => { if (l.issD === TODAY_I) { tN++; tP += l.prem; } if (l.issD >= MON1) { mN++; mP += l.prem; } if (l.lostD >= MON1) mL++; if (!l.issued && !l.lost && !l.contacted && l.exp >= TODAY_I && l.exp - TODAY_I <= 3) nr++; }); return { tN, tP, mN, mP, rate: Math.round(mN / Math.max(1, mN + mL) * 100), nr }; })();
+    const RPTO = ['Vikram', 'Ravi', 'Dealer principal', 'GM, Sales'];
+    const labOf = (opts, v) => (opts.find(o => o[0] === v) || ['', ''])[1];
+    const SC_REC = [['1y', '1 year'], ['3y', '3 years'], ['5y', '5 years']], SC_KYC = [['1y', '1 year after the policy ends'], ['3y', '3 years after the policy ends']];
+    const SC_DEL = [['2y', '2 years'], ['3y', '3 years'], ['5y', '5 years']], SC_IDLE = [['15', '15 minutes'], ['30', '30 minutes'], ['60', '1 hour']];
     adVals = {
       show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'You are the admin. Changes apply to the whole team.' : 'Team leads can change status and move leads. Only the admin changes targets, rules and messages.',
       tabs: adTabs0.map(t => ({ label: t.label, selected: t.id === adTab ? 'true' : 'false', bg: t.id === adTab ? '#FFFFFF' : 'transparent', fw: t.id === adTab ? 700 : 500, shadow: t.id === adTab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       // desktop: lead rules and AI calling get their own tabs (the phone keeps its four)
-      tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }].map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
+      tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       allocShow: adTabD === 'alloc' ? 'flex' : 'none', aiShow: adTabD === 'ai' ? 'flex' : 'none',
       lrRows, lrNone: lrRows.length ? 'none' : 'block', lrBase: 'Every active telecaller at the branch · ' + (lrMethod === 'load' ? 'fewest open leads first' : 'equal turns'),
       lrAddShow: lrEd ? 'none' : 'flex', lrAdd: () => this.setState({ lrEd: { id: null, d: { ...blank } }, lrDel: null }),
@@ -2769,6 +3054,74 @@ class Component extends DCLogic {
       aiPerDay: [['1', 'once a day'], ['2', 'twice a day']].map(o => ({ val: o[0], label: o[1], on: Number(o[0]) === aic.perDay })), onAiPerDay: (e) => setAi({ perDay: Number(e.target.value) }, 'AI calls a customer at most ' + (e.target.value === '1' ? 'once' : 'twice') + ' a day'),
       aiBudget: String(aic.budget), onAiBudget: aiNum(1000, 500000, aic.budget, v => setAi({ budget: v }, 'AI calling budget set to ₹' + nf(v) + ' a month')),
       aiSpent: 'Spent ₹9,860 so far this month (about ₹8 a call). AI stops for the month when the budget runs out.',
+      upShow: adTabD === 'up' ? 'flex' : 'none',
+      upSrc: selV(Object.keys(UPSRC).map(k => [k, UPSRC[k].label]), up.src), onUpSrc: (e) => setUp({ src: e.target.value, step: 'pick', type: { dms: 'Renewal from service', ins: 'Own renewal', oem: 'Winback', old: 'Other data' }[e.target.value] }),
+      upType: selV(LTYPES.map(t => [t, t]), up.type), onUpType: (e) => setUp({ type: e.target.value }),
+      upBr: selV([['pin', 'By the customer’s pin code']].concat(BRS.map(b => [b, b])), up.br), onUpBr: (e) => setUp({ br: e.target.value }),
+      upHold: String(up.hold), onUpHold: aiNum(15, 90, up.hold, v => setUp({ hold: v }, 'Uploaded leads now come in ' + v + ' days before the policy ends')),
+      upPickShow: up.step === 'pick' ? 'flex' : 'none', upChkShow: up.step === 'checked' ? 'flex' : 'none', upDoneShow: up.step === 'done' ? 'flex' : 'none',
+      upChoose: () => setUp({ step: 'checked' }), upCancel: () => setUp({ step: 'pick' }),
+      upFile: upC.file + ' · ' + nf(upC.rows) + ' rows', upCols: UPCOLS.map(c => ({ label: c, ok: upC.miss.indexOf(c) < 0 ? '✓' : '—', fg: upC.miss.indexOf(c) < 0 ? '#166534' : '#9A3412' })),
+      upMiss: upC.miss.length ? 'This file has no ' + upC.miss.map(m => m === 'NCB' ? m : m.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Telecallers ask for ' + (upC.miss.length > 1 ? 'them' : 'it') + ' on the first call.' : 'Every column we need is in the file.', upMissFg: upC.miss.length ? '#9A3412' : '#166534',
+      upChecks: upChecks.map(c => ({ k: c.k, ex: c.ex, n: nf(c.n), fg: c.fg })), upAddLabel: 'Add ' + nf(upNew) + ' leads as ' + up.type,
+      upAdd: () => setUp({ step: 'done', last: { file: upC.file, n: upNew, split: upSplit }, hist: [{ when: 'Today', file: upC.file, by: meR.name, rows: upC.rows, add: upNew, dup: upC.ch[0] }].concat(up.hist || []) }, 'Uploaded ' + upC.file + ': added ' + nf(upNew) + ' leads as ' + up.type + ', ' + upC.ch[0] + ' already leads, ' + upC.ch[2] + ' without a usable mobile'),
+      upBad: () => this.setState(logIt('Downloaded ' + upC.ch[2] + ' rows with a missing or wrong mobile from ' + upC.file)),
+      upDoneT: up.last ? nf(up.last.n) + ' leads added from ' + up.last.file + '.' : '', upDoneS: up.last ? 'Lead rules gave them out: ' + up.last.split + '. They show in Call now from ' + up.hold + ' days before the policy ends.' : '',
+      upAgain: () => setUp({ step: 'pick' }), upTpl: () => this.setState(logIt('Downloaded the renewal data template')),
+      upHist: (up.hist || []).concat(UPH0).slice(0, 6).map(h => ({ when: h.when, file: h.file, by: h.by, rows: nf(h.rows), add: nf(h.add), dup: nf(h.dup) })),
+      rpOn: tog(rp.on), flipRpOn: () => setRp({ on: !rp.on }, 'Daily report ' + (rp.on ? 'off' : 'on')), rpOp: rp.on ? 1 : 0.5,
+      rpTo: RPTO.map(n => ({ label: n, press: rp.to.indexOf(n) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(rp.to, n); if (nx.length) setRp({ to: RPTO.filter(x => nx.indexOf(x) >= 0) }, 'Daily report goes to ' + RPTO.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
+      rpAt: selV([['7 pm', '7 pm, after calling ends'], ['9 am', '9 am, for the day before']], rp.at), onRpAt: (e) => setRp({ at: e.target.value }, 'Daily report sent at ' + e.target.value),
+      rpCh: selV([['wa', 'on WhatsApp'], ['mail', 'by email'], ['both', 'on WhatsApp and email']], rp.ch), onRpCh: (e) => setRp({ ch: e.target.value }, 'Daily report sent ' + labOf([['wa', 'on WhatsApp'], ['mail', 'by email'], ['both', 'on WhatsApp and email']], e.target.value)),
+      rpLines: [
+        'Today: ' + rpD.tN + ' renewals, ' + rs(rpD.tP) + ' premium.',
+        'November so far: ' + nf(rpD.mN) + ' renewals, ' + rs(rpD.mP) + ' · renewal rate ' + rpD.rate + '%.',
+        rpD.nr + ' policies end in 3 days and no one has reached the customer.',
+        'Insurers owe ' + rs(octShort) + ' of October payout. Wallet ₹' + nf(wl.bal) + '.'
+      ].map(t => ({ t })),
+      rpSend: () => this.setState(logIt('Sent a test daily report to ' + meR.name)),
+      payShow: adTabD === 'pay' ? 'flex' : 'none', walShow: adTabD === 'wal' ? 'flex' : 'none', secShow: adTabD === 'sec' ? 'flex' : 'none',
+      pyKpis: [{ k: 'Policies this month', v: nf(pyD.n), s: 'all branches, so far' }, { k: 'Payout earned', v: rs(pyTot), s: 'at the rates below' }, { k: 'Average a policy', v: '₹' + nf(pyD.n ? pyTot / pyD.n : 0), s: 'before TDS' }, { k: 'Insurers you sell', v: String(pyRows.filter(r => r.press === 'true').length), s: 'of ' + pyRows.length }],
+      pyRows, itgRows, octShort: 'October payout still owed: ' + rs(octShort) + ' from ' + Object.keys(OCT).filter(n => OCT[n][0] > OCT[n][1]).length + ' insurers. Insurers usually pay by the 20th of the next month.',
+      discRows, discOver: selV([['tl', 'the team lead approves it on the lead'], ['no', 'it is not allowed']], pyOver), onDiscOver: (e) => setPy({ over: e.target.value }, 'Discount above the limit: ' + (e.target.value === 'tl' ? 'team lead approves' : 'not allowed')),
+      discCap: tog(pyCap), flipDiscCap: () => setPy({ cap: !pyCap }, 'Discount may ' + (pyCap ? 'now' : 'no longer') + ' go above the payout on that policy'),
+      incPer: incNum('per', 0, 2000, v => 'Incentive per renewal set to ₹' + nf(v)), incWb: incNum('wb', 0, 3000, v => 'Incentive per Winback or Own lost renewal set to ₹' + nf(v)),
+      incBonus: incNum('bonus', 0, 50000, v => 'Bonus for meeting the month’s target set to ₹' + nf(v)), incFrom: incNum('from', 0, 100, v => 'Incentive now starts after ' + v + '% of the target'),
+      incOwn, incTot: '₹' + nf(incOwn.reduce((s, r) => s + Number(r.amt.replace(/\D/g, '')), 0)), incTotP: '₹' + nf(incOwn.reduce((s, r) => s + r.amtP, 0)),
+      wlBal: '₹' + nf(wl.bal), wlBalFg: wl.bal < wl.low ? '#A3134F' : '#0B1A47', wlLast: wlDays < 1 ? 'Runs out today at this pace' : 'Lasts about ' + wlDays + ' days at this month’s pace',
+      wlKpis: [{ k: 'Used this month', v: '₹' + nf(wlSpent), s: '1 to 8 Nov' }, { k: 'A day, on average', v: '₹' + nf(wlDay), s: 'WhatsApp, SMS and AI calls' }, { k: 'Auto-recharge', v: wl.auto ? '₹' + nf(wl.autoAmt) : 'Off', s: wl.auto ? 'when below ₹' + nf(wl.low) : 'you recharge by hand' }],
+      wlUse: WUSE.map(u => ({ k: u.k, ex: u.ex, n: nf(u.n) + ' ' + u.unit, rate: '₹' + u.rate.toFixed(2) + (u.unit === 'minutes' ? ' a minute' : ' each'), amt: '₹' + nf(u.n * u.rate) })),
+      wlUseTot: '₹' + nf(wlSpent),
+      wlLow: String(wl.low), onWlLow: aiNum(500, 100000, wl.low, v => setWl({ low: v }, 'Wallet low-balance alert set to ₹' + nf(v))),
+      wlAuto: tog(wl.auto), flipWlAuto: () => setWl({ auto: !wl.auto }, 'Wallet auto-recharge ' + (wl.auto ? 'off' : 'on')), wlAutoOp: wl.auto ? 1 : 0.5,
+      wlAutoAmt: String(wl.autoAmt), onWlAutoAmt: aiNum(500, 1000000, wl.autoAmt, v => setWl({ autoAmt: v }, 'Auto-recharge amount set to ₹' + nf(v))),
+      wlKeep: tog(wl.keep), flipWlKeep: () => setWl({ keep: !wl.keep }, 'Keep ₹1,000 for payment links and policy copies: ' + (wl.keep ? 'off' : 'on')),
+      wlAmt: String(wl.amt), onWlAmt: (e) => setWl({ amt: Number(String(e.target.value).replace(/\D/g, '')) || 0 }),
+      wlQuick: [5000, 10000, 25000, 50000].map(v => ({ label: '₹' + nf(v), press: wl.amt === v ? 'true' : 'false', pick: () => setWl({ amt: v }) })),
+      wlGst: wlAmtOk ? 'You pay ₹' + nf(wl.amt * 1.18) + ' (₹' + nf(wl.amt) + ' + 18% GST). The tax invoice comes by email.' : 'Enter ₹500 to ₹10,00,000.', wlGstFg: wlAmtOk ? '#5B6482' : '#A3134F',
+      wlPayOff: !wlAmtOk, wlPay: () => { if (wlAmtOk) setWl({ bal: wl.bal + wl.amt, tx: [{ when: 'Today', what: 'Recharge by ' + meR.name + ' · UPI', amt: wl.amt }].concat(wl.tx || []) }, 'Recharged the wallet with ₹' + nf(wl.amt)); },
+      wlTx, wlStmt: () => this.setState(logIt('Downloaded the wallet statement for November')),
+      scExp: selV([['admin', 'Only the admin'], ['tl', 'The admin and team leads'], ['none', 'Nobody']], sc.exp), onScExp: (e) => setSc({ exp: e.target.value }, 'Lead downloads: ' + { admin: 'only the admin', tl: 'the admin and team leads', none: 'nobody' }[e.target.value]),
+      scMask: MASKS.map(m => ({ label: m, press: sc.mask.indexOf(m) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(sc.mask, m); setSc({ mask: MASKS.filter(x => nx.indexOf(x) >= 0) }, (nx.indexOf(m) >= 0 ? 'Hidden' : 'Shown') + ' in downloads: ' + m.toLowerCase()); } })),
+      scDnc: dncL.map(d => ({ who: d.who, ph: d.ph, what: d.what === 'all' ? 'Calls and messages' : 'Calls only', why: d.why, by: d.when + ' · ' + d.by,
+        drop: () => setSc({ dnc: dncL.filter(x => x.id !== d.id) }, 'Removed ' + d.who + ' from the do-not-contact list') })),
+      scDncN: dncL.length + (dncL.length === 1 ? ' number' : ' numbers'),
+      dncPh: dncAdd.ph, onDncPh: (e) => this.setState({ dncAdd: { ...dncAdd, ph: e.target.value } }),
+      dncWhat: selV([['all', 'Calls and messages'], ['calls', 'Calls only']], dncAdd.what), onDncWhat: (e) => this.setState({ dncAdd: { ...dncAdd, what: e.target.value } }),
+      dncWhy: selV(DWHY.map(w => [w, w]), dncAdd.why), onDncWhy: (e) => this.setState({ dncAdd: { ...dncAdd, why: e.target.value } }),
+      dncAddOff: !dncOk, dncHint: dncAdd.ph && !dncOk ? 'Enter a 10-digit mobile number.' : '', dncGo: () => { if (!dncOk) return; const ph = dncDig.slice(0, 5) + ' ••• ' + dncDig.slice(7);
+        this.setState({ dncAdd: null, secu: { ...scS, dnc: [{ id: Math.max(0, ...dncL.map(x => x.id)) + 1, who: 'Added by number', ph, what: dncAdd.what, why: dncAdd.why, when: 'Today', by: meR.name }].concat(dncL) }, ...logIt('Added ' + ph + ' to the do-not-contact list') }); },
+      scStop: tog(sc.stop), flipScStop: () => setSc({ stop: !sc.stop }, 'Customers who reply STOP ' + (sc.stop ? 'are no longer' : 'are') + ' added to the list'),
+      scCert: CERT.map(c => ({ n: c.n, till: c.till, st: c.left <= 30 ? 'Ends in ' + c.left + ' days' : 'Valid', fg: c.left <= 30 ? '#A3134F' : '#166534' })),
+      scCertSw: tog(sc.cert), flipScCert: () => setSc({ cert: !sc.cert }, 'New leads to people whose certificate has ended: ' + (sc.cert ? 'allowed' : 'stopped')),
+      scRec: selV(SC_REC, sc.rec), onScRec: (e) => setSc({ rec: e.target.value }, 'Call recordings kept for ' + labOf(SC_REC, e.target.value)),
+      scKyc: selV(SC_KYC, sc.kyc), onScKyc: (e) => setSc({ kyc: e.target.value }, 'Customer documents kept for ' + labOf(SC_KYC, e.target.value)),
+      scDel: selV(SC_DEL, sc.del), onScDel: (e) => setSc({ del: e.target.value }, 'Inactive lead data deleted after ' + labOf(SC_DEL, e.target.value)),
+      scIdle: selV(SC_IDLE, String(sc.idle)), onScIdle: (e) => setSc({ idle: Number(e.target.value) }, 'Signed out after ' + labOf(SC_IDLE, e.target.value) + ' idle'),
+      scOfficer: sc.officer, onScOfficer: (e) => setSc({ officer: e.target.value }), onScOfficerB: () => { const v = sc.officer.trim(), was = sc.offLog || 'Vikram Reddy'; if (!v) setSc({ officer: was }); else if (v !== was) setSc({ officer: v, offLog: v }, 'Grievance officer set to ' + v); },
+      scOtp: tog(sc.otp), flipScOtp: () => setSc({ otp: !sc.otp }, 'OTP at sign-in for the admin and team leads: ' + (sc.otp ? 'off' : 'on')),
+      scOffice: tog(sc.office), flipScOffice: () => setSc({ office: !sc.office }, 'Telecallers sign in from the office network only: ' + (sc.office ? 'off' : 'on')),
+      scSess: sessL.map(s => ({ dev: s.dev, where: s.where, when: s.when, outShow: s.me ? 'none' : 'inline-flex', meShow: s.me ? 'inline' : 'none', out: () => setSc({ out: (sc.out || []).concat([s.id]) }, 'Signed out ' + s.dev + ' (' + s.where + ')') })),
       teamShow: adTabD === 'team' ? 'flex' : 'none', rulesShow: adTabD === 'rules' ? 'flex' : 'none', msgShow: adTabD === 'msg' ? 'flex' : 'none', logShow: adTabD === 'log' ? 'flex' : 'none',
       people,
       mvFrom: selO(TCS.map(n => [n, 'From ' + n]), mv.from), onMvFrom: setMv('from'),

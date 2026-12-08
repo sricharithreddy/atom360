@@ -350,3 +350,14 @@ The desktop admin has six tabs: Team, **Lead rules**, **AI calling**, Targets an
 - **Hand-over**: the lead goes to the top of its telecaller's Call now list. If no one calls within N minutes, the next free telecaller calls or the team lead is told. Live transfer is optional.
 - **Calling limits**: hours and days, public holidays, the languages AI speaks, tries per customer and the gap between them, and a monthly budget.
 
+
+## Desktop admin: Insurers, Data upload, Wallet, Security, Daily report (V37)
+
+Desktop only. The phone admin keeps its four tabs.
+
+- **Insurers** (sales CRM "Commissions" for insurance): which insurers you sell, live quotes or PDF upload, payout % on own damage and third party, and payout earned this month. Turning an insurer off hides it from "Add insurer" on every lead. Also: the volume promised to each insurer this month with the month-end pace, October payout due vs received with "Remind insurer", discount limits by role (the telecaller or team-lead limit shows as "Discount max N%" on the lead), and the telecaller incentive (earned so far and at this pace).
+- **Data upload** (sales CRM "Upload Files"): the month's renewal list from the DMS, an insurer or Hyundai. Each row is checked before it is added: new lead, already a lead, already renewed, on do-not-contact, bad mobile, or policy end date too far away. Past uploads are listed.
+- **Wallet**: one prepaid balance for WhatsApp (updates and offers), SMS and AI calls, with usage by channel, recharge (₹500 to ₹10,00,000 + GST), low-balance alert, auto-recharge, and ₹1,000 kept for payment links and policy copies.
+- **Security**: permanent do-not-contact list, who can download and what is hidden in downloads, the corporate agent licence and IRDAI certificates (with expiry), how long recordings, documents and inactive leads are kept (DPDP), the grievance officer, and sign-in rules and sessions.
+- **Targets and alerts** gains a **Daily report** for the dealer principal (WhatsApp or email, 7 pm or 9 am), built from the same numbers as Stats.
+- **AI calling** lists the next public holidays under "Skip public holidays".
