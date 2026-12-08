@@ -53,10 +53,15 @@ export const regOk = (t: string) => /^[A-Z]{2}\d{2}( [A-Z]{1,3})? \d{4}$/.test(n
 
 /** Added policies shaped like the Today cards, so they use the same card layout. */
 export function addedCards(ctx: MobileCtx): any[] {
+  const list: Policy[] = ctx.self.state.mAdded || [];
+  return list.map((p) => policyCard(ctx, p));
+}
+
+/** One added policy as a Today card (also used for leads from the service desk). */
+export function policyCard(ctx: MobileCtx, p: Policy): any {
   const s = ctx.self.state;
-  const list: Policy[] = s.mAdded || [];
   const copied = s.mCopied || '';
-  return list.map((p) => {
+  {
     const days = daysTo(p.odEnd);
     const expired = days != null && days < 0;
     const insurer = insurerOf(p);
@@ -91,5 +96,5 @@ export function addedCards(ctx: MobileCtx): any[] {
       wa: () => { if (!tel) { ctx.note('Add a mobile number to message.'); return; } window.open('https://wa.me/91' + tel.slice(-10), '_blank', 'noopener'); },
       open: () => ctx.set({ mAdd: { step: 'form', mode: 'edit', f: { ...p }, tried: false } }),
     };
-  });
+  }
 }

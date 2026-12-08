@@ -52,7 +52,8 @@ export default function (v: any, ctx: MobileCtx): any {
   list.filter((p) => p.id !== f.id).forEach((p) => known.push({ name: p.name, reg: p.reg }));
   const dup = reg ? known.filter((k) => normReg(k.reg) === reg)[0] : null;
 
-  const dirty = a.step === 'form' && (a.mode === 'new' ? JSON.stringify(f) !== JSON.stringify(emptyPolicy()) : JSON.stringify(f) !== JSON.stringify(list.filter((p) => p.id === f.id)[0] || {}));
+  const svcRec = a.svcId ? (s.svcMade || []).filter((r: any) => r.id === a.svcId)[0] || null : null;
+  const dirty = a.step === 'form' && (a.mode === 'new' ? JSON.stringify(f) !== JSON.stringify(emptyPolicy()) : JSON.stringify(f) !== JSON.stringify(svcRec ? svcRec.f : list.filter((p) => p.id === f.id)[0] || {}));
   const close = () => {
     if (!dirty) { ctx.set({ mAdd: null }); return; }
     ctx.confirm({ title: 'Discard this policy?', body: 'What you entered is not saved.', yes: 'Discard', danger: true, run: () => ctx.set({ mAdd: null }) });
@@ -63,7 +64,8 @@ export default function (v: any, ctx: MobileCtx): any {
     const clean: Policy = { ...f, reg, chassis: f.chassis.replace(/\s/g, '').toUpperCase(), engine: f.engine.trim().toUpperCase(), mobile: digits(f.mobile).replace(/^(\d{5})(\d{5})$/, '$1 $2') };
     const doSave = () => {
       const now = self.state.mAdded || [];
-      if (a.mode === 'edit') ctx.set({ mAdded: now.map((p: Policy) => (p.id === clean.id ? clean : p)), mAdd: null, mToast: 'Saved changes for ' + clean.name + '.' });
+      if (svcRec) ctx.set({ svcMade: (self.state.svcMade || []).map((r: any) => (r.id === svcRec.id ? { ...r, f: clean } : r)), mAdd: null, mToast: 'Saved changes for ' + clean.name + '.' });
+      else if (a.mode === 'edit') ctx.set({ mAdded: now.map((p: Policy) => (p.id === clean.id ? clean : p)), mAdd: null, mToast: 'Saved changes for ' + clean.name + '.' });
       else ctx.set({ mAdded: [{ ...clean, id: 'p' + Date.now() }].concat(now), mAdd: null, mQuick: 'all', view: 'today', mToast: clean.name + ' added to Today under “Added by you”.' });
       if (typeof window !== 'undefined') window.scrollTo(0, 0);
     };
@@ -73,7 +75,10 @@ export default function (v: any, ctx: MobileCtx): any {
     }
     doSave();
   };
-  const remove = () => ctx.confirm({
+  const remove = () => svcRec ? ctx.confirm({
+    title: 'Remove ' + (f.name || 'this lead') + '?', body: 'The service desk made this lead. It leaves Today for everyone.', yes: 'Remove', danger: true,
+    run: () => ctx.set({ svcMade: (self.state.svcMade || []).filter((r: any) => r.id !== svcRec.id), mAdd: null, mToast: 'Removed.' }),
+  }) : ctx.confirm({
     title: 'Remove ' + (f.name || 'this policy') + '?', body: 'It leaves your Today list.', yes: 'Remove', danger: true,
     run: () => ctx.set({ mAdded: (self.state.mAdded || []).filter((p: Policy) => p.id !== f.id), mAdd: null, mToast: 'Removed.' }),
   });

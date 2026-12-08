@@ -2,6 +2,7 @@ import type { MobileCtx } from '../logic';
 import { logShare } from '../shares';
 import { afterQuoteSent } from '../quote-sent';
 import { addedCards } from '../added';
+import { svcCards, hereFor, hereText } from '../service';
 import { STAGES, stagesByName, plainName } from '../stages';
 import { cardPriority } from './today';
 import { profileOf } from '../profile';
@@ -24,7 +25,7 @@ export function deskPatch(v: any, m: any, ctx: MobileCtx): any {
         const { prio, sponsored } = cardPriority(ctx, c);
         const label = 'Priority ' + prio + ' of 5, set by the app';
         return {
-          ...c, dSponsor: sponsored, starLabel: label,
+          ...c, dSponsor: sponsored, starLabel: label, dHere: !!hereFor(ctx, c.name), dHereText: hereFor(ctx, c.name) ? hereText(hereFor(ctx, c.name)!) : '',
           stars: [1, 2, 3, 4, 5].map((n) => ({ label, press: 'false', fill: n <= prio ? '#F5A623' : 'none', stroke: n <= prio ? '#E08E0B' : '#B6BDD6', pick: (e: any) => { if (e && e.stopPropagation) e.stopPropagation(); } })),
         };
       })
@@ -40,6 +41,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const picked: string[] = s.mStage || [];
   // added policies are new leads: they follow the Stage filter like the rest
   const added = picked.length && picked.indexOf('new') < 0 ? [] : addedCards(ctx);
+  const svc = picked.length && picked.indexOf('new') < 0 ? [] : svcCards(ctx, v);
   const counts: Record<string, number> = {};
   if (!ctx.self.__alt) {
     const map = stagesByName(ctx);
@@ -47,6 +49,7 @@ export default function (v: any, ctx: MobileCtx): any {
   }
   const prof = profileOf(ctx, (v.sel || {}).name);
   return {
+    svc, hasSvc: svc.length > 0, svcCount: svc.length === 1 ? '1 lead' : svc.length + ' leads',
     added, hasAdded: added.length > 0, addedCount: added.length === 1 ? '1 lead' : added.length + ' leads',
     stageOpts: [{ val: '', label: 'Any stage', on: !picked.length }].concat(STAGES.map((st) => ({ val: st.id, label: st.label + ' (' + (counts[st.id] || 0) + ')', on: picked.length === 1 && picked[0] === st.id }))),
     onStage: (e: any) => { const val = e && e.target ? String(e.target.value) : ''; ctx.set({ mStage: val ? [val] : [] }); },

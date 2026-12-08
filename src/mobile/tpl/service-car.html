@@ -1,0 +1,6 @@
+<article class="m-card sa-car">
+<div class="sa-car-top"><span class="sa-car-main"><strong class="m-clip">{{ car.name }}</strong><span class="m-small m-clip">{{ car.car }}</span></span><sc-if value="{{ car.wait }}"><span class="m-tag -orange">Waiting here</span></sc-if></div>
+<sc-if value="{{ car.inShop }}"><p class="m-small sa-car-job">{{ car.job }} · {{ car.work }}<br>{{ car.times }}</p></sc-if>
+<div class="sa-car-st"><span class="m-tag {{ car.cls }}">{{ car.status }}</span><span class="m-small">{{ car.sub }}</span></div>
+<sc-if value="{{ car.hasAct }}"><button type="button" class="m-btn -block {{ car.actCls }}" onClick="{{ car.run }}">{{ car.act }}</button></sc-if>
+</article>

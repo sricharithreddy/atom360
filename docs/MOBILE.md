@@ -361,3 +361,23 @@ Desktop only. The phone admin keeps its four tabs.
 - **Security**: permanent do-not-contact list, who can download and what is hidden in downloads, the corporate agent licence and IRDAI certificates (with expiry), how long recordings, documents and inactive leads are kept (DPDP), the grievance officer, and sign-in rules and sessions.
 - **Targets and alerts** gains a **Daily report** for the dealer principal (WhatsApp or email, 7 pm or 9 am), built from the same numbers as Stats.
 - **AI calling** lists the next public holidays under "Skip public holidays".
+
+## Service desk login (service advisors and reception)
+
+A separate login, **Naresh · Service advisor** in "View the app as". It opens the **Service desk** app instead of the calling queue, on the phone and on the desktop (same screen, two columns). Built in `src/mobile/service.ts`, `src/mobile/vals/service.ts` (`m.sa.*`) and `src/mobile/tpl/service.html`; the board adds the role and a `svc` value (what the desk may see of each lead, the active telecallers, the Lead rules allot day).
+
+| What | How it works |
+| --- | --- |
+| **Scan policy** | Camera, photo or PDF; the AI reads the policy (sample figures here). The advisor checks the details and answers two questions: where the customer is (waiting here, back at pickup, not here) and whether they agreed to a renewal call. |
+| What a save does | Says it before saving. New car: **lead for the next active telecaller** (round robin). Policy ends later than the Lead rules allot day: **saved, goes to a caller on that date**. Customer said no: **saved without calls**. Car already a lead: the copy is **added to that lead** and its caller is told the customer is here. |
+| **In the workshop today** | Today's job cards (sample stand-in for the DMS): job, work, in and ready times, advisor. Each car says what to do: *No policy on file → Scan policy*, *Renewal lead · Anitha → Tell Anitha the customer is here*, *Due later*, *Insured through us*. **To do** shows only cars that need something. |
+| **Search vehicles** | Reg no, name or mobile, across the workshop, every lead and the desk's scans. An unknown reg no offers Scan policy. |
+| What the advisor sees | Vehicle and policy status, and which telecaller has the lead. No customer numbers, quotes or premiums. |
+| Your numbers | Scanned today, leads this month, renewed this month (month figures are sample). |
+
+Telecaller side (the only additions to the existing screens; they show only when the desk has done something):
+- Today gets a **From the service desk** group (phone and desktop) with the desk's leads for that caller; team lead and admin see all of them. "Waiting here" leads get 5 stars and an *At workshop now* tag.
+- A lead whose customer the desk says is at the workshop gets an **At workshop now** tag, top priority, a line in its History, and an alert under **Customer at the workshop**.
+- Admin → Team lists Naresh as a service advisor.
+
+Needs the backend: DMS job cards for the workshop list, the real policy reader, the referral bonus for advisors, and the desk's leads in Stats by advisor.

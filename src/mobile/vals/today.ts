@@ -3,6 +3,7 @@ import { copyText } from '../copy';
 import { cleanWhy, hasTime } from '../text';
 import { stageView, stageLabel, stagesByName, QUICK } from '../stages';
 import { addedCards } from '../added';
+import { svcCards, hereFor, hereText } from '../service';
 
 const SNOOZE_MS = 10 * 60 * 1000;
 const LIVE_BG = '#166534';
@@ -61,7 +62,8 @@ export function cardPriority(ctx: MobileCtx, c: any): { prio: number; sponsored:
   const late = String(c.cbShow) !== 'none' && /late/.test(String(c.cbText || ''));
   const sponsored = !!s.mSponsor && String(c.prevCo || '').split(/\s*·\s*/)[0] === s.mSponsor;
   const p0 = priorityOf(c, mood, blocked, late, stagesByName(ctx)[plainName(c.name)] || 'new');
-  return { prio: sponsored && !blocked ? Math.min(5, Math.max(4, p0 + 1)) : p0, sponsored };
+  const here = hereFor(ctx, c.name);
+  return { prio: here && !blocked ? Math.max(p0, here.where === 'wait' ? 5 : 4) : sponsored && !blocked ? Math.min(5, Math.max(4, p0 + 1)) : p0, sponsored };
 }
 
 const MOOD_CLS: Record<string, string> = { Hot: '-hot', Warm: '-warm', Cold: '-cold' };
@@ -102,6 +104,9 @@ export default function (v: any, ctx: MobileCtx): any {
       : odP;
     const coverKnown = !!odP;
     const leadType = String(c.srcLine || '').replace(/^Renewal from /, 'From ').split(/\s*·\s*/).filter((x) => x && x !== 'Not known').join(' · ');
+    // the service desk says the customer is at the workshop: the best moment to call
+    const here = hereFor(ctx, c.name);
+    if (here) tags.unshift({ text: here.where === 'wait' ? 'At workshop now' : 'In for service', cls: '-orange', ai: false });
     if (on(c.pendShow)) tags.push({ text: 'Outcome not logged', cls: '-orange', ai: false });
     if (on(c.aiShow) && c.aiText !== 'AI qualified') tags.push({ text: /^With AI/.test(c.aiText) ? 'With AI' : c.aiText, cls: '-purple', ai: true });
     if (on(c.kycShow)) tags.push({ text: 'KYC pending', cls: '-orange', ai: false });
@@ -133,13 +138,13 @@ export default function (v: any, ctx: MobileCtx): any {
     });
 
     const prio0 = priorityOf(c, mood, blocked, !!late, stagesByName(ctx)[plainName(c.name)] || 'new');
-    const prio = sponsored && !blocked ? Math.min(5, Math.max(4, prio0 + 1)) : prio0;
+    const prio = here && !blocked ? Math.max(prio0, here.where === 'wait' ? 5 : 4) : sponsored && !blocked ? Math.min(5, Math.max(4, prio0 + 1)) : prio0;
 
     return {
       sponsored,
       moodCls, moodSay,
       rtypeText, rtypeCls, leadType, hasLeadType: !!leadType, cover, coverKnown,
-      summary: reason, hasSummary: !!reason,
+      summary: here ? hereText(here) + (reason ? ' · ' + reason : '') : reason, hasSummary: !!(here || reason),
       boxTime: reason && hasTime(reason) ? '' : time, late,
       pulseCls: mood === 'Hot' ? '-good' : mood === 'Warm' ? '-warn' : '',
       vehOpen, vehOpenStr: vehOpen ? 'true' : 'false', vrows,
@@ -189,6 +194,10 @@ export default function (v: any, ctx: MobileCtx): any {
   const added = addedCards(ctx).filter((c: any) => (quickId === 'all' || (quickId === 'due7' && c.daysNum != null && c.daysNum <= 7))
     && (!stagePicked.length || stagePicked.indexOf('new') >= 0) && !v.hasChips);
   if (added.length) groups.unshift({ title: 'Added by you', fg: '#0B1A47', count: added.length === 1 ? '1 lead' : added.length + ' leads', caption: '', cards: added });
+  // Leads the service desk made from a policy scan, for their caller (team lead and admin: all)
+  const fromDesk = svcCards(ctx, v).filter((c: any) => (quickId === 'all' || (quickId === 'due7' && c.daysNum != null && c.daysNum <= 7))
+    && (!stagePicked.length || stagePicked.indexOf('new') >= 0) && !v.hasChips);
+  if (fromDesk.length) groups.unshift({ title: 'From the service desk', fg: '#0B1A47', count: fromDesk.length === 1 ? '1 lead' : fromDesk.length + ' leads', caption: '', cards: fromDesk });
 
   // One line of quick views replaces the board's tabs and pinned key filters. The board's own tab
   // stays on All so the quick views and the Filters sheet see every lead.

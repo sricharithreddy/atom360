@@ -1,0 +1,175 @@
+<!-- Service desk: the app a service advisor or receptionist signs in to -->
+<header class="m-bar sa-bar">
+<img class="m-bar-logo" src="/brand/autoprism-icon.png" width="29" height="24" alt="Autoprism">
+<h1 class="m-bar-title sa-title"><span class="m-clip">Service desk</span></h1>
+<label class="sa-viewas"><span>View as</span><select onChange="{{ m.pickMe }}"><sc-for list="{{ me.opts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<button type="button" class="m-iconbtn" aria-label="{{ me.label }}. Open menu" onClick="{{ m.sa.openMenu }}"><span class="m-avatar" aria-hidden="true">{{ m.sa.initial }}</span></button>
+</header>
+
+<main class="m-main sa-main">
+<div class="sa-col">
+<section class="sa-hero" aria-labelledby="saHeroT">
+<h2 class="m-h2" id="saHeroT">Scan a customer’s policy</h2>
+<p class="m-small">Photo or PDF of the insurance copy. We read the details and give the renewal to a telecaller.</p>
+<div class="sa-hero-acts">
+<button type="button" class="m-btn -primary -grow" onClick="{{ m.sa.startFree }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg>Scan policy</button>
+</div>
+</section>
+
+<div class="sa-search">
+<label for="saQ" class="m-sr">Search vehicles</label>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+<input id="saQ" class="sa-search-in" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" value="{{ m.sa.q }}" onChange="{{ m.sa.onQ }}" placeholder="Search vehicles: reg no, name or mobile">
+<sc-if value="{{ m.sa.q }}"><button type="button" class="m-iconbtn sa-search-x" aria-label="Clear search" onClick="{{ m.sa.clearQ }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+</div>
+
+<sc-if value="{{ m.sa.searching }}">
+<section class="sa-sec" aria-label="Search results">
+<sc-for list="{{ m.sa.results }}" as="car">
+<!--@service-car-->
+</sc-for>
+<sc-if value="{{ m.sa.noHit }}"><div class="m-card sa-nohit"><p class="m-body">{{ m.sa.noHitText }}</p><button type="button" class="m-btn -primary -block" onClick="{{ m.sa.startFree }}">Scan policy</button></div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{ m.sa.searching }}" not>
+<section class="sa-sec" aria-labelledby="saShopT">
+<div class="sa-sec-h"><h2 class="m-h3" id="saShopT">In the workshop today</h2>
+<div class="m-seg sa-chips" role="group" aria-label="Show"><sc-for list="{{ m.sa.chips }}" as="ch"><button type="button" aria-pressed="{{ ch.on }}" onClick="{{ ch.pick }}">{{ ch.label }} <span class="sa-chip-n">{{ ch.count }}</span></button></sc-for></div>
+</div>
+<sc-for list="{{ m.sa.cars }}" as="car">
+<!--@service-car-->
+</sc-for>
+<sc-if value="{{ m.sa.carsNone }}"><p class="m-empty">Nothing left to do for the cars in today. Scan any policy a customer brings to the desk.</p></sc-if>
+</section>
+</sc-if>
+</div>
+
+<aside class="sa-col sa-side">
+<section class="sa-kpis" aria-label="Your numbers">
+<sc-for list="{{ m.sa.kpis }}" as="kp"><div class="sa-kpi"><span class="sa-kpi-k">{{ kp.k }}</span><strong class="sa-kpi-v">{{ kp.v }}</strong><span class="sa-kpi-s">{{ kp.s }}</span></div></sc-for>
+</section>
+<section class="m-card sa-mine" aria-labelledby="saMineT">
+<h2 class="m-h3" id="saMineT">Your scans today</h2>
+<sc-if value="{{ m.sa.hasMine }}">
+<ul class="sa-mine-list">
+<sc-for list="{{ m.sa.mine }}" as="mn"><li><span class="sa-mine-main"><strong class="m-clip">{{ mn.name }}</strong><span class="m-small">{{ mn.car }}</span></span><span class="sa-mine-r"><span class="m-tag {{ mn.cls }}">{{ mn.status }}</span><span class="m-tiny">{{ mn.at }}</span></span></li></sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{ m.sa.hasMine }}" not><p class="m-small">Each scan shows here with who got the lead.</p></sc-if>
+</section>
+<p class="m-tiny sa-privacy">You see vehicles and policy status only. Customer numbers, quotes and premiums stay with the insurance team.</p>
+</aside>
+</main>
+
+<!-- Menu -->
+<sc-if value="{{ m.sa.menuOpen }}">
+<div class="m-sheet -z3">
+<button type="button" class="m-backdrop" aria-label="Close menu" onClick="{{ m.sa.closeMenu }}"></button>
+<section class="m-sheet-card" role="dialog" aria-modal="true" aria-labelledby="saMenuT" data-m-layer="sa-menu" tabindex="-1">
+<div class="m-sheet-head"><h2 class="m-h2" id="saMenuT">Menu</h2><button type="button" class="m-iconbtn" aria-label="Close menu" onClick="{{ m.sa.closeMenu }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="m-sheet-body">
+<img class="m-menu-brand" src="/brand/autoprism-lockup.png" width="146" height="30" alt="Autoprism">
+<div class="m-inline"><span class="m-avatar -lg" aria-hidden="true">{{ m.sa.initial }}</span><span class="m-grow m-strong">{{ me.label }}</span></div>
+<div class="m-card -tint m-stack">
+<p class="m-label">Demo controls</p>
+<div class="m-field"><label for="saMe">View the app as</label><select id="saMe" class="m-select" onChange="{{ m.pickMe }}"><sc-for list="{{ me.opts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<p class="m-small">These exist only in this sample version. Data resets when the page reloads.</p>
+</div>
+</div>
+</section>
+</div>
+</sc-if>
+
+<!-- Scan a policy -->
+<sc-if value="{{ m.sa.open }}">
+<div class="m-sheet -full -z2">
+<button type="button" class="m-backdrop" aria-label="Close" onClick="{{ m.sa.close }}"></button>
+<section class="m-sheet-card" role="dialog" aria-modal="true" aria-labelledby="saScanT" data-m-layer="sa-scan" tabindex="-1">
+<div class="m-sheet-head"><h2 class="m-h2 m-clip" id="saScanT">{{ m.sa.title }}</h2><button type="button" class="m-iconbtn" aria-label="Close" onClick="{{ m.sa.close }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+
+<sc-if value="{{ m.sa.choose }}">
+<div class="m-sheet-body m-ap">
+<sc-if value="{{ m.sa.forCar }}"><p class="sa-for"><span class="m-label">For</span> {{ m.sa.forLine }}</p></sc-if>
+<label class="m-ap-choice -scan" for="saScanF">
+<span class="m-ap-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg></span>
+<span class="m-ap-txt"><strong>Scan policy copy</strong><span>Camera, photo or PDF. We read the details.</span></span>
+</label>
+<input id="saScanF" class="m-sr" type="file" accept="image/*,application/pdf" capture="environment" onChange="{{ m.sa.onScan }}">
+<button type="button" class="m-ap-choice" onClick="{{ m.sa.manual }}">
+<span class="m-ap-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span>
+<span class="m-ap-txt"><strong>Type it in</strong><span>When the customer has no copy with them</span></span>
+</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.sa.reading }}">
+<div class="m-sheet-body m-ap m-ap-reading" role="status">
+<sc-if value="{{ m.sa.hasThumb }}"><img class="m-ap-thumb" src="{{ m.sa.thumb }}" alt=""></sc-if>
+<span class="m-ap-spin" aria-hidden="true"></span>
+<p class="m-h3">Reading the policy…</p>
+<p class="m-small m-clip">{{ m.sa.file }}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.sa.form }}">
+<div class="m-sheet-body m-ap">
+<sc-if value="{{ m.sa.scanned }}"><div class="m-banner -ai" role="note"><svg class="m-fixed" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"></path></svg><div class="m-grow"><strong>Read by AI from {{ m.sa.file }}.</strong> Check the details against the copy. In this sample version the figures are examples.</div></div></sc-if>
+
+<h3 class="m-ap-h">Customer</h3>
+<div class="m-field"><label for="saName">Name</label><input id="saName" class="m-input" autocomplete="off" value="{{ m.sa.f.name }}" onChange="{{ m.sa.on2.name }}"><sc-if value="{{ m.sa.err.name }}"><p class="m-error">{{ m.sa.err.name }}</p></sc-if></div>
+<div class="m-field"><label for="saMob">Mobile</label><input id="saMob" class="m-input" type="tel" inputmode="numeric" autocomplete="off" value="{{ m.sa.f.mobile }}" onChange="{{ m.sa.on2.mobile }}" placeholder="10 digits"><sc-if value="{{ m.sa.err.mobile }}"><p class="m-error">{{ m.sa.err.mobile }}</p></sc-if></div>
+
+<h3 class="m-ap-h">Vehicle</h3>
+<div class="m-grid2">
+<div class="m-field"><label for="saReg">Reg no</label><input id="saReg" class="m-input m-ap-mono" autocapitalize="characters" autocomplete="off" value="{{ m.sa.f.reg }}" onChange="{{ m.sa.on2.reg }}" onBlur="{{ m.sa.on2.regBlur }}" placeholder="e.g. TS09 AB 1234"></div>
+<div class="m-field"><label for="saModel">Model</label><input id="saModel" class="m-input" autocomplete="off" value="{{ m.sa.f.model }}" onChange="{{ m.sa.on2.model }}" placeholder="e.g. Creta SX"></div>
+</div>
+<sc-if value="{{ m.sa.err.reg }}"><p class="m-error">{{ m.sa.err.reg }}</p></sc-if>
+<div class="m-field"><label for="saCh">Chassis no <span class="m-ap-count">{{ m.sa.chassisN }}</span></label><input id="saCh" class="m-input m-ap-mono" autocapitalize="characters" autocomplete="off" value="{{ m.sa.f.chassis }}" onChange="{{ m.sa.on2.chassis }}"><sc-if value="{{ m.sa.err.chassis }}"><p class="m-error">{{ m.sa.err.chassis }}</p></sc-if></div>
+<div class="m-field"><label for="saEng">Engine or motor no</label><input id="saEng" class="m-input m-ap-mono" autocapitalize="characters" autocomplete="off" value="{{ m.sa.f.engine }}" onChange="{{ m.sa.on2.engine }}"></div>
+
+<h3 class="m-ap-h">Policy</h3>
+<div class="m-field"><span class="m-field-label" id="saPtL">Renewal type</span><div class="m-seg" role="group" aria-labelledby="saPtL"><sc-for list="{{ m.sa.ptypes }}" as="pt"><button type="button" aria-pressed="{{ pt.on }}" onClick="{{ pt.pick }}">{{ pt.label }}</button></sc-for></div></div>
+<div class="m-field"><label for="saIns">Insurer</label><select id="saIns" class="m-select" onChange="{{ m.sa.on2.insurer }}"><sc-for list="{{ m.sa.insOpts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><sc-if value="{{ m.sa.err.insurer }}"><p class="m-error">{{ m.sa.err.insurer }}</p></sc-if></div>
+<sc-if value="{{ m.sa.otherIns }}"><div class="m-field"><label for="saInsO">Insurer’s name</label><input id="saInsO" class="m-input" value="{{ m.sa.f.insurerOther }}" onChange="{{ m.sa.on2.insurerOther }}"><sc-if value="{{ m.sa.err.insurerOther }}"><p class="m-error">{{ m.sa.err.insurerOther }}</p></sc-if></div></sc-if>
+<div class="m-field"><label for="saPol">Policy no</label><input id="saPol" class="m-input m-ap-mono" autocomplete="off" value="{{ m.sa.f.polNo }}" onChange="{{ m.sa.on2.polNo }}"></div>
+<div class="m-grid2">
+<div class="m-field"><label for="saOd"><sc-if value="{{ m.sa.odOnly }}">OD ends</sc-if><sc-if value="{{ m.sa.odOnly }}" not>Policy ends</sc-if></label><input id="saOd" class="m-input" type="date" value="{{ m.sa.f.odEnd }}" onChange="{{ m.sa.on2.odEnd }}"></div>
+<sc-if value="{{ m.sa.odOnly }}"><div class="m-field"><label for="saTp">TP ends</label><input id="saTp" class="m-input" type="date" value="{{ m.sa.f.tpEnd }}" onChange="{{ m.sa.on2.tpEnd }}"></div></sc-if>
+<sc-if value="{{ m.sa.odOnly }}" not><div class="m-field"><label for="saNcb">NCB</label><select id="saNcb" class="m-select" onChange="{{ m.sa.on2.ncb }}"><sc-for list="{{ m.sa.ncbOpts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div></sc-if>
+</div>
+<sc-if value="{{ m.sa.err.odEnd }}"><p class="m-error">{{ m.sa.err.odEnd }}</p></sc-if>
+<sc-if value="{{ m.sa.err.tpEnd }}"><p class="m-error">{{ m.sa.err.tpEnd }}</p></sc-if>
+<div class="m-grid2">
+<sc-if value="{{ m.sa.odOnly }}"><div class="m-field"><label for="saNcb2">NCB</label><select id="saNcb2" class="m-select" onChange="{{ m.sa.on2.ncb }}"><sc-for list="{{ m.sa.ncbOpts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div></sc-if>
+<div class="m-field"><label for="saIdv">IDV (₹)</label><input id="saIdv" class="m-input" inputmode="numeric" autocomplete="off" value="{{ m.sa.f.idv }}" onChange="{{ m.sa.on2.idv }}" placeholder="e.g. 850000"></div>
+</div>
+
+<h3 class="m-ap-h">At the workshop</h3>
+<div class="m-field"><label for="saJob">Job card no <span class="m-ap-count">optional</span></label><input id="saJob" class="m-input m-ap-mono" autocomplete="off" value="{{ m.sa.job }}" onChange="{{ m.sa.onJob }}" placeholder="e.g. JC-24131"></div>
+<div class="m-field"><span class="m-field-label" id="saWhL">Where is the customer?</span><div class="m-seg" role="group" aria-labelledby="saWhL"><sc-for list="{{ m.sa.where }}" as="wh"><button type="button" aria-pressed="{{ wh.on }}" onClick="{{ wh.pick }}">{{ wh.label }}</button></sc-for></div><sc-if value="{{ m.sa.whereHint }}"><p class="m-small">{{ m.sa.whereHint }}</p></sc-if><sc-if value="{{ m.sa.err.where }}"><p class="m-error">{{ m.sa.err.where }}</p></sc-if></div>
+<div class="m-field"><span class="m-field-label" id="saCoL">Customer agreed to a call about the renewal?</span><div class="m-seg" role="group" aria-labelledby="saCoL"><sc-for list="{{ m.sa.consent }}" as="cn"><button type="button" aria-pressed="{{ cn.on }}" onClick="{{ cn.pick }}">{{ cn.label }}</button></sc-for></div><sc-if value="{{ m.sa.err.consent }}"><p class="m-error">{{ m.sa.err.consent }}</p></sc-if></div>
+<sc-if value="{{ m.sa.hasRoute }}"><div class="m-banner {{ m.sa.routeCls }}" role="note">{{ m.sa.route }}</div></sc-if>
+</div>
+<div class="m-sheet-foot">
+<button type="button" class="m-btn" onClick="{{ m.sa.back }}">Back</button>
+<button type="button" class="m-btn -primary -grow" onClick="{{ m.sa.save }}">{{ m.sa.saveLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.sa.isDone }}">
+<div class="m-sheet-body sa-done" role="status">
+<span class="sa-done-ic {{ m.sa.done.cls }}" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<p class="m-h2">{{ m.sa.done.title }}</p>
+<sc-for list="{{ m.sa.done.lines }}" as="dl"><p class="m-body">{{ dl.t }}</p></sc-for>
+</div>
+<div class="m-sheet-foot">
+<button type="button" class="m-btn" onClick="{{ m.sa.finish }}">Done</button>
+<button type="button" class="m-btn -primary -grow" onClick="{{ m.sa.again }}">Scan another policy</button>
+</div>
+</sc-if>
+
+</section>
+</div>
+</sc-if>

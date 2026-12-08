@@ -109,6 +109,27 @@ function markUnseen(node: any, holes: Map<string, Hole>, loopVars: string[]): vo
 
 /** App states to check: every role, every main view, every lead open on every tab, plus the sheets. */
 function* states(): Generator<{ name: string; vals: any }> {
+  // the service desk: workshop list, search, every step of the scan, and the telecaller side of its leads
+  {
+    const app = makeApp();
+    const f = { id: '', name: 'Naveen Goud', mobile: '99851 33702', reg: 'TG07 KM 4415', model: 'Creta SX(O)', chassis: '', engine: '', insurer: 'Other', insurerOther: 'X', polNo: '', ptype: 'OD only', odEnd: '2026-11-26', tpEnd: '2027-11-26', ncb: '25', idv: '', leadType: 'From service', scanned: true, file: 'p.jpg' };
+    const rec = { id: 's1', at: '1:10 pm', by: 'Naresh', f, job: 'JC-24131', ready: '5:30 pm', where: 'wait', consent: 'yes', kind: 'lead', owner: 'Anitha', holdOn: '' };
+    app.state = { ...app.state, me: 'naresh', view: 'today', svcMade: [rec], svcHere: { 'Ramesh Kumar': { at: '1:10 pm', by: 'Naresh', till: '4:30 pm', where: 'wait' } } };
+    yield { name: 'naresh/desk', vals: app.renderVals() };
+    for (const saChip of ['todo', 'all']) { app.state = { ...app.state, saChip }; yield { name: 'naresh/desk/' + saChip, vals: app.renderVals() }; }
+    for (const saQ of ['ramesh', 'TS99 ZZ 9999', 'zz']) { app.state = { ...app.state, saQ }; yield { name: 'naresh/search/' + saQ, vals: app.renderVals() }; }
+    app.state = { ...app.state, saQ: '', saMenu: true };
+    yield { name: 'naresh/menu', vals: app.renderVals() };
+    for (const step of ['choose', 'reading', 'form', 'done']) {
+      app.state = { ...app.state, saMenu: false, saScan: { step, reg: f.reg, f, job: 'JC-24131', ready: '5:30 pm', where: 'wait', consent: 'yes', tried: true, file: 'p.jpg', thumb: 'blob:x', rec } };
+      yield { name: 'naresh/scan/' + step, vals: app.renderVals() };
+    }
+    for (const me of ['anitha', 'ravi']) {
+      const a2 = makeApp();
+      a2.state = { ...a2.state, me, view: 'today', svcMade: [rec], svcHere: { 'Ramesh Kumar': { at: '1:10 pm', by: 'Naresh', till: '4:30 pm', where: 'wait' } }, mSheet: 'alerts' };
+      yield { name: me + '/from-desk', vals: a2.renderVals() };
+    }
+  }
   const roles = ['anitha', 'harsha', 'ravi', 'vikram'];
   for (const me of roles) {
     for (const view of ['today', 'stats', 'learn', 'admin']) {
@@ -184,6 +205,15 @@ describe('phone template and board logic', () => {
     expect(desk.missing, 'desktop parts whose anchor is gone: ' + desk.missing.join(', ')).toEqual([]);
     const ast = parse(desk.template);
     const holes = new Map<string, Hole>();
+    {
+      const app = makeApp(); app.__alt = false;
+      const f = { id: '', name: 'T', mobile: '98765 43210', reg: 'TS09 AB 1234', model: 'Creta', chassis: '', engine: '', insurer: 'Digit', insurerOther: '', polNo: '', ptype: 'OD+TP', odEnd: '2026-12-01', tpEnd: '', ncb: '0', idv: '', leadType: 'From service', scanned: false, file: '' };
+      const rec = { id: 's1', at: '1:10 pm', by: 'Naresh', f, job: '', ready: '', where: 'wait', consent: 'yes', kind: 'lead', owner: 'Anitha', holdOn: '' };
+      for (const st of [{ me: 'naresh' }, { me: 'naresh', saQ: 'ramesh' }, { me: 'naresh', saQ: 'qq', saMenu: true }, { me: 'naresh', saScan: { step: 'form', reg: '', f, where: 'wait', consent: 'no', tried: true } }, { me: 'naresh', saScan: { step: 'done', f, rec } }, { me: 'anitha' }]) {
+        app.state = { ...app.state, view: 'today', svcMade: [rec], svcHere: { 'Ramesh Kumar': { at: '1:10 pm', by: 'Naresh', till: '4:30 pm', where: 'wait' } }, ...st };
+        for (const k of ast.kids) walk(k, [app.renderVals()], holes, []);
+      }
+    }
     for (const me of ['anitha', 'ravi', 'vikram']) {
       for (const view of ['today', 'stats', 'admin']) {
         const app = makeApp(); app.__alt = false;

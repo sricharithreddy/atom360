@@ -18,6 +18,9 @@ import quoteSent from '../mobile/tpl/quote-sent.html?raw';
 import renew from '../mobile/tpl/renew.html?raw';
 import datacheck from '../mobile/tpl/datacheck.html?raw';
 import stats from '../mobile/tpl/stats.html?raw';
+import service from '../mobile/tpl/service.html?raw';
+import serviceCar from '../mobile/tpl/service-car.html?raw';
+import { assemble } from '../mobile/assemble';
 
 /** The text between `start` (included) and the matching end tag of its element. */
 function cut(src: string, start: string, tag: string): string {
@@ -51,8 +54,11 @@ const RULES: Rule[] = [
   { name: 'header: New enquiry', anchor: /<button type="button" (style="[^"]*">\+ New enquiry<\/button>)/, at: 'replace', html: (m) => m.replace('<button type="button" ', '<button type="button" onClick="{{ m.add.manual }}" ') },
   { name: 'rail: Data check', anchor: '{{ nav.admin }}', at: 'afterLine', html: '<sc-if value="{{ m.mgr.isTeam }}"><button type="button" class="dk-rail" onClick="{{ m.mgr.dc.start }}">' + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"></path><path d="M4 10h16M10 10v10"></path><path d="M14 14l2 2 3-4"></path></svg>Data</button></sc-if>' },
   { name: 'queue: stage filter', anchor: '<sc-for list="{{ tabs }}"', at: 'afterLoopBox', html: '' }, // after the tab row, filled below
+  { name: 'queue: from the service desk', anchor: '<sc-for list="{{ groups }}"', at: 'before', html: '<sc-if value="{{ m.dk.hasSvc }}">' + wrap('dk-added dk-svc', '<div class="dk-added-h"><strong>From the service desk</strong><span>{{ m.dk.svcCount }}</span></div><div class="dk-added-grid"><sc-for list="{{ m.dk.svc }}" as="card">' + card + '</sc-for></div>') + '</sc-if>\n' },
   { name: 'queue: added by you', anchor: '<sc-for list="{{ groups }}"', at: 'before', html: '<sc-if value="{{ m.dk.hasAdded }}">' + wrap('dk-added', '<div class="dk-added-h"><strong>Added by you</strong><span>{{ m.dk.addedCount }}</span></div><div class="dk-added-grid"><sc-for list="{{ m.dk.added }}" as="card">' + card + '</sc-for></div>') + '</sc-if>\n' },
   { name: 'card: sponsored tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dSponsor }}"><span class="dk-spon">Sponsored</span></sc-if>' },
+  // the service desk says the customer is at the workshop now
+  { name: 'card: at workshop tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dHere }}"><span class="dk-here" title="{{ c.dHereText }}">At workshop now</span></sc-if>' },
   { name: 'composer: send (a quote becomes an outcome)', anchor: '<button type="button" onClick="{{ mg.send }}"', at: 'replace', html: '<button type="button" onClick="{{ m.dk.sendMsg }}"' },
   { name: 'quotes: live quote actions', anchor: '<span style="font-size: 11.5px; line-height: 1.3; color: #5B6482">Price and link come from the insurer. To change cover, re-quote on its portal and the live price updates here.</span>', at: 'replace', html: '<sc-if value="{{ m.iss.dq.edited }}"><p class="dk-qcover"><strong>{{ m.iss.dq.line }}</strong><span>{{ m.iss.dq.was }}</span></p></sc-if><div class="dk-qacts"><button type="button" class="dk-qedit" onClick="{{ m.iss.editHere }}">Edit cover</button><button type="button" class="dk-issue" onClick="{{ m.iss.startHere }}">Issue policy</button></div>' },
   { name: 'lead header: renewal recorded', anchor: '<sc-for list="{{ flags }}"', at: 'afterLine', html: '<sc-if value="{{ m.ren.status.on }}"><div class="dk-renchip {{ m.ren.status.cls }}"><strong>{{ m.ren.status.title }}</strong><span>{{ m.ren.status.short }}</span><sc-if value="{{ m.ren.status.canDecide }}"><button type="button" class="dk-qedit" onClick="{{ m.ren.status.reject }}">Send back</button><button type="button" class="dk-issue" onClick="{{ m.ren.status.approve }}">Approve as converted</button></sc-if></div></sc-if>' },
@@ -117,5 +123,7 @@ export function injectDesk(board: string): InjectResult {
     else if (r.at === 'beforeLine') { const s = out.lastIndexOf('\n', m.index) + 1; out = out.slice(0, s) + html + out.slice(s); }
     else { let e = out.indexOf('\n', m.index); e = e < 0 ? out.length : e + 1; out = out.slice(0, e) + html + out.slice(e); }
   }
-  return { template: out + '\n' + OVERLAYS + '\n', missing };
+  // A service advisor signs in to the service desk, not the board (same app as on the phone)
+  const desk = '<sc-if value="{{ m.sa.on }}">' + wrap('dk-sa', assemble(service, { 'service-car': serviceCar })) + '</sc-if>\n';
+  return { template: desk + '<sc-if value="{{ m.sa.on }}" not>\n' + out + '\n</sc-if>\n' + OVERLAYS + '\n', missing };
 }

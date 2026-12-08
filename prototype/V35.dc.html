@@ -1135,8 +1135,8 @@ class Component extends DCLogic {
     const nxtSet = this.state.nxtSet || {};
     Object.keys(nxtSet).forEach(k => { if (leads[k]) leads[k] = { ...leads[k], next: nxtSet[k].next }; });
     // ---- V25 · who owns a lead
-    const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Team lead' }, vikram: { name: 'Vikram', role: 'Admin' } };
-    const meK = ROLES[this.state.me] ? this.state.me : 'anitha', meR = ROLES[meK], isTL = meR.role !== 'Telecaller';
+    const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Team lead' }, vikram: { name: 'Vikram', role: 'Admin' }, naresh: { name: 'Naresh', role: 'Service advisor' } };
+    const meK = ROLES[this.state.me] ? this.state.me : 'anitha', meR = ROLES[meK], isTL = meR.role === 'Team lead' || meR.role === 'Admin';
     // who renewed this customer with us before, and who gets the lead if that person is gone (round robin)
     const PREV = { 0: { by: 'Anitha', yr: 2025 }, 6: { by: 'Anitha', yr: 2025, issued: true }, 2: { by: 'Anitha', yr: 2025 }, 3: { by: 'Anitha', yr: 2025 }, 4: { by: 'Anitha', yr: 2025 }, 5: { by: 'Kiran', yr: 2024 }, 7: { by: 'Harsha', yr: 2025 }, 9: { by: 'Meghana', yr: 2025, issued: true }, 10: { by: 'Kiran', yr: 2024 } };
     const RR = ['Anitha', 'Anitha', 'Anitha', 'Anitha', 'Anitha', 'Anitha', 'Anitha', 'Harsha', 'Anitha', 'Harsha', 'Anitha', 'Harsha'];
@@ -2225,11 +2225,12 @@ class Component extends DCLogic {
     const meVals = { demoAi, initial: meR.name[0], label: 'Signed in as ' + meR.name + ', ' + meR.role,
       opts: Object.keys(ROLES).map(k => ({ val: k, label: ROLES[k].name + ' · ' + ROLES[k].role, on: k === meK })),
       empOpts: ['Active', 'Left in Nov 2026'].map(v => ({ val: v, label: 'Meghana: ' + (v === 'Active' ? 'active' : 'left the company'), on: v === empS.Meghana })), empPick: (e) => this.setState({ emp: { Meghana: e.target.value } }),
-      pick: (e) => this.setState({ ...(cs ? park() : {}), me: e.target.value, open: false, q: '', msg: null, exposed: null, tab: 'all', addrEdit: null, altEdit: null }) };
+      // the edit drafts are locked keys: cleared on their own, so a switch from someone who cannot edit the selected lead still goes through
+      pick: (e) => { const dr = this.state.addrEdit != null || this.state.altEdit != null; this.setState({ ...(cs ? park() : {}), me: e.target.value, open: false, q: '', msg: null, exposed: null, tab: 'all' }); if (dr) this.setState({ addrEdit: null, altEdit: null }); } };
     const calling = live;
     // ---- V32 · Stats (overview, leads, calling, leaderboard), Learn, live numbers on the Today strip
-    const view = ['stats', 'learn', 'admin'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || meR.role !== 'Telecaller') ? this.state.view : 'today';
-    let stVals, navVals, lnVals, hsVals, adVals;
+    const view = ['stats', 'learn', 'admin'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || isTL) ? this.state.view : 'today';
+    let stVals, navVals, lnVals, hsVals, adVals, svcVals;
     {
     const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const SD0 = Date.UTC(2026, 8, 1), DAYMS = 86400000, TODAY_I = 71;        // data runs 1 Sep to 11 Nov 2026
@@ -2604,7 +2605,7 @@ class Component extends DCLogic {
     const nowLog = logS.concat(LOG0).map(l => ({ when: l.when, by: l.by === meR.name ? 'You' : l.by, t: l.t }));
 
     // team
-    const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Team lead', rep: 'Vikram' }, { n: 'Vikram', role: 'Admin', rep: '' }];
+    const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Team lead', rep: 'Vikram' }, { n: 'Vikram', role: 'Admin', rep: '' }, { n: 'Naresh', role: 'Service advisor', rep: '' }];
     const repS = this.state.adRep || {}, openOf = (n) => leads.map((_, k) => k).filter(k => ownerOf(k) === n).length;
     const stOf = (n) => { const s = empS[n] || 'Active'; return s.indexOf('Left') === 0 ? 'Left' : s; };
     const people = PEOPLE.map(p => { const st = stOf(p.n), tc = p.role === 'Telecaller'; return { name: p.n + (p.n === meR.name ? ' (you)' : ''), role: p.role, branch: 'Kukatpally', open: tc ? String(openOf(p.n)) : '—',
@@ -3177,13 +3178,16 @@ class Component extends DCLogic {
     const goView = (v) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ view: v, open: false, fOpen: false, msg: null }); };
     const nv = (v) => ({ cur: view === v ? 'page' : 'false', bg: view === v ? 'rgba(255,255,255,0.14)' : 'transparent', fg: view === v ? '#FFFFFF' : '#AEB6D6', fw: view === v ? 600 : 500 });
     navVals = { today: goView('today'), stats: goView('stats'), learn: goView('learn'), admin: goView('admin'), adminCur: nv('admin').cur, adminBg: nv('admin').bg, adminFg: nv('admin').fg, adminFw: nv('admin').fw, todayCur: nv('today').cur, todayBg: nv('today').bg, todayFg: nv('today').fg, todayFw: nv('today').fw, statsCur: nv('stats').cur, statsBg: nv('stats').bg, statsFg: nv('stats').fg, statsFw: nv('stats').fw, learnCur: nv('learn').cur, learnBg: nv('learn').bg, learnFg: nv('learn').fg, learnFw: nv('learn').fw, learnDot: (unread || mustLeft) ? 'block' : 'none' };
+    // ---- V38 · service desk: what a service advisor may see of each lead (no numbers, no quotes), who gets a new lead, when
+    svcVals = { allotD, callers: TCS.filter(n => stOf(n) === 'Active'),
+      leads: leads.map((l, k) => ({ k, name: l.name.replace(' +1 vehicle', ''), model: extra[k].model, reg: extra[k].reg, end: l.end, dn: extra[k].dn, ins: extra[k].ins, ptype: extra[k].ptype, src: extra[k].src, owner: ownerOf(k), status: extra[k].status, last: extra[k].hist, mob: phones10[k] || '', renewed: renDone(k) })) };
     }
 
     return {
       ...sheetVals,
       srch, me: meVals,
       ...contactVals,
-      st: stVals, nav: navVals, ln: lnVals, hs: hsVals, adm: adVals, homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
+      st: stVals, nav: navVals, ln: lnVals, hs: hsVals, adm: adVals, svc: svcVals, homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
       ...queueVals,
       ...layoutVals,
       ...panelVals,
