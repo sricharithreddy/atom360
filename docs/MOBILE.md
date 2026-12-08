@@ -72,7 +72,7 @@ The phone is a calling tool first and a dashboard second.
 | --- | --- |
 | Show "sold by us / external" on the customer profile | Customer tab **Profile**: *Sold by us · year · showroom* or *Bought elsewhere*; also a chip at the top of the lead's Overview |
 | Update address, email, profession, DOB, phone | Profile **Edit**: new mobile, email, date of birth, profession (address was already editable). A changed mobile or email is written to History |
-| A sponsoring insurer's leads on top | Admin → Targets and rules → **Sponsored insurer** (admin sets it). Those leads go first in every list, get a *Sponsored* tag and at least 4 priority stars |
+| A sponsoring insurer's leads on top | Admin → Targets and rules → **Sponsored insurer** on the phone, Admin → Lead rules on the desktop (admin sets it). Those leads go first in every list, get a *Sponsored* tag and at least 4 priority stars |
 | Renewal year filter up to the 7th year | Sample data now has exact years (1st to 7th); the Filters list them in order |
 | Average time per call | Stats → Leads → Calls and contacts: **Avg time per call** next to avg attempts and contacts (also in Calling → Talk time) |
 | Breakdown by policy year | Stats → Leads → Breakdown → **Renewal year** |
@@ -321,3 +321,32 @@ Demo: the AI read is simulated from the lead (premium = the insurer's quote), so
 - Leads that cannot be called (another caller's, do not call, wrong number, outside 8 am–6 pm) are skipped. Closing the lead pauses; the queue header then shows "Resume calling · n of N" and Stop.
 - Phone: the Lead summary caller note opens History; the Last contact card shows only when there is no note. Profile folds to one line on the phone too.
 - Calls on the phone: chip, time and a play button with the duration in one row; progress bar only while playing; remark as a quoted line. Relationship rows are two lines (title and amount; date, detail, person, tag).
+
+## Desktop admin: Lead rules and AI calling
+
+The desktop admin has six tabs: Team, **Lead rules**, **AI calling**, Targets and alerts, Messages, Activity. The phone keeps its four (Team, Targets and rules, Messages, Activity) and shares the same saved settings: earlier renewer, language match, daily cap, AI start rules and the AI "scheduled call not made" delay.
+
+**Lead rules** follow the sales CRM's Lead Rules (`salescrm_backend` docs/admin_api.md §26):
+- A **base rule** (every active telecaller at the branch) that cannot be edited, plus **exception rules** for one branch, matching any mix of **lead type** (Own renewal, Renewal from sales, Renewal from service, Winback, Own lost, Other data), **renewal type** (OD + TP, OD only, TP only, Not known), **model**, and, under "More conditions", policy status (before expiry or expired), renewal number, fuel, language and premium band. An empty condition means all.
+- Each rule's mode is **Only to this group** (they get these leads and no others), **These leads + all other leads**, or **Do not allot these leads**. When several rules fit, the most specific wins; on a tie, the newest.
+- Order for a new lead: allot it N days before expiry (default 45) → rules → **earlier renewer first** (only if the rule allows that telecaller) → match the customer's language (optional) → share the rest (**fewest open leads first**, recommended, or equal turns) → daily cap.
+- Rules only pick a lead's first telecaller. Later moves are done with Team → Move leads. People on leave or who have left get no new leads.
+- **This week's allotment** runs the rules over the week's leads and shows what each telecaller gets and why. **Try a lead** shows, step by step, who a lead would go to.
+
+**AI calling**:
+- An on/off switch. Off, AI picks up nothing new and the queue shows no "With AI".
+- **Who makes the first call**, by lead type: AI or the telecaller. For AI, the number of days before expiry it starts.
+- **When AI steps in** — each delay can be switched off:
+  - a scheduled call not made after N days;
+  - N calls not answered;
+  - the policy ends in N days with no contact;
+  - a promised callback N minutes late;
+  - not paid N hours after the link was sent;
+  - no inspection video after N hours;
+  - the telecaller is on leave;
+  - the customer calls back after hours.
+- **What AI may do at each stage**: a full call then hand-over, a reminder only, or not allowed. Do-not-call and DND are never called.
+- AI always says it is automated and that the call is recorded. It never offers a discount, never asks for payment details, and stops when asked.
+- **Hand-over**: the lead goes to the top of its telecaller's Call now list. If no one calls within N minutes, the next free telecaller calls or the team lead is told. Live transfer is optional.
+- **Calling limits**: hours and days, public holidays, the languages AI speaks, tries per customer and the gap between them, and a monthly budget.
+

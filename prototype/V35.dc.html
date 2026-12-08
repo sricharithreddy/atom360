@@ -213,7 +213,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </section>
 <section aria-label="Admin" style="display: {{ adm.show }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">
-<div role="tablist" aria-label="Admin views" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.75); border: 1px solid rgba(11,26,71,0.12)"><sc-for list="{{ adm.tabs }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: {{ t.bg }}; color: #0B1A47; font-size: 13px; font-weight: {{ t.fw }}; box-shadow: {{ t.shadow }}; white-space: nowrap">{{ t.label }}</button></sc-for></div>
+<div role="tablist" aria-label="Admin views" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.75); border: 1px solid rgba(11,26,71,0.12)"><sc-for list="{{ adm.tabsD }}" as="t" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: {{ t.bg }}; color: #0B1A47; font-size: 13px; font-weight: {{ t.fw }}; box-shadow: {{ t.shadow }}; white-space: nowrap">{{ t.label }}</button></sc-for></div>
 <span style="margin-left: auto; font-size: 12px; color: #5B6482">{{ adm.roleNote }}</span>
 </div>
 
@@ -250,23 +250,110 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <tr style="background: #F1F3FA"><th scope="row" style="text-align: left; padding: 8px 8px 8px 10px; font-weight: 700">Team</th><td style="text-align: right; padding: 8px 20px 8px 8px; font-size: 14px; font-weight: 700">{{ adm.tgTotPol }}</td><td style="text-align: right; padding: 8px 12px 8px 8px; font-size: 14px; font-weight: 700">{{ adm.tgTotCalls }}</td></tr></tbody>
 </table>
 </div>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
-<div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Who gets a new lead</h2><span style="font-size: 12px; color: #5B6482">Checked from the top. The first rule that fits decides.</span></div>
-<sc-for list="{{ adm.allocRules }}" as="ar" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(11,26,71,0.12)"><span style="flex: 0 0 24px; height: 24px; border-radius: 50%; background: #ECEEFE; color: #2A37B8; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ ar.n }}</span><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 14px">{{ ar.k }}</strong><span style="font-size: 12px; color: #5B6482">{{ ar.d }}</span></div><button type="button" role="switch" aria-checked="{{ ar.press }}" aria-label="{{ ar.k }}" onClick="{{ ar.flip }}" style="display: {{ ar.togShow }}; position: relative; flex: 0 0 40px; width: 40px; height: 24px; border: 0; border-radius: 12px; padding: 0; background: {{ ar.bg }}"><span style="position: absolute; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 2px rgba(11,26,71,0.3); left: {{ ar.knob }}"></span></button><span style="display: {{ ar.lockShow }}; font-size: 12px; font-weight: 700; color: #5B6482">Always on</span></div></sc-for>
-<label style="display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(11,26,71,0.12); font-size: 13px">Daily cap of new leads for each caller <input type="number" min="1" max="500" value="{{ adm.cap }}" onChange="{{ adm.onCap }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"></label>
-</div>
-</div>
-<div style="display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
-<h2 style="margin: 0; font-size: 15px; font-weight: 700">AI calling</h2>
-<label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px">AI picks up a call that has been pending for more than <input type="number" min="1" max="15" value="{{ adm.aiDays }}" onChange="{{ adm.onAiDays }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"> days. The telecaller keeps the lead.</label>
-<fieldset style="border: 0; margin: 0; padding: 8px 0 0; border-top: 1px solid rgba(11,26,71,0.12); display: flex; flex-direction: column; gap: 6px"><legend style="padding: 0; font-size: 13px; font-weight: 600">AI makes the first call for</legend><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px"><sc-for list="{{ adm.aiFirst }}" as="af" hint-placeholder-count="6"><label style="display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 13px; cursor: pointer"><input type="checkbox" checked="{{ af.checked }}" onChange="{{ af.flip }}" style="margin: 0; width: 16px; height: 16px; accent-color: #6A26D0">{{ af.label }}</label></sc-for></div></fieldset>
-<span style="font-size: 12px; color: #5B6482">AI follows the same calling hours and do-not-call rules as callers.</span>
-</div>
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
 <h2 style="margin: 0; font-size: 15px; font-weight: 700">Tell the team lead when</h2>
 <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px">A lead expires in <input type="number" min="1" max="30" value="{{ adm.escDays }}" onChange="{{ adm.onEscDays }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"> days and nobody has spoken to the customer</label>
 <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(11,26,71,0.12); font-size: 13px">A promised callback is <input type="number" min="5" max="240" value="{{ adm.cbMin }}" onChange="{{ adm.onCbMin }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"> minutes late</label>
+</div>
+</div>
+</div>
+<div class="ad-sec" style="display: {{ adm.allocShow }}">
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="lrH1">
+<div class="ad-head"><h2 id="lrH1">Rules</h2><span class="ad-sub">Only exceptions need a rule. When several fit a lead, the most specific one wins.</span></div>
+<div class="ad-base"><div class="ad-grow"><strong>All lead types · All renewal types · All models</strong><span>{{ adm.lrBase }}</span></div><span class="ad-tag">Base rule</span></div>
+<ol class="ad-rules" aria-label="Rules"><sc-for list="{{ adm.lrRows }}" as="r" hint-placeholder-count="4"><li class="ad-rule" style="background: {{ r.cur }}"><span class="ad-num">{{ r.n }}</span><div class="ad-grow"><div class="ad-rl1"><strong>{{ r.scope }}</strong><span class="ad-in">in {{ r.br }}</span><span class="ad-badge" style="color: {{ r.modeFg }}; background: {{ r.modeBg }}">{{ r.mode }}</span></div><span class="ad-rl2">{{ r.who }}</span><span class="ad-rl3">{{ r.meta }} · fits {{ r.hits }}</span><div class="ad-confirm" style="display: {{ r.delShow }}"><span>Delete rule {{ r.n }}? Its leads go back to the base rule.</span><button type="button" class="ad-btn -danger" onClick="{{ r.delYes }}">Delete</button><button type="button" class="ad-btn" onClick="{{ r.delNo }}">Keep</button></div></div><button type="button" class="ad-ib" aria-label="Change rule {{ r.n }}" onClick="{{ r.edit }}">Change</button><button type="button" class="ad-ib -danger" aria-label="Delete rule {{ r.n }}" onClick="{{ r.del }}">Delete</button></li></sc-for></ol>
+<button type="button" class="ad-add" style="display: {{ adm.lrAddShow }}" onClick="{{ adm.lrAdd }}">+ Add a rule</button>
+<div class="ad-ed" style="display: {{ adm.edShow }}">
+<div class="ad-edh"><h3>{{ adm.edTitle }}</h3><span class="ad-fits">{{ adm.edFits }}</span></div>
+<label class="ad-dim ad-dim-row"><span class="ad-lab">Branch</span><select class="ad-sel" onChange="{{ adm.onEdBr }}"><sc-for list="{{ adm.edBrs }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<sc-for list="{{ adm.edDims }}" as="d" hint-placeholder-count="3"><div class="ad-dim" role="group" aria-label="{{ d.label }}"><div class="ad-dimh"><span class="ad-lab">{{ d.label }}</span><span class="ad-dims">{{ d.sum }}</span></div><div class="ad-chips"><sc-for list="{{ d.chips }}" as="c" hint-placeholder-count="4"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div></div></sc-for>
+<button type="button" class="ad-link" style="display: {{ adm.edMoreShow }}" onClick="{{ adm.edMore }}">+ More conditions: policy status, renewal number, fuel, language, premium</button>
+<div class="ad-dim" role="group" aria-label="Telecallers"><div class="ad-dimh"><span class="ad-lab">Telecallers</span><span class="ad-dims">Pick at least one</span></div><div class="ad-chips"><sc-for list="{{ adm.edPeople }}" as="c" hint-placeholder-count="3"><button type="button" class="ad-chip -person" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}"><strong>{{ c.label }}</strong><small>{{ c.sub }}</small></button></sc-for></div><p class="ad-warn" style="display: {{ adm.edPeopleNone }}">{{ adm.edPeopleNoneT }}</p></div>
+<div class="ad-dim" role="radiogroup" aria-label="How this applies"><span class="ad-lab">How this applies</span><div class="ad-modes"><sc-for list="{{ adm.edModes }}" as="m" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ m.press }}" class="ad-mode" style="border-color: {{ m.bd }}; background: {{ m.bg }}" onClick="{{ m.pick }}"><strong>{{ m.label }}</strong><span>{{ m.d }}</span></button></sc-for></div></div>
+<p class="ad-warn" style="display: {{ adm.edSameShow }}">{{ adm.edSame }}</p>
+<div class="ad-acts"><button type="button" class="ad-btn" onClick="{{ adm.edCancel }}">Cancel</button><button type="button" class="ad-btn -primary" disabled="{{ adm.edOff }}" style="opacity: {{ adm.edOp }}" onClick="{{ adm.edSave }}">Save rule</button></div>
+</div>
+<p class="ad-note">Rules only decide who first gets a lead. Once allotted, a lead stays with that telecaller even if a rule changes later. To move leads, use Team, Move leads.</p>
+</section>
+<section class="ad-card" aria-labelledby="lrH3">
+<div class="ad-head"><h2 id="lrH3">This week’s allotment</h2><span class="ad-sub">{{ adm.lrWeek }}. Changes as you change the rules.</span></div>
+<table class="ad-tbl"><thead><tr><th scope="col">Telecaller</th><th scope="col">Status</th><th scope="col">Speaks</th><th scope="col" class="-r">Open leads</th><th scope="col" class="-r">Gets this week</th><th scope="col">How</th></tr></thead>
+<tbody><sc-for list="{{ adm.lrPeople }}" as="p" hint-placeholder-count="3"><tr><th scope="row">{{ p.name }}</th><td style="color: {{ p.stFg }}; font-weight: 700">{{ p.st }}</td><td>{{ p.langs }}</td><td class="-r">{{ p.open }}</td><td class="-r -big">{{ p.gets }}</td><td class="-sm">{{ p.how }}</td></tr></sc-for></tbody></table>
+<p class="ad-warn" style="display: {{ adm.lrNoneShow }}">{{ adm.lrNoneT }}</p>
+</section>
+</div>
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="lrH2">
+<div class="ad-head"><h2 id="lrH2">How a new lead is placed</h2><span class="ad-sub">Checked in this order for every new lead.</span></div>
+<ol class="ad-steps">
+<li><span class="ad-num">1</span><div class="ad-grow"><strong>Allot the lead</strong><span>{{ adm.allotNote }}</span></div><label class="ad-numin"><input type="number" min="15" max="90" value="{{ adm.allot }}" onChange="{{ adm.onAllot }}" aria-label="Days before the policy ends">days before expiry</label></li>
+<li><span class="ad-num">2</span><div class="ad-grow"><strong>Rules</strong><span>The most specific rule that fits decides who may get it. No rule fits: every active telecaller at the branch.</span></div><span class="ad-always">Always on</span></li>
+<li><span class="ad-num">3</span><div class="ad-grow"><strong>Earlier renewer first</strong><span>If the telecaller who renewed this customer last year is allowed, they get it.</span></div><button type="button" role="switch" aria-checked="{{ adm.lrRenewer.press }}" aria-label="Earlier renewer first" class="ad-sw" style="background: {{ adm.lrRenewer.bg }}" onClick="{{ adm.flipRenewer }}"><span style="left: {{ adm.lrRenewer.knob }}"></span></button></li>
+<li><span class="ad-num">4</span><div class="ad-grow"><strong>Match the customer’s language</strong><span>Of the telecallers allowed, prefer one who speaks the customer’s language.</span></div><button type="button" role="switch" aria-checked="{{ adm.lrLang.press }}" aria-label="Match the customer’s language" class="ad-sw" style="background: {{ adm.lrLang.bg }}" onClick="{{ adm.flipLang }}"><span style="left: {{ adm.lrLang.knob }}"></span></button></li>
+<li class="-col"><div class="ad-stepline"><span class="ad-num">5</span><div class="ad-grow"><strong>Share the rest</strong><span>When more than one telecaller is allowed.</span></div></div><div class="ad-modes" role="radiogroup" aria-label="How to share"><sc-for list="{{ adm.lrMethods }}" as="m" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ m.press }}" class="ad-mode" style="border-color: {{ m.bd }}; background: {{ m.bg }}" onClick="{{ m.pick }}"><strong>{{ m.label }}</strong><span>{{ m.d }}</span></button></sc-for></div></li>
+<li><span class="ad-num">6</span><div class="ad-grow"><strong>Daily cap</strong><span>{{ adm.lrCapNote }} Leads over the cap go to the next telecaller with room.</span></div><label class="ad-numin"><input type="number" min="1" max="500" value="{{ adm.cap }}" onChange="{{ adm.onCap }}" aria-label="Daily cap of new leads for each telecaller">a day</label></li>
+</ol>
+</section>
+<section class="ad-card" aria-labelledby="lrH4">
+<div class="ad-head"><h2 id="lrH4">Try a lead</h2><span class="ad-sub">Pick a lead’s details to see who gets it, and why.</span></div>
+<div class="ad-tgrid">
+<label><span class="ad-lab">Branch</span><select class="ad-sel" onChange="{{ adm.tBr.on }}"><sc-for list="{{ adm.tBr.opts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span class="ad-lab">Lead type</span><select class="ad-sel" onChange="{{ adm.tSrc.on }}"><sc-for list="{{ adm.tSrc.opts }}" as="o" hint-placeholder-count="6"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span class="ad-lab">Renewal type</span><select class="ad-sel" onChange="{{ adm.tPt.on }}"><sc-for list="{{ adm.tPt.opts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span class="ad-lab">Model</span><select class="ad-sel" onChange="{{ adm.tModel.on }}"><sc-for list="{{ adm.tModel.opts }}" as="o" hint-placeholder-count="6"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span class="ad-lab">Policy status</span><select class="ad-sel" onChange="{{ adm.tExp.on }}"><sc-for list="{{ adm.tExp.opts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span class="ad-lab">Language</span><select class="ad-sel" onChange="{{ adm.tLang.on }}"><sc-for list="{{ adm.tLang.opts }}" as="o" hint-placeholder-count="6"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span class="ad-lab">Renewed last year by</span><select class="ad-sel" onChange="{{ adm.tPrevBy.on }}"><sc-for list="{{ adm.tPrevBy.opts }}" as="o" hint-placeholder-count="5"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+</div>
+<div class="ad-result"><strong style="color: {{ adm.tOwnerFg }}">{{ adm.tOwner }}</strong><ol><sc-for list="{{ adm.tSteps }}" as="s" hint-placeholder-count="3"><li>{{ s.t }}</li></sc-for></ol></div>
+</section>
+</div>
+</div>
+</div>
+
+<div class="ad-sec" style="display: {{ adm.aiShow }}">
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<section class="ad-card ad-aihead" aria-labelledby="aiH0" style="pointer-events: {{ adm.lockPe }}"><div class="ad-grow"><h2 id="aiH0">AI calling</h2><span class="ad-sub">{{ adm.aiSum }}</span></div><strong class="ad-ontext">{{ adm.aiOnText }}</strong><button type="button" role="switch" aria-checked="{{ adm.aiOnT.press }}" aria-label="AI calling" class="ad-sw -lg" style="background: {{ adm.aiOnT.bg }}" onClick="{{ adm.flipAiOn }}"><span style="left: {{ adm.aiOnT.knob }}"></span></button></section>
+<div class="ad-kpis" style="opacity: {{ adm.aiBodyOp }}"><sc-for list="{{ adm.aiKpis }}" as="k" hint-placeholder-count="5"><div class="ad-kpi"><span>{{ k.k }}</span><strong>{{ k.v }}</strong><small>{{ k.s }}</small></div></sc-for></div>
+<div class="ad-grid ad-g-ai" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-col" style="opacity: {{ adm.aiBodyOp }}">
+<section class="ad-card" aria-labelledby="aiH1">
+<div class="ad-head"><h2 id="aiH1">Who makes the first call</h2><span class="ad-sub">By lead type. When AI calls first and the customer is interested, the lead goes to the telecaller.</span></div>
+<table class="ad-tbl"><tbody><sc-for list="{{ adm.aiFirstRows }}" as="r" hint-placeholder-count="6"><tr><th scope="row">{{ r.label }}</th><td><div class="ad-seg" role="group" aria-label="First call for {{ r.label }}"><button type="button" aria-pressed="{{ r.aiPress }}" style="background: {{ r.aiBg }}; color: {{ r.aiFg }}" onClick="{{ r.pickAi }}">AI</button><button type="button" aria-pressed="{{ r.tcPress }}" style="background: {{ r.tcBg }}; color: {{ r.tcFg }}" onClick="{{ r.pickTc }}">Telecaller</button></div></td><td><label class="ad-numin" style="display: {{ r.daysShow }}"><input type="number" min="7" max="60" value="{{ r.days }}" onChange="{{ r.onDays }}" aria-label="Days before expiry, {{ r.label }}">days before expiry</label><span class="ad-muted" style="display: {{ r.tcShow }}">From the day it is allotted</span></td></tr></sc-for></tbody></table>
+</section>
+<section class="ad-card" aria-labelledby="aiH2">
+<div class="ad-head"><h2 id="aiH2">When AI steps in</h2><span class="ad-sub">The delays after which AI takes over a call. Figures are for the last 30 days.</span></div>
+<sc-for list="{{ adm.aiTrigs }}" as="t" hint-placeholder-count="8"><div class="ad-trig" style="opacity: {{ t.rowOp }}"><div class="ad-grow"><div class="ad-trig1"><span>{{ t.pre }}</span><label class="ad-numin -inl" style="display: {{ t.numShow }}"><input type="number" value="{{ t.num }}" onChange="{{ t.onNum }}" aria-label="{{ t.pre }}">{{ t.unit }}</label><span style="display: {{ t.postShow }}">{{ t.post }}</span></div><span class="ad-trig2">{{ t.does }}</span><span class="ad-trig3">{{ t.stat }}</span></div><button type="button" role="switch" aria-checked="{{ t.press }}" aria-label="{{ t.pre }}" class="ad-sw" style="background: {{ t.bg }}" onClick="{{ t.flip }}"><span style="left: {{ t.knob }}"></span></button></div></sc-for>
+</section>
+</div>
+<div class="ad-col" style="opacity: {{ adm.aiBodyOp }}">
+<section class="ad-card" aria-labelledby="aiH3">
+<div class="ad-head"><h2 id="aiH3">What AI may do at each stage</h2><span class="ad-sub">A full call checks the details and asks if they want a quote. A reminder only says what is pending.</span></div>
+<table class="ad-tbl ad-stg"><tbody><sc-for list="{{ adm.aiStages }}" as="s" hint-placeholder-count="7"><tr><th scope="row">{{ s.k }}<small>{{ s.ex }}</small></th><td><select class="ad-sel" aria-label="AI at {{ s.k }}" onChange="{{ s.on }}" style="color: {{ s.fg }}"><sc-for list="{{ s.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td></tr></sc-for><tr><th scope="row">Do not call or on DND<small>The same do-not-call list as telecallers.</small></th><td><span class="ad-always">Never</span></td></tr></tbody></table>
+<div class="ad-guard"><strong>Always, whatever the settings</strong><ul><li>Says at the start that it is an automated assistant and the call is recorded.</li><li>Never offers a discount or changes the cover.</li><li>Never asks for card, UPI, OTP or bank details.</li><li>Stops, and marks do-not-call, when the customer asks.</li></ul></div>
+</section>
+<section class="ad-card" aria-labelledby="aiH4">
+<div class="ad-head"><h2 id="aiH4">Hand over to a person</h2><span class="ad-sub">When the customer wants to renew, asks the price or asks for a person, the lead goes to the top of its telecaller’s Call now list.</span></div>
+<div class="ad-line"><span>If no one calls back in</span><label class="ad-numin -inl"><input type="number" min="5" max="60" value="{{ adm.aiHand }}" onChange="{{ adm.onAiHand }}" aria-label="Minutes before someone else calls">minutes,</label><select class="ad-sel" aria-label="Then" onChange="{{ adm.onAiHandTo }}"><sc-for list="{{ adm.aiHandTo }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<div class="ad-line -top"><div class="ad-grow"><strong>Transfer the call live</strong><span>When the customer asks for a person and the telecaller is free.</span></div><button type="button" role="switch" aria-checked="{{ adm.aiLive.press }}" aria-label="Transfer the call live" class="ad-sw" style="background: {{ adm.aiLive.bg }}" onClick="{{ adm.flipAiLive }}"><span style="left: {{ adm.aiLive.knob }}"></span></button></div>
+</section>
+<section class="ad-card" aria-labelledby="aiH5">
+<div class="ad-head"><h2 id="aiH5">Calling hours and tries</h2><span class="ad-sub">The same do-not-call list as telecallers. Never before 9 am or after 9 pm.</span></div>
+<div class="ad-line"><span>Calls from</span><select class="ad-sel" aria-label="From" onChange="{{ adm.onAiFrom }}"><sc-for list="{{ adm.aiFrom }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span>to</span><select class="ad-sel" aria-label="To" onChange="{{ adm.onAiTo }}"><sc-for list="{{ adm.aiTo }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<div class="ad-chips" role="group" aria-label="Calling days"><sc-for list="{{ adm.aiWeek }}" as="c" hint-placeholder-count="7"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
+<div class="ad-line -top"><div class="ad-grow"><strong>Skip public holidays</strong></div><button type="button" role="switch" aria-checked="{{ adm.aiHol.press }}" aria-label="Skip public holidays" class="ad-sw" style="background: {{ adm.aiHol.bg }}" onClick="{{ adm.flipAiHol }}"><span style="left: {{ adm.aiHol.knob }}"></span></button></div>
+<div class="ad-dim -top" role="group" aria-label="Languages AI speaks"><span class="ad-lab">Languages AI speaks</span><div class="ad-chips"><sc-for list="{{ adm.aiLangs }}" as="c" hint-placeholder-count="7"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div><span class="ad-sm" style="color: {{ adm.aiLangMissFg }}">{{ adm.aiLangMiss }}</span></div>
+<div class="ad-line -top"><span>Tries a customer at most</span><label class="ad-numin -inl"><input type="number" min="1" max="5" value="{{ adm.aiTries }}" onChange="{{ adm.onAiTries }}" aria-label="Tries">times,</label><label class="ad-numin -inl"><input type="number" min="1" max="24" value="{{ adm.aiGap }}" onChange="{{ adm.onAiGap }}" aria-label="Hours between tries">hours apart,</label><select class="ad-sel" aria-label="Most calls a day" onChange="{{ adm.onAiPerDay }}"><sc-for list="{{ adm.aiPerDay }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
+<p class="ad-note">After the last try, AI sends “We tried to reach you” on WhatsApp and gives the lead back to the telecaller.</p>
+</section>
+<section class="ad-card" aria-labelledby="aiH6">
+<div class="ad-head"><h2 id="aiH6">Monthly budget</h2></div>
+<div class="ad-line"><span>Stop AI calls when this month’s cost reaches ₹</span><label class="ad-numin -inl -wide"><input type="number" min="1000" max="500000" step="1000" value="{{ adm.aiBudget }}" onChange="{{ adm.onAiBudget }}" aria-label="Monthly budget in rupees"></label></div>
+<p class="ad-note">{{ adm.aiSpent }}</p>
+</section>
 </div>
 </div>
 </div>
@@ -925,7 +1012,9 @@ class Component extends DCLogic {
     const aiqOf = (k) => (!aiOff(k) && aiqS[k] && !aiDoneS[k]) ? aiqS[k] : null;
     const pdOf = (k) => aiDoneS[k] ? 0 : (PD[k] || 0);
     const AI_D = Math.max(1, Number((this.state.rules || {}).aiDays) || 2);
-    const aiKind = (k) => aiOff(k) ? 'none' : (aiqOf(k) ? 'q' : (pdOf(k) > AI_D ? 'with' : (pdOf(k) === AI_D ? 'soon' : 'none')));
+    // admin: AI calling off, or its 'scheduled call not made' step-in off, means AI picks up nothing new
+    const aiPick = (this.state.rules || {}).aiOn !== false && (((this.state.aic || {}).trig || {}).pend !== false);
+    const aiKind = (k) => aiOff(k) ? 'none' : (aiqOf(k) ? 'q' : (!aiPick ? 'none' : (pdOf(k) > AI_D ? 'with' : (pdOf(k) === AI_D ? 'soon' : 'none'))));
     leads.forEach((l, k) => { if (aiKind(k) === 'q' && l.tags.indexOf('due') < 0) l.tags.push('due'); });
     const tc = (t) => leads.filter((l, k) => inQ(k) && l.tags.indexOf(t) >= 0).length;
     const tabDefs = [{ id: 'due', label: 'Call now', count: tc('due') }, { id: 'hot', label: 'Hot', count: tc('hot') }, { id: 'fu', label: 'Follow-ups', count: tc('fu') }, { id: 'all', label: 'All', count: qIdx.length }];
@@ -2334,6 +2423,7 @@ class Component extends DCLogic {
     // ---- V32 · Admin: team, targets and rules, messages, activity
     const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
+    const adTabD = ['team', 'alloc', 'ai', 'rules', 'msg', 'log'].indexOf(this.state.adTab) >= 0 ? this.state.adTab : 'team';
     const lock = { pe: isAdmin ? 'auto' : 'none', op: isAdmin ? 1 : 0.6, noteShow: isAdmin ? 'none' : 'inline' };
     const LOG0 = [
       { when: '1 Nov 10:05 am', by: 'Vikram', t: 'Set November targets: 112 policies a month and 120 calls a day for each telecaller' },
@@ -2466,10 +2556,220 @@ class Component extends DCLogic {
     const slCh = this.state.slCh || 'all', slSt = this.state.slSt || 'all';
     const sentRows = SENT0.filter(r => (slCh === 'all' || tById(r[2]).ch === slCh) && (slSt === 'all' || r[3] === slSt)).map(r => { const t = tById(r[2]); return { when: r[0], who: r[1], msg: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', st: r[3], stFg: SFG[r[3]], note: r[3] === 'Failed' ? 'Number is not on WhatsApp. SMS sent instead.' : (r[3] === 'Replied' ? 'Messages paused. Lead flagged for ' + ownerOf(3) + '.' : ''), by: r[4] === 'Auto' ? 'Automatic' : r[4] }; });
     const HOURS = ['7 am', '8 am', '9 am', '10 am', '6 pm', '7 pm', '8 pm', '9 pm', '10 pm'];
+
+    // ---- V36 · Lead rules: who first gets a new lead. Same model as the sales CRM's Lead Rules:
+    // a base rule (every active telecaller at the branch) plus exceptions; the most specific rule wins.
+    const TC_BR = { Anitha: 'Kukatpally', Harsha: 'Kukatpally', Meghana: 'Kukatpally' };
+    const TC_LANG = { Anitha: ['Telugu', 'Hindi', 'English'], Harsha: ['Telugu', 'English', 'Kannada'], Meghana: ['Hindi', 'English', 'Malayalam', 'Tamil'] };
+    const BRS = ['Kukatpally', 'Gachibowli'];
+    const LTYPES = ['Own renewal', 'Renewal from sales', 'Renewal from service', 'Winback', 'Own lost', 'Other data'];
+    const MODELS = ['Grand i10 Nios', 'i20', 'Aura', 'Exter', 'Venue', 'Verna', 'Creta', 'Creta Electric', 'Alcazar', 'Tucson', 'Ioniq 5'];
+    const DIMS = [
+      { k: 'src', label: 'Lead type', all: 'All lead types', opts: LTYPES, main: true },
+      { k: 'ptype', label: 'Renewal type', all: 'All renewal types', opts: ['OD + TP', 'OD only', 'TP only', 'Not known'], main: true },
+      { k: 'model', label: 'Model', all: 'All models', opts: MODELS, main: true },
+      { k: 'exp', label: 'Policy status', all: 'Before or after expiry', opts: ['Before expiry', 'Expired'] },
+      { k: 'ren', label: 'Renewal number', all: 'Any renewal number', opts: ['1st renewal', '2nd to 4th', '5th and later'] },
+      { k: 'fuel', label: 'Fuel', all: 'Any fuel', opts: ['Petrol', 'Diesel', 'CNG', 'EV'] },
+      { k: 'lang', label: 'Language', all: 'Any language', opts: ['Telugu', 'Hindi', 'English', 'Tamil', 'Kannada', 'Malayalam'] },
+      { k: 'prem', label: 'Premium', all: 'Any premium', opts: ['Under ₹12,000', '₹12,000 to ₹25,000', 'Above ₹25,000'] }
+    ];
+    const LRM = [
+      { id: 'exclusive', short: 'Only', label: 'Only to this group', d: 'They get these leads, and no other leads.', fg: '#A3134F', bg: '#FDE7F1' },
+      { id: 'guaranteed', short: 'Guaranteed', label: 'These leads + all other leads', d: 'These leads always go to this group. They still get general leads too.', fg: '#166534', bg: '#E3F4E8' },
+      { id: 'exclude', short: 'Not allotted', label: 'Do not allot these leads', d: 'These leads go to everyone else at the branch, never to this group.', fg: '#3A4466', bg: '#EEF0F6' }
+    ];
+    const LR0 = [
+      { id: 1, br: 'Kukatpally', mode: 'guaranteed', src: ['Winback', 'Own lost'], users: ['Meghana'], by: 'Vikram', on: '2 Sep' },
+      { id: 2, br: 'Kukatpally', mode: 'guaranteed', exp: ['Expired'], users: ['Harsha'], by: 'Vikram', on: '2 Sep' },
+      { id: 3, br: 'Kukatpally', mode: 'guaranteed', model: ['Creta Electric', 'Ioniq 5'], users: ['Anitha'], by: 'Vikram', on: '14 Oct' },
+      { id: 4, br: 'Kukatpally', mode: 'exclude', src: ['Other data'], users: ['Anitha'], by: 'Ravi', on: '20 Oct' }
+    ];
+    const lrS = this.state.lrules || LR0;
+    const dimOf = (r, k) => r[k] || [];
+    const lrMatch = (r, L) => r.br === L.br && DIMS.every(d => !dimOf(r, d.k).length || dimOf(r, d.k).indexOf(L[d.k]) >= 0);
+    const lrSpec = (r) => DIMS.filter(d => dimOf(r, d.k).length).length;
+    const lrScope = (r) => DIMS.filter(d => dimOf(r, d.k).length).map(d => (d.main ? '' : d.label + ': ') + dimOf(r, d.k).join(', ')).join(' · ') || 'All leads';
+    const lrNo = (r) => lrS.indexOf(r) + 1;
+    const newOk = (n) => stOf(n) === 'Active';   // on leave or left: no new leads
+    const lrMethod = rl.method === 'equal' ? 'equal' : 'load', allotD = Math.max(15, Math.min(90, Number(rl.allot) || 45));
+    // the whole decision for one lead, with the reason at each step
+    const lrPlace = (L, load, got) => {
+      const steps = [], base = TCS.filter(n => TC_BR[n] === L.br && newOk(n));
+      if (!base.length) return { owner: null, win: null, kind: 'none', steps: ['No active telecaller at ' + L.br + '. The lead waits for the team lead to assign it.'] };
+      const ex = lrS.filter(r => r.mode === 'exclusive' && r.br === L.br);
+      const held = (n) => ex.some(r => r.users.indexOf(n) >= 0) && !ex.some(r => r.users.indexOf(n) >= 0 && lrMatch(r, L));
+      const hits = lrS.filter(r => lrMatch(r, L)).sort((a, b) => lrSpec(b) - lrSpec(a) || b.id - a.id), win = hits[0] || null;
+      let pool, kind = 'base';
+      if (win) {
+        kind = 'rule';
+        pool = win.mode === 'exclude' ? base.filter(n => win.users.indexOf(n) < 0 && !held(n)) : win.users.filter(n => base.indexOf(n) >= 0);
+        steps.push('Rule ' + lrNo(win) + ' fits (' + lrScope(win) + '): ' + (win.mode === 'exclude' ? 'not to ' + win.users.join(', ') : 'to ' + win.users.join(', ')) + (hits.length > 1 ? '. It is the most specific of the ' + hits.length + ' rules that fit.' : '.'));
+        if (!pool.length) { pool = base.filter(n => !held(n)); if (!pool.length) pool = base; kind = 'base'; steps.push('No one in that group can take new leads now, so the whole branch can.'); }
+      } else {
+        pool = base.filter(n => !held(n)); if (!pool.length) pool = base;
+        steps.push('No rule fits, so the base rule applies: every active telecaller at ' + L.br + '.');
+      }
+      if (rl.renewer && L.prev) {
+        if (pool.indexOf(L.prev) >= 0) { steps.push(L.prev + ' renewed this customer last year, so it goes to ' + L.prev + '.'); return { owner: L.prev, win, kind: 'renewer', steps }; }
+        const only = ex.filter(r => r.users.indexOf(L.prev) >= 0).map(lrNo);
+        steps.push(L.prev + ' renewed this customer last year, ' + (TCS.indexOf(L.prev) < 0 ? 'but has left.' : (!newOk(L.prev) ? 'but is ' + stOf(L.prev).toLowerCase() + '.' : (held(L.prev) ? 'but ' + L.prev + ' only gets leads from rule ' + only.join(' and ') + '.' : 'but rule ' + lrNo(win) + ' does not allow ' + L.prev + '.'))));
+      }
+      if (rl.lang && pool.length > 1) {
+        const p2 = pool.filter(n => TC_LANG[n].indexOf(L.lang) >= 0);
+        if (p2.length && p2.length < pool.length) { pool = p2; steps.push('Speaks ' + L.lang + ': ' + p2.join(', ') + '.'); }
+        else if (!p2.length) steps.push('No one here speaks ' + L.lang + ', so language is not used.');
+      }
+      const sc = (n) => lrMethod === 'load' ? (load[n] || 0) + (got[n] || 0) : (got[n] || 0);
+      const owner = pool.slice().sort((a, b) => sc(a) - sc(b) || TCS.indexOf(a) - TCS.indexOf(b))[0];
+      if (pool.length > 1) steps.push(lrMethod === 'load' ? owner + ' has the fewest open leads (' + nf(sc(owner)) + '), so it goes to ' + owner + '.' : owner + ' is next in turn.');
+      else steps.push(owner + ' is the only telecaller allowed, so it goes to ' + owner + '.');
+      return { owner, win, kind, steps };
+    };
+    // this week's allotment: policies ending allotD days from today (8 Nov), a realistic mix
+    let seed = 20261108;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const pickW = (pairs) => { const r = rnd(); let a = 0; for (const p of pairs) { a += p[1]; if (r < a) return p[0]; } return pairs[pairs.length - 1][0]; };
+    const PREM = { 'Grand i10 Nios': 9400, i20: 11600, Aura: 10200, Exter: 10800, Venue: 13600, Verna: 19800, Creta: 18900, 'Creta Electric': 31400, Alcazar: 24800, Tucson: 33200, 'Ioniq 5': 52600 };
+    const BATCH = Array.from({ length: 64 }, () => {
+      const src = pickW([['Own renewal', 0.4], ['Renewal from sales', 0.15], ['Renewal from service', 0.2], ['Winback', 0.08], ['Own lost', 0.07], ['Other data', 0.1]]);
+      const model = pickW([['Creta', 0.25], ['Venue', 0.2], ['i20', 0.12], ['Grand i10 Nios', 0.1], ['Verna', 0.08], ['Exter', 0.08], ['Aura', 0.06], ['Alcazar', 0.04], ['Creta Electric', 0.04], ['Tucson', 0.02], ['Ioniq 5', 0.01]]);
+      const fuel = model === 'Creta Electric' || model === 'Ioniq 5' ? 'EV' : (model === 'Aura' || model === 'Grand i10 Nios' ? pickW([['CNG', 0.4], ['Petrol', 0.6]]) : pickW([['Petrol', 0.7], ['Diesel', 0.3]]));
+      const ren = src === 'Other data' ? 'Not known' : (src === 'Renewal from sales' ? pickW([['1st renewal', 0.65], ['2nd to 4th', 0.35]]) : pickW([['2nd to 4th', 0.6], ['5th and later', 0.4]]));
+      const ptype = src === 'Other data' ? pickW([['Not known', 0.6], ['OD + TP', 0.4]]) : (ren === '1st renewal' || (src === 'Renewal from sales' && rnd() < 0.6) ? 'OD only' : pickW([['OD + TP', 0.82], ['OD only', 0.13], ['TP only', 0.05]]));
+      const exp = rnd() < (src === 'Winback' || src === 'Own lost' || src === 'Other data' ? 0.2 : 0.04) ? 'Expired' : 'Before expiry';
+      const lang = pickW([['Telugu', 0.5], ['Hindi', 0.24], ['English', 0.14], ['Tamil', 0.05], ['Kannada', 0.04], ['Malayalam', 0.03]]);
+      const amt = Math.round(PREM[model] * (0.85 + rnd() * 0.3) * (ptype === 'OD only' ? 0.72 : 1));
+      const prev = src === 'Own renewal' ? pickW([['Anitha', 0.4], ['Harsha', 0.3], ['Meghana', 0.2], ['Kiran', 0.1]]) : null;
+      return { br: rnd() < 0.92 ? 'Kukatpally' : 'Gachibowli', src, model, fuel, ren, ptype, exp, lang, prev, prem: amt < 12000 ? 'Under ₹12,000' : (amt > 25000 ? 'Above ₹25,000' : '₹12,000 to ₹25,000') };
+    });
+    const LOAD0 = { Anitha: 158, Harsha: 151, Meghana: 147 };   // open leads due in the next 45 days
+    const lrGot = {}, lrWhy = {}, lrHits = {};
+    const lrPlaced = BATCH.map(L => { const p = lrPlace(L, LOAD0, lrGot); if (p.owner) { lrGot[p.owner] = (lrGot[p.owner] || 0) + 1; lrWhy[p.owner + p.kind] = (lrWhy[p.owner + p.kind] || 0) + 1; } if (p.win) lrHits[p.win.id] = (lrHits[p.win.id] || 0) + 1; return p; });
+    const lrNone = lrPlaced.filter(p => !p.owner).length;
+    const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const dAdd = (n) => { const d = new Date(Date.UTC(2026, 10, 8 + n)); return d.getUTCDate() + ' ' + MON3[d.getUTCMonth()]; };
+    // rule editor
+    const lrEd = this.state.lrEd || null, lrDel = this.state.lrDel || null;
+    const blank = { br: 'Kukatpally', mode: 'guaranteed', users: [] };
+    const dr0 = lrEd ? lrEd.d : blank;
+    const setEd = (patch) => this.setState({ lrEd: { ...lrEd, d: { ...dr0, ...patch } } });
+    const flipIn = (arr, v) => arr.indexOf(v) >= 0 ? arr.filter(x => x !== v) : arr.concat([v]);
+    const moreOn = !!(lrEd && (lrEd.more || DIMS.some(d => !d.main && dimOf(dr0, d.k).length)));
+    const edDims = DIMS.filter(d => d.main || moreOn).map(d => ({ label: d.label, sum: dimOf(dr0, d.k).length ? dimOf(dr0, d.k).length + ' picked' : d.all,
+      chips: d.opts.map(o => ({ label: o, press: dimOf(dr0, d.k).indexOf(o) >= 0 ? 'true' : 'false', pick: () => setEd({ [d.k]: flipIn(dimOf(dr0, d.k), o) }) })) }));
+    const brTcs = TCS.filter(n => TC_BR[n] === dr0.br);
+    const edPeople = brTcs.map(n => ({ label: n, sub: stOf(n) === 'Active' ? TC_LANG[n].join(', ') : stOf(n), press: dr0.users.indexOf(n) >= 0 ? 'true' : 'false', pick: () => setEd({ users: flipIn(dr0.users, n) }) }));
+    const edFits = BATCH.filter(L => lrMatch(dr0, L)).length;
+    const same = lrS.find(r => r.id !== (lrEd && lrEd.id) && r.br === dr0.br && DIMS.every(d => dimOf(r, d.k).slice().sort().join('|') === dimOf(dr0, d.k).slice().sort().join('|')));
+    const saveRule = () => {
+      if (!dr0.users.length || !brTcs.length) return;
+      const isNew = lrEd.id == null, id = isNew ? Math.max(0, ...lrS.map(r => r.id)) + 1 : lrEd.id;
+      const r = { ...dr0, id, by: meR.name, on: '8 Nov' };
+      const list = isNew ? lrS.concat([r]) : lrS.map(x => x.id === id ? r : x);
+      const m = LRM.find(x => x.id === r.mode);
+      this.setState({ lrules: list, lrEd: null, ...logIt((isNew ? 'Added a lead rule: ' : 'Changed lead rule ' + lrNo(lrS.find(x => x.id === id)) + ': ') + lrScope(r) + ' in ' + r.br + ' · ' + m.short + ' · ' + r.users.join(', ')) });
+    };
+    const lrRows = lrS.map((r, ix) => { const m = LRM.find(x => x.id === r.mode); return { n: String(ix + 1), scope: lrScope(r), br: r.br, mode: m.short, modeFg: m.fg, modeBg: m.bg,
+      who: (r.mode === 'exclude' ? 'Never to ' : 'To ') + r.users.join(', '), meta: 'Added by ' + (r.by === meR.name ? 'you' : r.by) + ' on ' + r.on, hits: (lrHits[r.id] || 0) + ' this week',
+      edit: () => this.setState({ lrEd: { id: r.id, d: { ...r } }, lrDel: null }), del: () => this.setState({ lrDel: r.id }),
+      delShow: lrDel === r.id ? 'flex' : 'none', cur: lrEd && lrEd.id === r.id ? '#ECEEFE' : 'transparent',
+      delYes: () => this.setState({ lrules: lrS.filter(x => x.id !== r.id), lrDel: null, lrEd: null, ...logIt('Deleted lead rule ' + (ix + 1) + ': ' + lrScope(r) + '. Its leads go back to the base rule') }), delNo: () => this.setState({ lrDel: null }) }; });
+    const lrPeople = TCS.map(n => ({ name: n, st: stOf(n), stFg: stOf(n) === 'Active' ? '#166534' : (stOf(n) === 'Left' ? '#A3134F' : '#9A3412'), langs: TC_LANG[n].join(', '), open: nf(LOAD0[n]),
+      gets: String(lrGot[n] || 0), how: [['renewer', 'renewed before'], ['rule', 'by a rule'], ['base', 'shared']].map(w => (lrWhy[n + w[0]] ? lrWhy[n + w[0]] + ' ' + w[1] : '')).filter(Boolean).join(' · ') || (newOk(n) ? 'None this week' : 'Gets no new leads while ' + stOf(n).toLowerCase()) }));
+    // try a lead
+    const T0 = { br: 'Kukatpally', src: 'Winback', ptype: 'OD + TP', model: 'Creta', exp: 'Before expiry', ren: '2nd to 4th', fuel: 'Petrol', lang: 'Telugu', prem: '₹12,000 to ₹25,000', prev: 'none' };
+    const lrT = { ...T0, ...(this.state.lrT || {}) };
+    const tRes = lrPlace({ ...lrT, prev: lrT.prev === 'none' || !lrT.prev ? null : lrT.prev.replace(' (left)', '') }, LOAD0, {});
+    const tSel = (k, vals) => ({ opts: vals.map(v => ({ val: v, label: v === 'none' ? 'Nobody (new to us)' : v, on: v === lrT[k] })), on: (e) => this.setState({ lrT: { ...lrT, [k]: e.target.value } }) });
+
+    // ---- V36 · AI calling: on or off, who it calls first, when it steps in, what it may do at each stage
+    const AIC0 = { from: '10 am', to: '7 pm', days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], hol: true, langs: ['Telugu', 'Hindi', 'English'], tries: 3, gap: 4, perDay: 1, budget: 15000, hand: 10, handTo: 'next', live: true };
+    const TRIG0 = { pend: true, noAns: true, noAnsN: 3, near: true, nearD: 3, cb: false, cbMin: 30, pay: true, payH: 4, insp: true, inspH: 24, leave: true, after: true };
+    const STG0 = { nc: 'qual', na: 'qual', cb: 'off', qs: 'rem', ag: 'rem', ex: 'rem', lost: 'off' };
+    const START0 = { 'Own renewal': 45, 'Renewal from sales': 45, 'Renewal from service': 45, Winback: 45, 'Own lost': 45, 'Other data': 30 };
+    const aicS = this.state.aic || {};
+    const aic = { ...AIC0, ...aicS }, aiT = { ...TRIG0, ...(aicS.trig || {}) }, aiStg = { ...STG0, ...(aicS.stage || {}) }, aiStart = { ...START0, ...(aicS.start || {}) };
+    const aiOnAll = rl.aiOn !== false;
+    const setAi = (patch, txt) => this.setState({ aic: { ...aicS, ...patch }, ...(txt ? logIt(txt) : {}) });
+    const aiNum = (min, max, cur, apply) => (e) => { const v = Math.max(min, Math.min(max, Number(e.target.value) || min)); if (v !== cur) apply(v); };
+    const aiFirstRows = LTYPES.map(t => { const on = !!rl.aiFirst[t], d = aiStart[t];
+      return { label: t, aiPress: on ? 'true' : 'false', tcPress: on ? 'false' : 'true', aiBg: on ? '#6A26D0' : 'transparent', aiFg: on ? '#FFFFFF' : '#0B1A47', tcBg: on ? 'transparent' : '#0B1A47', tcFg: on ? '#0B1A47' : '#FFFFFF',
+        pickAi: () => { if (!on) setRl({ aiFirst: { ...rl.aiFirst, [t]: true } }, 'AI first call for ' + t + ': on'); }, pickTc: () => { if (on) setRl({ aiFirst: { ...rl.aiFirst, [t]: false } }, 'AI first call for ' + t + ': off'); },
+        days: String(d), daysShow: on ? 'flex' : 'none', tcShow: on ? 'none' : 'inline', onDays: aiNum(7, 60, d, v => setAi({ start: { ...aiStart, [t]: v } }, 'AI first call for ' + t + ' now starts ' + v + ' days before expiry')) }; });
+    const TRIGS = [
+      { id: 'pend', pre: 'A scheduled call is still not made after', num: rl.aiDays, unit: rl.aiDays === 1 ? 'day' : 'days', min: 1, max: 15, set: (v) => setRl({ aiDays: v }, 'AI now picks up calls pending more than ' + v + ' days'), does: 'AI makes the call. The lead shows “With AI” in the queue, and the telecaller can still call.', stat: '212 calls · 41% reached · 38 handed back' },
+      { id: 'noAns', nk: 'noAnsN', pre: 'The customer has not answered', post: 'from the telecaller', min: 2, max: 6, unit: 'calls', does: 'AI tries at another time of day, like early evening or Saturday morning.', stat: '318 calls · 37% reached · 61 handed back' },
+      { id: 'near', nk: 'nearD', pre: 'The policy ends in', post: 'and no one has spoken to the customer yet', min: 1, max: 10, unit: 'days', does: 'AI calls at once, even if a call is booked for later.', stat: '74 calls · 52% reached · 29 handed back' },
+      { id: 'cb', nk: 'cbMin', pre: 'A promised callback is', post: 'late', min: 10, max: 120, unit: 'minutes', does: 'AI calls to say sorry and books a new time. The team lead is told too.', stat: 'Off · not used yet' },
+      { id: 'pay', nk: 'payH', pre: 'The customer agreed but has not paid', post: 'after the link was sent', min: 1, max: 48, unit: 'hours', does: 'AI reminds them and offers to send the link again. It never asks for card, UPI or OTP.', stat: '96 calls · 63% reached · 41 paid' },
+      { id: 'insp', nk: 'inspH', pre: 'No inspection video', post: 'after the link was sent', min: 4, max: 72, unit: 'hours', does: 'AI explains how to record it and sends the link again.', stat: '18 calls · 72% reached · 11 videos' },
+      { id: 'leave', pre: 'The telecaller is on leave', does: 'AI makes their reminder calls for the day. Quotes and payments wait for a person.', stat: '44 calls · 45% reached' },
+      { id: 'after', pre: 'The customer calls back after hours', does: 'AI answers, notes what they need, and books a call for the next morning.', stat: '57 calls answered · 33 calls booked' }
+    ].map(t => { const on = !!aiT[t.id], n = t.num != null ? t.num : aiT[t.nk], hasN = t.num != null || !!t.nk;
+      return { pre: t.pre, post: t.post || '', postShow: t.post ? 'inline' : 'none', numShow: hasN ? 'inline-flex' : 'none', num: String(n), unit: hasN ? (n === 1 && t.unit === 'days' ? 'day' : t.unit) : '', does: t.does, stat: on ? t.stat : 'Off', ...tog(on), rowOp: on ? 1 : 0.55,
+        flip: () => setAi({ trig: { ...aiT, [t.id]: !on } }, 'AI step-in “' + t.pre + (t.post ? ' … ' + t.post : '') + '”: ' + (on ? 'off' : 'on')),
+        onNum: aiNum(t.min, t.max, n, v => t.set ? t.set(v) : setAi({ trig: { ...aiT, [t.nk]: v } }, 'AI step-in “' + t.pre + '” set to ' + v + ' ' + t.unit)) }; });
+    const STGS = [
+      { id: 'nc', k: 'Not contacted yet', ex: 'Introduces the dealership, checks the car and the expiry date, asks if they want this year’s quote.' },
+      { id: 'na', k: 'Not answered before', ex: 'Same as a first call, at a different time of day.' },
+      { id: 'cb', k: 'Callback promised', ex: 'A person promised this call, so AI stays off unless the callback is late.' },
+      { id: 'qs', k: 'Quote shared', ex: 'Asks if they saw the quote and answers simple questions. Any change goes to the telecaller.' },
+      { id: 'ag', k: 'Agreed · payment pending', ex: 'Reminds them about the payment link and when it stops working.' },
+      { id: 'ex', k: 'Expired · inspection pending', ex: 'Explains that the car is not covered and how to record the inspection video.' },
+      { id: 'lost', k: 'Lost · renewed elsewhere', ex: 'Not called this year. The customer comes back as Winback next year.' }
+    ];
+    const SOPT = [['qual', 'Full call, then hand over'], ['rem', 'Reminder only'], ['off', 'Not allowed']];
+    const aiStages = STGS.map(s => { const v = aiStg[s.id]; return { k: s.k, ex: s.ex, opts: SOPT.map(o => ({ val: o[0], label: o[1], on: o[0] === v })), fg: v === 'off' ? '#A3134F' : (v === 'qual' ? '#6A26D0' : '#0B1A47'),
+      on: (e) => setAi({ stage: { ...aiStg, [s.id]: e.target.value } }, 'AI at “' + s.k + '”: ' + SOPT.find(o => o[0] === e.target.value)[1].toLowerCase()) }; });
+    const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const AI_LANGS = ['Telugu', 'Hindi', 'English', 'Tamil', 'Kannada', 'Malayalam', 'Urdu'];
+    const leadLangs = uniq('lang'), aiMiss = leadLangs.filter(l => aic.langs.indexOf(l) < 0);
     adVals = {
       show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'You are the admin. Changes apply to the whole team.' : 'Team leads can change status and move leads. Only the admin changes targets, rules and messages.',
       tabs: adTabs0.map(t => ({ label: t.label, selected: t.id === adTab ? 'true' : 'false', bg: t.id === adTab ? '#FFFFFF' : 'transparent', fw: t.id === adTab ? 700 : 500, shadow: t.id === adTab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
-      teamShow: adTab === 'team' ? 'flex' : 'none', rulesShow: adTab === 'rules' ? 'flex' : 'none', msgShow: adTab === 'msg' ? 'flex' : 'none', logShow: adTab === 'log' ? 'flex' : 'none',
+      // desktop: lead rules and AI calling get their own tabs (the phone keeps its four)
+      tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }].map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
+      allocShow: adTabD === 'alloc' ? 'flex' : 'none', aiShow: adTabD === 'ai' ? 'flex' : 'none',
+      lrRows, lrNone: lrRows.length ? 'none' : 'block', lrBase: 'Every active telecaller at the branch · ' + (lrMethod === 'load' ? 'fewest open leads first' : 'equal turns'),
+      lrAddShow: lrEd ? 'none' : 'flex', lrAdd: () => this.setState({ lrEd: { id: null, d: { ...blank } }, lrDel: null }),
+      edShow: lrEd ? 'flex' : 'none', edTitle: lrEd && lrEd.id != null ? 'Change rule ' + lrNo(lrS.find(r => r.id === lrEd.id)) : 'New rule',
+      edBrs: BRS.map(b => ({ val: b, label: b, on: b === dr0.br })), onEdBr: (e) => setEd({ br: e.target.value, users: [] }),
+      edDims, edMoreShow: moreOn ? 'none' : 'inline-flex', edMore: () => this.setState({ lrEd: { ...lrEd, more: true } }),
+      edPeople, edPeopleNone: brTcs.length ? 'none' : 'block', edPeopleNoneT: 'No telecaller works at ' + dr0.br + ' yet. Add one in Team first.',
+      edModes: LRM.map(m => ({ label: m.label, d: m.d, press: m.id === dr0.mode ? 'true' : 'false', bd: m.id === dr0.mode ? '#3B4CE8' : 'rgba(11,26,71,0.18)', bg: m.id === dr0.mode ? '#F3F4FF' : '#FFFFFF', pick: () => setEd({ mode: m.id }) })),
+      edFits: 'Fits ' + edFits + ' of this week’s ' + BATCH.length + ' leads', edSame: same ? 'Rule ' + lrNo(same) + ' covers the same leads. The newer rule wins.' : '', edSameShow: same ? 'block' : 'none',
+      edOff: !dr0.users.length || !brTcs.length, edOp: (!dr0.users.length || !brTcs.length) ? 0.5 : 1, edSave: saveRule, edCancel: () => this.setState({ lrEd: null }),
+      lrRenewer: tog(rl.renewer), flipRenewer: () => setRl({ renewer: !rl.renewer }, 'Turned “Earlier renewer first” ' + (rl.renewer ? 'off' : 'on')),
+      lrLang: tog(rl.lang), flipLang: () => setRl({ lang: !rl.lang }, 'Turned “Match the customer’s language” ' + (rl.lang ? 'off' : 'on')),
+      lrMethods: [['load', 'Fewest open leads first', 'Recommended. The next lead goes to whoever holds the fewest open leads due in the next 45 days.'], ['equal', 'Equal turns', 'Everyone gets the next lead in turn, whatever they already hold.']].map(m => ({ label: m[1], d: m[2], press: m[0] === lrMethod ? 'true' : 'false', bd: m[0] === lrMethod ? '#3B4CE8' : 'rgba(11,26,71,0.18)', bg: m[0] === lrMethod ? '#F3F4FF' : '#FFFFFF', pick: () => { if (m[0] !== lrMethod) setRl({ method: m[0] }, 'Sharing method: ' + m[1].toLowerCase()); } })),
+      allot: String(allotD), onAllot: numIn('allot', 15, 90, v => 'Leads are now allotted ' + v + ' days before the policy ends'),
+      allotNote: 'Policies ending ' + dAdd(allotD) + ' to ' + dAdd(allotD + 6) + ' are allotted this week.',
+      lrWeek: BATCH.length + ' leads this week · policies ending ' + dAdd(allotD) + ' to ' + dAdd(allotD + 6), lrPeople,
+      lrNoneShow: lrNone ? 'flex' : 'none', lrNoneT: (lrNone === 1 ? '1 lead is' : lrNone + ' leads are') + ' from Gachibowli, where no telecaller works yet. ' + (lrNone === 1 ? 'It waits' : 'They wait') + ' for the team lead to assign ' + (lrNone === 1 ? 'it.' : 'them.'),
+      lrCapNote: 'This week the most anyone gets in a day is ' + Math.max(1, ...TCS.map(n => Math.ceil((lrGot[n] || 0) / 6))) + '.',
+      tBr: tSel('br', BRS), tSrc: tSel('src', LTYPES), tPt: tSel('ptype', DIMS[1].opts), tModel: tSel('model', MODELS), tExp: tSel('exp', DIMS[3].opts), tLang: tSel('lang', DIMS[6].opts), tPrevBy: tSel('prev', ['none'].concat(TCS, ['Kiran (left)'])),
+      tOwner: tRes.owner ? 'Goes to ' + tRes.owner : 'Not assigned', tOwnerFg: tRes.owner ? '#166534' : '#A3134F', tSteps: tRes.steps.map((t, n) => ({ n: String(n + 1), t })),
+      aiOnT: tog(aiOnAll), flipAiOn: () => setRl({ aiOn: !aiOnAll }, 'Turned AI calling ' + (aiOnAll ? 'off' : 'on')), aiOnText: aiOnAll ? 'On' : 'Off',
+      aiBodyOp: aiOnAll ? 1 : 0.5,
+      aiSum: aiOnAll ? 'AI calls in ' + aic.langs.join(', ') + ' · ' + aic.from + ' to ' + aic.to + ' · ' + (aic.days.length === 7 ? 'every day' : (WD.slice(WD.indexOf(aic.days[0]), WD.indexOf(aic.days[0]) + aic.days.length).join() === aic.days.join() && aic.days.length > 2 ? aic.days[0] + ' to ' + aic.days[aic.days.length - 1] : aic.days.join(', '))) : 'Telecallers make every call. Your settings are kept for when you turn it back on.',
+      aiKpis: [{ k: 'AI calls', v: '1,240', s: 'last 30 days' }, { k: 'Reached', v: '46%', s: '570 customers' }, { k: 'Handed to telecallers', v: '182', s: 'wanted a quote or a person' }, { k: 'Renewed after an AI call', v: '64', s: '₹11.4 L premium' }, { k: 'Cost', v: '₹9,860', s: 'of ₹' + nf(aic.budget) + ' this month' }],
+      aiFirstRows, aiTrigs: TRIGS, aiStages,
+      aiHand: String(aic.hand), onAiHand: aiNum(5, 60, aic.hand, v => setAi({ hand: v }, 'After an AI hand-over, a person must call within ' + v + ' minutes')),
+      aiHandTo: [['next', 'the next free telecaller calls'], ['tl', 'the team lead is told']].map(o => ({ val: o[0], label: o[1], on: o[0] === aic.handTo })), onAiHandTo: (e) => setAi({ handTo: e.target.value }, 'Late hand-over: ' + (e.target.value === 'next' ? 'the next free telecaller calls' : 'the team lead is told')),
+      aiLive: tog(aic.live), flipAiLive: () => setAi({ live: !aic.live }, 'Live transfer to a person: ' + (aic.live ? 'off' : 'on')),
+      aiFrom: ['9 am', '10 am', '11 am'].map(h => ({ val: h, label: h, on: h === aic.from })), onAiFrom: (e) => setAi({ from: e.target.value }, 'AI calls from ' + e.target.value),
+      aiTo: ['5 pm', '6 pm', '7 pm', '8 pm'].map(h => ({ val: h, label: h, on: h === aic.to })), onAiTo: (e) => setAi({ to: e.target.value }, 'AI calls till ' + e.target.value),
+      aiWeek: WD.map(d => ({ label: d, press: aic.days.indexOf(d) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(aic.days, d); if (nx.length) setAi({ days: WD.filter(x => nx.indexOf(x) >= 0) }, 'AI calling days: ' + WD.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
+      aiHol: tog(aic.hol), flipAiHol: () => setAi({ hol: !aic.hol }, 'AI on public holidays: ' + (aic.hol ? 'calls' : 'no calls')),
+      aiLangs: AI_LANGS.map(l => ({ label: l, press: aic.langs.indexOf(l) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(aic.langs, l); if (nx.length) setAi({ langs: AI_LANGS.filter(x => nx.indexOf(x) >= 0) }, 'AI languages: ' + AI_LANGS.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
+      aiLangMiss: aiMiss.length ? 'Customers who speak ' + aiMiss.join(' or ') + ' are left to telecallers.' : 'Every customer language in your leads is covered.', aiLangMissFg: aiMiss.length ? '#9A3412' : '#166534',
+      aiTries: String(aic.tries), onAiTries: aiNum(1, 5, aic.tries, v => setAi({ tries: v }, 'AI tries a customer at most ' + v + ' times')),
+      aiGap: String(aic.gap), onAiGap: aiNum(1, 24, aic.gap, v => setAi({ gap: v }, 'AI waits ' + v + ' hours between tries')),
+      aiPerDay: [['1', 'once a day'], ['2', 'twice a day']].map(o => ({ val: o[0], label: o[1], on: Number(o[0]) === aic.perDay })), onAiPerDay: (e) => setAi({ perDay: Number(e.target.value) }, 'AI calls a customer at most ' + (e.target.value === '1' ? 'once' : 'twice') + ' a day'),
+      aiBudget: String(aic.budget), onAiBudget: aiNum(1000, 500000, aic.budget, v => setAi({ budget: v }, 'AI calling budget set to ₹' + nf(v) + ' a month')),
+      aiSpent: 'Spent ₹9,860 so far this month (about ₹8 a call). AI stops for the month when the budget runs out.',
+      teamShow: adTabD === 'team' ? 'flex' : 'none', rulesShow: adTabD === 'rules' ? 'flex' : 'none', msgShow: adTabD === 'msg' ? 'flex' : 'none', logShow: adTabD === 'log' ? 'flex' : 'none',
       people,
       mvFrom: selO(TCS.map(n => [n, 'From ' + n]), mv.from), onMvFrom: setMv('from'),
       mvSrc: selO([['all', 'Any renewal type']].concat(uniq('src').map(s => [s, s])), mv.src), onMvSrc: setMv('src'),

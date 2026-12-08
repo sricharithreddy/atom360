@@ -65,7 +65,8 @@ const RULES: Rule[] = [
   { name: 'outcome: auto-dialer', anchor: 'id="co12"', at: 'afterLine', html: AD_PANEL },
   { name: 'queue: start calling', anchor: /<button type="button" style="margin-left: auto; height: 38px;[^"]*">Start calling<\/button>/, at: 'replace', html: AD_START },
   { name: 'admin: move by insurer or year', anchor: '{{ adm.rulesShow }}', at: 'beforeLine', html: '<sc-if value="{{ adm.teamShow }}" eq="flex">' + wrap('dk-inline dk-admin', adminMove) + '</sc-if>\n' },
-  { name: 'admin: sponsored insurer', anchor: '{{ adm.rulesShow }}', at: 'afterLine', html: wrap('dk-inline dk-admin', adminSponsor) + '\n' },
+  // which insurer's leads go first is a lead rule, so it sits on Lead rules (desktop tab) above Try a lead
+  { name: 'admin: sponsored insurer', anchor: '<section class="ad-card" aria-labelledby="lrH4">', at: 'before', html: wrap('dk-inline dk-admin', adminSponsor) + '\n' },
   // Shruthi: the rail's "Leads" went nowhere (the queue is Today; the funnel is Stats → Lead funnel)
   { name: 'rail: remove dead Leads link', anchor: /<a href="#" style="[^"]*"><svg[^>]*><path d="M4 6h16M4 12h16M4 18h10"><\/path><\/svg>Leads<\/a>\n?/, at: 'replace', html: '' },
   // Shruthi: the group caption ("promised callbacks first, then AI qualified, ...") read as noise; the order speaks for itself
