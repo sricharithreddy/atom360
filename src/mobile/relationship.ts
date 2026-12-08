@@ -17,7 +17,7 @@ const DATA: Ev[][] = [
     { d: '11 May 2026', kind: 'sales', t: 'Accessories · Venue', sub: 'Dash cam, seat covers · ' + SHOW, amt: 14200, by: 'Praveen' },
     s('9 Feb 2026', 'Accident repair · Venue', '19,600 km · rear bumper repaint, paid by customer to keep NCB', 9800, 'Naveen'),
     { d: '2 Dec 2025', kind: 'ins', t: 'i20 renewed elsewhere', sub: 'HDFC ERGO · bought online', tag: 'ext' },
-    { d: '20 Nov 2025', kind: 'ins', t: 'Renewed with us · Bajaj Allianz', sub: 'Venue · OD only', amt: 23400, by: 'Anitha', tag: 'us' },
+    { d: '20 Nov 2025', kind: 'ins', t: 'Renewed with us · Bajaj Allianz', sub: 'Venue · OD only', amt: 11600, by: 'Anitha', tag: 'us' },
     { d: '21 Nov 2024', kind: 'ins', t: 'New car policy · Bajaj Allianz', sub: 'Venue · from the selling dealer · 1 year OD + 3 years TP', tag: 'ext' },
   ],
   [ // 1 Mohammed Irfan: bought the Verna here last year
