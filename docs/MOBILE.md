@@ -382,3 +382,29 @@ Telecaller side (the only additions to the existing screens; they show only when
 - Admin → Team lists Naresh as a service advisor.
 
 Not yet: desk leads have no full lead screen (like *Added by you*, they are phone-layer records until a backend exists) and the custom Lead rules (for example "Expired → Harsha") are not applied to them. Needs the backend: DMS job cards for the workshop list, the real policy reader, the referral bonus for advisors, and the desk's leads in Stats by advisor.
+
+## Payment pickups (Dec 2026)
+
+A customer who agrees to renew but wants to pay by cheque or cash at home or office gets a pickup booked to a field executive.
+
+**Who can take pickups.** Admin → Team has a "Payment pickups" switch on every Service advisor and Field executive. It is on by default for field executives and off for service advisors. That switch is the only difference between the two logins: both use the same app (titled "Field app" or "Service desk"). Anyone with the switch on, or still holding an open or unhanded pickup, sees a **Pickups** tab beside **Workshop**.
+
+**What the telecaller enters** (Call outcome → Connected → Agreed to renew → Send payment by: *Collect from customer*):
+- Field executive. The default is whoever has the fewest pickups that day, and each chip shows that load.
+- Day (today if a slot is left, then the next two days) and the slot the customer agreed to (10–1, 1–4, 4–7). Slots that have passed are hidden.
+- Home or office, the address (prefilled from the customer record), and who to meet.
+- How they will pay (cheque, cash or UPI). For a cheque, the payee is shown as the insurer's legal name.
+- The amount, prefilled from the checked quote (or the cheapest one).
+- Documents to collect. Signed proposal form is ticked by default, plus PAN copy when KYC is incomplete.
+- An optional note.
+Save checks slot, place, address and amount. The lead is marked Hot and the history line reads "pickup booked · Prakash · today 4 pm – 7 pm · ₹31,200".
+
+**Field app.** The Pickups tab lists To collect today, Coming up and Done today, plus a "With you" banner with a Handed over button for cheques and cash not yet given to accounts. Each card shows the amount, mode, slot, address, who to meet, the documents and the note. There is a Call button (through the dealer line, so no number is shown), Maps, and **Collect payment**. The collect sheet asks:
+- **Collected.** For a cheque, take a photo. The AI reads the cheque number, bank, date, payee, drawer and signature, then checks that the amount matches, the payee is the insurer, the date is not post-dated or older than 90 days, and that the cheque is signed. For cash, enter the receipt number; for UPI, the 12-digit reference. Then tick the documents received.
+- **Couldn't collect.** Choose a reason: not at home or office, asked for another day (choose a new day and slot, and the pickup stays open), will pay online, not renewing, or address not found.
+
+**Where it shows.**
+- Telecaller: a tag on the queue card ("Pickup today", "Cheque collected", "Pickup failed"), a pickup panel on the lead with the cheque photo and details, Cancel, and *Record the renewal*, which opens Renewed with us prefilled with insurer, amount, mode, cheque number and date. Collected and failed pickups also appear in Alerts.
+- Team lead: Stats → Payment pickups shows To collect, Collected and Not handed over, plus every pickup with its executive and caller.
+
+**Scan, upload or type in a customer.** Every service-desk and field login starts with "Add a customer", which offers Scan policy (camera), Upload copy (photo or PDF) and Type it in.

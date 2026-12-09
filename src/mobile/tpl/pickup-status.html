@@ -1,0 +1,18 @@
+<!-- Payment pickup on this lead: booked, moved, failed, or collected (with the cheque photo) -->
+<sc-if value="{{ m.pk.lead.on }}">
+<section class="pk-st {{ m.pk.lead.cls }}" aria-label="Payment pickup">
+<div class="pk-st-top">
+<sc-if value="{{ m.pk.lead.hasPhoto }}"><img class="pk-st-photo" src="{{ m.pk.lead.photo }}" alt="Photo of the cheque"></sc-if>
+<sc-if value="{{ m.pk.lead.hasFile }}"><span class="pk-st-file" aria-label="Cheque photo {{ m.pk.lead.photoName }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M7 14h6M15 10h2"></path></svg></span></sc-if>
+<div class="m-grow">
+<p class="pk-st-t">{{ m.pk.lead.title }}</p>
+<p class="pk-st-l">{{ m.pk.lead.line }}</p>
+<p class="pk-st-s">{{ m.pk.lead.sub }}</p>
+</div>
+</div>
+<sc-if value="{{ m.pk.lead.hasIssues }}"><ul class="pk-st-issues"><sc-for list="{{ m.pk.lead.issues }}" as="is"><li>{{ is.t }}</li></sc-for></ul></sc-if>
+<sc-if value="{{ m.pk.lead.canRecord }}"><dl class="pk-st-rows"><sc-for list="{{ m.pk.lead.rows }}" as="r"><div><dt>{{ r.k }}</dt><dd>{{ r.v }}</dd></div></sc-for></dl></sc-if>
+<sc-if value="{{ m.pk.lead.canCancel }}"><div class="pk-st-acts"><button type="button" class="m-btn -sm" onClick="{{ m.pk.lead.cancel }}">Cancel pickup</button></div></sc-if>
+<sc-if value="{{ m.pk.lead.canRecord }}"><div class="pk-st-acts"><button type="button" class="m-btn -sm -primary" onClick="{{ m.pk.lead.record }}">Record the renewal</button></div></sc-if>
+</section>
+</sc-if>

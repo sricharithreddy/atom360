@@ -1,0 +1,12 @@
+<!-- Team lead: payment pickups by the field executives, today -->
+<sc-if value="{{ m.pk.team.on }}">
+<section class="m-card m-stats-card pk-team" aria-labelledby="pkTeamH">
+<div><h2 class="m-h3" id="pkTeamH">Payment pickups</h2><p class="m-small">Booked by your callers. A cheque or cash stays “with” the executive until accounts has it.</p></div>
+<ul class="pk-kpis"><sc-for list="{{ m.pk.team.kpis }}" as="pkk"><li><span class="pk-kpi-k">{{ pkk.k }}</span><strong class="m-num">{{ pkk.v }}</strong><span class="pk-kpi-s">{{ pkk.s }}</span></li></sc-for></ul>
+<sc-if value="{{ m.pk.hasTeamRows }}">
+<ul class="pk-team-list">
+<sc-for list="{{ m.pk.team.rows }}" as="pr"><li><span class="pk-team-main"><strong class="m-clip">{{ pr.name }}</strong><span class="m-small m-clip">{{ pr.who }}</span><span class="m-tiny">{{ pr.line }}</span></span><span class="pk-team-r"><strong class="m-num">{{ pr.amt }}</strong><span class="m-tag {{ pr.cls }}">{{ pr.tag }}</span></span></li></sc-for>
+</ul>
+</sc-if>
+</section>
+</sc-if>

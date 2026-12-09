@@ -28,6 +28,8 @@ import adminExtra from './vals/admin-extra';
 import manager from './vals/manager';
 import leadHistory from './vals/lead-history';
 import service from './vals/service';
+import pickup from './vals/pickup';
+import field from './vals/field';
 
 /** Phones and small tablets get the phone layout; the desktop board needs about 900 px. */
 export const MOBILE_QUERY = '(max-width: 899px)';
@@ -55,7 +57,7 @@ type Section = (v: any, ctx: MobileCtx) => any;
 const SECTIONS: Record<string, Section> = {
   // iss runs before quotes and qcard: it prices the plan that the quote card shows and sends
   today, filters, sum: leadSummary, iss: issue, quotes: leadQuotes, cust: leadCustomer, out: outcome,
-  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship, ad: dialer, sa: service,
+  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship, ad: dialer, sa: service, pk: pickup, fe: field,
 };
 
 const shown = (d: any) => d != null && d !== '' && d !== 'none' && d !== false;
@@ -84,7 +86,7 @@ function shellVals(v: any, ctx: MobileCtx) {
     if (call && call.st === 'live') { set({ mSheet: null, mToast: 'You are on a call. End it or record the outcome before switching.' }); return; }
     v.closeDetail();
     ctx.fresh().me.pick({ target: { value: val } });
-    set({ mSheet: null, mTab: 'sum', saMenu: false, saScan: null, saQ: '', mToast: '' });
+    set({ mSheet: null, mTab: 'sum', saMenu: false, saScan: null, saQ: '', mToast: '', pkSheet: null, pkTab: null });
     // the new role's screen can be a different length: back to the top once it has drawn
     if (typeof window !== 'undefined') { window.scrollTo(0, 0); setTimeout(() => window.scrollTo(0, 0), 60); }
   };

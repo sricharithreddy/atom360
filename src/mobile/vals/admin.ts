@@ -54,6 +54,7 @@ export default function (v: any, ctx: MobileCtx): any {
       ...p, nm, you, canEdit, status,
       statusCls: STATUS_TAG[status] || '',
       hasHint: ctx.shown(p.hintShow),
+      pkOn: ctx.shown(p.pkShow), pkFlip: () => { const now = list(freshAdm().people)[i]; if (now) { now.pkFlip(); ctx.note((p.pkPress === 'true' ? 'Payment pickups off for ' : 'Payment pickups on for ') + nm); } },
       openLabel: openN === '1' ? 'open lead' : 'open leads',
       repLine: p.repText && p.repText !== '—' ? 'Reports to ' + p.repText : '',
       onSt: (e: any) => {

@@ -4,6 +4,7 @@ import { cleanWhy, hasTime } from '../text';
 import { stageView, stageLabel, stagesByName, QUICK } from '../stages';
 import { addedCards } from '../added';
 import { svcCards, hereFor, hereLine } from '../service';
+import { pickupFor, pkTag } from '../pickup';
 
 const SNOOZE_MS = 10 * 60 * 1000;
 const LIVE_BG = '#166534';
@@ -63,7 +64,21 @@ export function cardPriority(ctx: MobileCtx, c: any): { prio: number; sponsored:
   const sponsored = !!s.mSponsor && String(c.prevCo || '').split(/\s*·\s*/)[0] === s.mSponsor;
   const p0 = priorityOf(c, mood, blocked, late, stagesByName(ctx)[plainName(c.name)] || 'new');
   const here = hereFor(ctx, c.name);
-  return { prio: here && !blocked ? Math.max(p0, here.where === 'wait' ? 5 : 4) : sponsored && !blocked ? Math.min(5, Math.max(4, p0 + 1)) : p0, sponsored };
+  const pk = pkBump(ctx, c.name);
+  const p1 = here && !blocked ? Math.max(p0, here.where === 'wait' ? 5 : 4) : sponsored && !blocked ? Math.min(5, Math.max(4, p0 + 1)) : p0;
+  return { prio: pk && !blocked ? Math.max(p1, pk) : p1, sponsored };
+}
+
+/** A payment pickup that needs the caller: collected (record the renewal) or failed (call the customer). */
+export function pkOfCard(ctx: MobileCtx, name: any) {
+  const p = pickupFor(ctx, null, plainName(name));
+  if (!p) return null;
+  const done = Object.keys(ctx.self.state.renSet || {}).some((k) => (ctx.self.state.renSet[k] || {}).name === plainName(name));
+  return done ? null : p;
+}
+function pkBump(ctx: MobileCtx, name: any): number {
+  const p = pkOfCard(ctx, name);
+  return !p ? 0 : p.status === 'collected' ? 5 : p.status === 'failed' ? 4 : 0;
 }
 
 const MOOD_CLS: Record<string, string> = { Hot: '-hot', Warm: '-warm', Cold: '-cold' };
@@ -107,6 +122,9 @@ export default function (v: any, ctx: MobileCtx): any {
     // the service desk says the customer is at the workshop: the best moment to call
     const here = hereFor(ctx, c.name);
     if (here) tags.unshift({ text: here.where === 'wait' ? 'At workshop now' : 'In for service', cls: '-orange', ai: false });
+    // payment pickup by a field executive
+    const pk = pkOfCard(ctx, c.name);
+    if (pk) { const t = pkTag(pk); tags.unshift({ text: t.label, cls: t.cls, ai: false }); }
     if (on(c.pendShow)) tags.push({ text: 'Outcome not logged', cls: '-orange', ai: false });
     if (on(c.aiShow) && c.aiText !== 'AI qualified') tags.push({ text: /^With AI/.test(c.aiText) ? 'With AI' : c.aiText, cls: '-purple', ai: true });
     if (on(c.kycShow)) tags.push({ text: 'KYC pending', cls: '-orange', ai: false });
@@ -138,7 +156,8 @@ export default function (v: any, ctx: MobileCtx): any {
     });
 
     const prio0 = priorityOf(c, mood, blocked, !!late, stagesByName(ctx)[plainName(c.name)] || 'new');
-    const prio = here && !blocked ? Math.max(prio0, here.where === 'wait' ? 5 : 4) : sponsored && !blocked ? Math.min(5, Math.max(4, prio0 + 1)) : prio0;
+    const prio1 = here && !blocked ? Math.max(prio0, here.where === 'wait' ? 5 : 4) : sponsored && !blocked ? Math.min(5, Math.max(4, prio0 + 1)) : prio0;
+    const prio = pk && !blocked ? Math.max(prio1, pkBump(ctx, c.name)) : prio1;
 
     return {
       sponsored, atShop: here ? here.where : '',

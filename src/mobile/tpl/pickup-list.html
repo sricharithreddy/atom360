@@ -1,0 +1,27 @@
+<!-- Payment pickups for the signed-in field executive (or anyone with Payment pickups on) -->
+<sc-if value="{{ m.fe.held }}">
+<div class="m-banner -info pk-held" role="note"><div class="m-grow"><strong>With you: {{ m.fe.heldText }}</strong><span class="m-small">Hand it to accounts the same day.</span></div><button type="button" class="m-btn -sm -primary m-fixed" onClick="{{ m.fe.handOver }}">Handed over</button></div>
+</sc-if>
+<section class="sa-sec" aria-labelledby="pkDueT">
+<div class="sa-sec-h"><h2 class="m-h3" id="pkDueT">To collect today</h2></div>
+<sc-for list="{{ m.fe.due }}" as="pc">
+<!--@pickup-card-->
+</sc-for>
+<sc-if value="{{ m.fe.noneDue }}"><p class="m-empty">No pickups left for today.</p></sc-if>
+</section>
+<sc-if value="{{ m.fe.hasLater }}">
+<section class="sa-sec" aria-labelledby="pkLaterT">
+<div class="sa-sec-h"><h2 class="m-h3" id="pkLaterT">Coming up</h2></div>
+<sc-for list="{{ m.fe.later }}" as="pc">
+<!--@pickup-card-->
+</sc-for>
+</section>
+</sc-if>
+<sc-if value="{{ m.fe.hasDone }}">
+<section class="sa-sec" aria-labelledby="pkDoneT">
+<div class="sa-sec-h"><h2 class="m-h3" id="pkDoneT">Done today</h2></div>
+<sc-for list="{{ m.fe.done }}" as="pc">
+<!--@pickup-card-->
+</sc-for>
+</section>
+</sc-if>

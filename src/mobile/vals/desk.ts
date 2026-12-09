@@ -3,8 +3,9 @@ import { logShare } from '../shares';
 import { afterQuoteSent } from '../quote-sent';
 import { addedCards } from '../added';
 import { svcCards, hereFor, hereText } from '../service';
+import { pkTag, pkLine } from '../pickup';
 import { STAGES, stagesByName, plainName } from '../stages';
-import { cardPriority } from './today';
+import { cardPriority, pkOfCard } from './today';
 import { profileOf } from '../profile';
 
 /** Values the desktop board uses for features that started on the phone (m.dk.*). The desktop parts
@@ -26,6 +27,7 @@ export function deskPatch(v: any, m: any, ctx: MobileCtx): any {
         const label = 'Priority ' + prio + ' of 5, set by the app';
         return {
           ...c, dSponsor: sponsored, starLabel: label, dHere: !!hereFor(ctx, c.name), dHereWait: !!(hereFor(ctx, c.name) && hereFor(ctx, c.name)!.where === 'wait'), dHereLabel: hereFor(ctx, c.name) && hereFor(ctx, c.name)!.where !== 'wait' ? 'In for service' : 'At workshop now', dHereText: hereFor(ctx, c.name) ? hereText(hereFor(ctx, c.name)!) : '',
+          ...(() => { const p = pkOfCard(ctx, c.name); return p ? { dPk: pkTag(p).label, dPkCls: pkTag(p).cls, dPkText: pkLine(p) } : { dPk: '', dPkCls: '', dPkText: '' }; })(),
           stars: [1, 2, 3, 4, 5].map((n) => ({ label, press: 'false', fill: n <= prio ? '#F5A623' : 'none', stroke: n <= prio ? '#E08E0B' : '#B6BDD6', pick: (e: any) => { if (e && e.stopPropagation) e.stopPropagation(); } })),
         };
       })

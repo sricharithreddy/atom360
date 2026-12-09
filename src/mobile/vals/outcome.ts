@@ -60,7 +60,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const doSave = () => {
     const f = ctx.fresh();
     if (!f.co || f.co.cantSave) return;
-    f.co.saveNext();
+    // false: the payment pickup needs a detail (the sheet stays open to show it)
+    if (f.co.saveNext() === false) return;
     // The board has moved on to the next lead; show it from the top.
     ctx.set({ mSheet: null, mTab: 'sum' });
   };

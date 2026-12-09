@@ -1,20 +1,31 @@
 <!-- Service desk: the app a service advisor or receptionist signs in to -->
 <header class="m-bar sa-bar">
 <img class="m-bar-logo" src="/brand/autoprism-icon.png" width="29" height="24" alt="Autoprism">
-<h1 class="m-bar-title sa-title"><span class="m-clip">Service desk</span></h1>
+<h1 class="m-bar-title sa-title"><span class="m-clip">{{ m.sa.appTitle }}</span></h1>
 <label class="sa-viewas"><span>View as</span><select onChange="{{ m.pickMe }}"><sc-for list="{{ me.opts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
 <button type="button" class="m-iconbtn" aria-label="{{ me.label }}. Open menu" onClick="{{ m.sa.openMenu }}"><span class="m-avatar" aria-hidden="true">{{ m.sa.initial }}</span></button>
 </header>
 
 <main class="m-main sa-main">
 <div class="sa-col">
+<sc-if value="{{ m.fe.can }}"><div class="m-seg sa-tabs" role="group" aria-label="Show"><sc-for list="{{ m.fe.chips }}" as="ch"><button type="button" aria-pressed="{{ ch.on }}" onClick="{{ ch.pick }}">{{ ch.label }}<sc-if value="{{ ch.hasCount }}"> <span class="sa-chip-n">{{ ch.count }}</span></sc-if></button></sc-for></div></sc-if>
 <section class="sa-hero" aria-labelledby="saHeroT">
-<h2 class="m-h2" id="saHeroT">Scan a customer’s policy</h2>
-<p class="m-small">Photo or PDF of the insurance copy. We read the details and give the renewal to a telecaller.</p>
-<div class="sa-hero-acts">
-<button type="button" class="m-btn -primary -grow" onClick="{{ m.sa.startFree }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg>Scan policy</button>
+<h2 class="m-h3" id="saHeroT">Add a customer</h2>
+<div class="sa-add">
+<label class="sa-add-b -primary" for="saCam"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg><span>Scan policy</span></label>
+<input id="saCam" class="m-sr" type="file" accept="image/*" capture="environment" onChange="{{ m.sa.heroScan }}">
+<label class="sa-add-b" for="saUp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg><span>Upload copy</span></label>
+<input id="saUp" class="m-sr" type="file" accept="image/*,application/pdf" onChange="{{ m.sa.heroScan }}">
+<button type="button" class="sa-add-b" onClick="{{ m.sa.typeIn }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M19 8v6M16 11h6"></path></svg><span>Type it in</span></button>
 </div>
+<p class="m-small">Photo or PDF of the insurance copy, or the details by hand. The renewal goes to a telecaller.</p>
 </section>
+
+<sc-if value="{{ m.fe.tabPk }}">
+<!--@pickup-list-->
+</sc-if>
+
+<sc-if value="{{ m.fe.tabShop }}">
 
 <div class="sa-search">
 <label for="saQ" class="m-sr">Search vehicles</label>
@@ -43,9 +54,15 @@
 <sc-if value="{{ m.sa.carsNone }}"><p class="m-empty">Nothing left to do for the cars in today. Scan any policy a customer brings to the desk.</p></sc-if>
 </section>
 </sc-if>
+</sc-if>
 </div>
 
 <aside class="sa-col sa-side">
+<sc-if value="{{ m.fe.tabPk }}">
+<section class="sa-kpis -two" aria-label="Your pickups"><sc-for list="{{ m.fe.kpis }}" as="kp"><div class="sa-kpi"><span class="sa-kpi-k">{{ kp.k }}</span><strong class="sa-kpi-v">{{ kp.v }}</strong><span class="sa-kpi-s">{{ kp.s }}</span></div></sc-for></section>
+<p class="m-tiny sa-privacy">Customer numbers stay hidden: Call connects you through the dealer line. Hand cheques and cash to accounts the same day.</p>
+</sc-if>
+<sc-if value="{{ m.fe.tabShop }}">
 <section class="sa-kpis" aria-label="Your numbers">
 <sc-for list="{{ m.sa.kpis }}" as="kp"><div class="sa-kpi"><span class="sa-kpi-k">{{ kp.k }}</span><strong class="sa-kpi-v">{{ kp.v }}</strong><span class="sa-kpi-s">{{ kp.s }}</span></div></sc-for>
 </section>
@@ -59,6 +76,7 @@
 <sc-if value="{{ m.sa.hasMine }}" not><p class="m-small">Each scan shows here with who got the lead.</p></sc-if>
 </section>
 <p class="m-tiny sa-privacy">You see vehicles and policy status only. Customer numbers, quotes and premiums stay with the insurance team.</p>
+</sc-if>
 </aside>
 </main>
 
@@ -93,9 +111,14 @@
 <sc-if value="{{ m.sa.forCar }}"><p class="sa-for"><span class="m-label">For</span> {{ m.sa.forLine }}</p></sc-if>
 <label class="m-ap-choice -scan" for="saScanF">
 <span class="m-ap-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg></span>
-<span class="m-ap-txt"><strong>Scan policy copy</strong><span>Camera, photo or PDF. We read the details.</span></span>
+<span class="m-ap-txt"><strong>Scan with the camera</strong><span>We read the details from the photo</span></span>
 </label>
-<input id="saScanF" class="m-sr" type="file" accept="image/*,application/pdf" capture="environment" onChange="{{ m.sa.onScan }}">
+<input id="saScanF" class="m-sr" type="file" accept="image/*" capture="environment" onChange="{{ m.sa.onScan }}">
+<label class="m-ap-choice" for="saScanU">
+<span class="m-ap-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"></path><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path></svg></span>
+<span class="m-ap-txt"><strong>Upload photo or PDF</strong><span>A copy on the phone, from WhatsApp or email</span></span>
+</label>
+<input id="saScanU" class="m-sr" type="file" accept="image/*,application/pdf" onChange="{{ m.sa.onScan }}">
 <button type="button" class="m-ap-choice" onClick="{{ m.sa.manual }}">
 <span class="m-ap-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span>
 <span class="m-ap-txt"><strong>Type it in</strong><span>When the customer has no copy with them</span></span>
@@ -149,9 +172,9 @@
 <div class="m-field"><label for="saIdv">IDV (₹)</label><input id="saIdv" class="m-input" inputmode="numeric" autocomplete="off" value="{{ m.sa.f.idv }}" onChange="{{ m.sa.on2.idv }}" placeholder="e.g. 850000"></div>
 </div>
 
-<h3 class="m-ap-h">At the workshop</h3>
+<h3 class="m-ap-h">Workshop and consent</h3>
 <div class="m-field"><label for="saJob">Job card no <span class="m-ap-count">optional</span></label><input id="saJob" class="m-input m-ap-mono" autocomplete="off" value="{{ m.sa.job }}" onChange="{{ m.sa.onJob }}" placeholder="e.g. JC-24131"></div>
-<div class="m-field"><span class="m-field-label" id="saWhL">Where is the customer?</span><div class="m-seg" role="group" aria-labelledby="saWhL"><sc-for list="{{ m.sa.where }}" as="wh"><button type="button" aria-pressed="{{ wh.on }}" onClick="{{ wh.pick }}">{{ wh.label }}</button></sc-for></div><sc-if value="{{ m.sa.whereHint }}"><p class="m-small">{{ m.sa.whereHint }}</p></sc-if><sc-if value="{{ m.sa.err.where }}"><p class="m-error">{{ m.sa.err.where }}</p></sc-if></div>
+<div class="m-field"><span class="m-field-label" id="saWhL">Is the customer at the workshop?</span><div class="m-seg" role="group" aria-labelledby="saWhL"><sc-for list="{{ m.sa.where }}" as="wh"><button type="button" aria-pressed="{{ wh.on }}" onClick="{{ wh.pick }}">{{ wh.label }}</button></sc-for></div><sc-if value="{{ m.sa.whereHint }}"><p class="m-small">{{ m.sa.whereHint }}</p></sc-if><sc-if value="{{ m.sa.err.where }}"><p class="m-error">{{ m.sa.err.where }}</p></sc-if></div>
 <div class="m-field"><span class="m-field-label" id="saCoL">Customer agreed to a call about the renewal?</span><div class="m-seg" role="group" aria-labelledby="saCoL"><sc-for list="{{ m.sa.consent }}" as="cn"><button type="button" aria-pressed="{{ cn.on }}" onClick="{{ cn.pick }}">{{ cn.label }}</button></sc-for></div><sc-if value="{{ m.sa.err.consent }}"><p class="m-error">{{ m.sa.err.consent }}</p></sc-if></div>
 <sc-if value="{{ m.sa.hasRoute }}"><div class="m-banner {{ m.sa.routeCls }}" role="note">{{ m.sa.route }}</div></sc-if>
 </div>
@@ -176,3 +199,4 @@
 </section>
 </div>
 </sc-if>
+<!--@pickup-collect-->

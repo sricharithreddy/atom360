@@ -130,6 +130,29 @@ function* states(): Generator<{ name: string; vals: any }> {
       yield { name: me + '/from-desk', vals: a2.renderVals() };
     }
   }
+  // payment pickups: the field app (tabs, every step of collecting), the caller's form and the lead's status
+  {
+    const sheet = (x: any) => ({ id: 'PU-3106', res: 'got', mode: 'Cheque', step: 'form', amt: '28640', chqNo: '204511', bank: 'B', chqDate: '2026-11-20', payee: 'X', drawer: 'D', signed: false, ref: '', file: 'c.jpg', thumb: 'blob:x', read: true, docs: [], why: '', day: '', slot: '', note: '', tried: true, touched: true, ...x });
+    for (const st of [{}, { pkTab: 'shop' }, { pkSheet: sheet({}) }, { pkSheet: sheet({ mode: 'Cash', file: '' }) }, { pkSheet: sheet({ mode: 'UPI' }) }, { pkSheet: sheet({ res: 'fail', why: 'Asked for another day', day: '2026-11-09' }) }, { pkSheet: sheet({ res: '' }) }, { pkSheet: sheet({ step: 'reading' }) }, { pkSheet: sheet({ step: 'done' }) }]) {
+      const app = makeApp();
+      app.state = { ...app.state, me: 'prakash', view: 'today', ...st };
+      yield { name: 'prakash/' + JSON.stringify(st).slice(0, 40), vals: app.renderVals() };
+    }
+    const got = { mode: 'Cheque', amt: 31900, at: '1:10 pm', docs: [], chqNo: '204511', bank: 'B', chqDate: '2026-11-08', payee: 'X', drawer: 'D', signed: true, photo: 'c.jpg', thumb: 'blob:x', issues: ['Amount: less'] };
+    const pk = (x: any) => ({ id: 'PU-3110', k: 4, name: 'Suresh Babu', car: 'Tucson · TS09 SB 1010', owner: 'Anitha', exec: 'Prakash', day: '2026-11-08', slot: '4 pm – 7 pm', place: 'Home', addr: 'Some long address here', meet: 'Suresh', amt: 31900, ins: 'HDFC ERGO', payee: 'X', mode: 'Cheque', docs: [], note: '', at: '', status: 'new', ...x });
+    for (const [nm, list] of [['new', [pk({})]], ['got', [pk({ status: 'collected', got })]], ['failed', [pk({ status: 'failed', last: { why: 'Not renewing with us', at: '1 pm', note: 'n' } })]]] as [string, any[]][]) {
+      for (const me of ['anitha', 'ravi']) {
+        const app = makeApp();
+        app.state = { ...app.state, me, view: me === 'ravi' ? 'stats' : 'today', sel: 4, open: true, pkList: list, mSheet: 'alerts' };
+        yield { name: me + '/pickup/' + nm, vals: app.renderVals() };
+      }
+    }
+    const app = makeApp();
+    app.state = { ...app.state, me: 'anitha', view: 'today', sel: 4, open: true, mSheet: 'outcome', oc: { k: 4, s1: 'conn', out: 'agree', rsn: 'Collect from customer' }, pkDraft: { k: 4, tried: true } };
+    yield { name: 'anitha/outcome/pickup', vals: app.renderVals() };
+    app.state = { ...app.state, pkOn: { Prakash: false, Gopi: false } };
+    yield { name: 'anitha/outcome/pickup-none', vals: app.renderVals() };
+  }
   const roles = ['anitha', 'harsha', 'ravi', 'vikram'];
   for (const me of roles) {
     for (const view of ['today', 'stats', 'learn', 'admin']) {
@@ -209,7 +232,7 @@ describe('phone template and board logic', () => {
       const app = makeApp(); app.__alt = false;
       const f = { id: '', name: 'T', mobile: '98765 43210', reg: 'TS09 AB 1234', model: 'Creta', chassis: '', engine: '', insurer: 'Digit', insurerOther: '', polNo: '', ptype: 'OD+TP', odEnd: '2026-12-01', tpEnd: '', ncb: '0', idv: '', leadType: 'From service', scanned: false, file: '' };
       const rec = { id: 's1', at: '1:10 pm', by: 'Naresh', f, job: '', ready: '', where: 'wait', consent: 'yes', kind: 'lead', owner: 'Anitha', holdOn: '' };
-      for (const st of [{ me: 'naresh' }, { me: 'naresh', saQ: 'ramesh' }, { me: 'naresh', saQ: 'qq', saMenu: true }, { me: 'naresh', saScan: { step: 'form', reg: '', f, where: 'wait', consent: 'no', tried: true } }, { me: 'naresh', saScan: { step: 'done', f, rec } }, { me: 'anitha' }]) {
+      for (const st of [{ me: 'naresh' }, { me: 'naresh', saQ: 'ramesh' }, { me: 'naresh', saQ: 'qq', saMenu: true }, { me: 'naresh', saScan: { step: 'form', reg: '', f, where: 'wait', consent: 'no', tried: true } }, { me: 'naresh', saScan: { step: 'done', f, rec } }, { me: 'anitha' }, { me: 'prakash' }, { me: 'prakash', pkSheet: { id: 'PU-3106', res: 'got', mode: 'Cheque', step: 'form', amt: '1', chqNo: '', bank: '', chqDate: '', payee: '', drawer: '', signed: false, ref: '', file: 'c.jpg', thumb: 'b', read: true, docs: [], why: '', day: '', slot: '', note: '', tried: true } }, { me: 'prakash', pkSheet: { id: 'PU-3106', res: 'fail', mode: 'Cash', step: 'form', amt: '1', chqNo: '', bank: '', chqDate: '', payee: '', drawer: '', signed: false, ref: '', file: '', thumb: '', read: false, docs: [], why: 'Asked for another day', day: '2026-11-09', slot: '', note: '', tried: true } }, { me: 'anitha', sel: 4, open: true, oc: { k: 4, s1: 'conn', out: 'agree', rsn: 'Collect from customer' }, pkDraft: { k: 4, tried: true }, pkList: [{ id: 'PU-3110', k: 4, name: 'Suresh Babu', car: 'T', owner: 'Anitha', exec: 'Prakash', day: '2026-11-08', slot: '4 pm – 7 pm', place: 'Home', addr: 'A', meet: 'S', amt: 31900, ins: 'HDFC ERGO', payee: 'X', mode: 'Cheque', docs: [], note: '', at: '', status: 'collected', got: { mode: 'Cheque', amt: 31900, at: '1:10 pm', docs: [], chqNo: '1', bank: 'B', chqDate: '2026-11-08', payee: 'X', issues: ['x'], photo: 'c.jpg' } }] }]) {
         app.state = { ...app.state, view: 'today', svcMade: [rec], svcHere: { 'Ramesh Kumar': { at: '1:10 pm', by: 'Naresh', till: '4:30 pm', where: 'wait' } }, ...st };
         for (const k of ast.kids) walk(k, [app.renderVals()], holes, []);
       }

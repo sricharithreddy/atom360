@@ -24,6 +24,7 @@
 <sc-if value="{{ per.hasHint }}"><div class="m-banner -warn m-admin-hint">{{ per.hint }}</div></sc-if>
 </sc-if>
 <sc-if value="{{ per.canEdit }}" not><sc-if value="{{ per.repLine }}"><p class="m-small">{{ per.repLine }}</p></sc-if></sc-if>
+<sc-if value="{{ per.pkOn }}"><button type="button" class="pk-switch" role="switch" aria-checked="{{ per.pkPress }}" onClick="{{ per.pkFlip }}"><span class="m-grow"><strong>Payment pickups</strong><span class="m-small">Callers can send {{ per.nm }} to collect a payment</span></span><span class="pk-switch-knob" aria-hidden="true"></span></button></sc-if>
 </li>
 </sc-for>
 </ul>

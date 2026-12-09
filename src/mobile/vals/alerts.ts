@@ -1,5 +1,7 @@
 import type { MobileCtx } from '../logic';
 import { hereFor } from '../service';
+import { pkOfCard } from './today';
+import { inr } from '../pickup';
 
 /** Notifications (m.alerts.*): callback reminders and the other things that need the caller now.
  *  They are read from the whole queue, whatever tab or filter Today shows. */
@@ -59,6 +61,9 @@ export default function (v: any, ctx: MobileCtx): any {
   const item = (c: any, text: string, cls: string) => ({ name: String(c.name || '').replace(/ \(\+1 car\)$/, ''), text, car: c.model + ' · ' + c.reg, cls, open: open(c.pick) });
   // the service desk: this customer is at the workshop now
   const here = cards.filter((c) => hereFor(ctx, c.name)).map((c) => { const h = hereFor(ctx, c.name)!; return item(c, (h.where === 'wait' ? 'At the workshop now' + (h.till ? ', car ready ' + h.till : '') : 'In for service, collects the car' + (h.till ? ' at ' + h.till : '')) + ' · ' + h.by + ', service desk', '-orange'); });
+  // payment pickups: collected (record the renewal) or not collected (call the customer)
+  const pks = cards.map((c) => ({ c, p: pkOfCard(ctx, c.name) })).filter((x) => x.p && (x.p.status === 'collected' || x.p.status === 'failed' || x.p.last))
+    .map((x) => { const p = x.p!; return item(x.c, p.status === 'collected' ? (p.got!.mode === 'Cheque' ? 'Cheque ' : p.got!.mode + ' ') + inr(p.got!.amt) + ' collected by ' + p.exec + ' at ' + p.got!.at + ' · record the renewal' : p.status === 'failed' ? 'Pickup failed: ' + p.last!.why.toLowerCase() + ' · call the customer' : p.exec + ' could not collect (' + p.last!.why.toLowerCase() + ') · moved to ' + p.day.slice(8).replace(/^0/, '') + ' Nov, ' + p.slot, p.status === 'collected' ? '-green' : '-orange'); });
   const pending = cards.filter((c) => on(c.pendShow)).map((c) => item(c, 'Call made, outcome not logged', '-orange'));
   const ai = cards.filter((c) => on(c.aiShow) && c.aiText === 'AI qualified').map((c) => item(c, 'Told the AI they want to renew', '-purple'));
   const later = cards.filter((c) => on(c.cbShow) && String(c.name || '').indexOf(dueName) !== 0)
@@ -71,10 +76,10 @@ export default function (v: any, ctx: MobileCtx): any {
     const c = cards.filter((x) => String(x.name || '').replace(/ \(\+1 car\)$/, '') === recs[k].name)[0];
     return c ? item(c, 'Renewal to check: ' + recs[k].issues.join('; '), '-orange') : null;
   }).filter(Boolean);
-  const count = (due.show ? 1 : 0) + here.length + pending.length + ai.length + checks.length;
-  const none = !due.show && !snoozed && !here.length && !pending.length && !ai.length && !later.length && !checks.length;
+  const count = (due.show ? 1 : 0) + here.length + pks.length + pending.length + ai.length + checks.length;
+  const none = !due.show && !snoozed && !here.length && !pks.length && !pending.length && !ai.length && !later.length && !checks.length;
   return {
-    due, here, hasHere: here.length > 0, pending, ai, later, checks, hasChecks: checks.length > 0,
+    due, here, hasHere: here.length > 0, pks, hasPks: pks.length > 0, pending, ai, later, checks, hasChecks: checks.length > 0,
     hasPending: pending.length > 0, hasAi: ai.length > 0, hasLater: later.length > 0,
     count: count > 9 ? '9+' : count ? String(count) : '',
     aria: count ? 'Alerts, ' + count + (count === 1 ? ' needs you' : ' need you') : 'Alerts',

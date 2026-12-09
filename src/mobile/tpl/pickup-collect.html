@@ -1,0 +1,101 @@
+<!-- Collect a payment: collected (cheque photo, cash receipt or UPI reference) or couldn't collect -->
+<sc-if value="{{ m.fe.open }}">
+<div class="m-sheet -full -z2">
+<button type="button" class="m-backdrop" aria-label="Close" onClick="{{ m.fe.close }}"></button>
+<section class="m-sheet-card" role="dialog" aria-modal="true" aria-labelledby="pkcT" data-m-layer="pk-collect" tabindex="-1">
+<div class="m-sheet-head"><h2 class="m-h2 m-clip" id="pkcT">{{ m.fe.form.name }}</h2><button type="button" class="m-iconbtn" aria-label="Close" onClick="{{ m.fe.close }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+
+<sc-if value="{{ m.fe.form.isForm }}">
+<div class="m-sheet-body m-ap pk-col">
+<div class="pk-ask">
+<p class="pk-ask-amt"><strong class="m-num">{{ m.fe.form.amt }}</strong><span>{{ m.fe.form.mode }} · {{ m.fe.form.ins }}</span></p>
+<sc-if value="{{ m.fe.form.isChqAsk }}"><p class="m-small">In favour of <strong>{{ m.fe.form.payee }}</strong></p></sc-if>
+<sc-if value="{{ m.fe.form.hasDocs }}"><p class="m-small">Also collect: {{ m.fe.form.docs }}</p></sc-if>
+<sc-if value="{{ m.fe.form.hasNote }}"><p class="m-small pk-card-note">{{ m.fe.form.note }}</p></sc-if>
+<p class="m-tiny">{{ m.fe.form.car }} · for {{ m.fe.form.owner }}</p>
+</div>
+
+<div class="m-field"><span class="m-field-label" id="pkcRs">What happened?</span><div class="m-seg pk-seg" role="group" aria-labelledby="pkcRs"><sc-for list="{{ m.fe.form.results }}" as="x"><button type="button" aria-pressed="{{ x.press }}" onClick="{{ x.pick }}">{{ x.label }}</button></sc-for></div><sc-if value="{{ m.fe.form.err.res }}"><p class="m-error">{{ m.fe.form.err.res }}</p></sc-if></div>
+
+<sc-if value="{{ m.fe.form.got }}">
+<div class="m-field"><span class="m-field-label" id="pkcMd">Paid by</span><div class="m-seg pk-seg" role="group" aria-labelledby="pkcMd"><sc-for list="{{ m.fe.form.modes }}" as="x"><button type="button" aria-pressed="{{ x.press }}" onClick="{{ x.pick }}">{{ x.label }}</button></sc-for></div><sc-if value="{{ m.fe.form.changedMode }}"><p class="m-small">{{ m.fe.form.changedText }}</p></sc-if></div>
+
+<sc-if value="{{ m.fe.form.isChq }}">
+<sc-if value="{{ m.fe.form.hasPhoto }}" not>
+<label class="m-ap-choice -scan" for="pkcCam">
+<span class="m-ap-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg></span>
+<span class="m-ap-txt"><strong>Photo of the cheque</strong><span>Front, flat, all four corners in. We read the details.</span></span>
+</label>
+<input id="pkcCam" class="m-sr" type="file" accept="image/*" capture="environment" onChange="{{ m.fe.form.onPhoto }}">
+<sc-if value="{{ m.fe.form.err.photo }}"><p class="m-error">{{ m.fe.form.err.photo }}</p></sc-if>
+</sc-if>
+<sc-if value="{{ m.fe.form.hasPhoto }}">
+<div class="pk-photo"><sc-if value="{{ m.fe.form.hasThumb }}"><img src="{{ m.fe.form.thumb }}" alt="Photo of the cheque"></sc-if><div class="m-grow"><p class="m-strong m-clip">{{ m.fe.form.file }}</p><label class="pk-retake" for="pkcCam2">Retake photo</label><input id="pkcCam2" class="m-sr" type="file" accept="image/*" capture="environment" onChange="{{ m.fe.form.onPhoto }}"></div></div>
+<sc-if value="{{ m.fe.form.read }}"><div class="m-banner -ai" role="note"><svg class="m-fixed" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"></path></svg><div class="m-grow"><strong>Read by AI from the photo.</strong> Check each detail against the cheque. In this sample version the figures are examples.</div></div></sc-if>
+<sc-if value="{{ m.fe.form.hasChecks }}"><ul class="pk-checks" aria-label="Cheque checks"><sc-for list="{{ m.fe.form.checks }}" as="c"><li class="{{ c.cls }}"><span class="pk-checks-m" aria-hidden="true">{{ c.mark }}</span><span class="m-sr">{{ c.say }}</span><span class="pk-checks-k">{{ c.k }}</span><span class="pk-checks-v">{{ c.v }}</span></li></sc-for></ul></sc-if>
+<sc-if value="{{ m.fe.form.hasIssues }}"><div class="m-banner -warn" role="note">{{ m.fe.form.issueText }}</div></sc-if>
+<div class="m-grid2">
+<div class="m-field"><label for="pkcNo">Cheque no</label><input id="pkcNo" class="m-input m-ap-mono" inputmode="numeric" autocomplete="off" value="{{ m.fe.form.chqNo }}" onChange="{{ m.fe.form.onChqNo }}" placeholder="6 digits"><sc-if value="{{ m.fe.form.err.chqNo }}"><p class="m-error">{{ m.fe.form.err.chqNo }}</p></sc-if></div>
+<div class="m-field"><label for="pkcDt">Cheque date</label><input id="pkcDt" class="m-input" type="date" value="{{ m.fe.form.chqDate }}" onChange="{{ m.fe.form.onChqDate }}"></div>
+</div>
+<div class="m-field"><label for="pkcBk">Bank and branch</label><input id="pkcBk" class="m-input" autocomplete="off" value="{{ m.fe.form.bank }}" onChange="{{ m.fe.form.onBank }}"><sc-if value="{{ m.fe.form.err.bank }}"><p class="m-error">{{ m.fe.form.err.bank }}</p></sc-if></div>
+<div class="m-field"><label for="pkcPy">In favour of</label><input id="pkcPy" class="m-input" autocomplete="off" value="{{ m.fe.form.payeeV }}" onChange="{{ m.fe.form.onPayee }}"></div>
+<div class="m-grid2">
+<div class="m-field"><label for="pkcAm">Amount (₹)</label><input id="pkcAm" class="m-input" inputmode="numeric" autocomplete="off" value="{{ m.fe.form.amtV }}" onChange="{{ m.fe.form.onAmt }}"><sc-if value="{{ m.fe.form.err.amt }}"><p class="m-error">{{ m.fe.form.err.amt }}</p></sc-if></div>
+<div class="m-field"><label for="pkcDr">Account holder</label><input id="pkcDr" class="m-input" autocomplete="off" value="{{ m.fe.form.drawer }}" onChange="{{ m.fe.form.onDrawer }}"></div>
+</div>
+<button type="button" class="pk-tick" role="checkbox" aria-checked="{{ m.fe.form.signedPress }}" onClick="{{ m.fe.form.flipSigned }}"><span class="pk-tick-box" aria-hidden="true"></span>Signed by the customer</button>
+<sc-if value="{{ m.fe.form.err.signed }}"><p class="m-error">{{ m.fe.form.err.signed }}</p></sc-if>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ m.fe.form.isChq }}" not>
+<div class="m-grid2">
+<div class="m-field"><label for="pkcAm2">Amount (₹)</label><input id="pkcAm2" class="m-input" inputmode="numeric" autocomplete="off" value="{{ m.fe.form.amtV }}" onChange="{{ m.fe.form.onAmt }}"><sc-if value="{{ m.fe.form.err.amt }}"><p class="m-error">{{ m.fe.form.err.amt }}</p></sc-if></div>
+<div class="m-field"><label for="pkcRf">{{ m.fe.form.refLabel }}</label><input id="pkcRf" class="m-input m-ap-mono" autocomplete="off" value="{{ m.fe.form.ref }}" onChange="{{ m.fe.form.onRef }}"><sc-if value="{{ m.fe.form.err.ref }}"><p class="m-error">{{ m.fe.form.err.ref }}</p></sc-if></div>
+</div>
+<p class="m-small">{{ m.fe.form.refHint }}</p>
+<label class="m-btn -block pk-optphoto" for="pkcRc"><sc-if value="{{ m.fe.form.hasPhoto }}">Photo added · {{ m.fe.form.file }}</sc-if><sc-if value="{{ m.fe.form.hasPhoto }}" not><sc-if value="{{ m.fe.form.isCash }}">Add photo of the receipt</sc-if><sc-if value="{{ m.fe.form.isCash }}" not>Add screenshot</sc-if></sc-if></label>
+<input id="pkcRc" class="m-sr" type="file" accept="image/*" onChange="{{ m.fe.form.onPhoto }}">
+</sc-if>
+
+<sc-if value="{{ m.fe.form.hasDocs }}">
+<div class="m-field"><span class="m-field-label" id="pkcDc">Documents you got</span><div class="pk-chips -wrap" role="group" aria-labelledby="pkcDc"><sc-for list="{{ m.fe.form.docOpts }}" as="x"><button type="button" class="pk-chip -tick" aria-pressed="{{ x.press }}" onClick="{{ x.pick }}"><strong>{{ x.label }}</strong></button></sc-for></div></div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ m.fe.form.fail }}">
+<div class="m-field"><span class="m-field-label" id="pkcWy">Why?</span><div class="pk-chips -col" role="group" aria-labelledby="pkcWy"><sc-for list="{{ m.fe.form.whys }}" as="x"><button type="button" class="pk-chip" aria-pressed="{{ x.press }}" onClick="{{ x.pick }}"><strong>{{ x.label }}</strong></button></sc-for></div><sc-if value="{{ m.fe.form.err.why }}"><p class="m-error">{{ m.fe.form.err.why }}</p></sc-if></div>
+<sc-if value="{{ m.fe.form.again }}">
+<div class="m-field"><span class="m-field-label" id="pkcDy">New day</span><div class="pk-chips" role="group" aria-labelledby="pkcDy"><sc-for list="{{ m.fe.form.days }}" as="x"><button type="button" class="pk-chip" aria-pressed="{{ x.press }}" onClick="{{ x.pick }}"><strong>{{ x.label }}</strong><span>{{ x.sub }}</span></button></sc-for></div></div>
+<sc-if value="{{ m.fe.form.hasSlots }}"><div class="m-field"><span class="m-field-label" id="pkcSl">Time</span><div class="m-seg pk-seg" role="group" aria-labelledby="pkcSl"><sc-for list="{{ m.fe.form.slots }}" as="x"><button type="button" aria-pressed="{{ x.press }}" onClick="{{ x.pick }}">{{ x.label }}</button></sc-for></div></div></sc-if>
+<sc-if value="{{ m.fe.form.err.slot }}"><p class="m-error">{{ m.fe.form.err.slot }}</p></sc-if>
+</sc-if>
+<div class="m-field"><label for="pkcNt">{{ m.fe.form.noteLabel }}</label><textarea id="pkcNt" class="m-textarea" rows="2" value="{{ m.fe.form.noteV }}" onChange="{{ m.fe.form.onNote }}" placeholder="What the customer said"></textarea><sc-if value="{{ m.fe.form.err.note }}"><p class="m-error">{{ m.fe.form.err.note }}</p></sc-if></div>
+</sc-if>
+</div>
+<div class="m-sheet-foot">
+<button type="button" class="m-btn -primary -block" onClick="{{ m.fe.form.save }}">{{ m.fe.form.saveLabel }}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.fe.form.reading }}">
+<div class="m-sheet-body m-ap m-ap-reading" role="status">
+<sc-if value="{{ m.fe.form.hasThumb }}"><img class="m-ap-thumb" src="{{ m.fe.form.thumb }}" alt=""></sc-if>
+<span class="m-ap-spin" aria-hidden="true"></span>
+<p class="m-h3">Reading the cheque…</p>
+<p class="m-small m-clip">{{ m.fe.form.file }}</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ m.fe.form.isDone }}">
+<div class="m-sheet-body sa-done" role="status">
+<span class="sa-done-ic {{ m.fe.form.doneCls }}" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+<p class="m-h2">{{ m.fe.form.doneTitle }}</p>
+<sc-for list="{{ m.fe.form.doneLines }}" as="dl"><p class="m-body">{{ dl.t }}</p></sc-for>
+</div>
+<div class="m-sheet-foot"><button type="button" class="m-btn -primary -block" onClick="{{ m.fe.close }}">Done</button></div>
+</sc-if>
+</section>
+</div>
+</sc-if>

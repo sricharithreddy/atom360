@@ -11,13 +11,14 @@ import {
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const MONTH_LEADS = 27, MONTH_RENEWED = 6; // this month before today, for the signed-in advisor (sample)
-const WHERE: [Where, string][] = [['wait', 'Waiting here'], ['pickup', 'Back at pickup'], ['gone', 'Not here']];
+const WHERE: [Where, string][] = [['wait', 'Yes, waiting'], ['pickup', 'Collects car later'], ['gone', 'No']];
 
 export default function (v: any, ctx: MobileCtx): any {
   const self: any = ctx.self;
   const s = self.state;
   const me = whoAmI(v);
-  const on = me.role === 'Service advisor';
+  // the same app for service advisors, reception and field executives (who also get payment pickups: m.fe)
+  const on = me.role === 'Service advisor' || me.role === 'Field executive';
   const svc = v.svc || { leads: [], callers: [], allotD: 45 };
   const allotD: number = Number(svc.allotD) || 45;
   const leads: any[] = svc.leads || [];
@@ -116,16 +117,17 @@ export default function (v: any, ctx: MobileCtx): any {
     const b = base || car;
     ctx.set({ saScan: { step: 'choose', reg: b ? b.reg : '', f: blankFor(b ? { name: b.name, model: b.model, reg: b.reg } : null), job: car ? car.job : '', ready: car && !car.delivered ? car.ready : '', where: car ? (car.wait ? 'wait' : 'pickup') : '', consent: '', tried: false }, saMenu: false });
   };
-  const startFree = () => {
-    const reg = qIsReg ? normReg(q) : '';
-    ctx.set({ saScan: { step: 'choose', reg, f: { ...blankFor(null), reg }, job: '', ready: '', where: '', consent: '', tried: false }, saMenu: false });
-  };
+  const startFree = () => ctx.set({ saScan: freeScan(), saMenu: false });
+  const typeIn = () => { const x = freeScan(); ctx.set({ saScan: { ...x, step: 'form', f: { ...x.f, scanned: false, file: '' } }, saMenu: false }); };
+  const freeScan = () => { const reg = qIsReg ? normReg(q) : ''; return { step: 'choose', reg, f: { ...blankFor(null), reg }, job: '', ready: '', where: '', consent: '', tried: false }; };
   const onScan = (e: any) => {
     const file = e && e.target && e.target.files ? e.target.files[0] : null;
     if (!file) return;
     const thumb = /^image\//.test(file.type || '') && typeof URL !== 'undefined' ? URL.createObjectURL(file) : '';
     const n = (self.__saScans = (self.__saScans || 0) + 1);
-    const cur = a;
+    // from the sheet, or straight from Scan policy / Upload copy on the home screen
+    const cur = self.state.saScan || freeScan();
+    if (e && e.target) e.target.value = '';
     ctx.set({ saScan: { ...cur, step: 'reading', file: file.name, thumb } });
     setTimeout(() => {
       const now = self.state.saScan;
@@ -233,7 +235,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const isOpen = !!a;
   const menuOpen = !!s.saMenu;
   return {
-    on, name: me.name, initial: (me.name || '?').charAt(0),
+    on, name: me.name, initial: (me.name || '?').charAt(0), appTitle: me.role === 'Field executive' ? 'Field app' : 'Service desk',
+    heroScan: onScan, typeIn,
     kpis, chips, cars: shown, carsNone: shown.length === 0, todoN,
     q, onQ: (e: any) => ctx.set({ saQ: e && e.target ? String(e.target.value) : '' }), clearQ: () => ctx.set({ saQ: '' }),
     searching, results: hits, noHit: searching && hits.length === 0,

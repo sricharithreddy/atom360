@@ -20,6 +20,12 @@ import datacheck from '../mobile/tpl/datacheck.html?raw';
 import stats from '../mobile/tpl/stats.html?raw';
 import service from '../mobile/tpl/service.html?raw';
 import serviceCar from '../mobile/tpl/service-car.html?raw';
+import pickupForm from '../mobile/tpl/pickup-form.html?raw';
+import pickupStatus from '../mobile/tpl/pickup-status.html?raw';
+import pickupCard from '../mobile/tpl/pickup-card.html?raw';
+import pickupList from '../mobile/tpl/pickup-list.html?raw';
+import pickupCollect from '../mobile/tpl/pickup-collect.html?raw';
+import pickupTeam from '../mobile/tpl/pickup-team.html?raw';
 import { assemble } from '../mobile/assemble';
 
 /** The text between `start` (included) and the matching end tag of its element. */
@@ -80,6 +86,11 @@ const RULES: Rule[] = [
   { name: 'lead header: vehicle, editable', anchor: '{{ sel.vehicle }} · speaks {{ sel.lang }} · {{ sel.source }}</span>', at: 'replace', html: '{{ m.sum.vehicle.head }} · speaks {{ sel.lang }} · {{ sel.source }}</span><sc-if value="{{ m.sum.vehicle.canEdit }}"><button type="button" class="dk-vedit" onClick="{{ m.sum.vehicle.edit }}">Edit vehicle</button></sc-if>' },
   { name: 'lead header: issue policy', anchor: '<button type="button" onClick="{{ panelWa }}" style="height: 34px; padding: 0 12px;', at: 'before', html: '<sc-if value="{{ m.ren.canMark }}"><button type="button" class="dk-qedit dk-hdr" onClick="{{ m.ren.mark }}">Mark as renewed</button></sc-if><sc-if value="{{ m.iss.hasLive }}"><button type="button" class="dk-issue" onClick="{{ m.iss.start }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Issue policy</button></sc-if>' },
   { name: 'stats: still open by expiry', anchor: '<sc-for list="{{ st.exits }}" as="ex"', at: 'afterLine', html: wrap('dk-inline dk-expwin', expWin) + '\n' },
+  // payment pickups: the caller books one in the call outcome, sees it on the lead and the queue card; the team lead on Stats
+  { name: 'outcome: payment pickup', anchor: '<div class="co-f" style="display: {{ co.linkShow }}">', at: 'before', html: '<sc-if value="{{ m.pk.form.show }}">' + wrap('dk-inline dk-pkform', pickupForm) + '</sc-if>\n' },
+  { name: 'lead header: payment pickup', anchor: '<sc-for list="{{ flags }}"', at: 'afterLine', html: wrap('dk-inline dk-pkst', pickupStatus) + '\n' },
+  { name: 'card: payment pickup tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dPk }}"><span class="dk-pick {{ c.dPkCls }}" title="{{ c.dPkText }}">{{ c.dPk }}</span></sc-if>' },
+  { name: 'stats: payment pickups', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', pickupTeam) + '</sc-if>\n' },
   { name: 'stats: coupons by caller', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', managerCoupons) + '</sc-if>\n' },
 ];
 RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ m.dk.onStage }}"><sc-for list="{{ m.dk.stageOpts }}" as="so"><option value="{{ so.val }}" selected="{{ so.on }}">{{ so.label }}</option></sc-for></select></label>\n';
@@ -123,7 +134,7 @@ export function injectDesk(board: string): InjectResult {
     else if (r.at === 'beforeLine') { const s = out.lastIndexOf('\n', m.index) + 1; out = out.slice(0, s) + html + out.slice(s); }
     else { let e = out.indexOf('\n', m.index); e = e < 0 ? out.length : e + 1; out = out.slice(0, e) + html + out.slice(e); }
   }
-  // A service advisor signs in to the service desk, not the board (same app as on the phone)
-  const desk = '<sc-if value="{{ m.sa.on }}">' + wrap('dk-sa', assemble(service, { 'service-car': serviceCar })) + '</sc-if>\n';
+  // A service advisor or field executive signs in to the service desk app, not the board (same app as on the phone)
+  const desk = '<sc-if value="{{ m.sa.on }}">' + wrap('dk-sa', assemble(service, { 'service-car': serviceCar, 'pickup-list': pickupList, 'pickup-card': pickupCard, 'pickup-collect': pickupCollect })) + '</sc-if>\n';
   return { template: desk + '<sc-if value="{{ m.sa.on }}" not>\n' + out + '\n</sc-if>\n' + OVERLAYS + '\n', missing };
 }
