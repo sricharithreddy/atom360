@@ -75,6 +75,9 @@ export default function (v: any, ctx: MobileCtx): any {
     const t = (which === 'here' || phone) && here ? here : all.slice().sort((x, y) => x.total - y.total)[0];
     if (!t) { ctx.note('Add a quote with a premium first.'); return; }
     const now = self.state.mIssA || {};
+    // link already sent, or policy already issued, on this lead: go back to that screen, not to the start
+    const kept = (self.state.mIssKept || {})[s.sel];
+    if (kept && !edit) { ctx.set({ mIss: { k: s.sel, sec: '', edit: false, ...kept }, mSheet: null }); return; }
     ctx.set({ mIssA: { ...now, [s.sel]: { ...(now[s.sel] || {}), ins: t.name } }, mIss: { k: s.sel, step: phone ? 'details' : 'plan', sec: '', edit }, mSheet: null });
   };
   const start = () => begin('best', false);
@@ -424,14 +427,27 @@ export default function (v: any, ctx: MobileCtx): any {
   const toPay = () => { if (left.length) { go({ sec: left[0].id }); return; } go({ step: 'pay' }); };
   const payBy: string = st.payBy || 'link';
   const PAY = [
-    { id: 'link', t: 'WhatsApp payment link', d: 'UPI, card or net banking, from anywhere', path: ICON.wa },
+    { id: 'link', t: 'Payment link', d: 'Sent on WhatsApp and SMS. UPI, card or net banking.', path: ICON.wa },
     { id: 'qr', t: 'Show a QR code', d: 'Customer is with you: scan with any UPI app', path: ICON.qr },
     { id: 'counter', t: 'Pay at the counter', d: 'Cash or card at the showroom', path: ICON.cash },
   ].map((p) => ({ ...p, press: payBy === p.id ? 'true' : 'false', pick: () => go({ payBy: p.id }) }));
   // the payment link can let the customer change the cover and a few details before paying; what they change is shown to the caller
   const custEdit = !st.custLock;
-  const payGo = () => go({ step: 'wait', sentAt: '1:24 pm', sent: { ids: pick.ids.slice(), vd: pick.vd, total, email, addr, nom: nomName } });
-  const paid = () => go({ step: 'done', cust: false, polNo: '3362/' + (24158630 + k * 7919) + '/000/00' });
+  // What happens here shows on the lead itself: the payment strip, History and the lead's stage. The sheet
+  // also remembers where it got to, so closing it does not lose "waiting for payment" or the issued policy.
+  const meName = (/Signed in as ([^,]+)/.exec(String((v.me && v.me.label) || '')) || [])[1] || 'You';
+  const onLead = (stage: number, text: string, when: string, keep: any) => {
+    const cur = self.state.mIss; if (!cur || cur.k !== k) return;
+    const now = self.state, pay = now.pay || {}, was = pay[k] != null ? pay[k] : (k === 1 ? 1 : 0), hadd = now.hadd || {};
+    const next = { ...cur, ...keep };
+    ctx.set({ mIss: next, mIssKept: { ...(now.mIssKept || {}), [k]: { step: next.step, payBy: next.payBy, sentAt: next.sentAt, sent: next.sent, polNo: next.polNo, cust: next.cust } },
+      pay: { ...pay, [k]: Math.max(was, stage) }, hadd: { ...hadd, [k]: [{ when: 'Today ' + when, by: meName, t: text, msg: true }].concat(hadd[k] || []) } });
+  };
+  const insName = opt ? opt.name : '';
+  const payGo = () => onLead(1, (payBy === 'qr' ? 'Payment QR shown' : 'Payment link sent · WhatsApp and SMS') + ' · ' + insName + ' ' + inr(total), '1:24 pm',
+    { step: 'wait', sentAt: '1:24 pm', sent: { ids: pick.ids.slice(), vd: pick.vd, total, email, addr, nom: nomName } });
+  const paid = () => { const polNo = '3362/' + (24158630 + k * 7919) + '/000/00';
+    onLead(3, 'Paid ' + inr(total) + (payBy === 'counter' ? ' at the counter' : '') + ' · ' + insName + ' policy ' + polNo + ' issued', '1:31 pm', { step: 'done', cust: false, polNo }); };
   const sent = st.sent;
   const changes: string[] = [];
   if (sent) {
@@ -515,6 +531,6 @@ export default function (v: any, ctx: MobileCtx): any {
     wait: { sentAt: st.sentAt || '', isQr: payBy === 'qr', isLink: payBy !== 'qr', note: custEdit ? 'They can change add-ons and details before paying' : 'Plan locked: they can only pay' }, paid, cust,
     polNo: st.polNo || '', insurer: opt ? opt.name : '', insIni: opt ? initials(opt.name) : '', insCol: opt ? colOf(opt.name) : '#3B4CE8', period, total: inr(total),
     addList: addOns.filter((x) => x.on).map((x) => ({ name: x.name })), hasAdd: nAdd > 0,
-    share: () => { close(); ctx.note('Policy PDF sent to ' + name.split(' ')[0] + ' on WhatsApp and email.'); },
+    share: () => { onLead(4, 'WhatsApp sent · Policy copy (also by email, and an SMS with the policy number)', '1:32 pm', {}); close(); ctx.note('Policy PDF sent to ' + name.split(' ')[0] + ' on WhatsApp and email, and an SMS with the policy number.'); },
   };
 }

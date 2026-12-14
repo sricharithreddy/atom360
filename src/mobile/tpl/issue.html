@@ -216,14 +216,14 @@
 </sc-if>
 <sc-if value="{{ m.iss.wait.isLink }}">
 <ol class="m-ix-tl">
-<li class="-done"><span aria-hidden="true"></span><div><strong>Payment link sent on WhatsApp</strong><p class="m-tiny">{{ m.iss.wait.sentAt }} · {{ m.iss.insurer }}</p><p class="m-tiny">{{ m.iss.wait.note }}</p></div></li>
+<li class="-done"><span aria-hidden="true"></span><div><strong>Payment link sent on WhatsApp and SMS</strong><p class="m-tiny">{{ m.iss.wait.sentAt }} · {{ m.iss.insurer }}</p><p class="m-tiny">{{ m.iss.wait.note }}</p></div></li>
 <sc-if value="{{ m.iss.cust.changed }}"><li class="-done -cust"><span aria-hidden="true"></span><div><strong>{{ m.iss.cust.first }} changed the plan</strong><p class="m-tiny">{{ m.iss.cust.changedAt }}</p><p class="m-ix-tl-chg">{{ m.iss.cust.changes }}</p><sc-if value="{{ m.iss.cust.custTotal }}"><p class="m-ix-tl-tot">{{ m.iss.cust.custTotal }}</p></sc-if></div></li></sc-if>
 <li class="-now"><span aria-hidden="true"></span><div><strong>Waiting for payment</strong><p class="m-tiny">You get an alert the moment they pay</p></div></li>
-<li><span aria-hidden="true"></span><div><strong>Policy issued</strong><p class="m-tiny">The PDF goes to the customer on WhatsApp and email</p></div></li>
+<li><span aria-hidden="true"></span><div><strong>Policy issued</strong><p class="m-tiny">The PDF goes to the customer on WhatsApp and email, with an SMS</p></div></li>
 </ol>
 </sc-if>
 </div>
-<div class="m-ix-foot"><div class="m-ix-pricebar"><sc-if value="{{ m.iss.wait.isLink }}"><button type="button" class="m-btn m-ix-peek" onClick="{{ m.iss.cust.openPage }}">Their page</button></sc-if><sc-if value="{{ m.iss.wait.isQr }}"><button type="button" class="m-btn" onClick="{{ m.iss.close }}">Close</button></sc-if><button type="button" class="m-btn -good m-ix-go -full" onClick="{{ m.iss.paid }}">Customer paid (demo)</button></div></div>
+<div class="m-ix-foot"><div class="m-ix-pricebar"><sc-if value="{{ m.iss.wait.isLink }}"><button type="button" class="m-btn m-ix-peek" onClick="{{ m.iss.cust.openPage }}">Their page</button></sc-if><button type="button" class="m-btn -primary m-ix-go" onClick="{{ m.iss.close }}">Close and wait</button><button type="button" class="m-btn m-ix-demo" title="Sample app only: in the real app this screen moves on by itself when the insurer confirms the payment" onClick="{{ m.iss.paid }}">Demo: customer paid</button></div></div>
 <sc-if value="{{ m.iss.cust.open }}">
 <div class="m-ix-cust" role="dialog" aria-modal="true" aria-label="The customer's payment page">
 <div class="m-ix-cust-chrome"><span class="m-ix-cust-demo">Customer's view</span><span class="m-ix-cust-url"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>{{ m.iss.cust.url }}</span><button type="button" class="m-iconbtn" aria-label="Close the customer's page" onClick="{{ m.iss.cust.closePage }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
@@ -271,7 +271,7 @@
 </div>
 <sc-if value="{{ m.iss.cust.changed }}"><p class="m-ix-custdone"><strong>{{ m.iss.cust.first }} changed before paying:</strong> {{ m.iss.cust.changes }}</p></sc-if>
 </div>
-<div class="m-ix-foot"><div class="m-ix-pricebar"><button type="button" class="m-btn" onClick="{{ m.iss.close }}">Done</button><button type="button" class="m-btn -wa m-ix-go -full" onClick="{{ m.iss.share }}">Send PDF on WhatsApp</button></div></div>
+<div class="m-ix-foot"><div class="m-ix-pricebar"><button type="button" class="m-btn" onClick="{{ m.iss.close }}">Done</button><button type="button" class="m-btn -wa m-ix-go -full" onClick="{{ m.iss.share }}">Send policy copy</button></div></div>
 </sc-if>
 
 </section>
