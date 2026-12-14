@@ -80,7 +80,7 @@
 </section>
 
 <section class="m-card m-admin-card" aria-labelledby="madEscH">
-<h2 class="m-h2" id="madEscH">Tell the team lead when</h2>
+<h2 class="m-h2" id="madEscH">Alerts for the team lead</h2>
 <dl class="m-admin-kvs">
 <div class="m-kv"><dt>A lead expires soon and nobody has spoken to the customer</dt><dd>{{ m.admin.escDaysText }} before expiry</dd></div>
 <div class="m-kv"><dt>A promised callback is late</dt><dd>{{ m.admin.cbMinText }} late</dd></div>
@@ -123,7 +123,7 @@
 </section>
 
 <section class="m-card m-admin-card" aria-labelledby="madEscH">
-<h2 class="m-h2" id="madEscH">Tell the team lead when</h2>
+<h2 class="m-h2" id="madEscH">Alerts for the team lead</h2>
 <div class="m-admin-num -first"><label class="m-grow" for="madEsc">A lead expires within this many days and nobody has spoken to the customer</label><input id="madEsc" class="m-input m-admin-ctl m-admin-numin" type="number" inputmode="numeric" min="1" max="30" value="{{ m.admin.escDaysN.val }}" onChange="{{ m.admin.escDaysN.on }}" onBlur="{{ m.admin.escDaysN.blur }}" onKeyDown="{{ m.admin.escDaysN.key }}" enterkeyhint="done" onFocus="{{ m.admin.selAll }}"><span class="m-admin-unit">days</span></div>
 <div class="m-admin-num"><label class="m-grow" for="madCb">A promised callback is late by</label><input id="madCb" class="m-input m-admin-ctl m-admin-numin" type="number" inputmode="numeric" min="5" max="240" value="{{ m.admin.cbMinN.val }}" onChange="{{ m.admin.cbMinN.on }}" onBlur="{{ m.admin.cbMinN.blur }}" onKeyDown="{{ m.admin.cbMinN.key }}" enterkeyhint="done" onFocus="{{ m.admin.selAll }}"><span class="m-admin-unit">minutes</span></div>
 </section>

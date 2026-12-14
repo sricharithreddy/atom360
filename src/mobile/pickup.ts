@@ -23,7 +23,10 @@ export interface Pickup {
   got?: PkGot;
   /** couldn't collect: why, and when the executive goes again (the pickup stays open) or not (status failed) */
   last?: { why: string; at: string; note?: string; from?: string };
+  /** the executive says it was given to accounts (a time) */
   handed?: string;
+  /** accounts has it: confirmed by the team lead or admin, never by the executive who carried it */
+  recd?: { by: string; at: string };
   cancelled?: { by: string; at: string };
 }
 

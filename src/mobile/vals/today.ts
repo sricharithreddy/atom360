@@ -104,7 +104,7 @@ export default function (v: any, ctx: MobileCtx): any {
     const tags: any[] = [];
     // a sponsoring insurer's renewal leads go first (Admin → Targets and rules)
     const sponsored = !!s.mSponsor && String(c.prevCo || '').split(/\s*·\s*/)[0] === s.mSponsor;
-    if (sponsored) tags.push({ text: 'Sponsored', cls: 'm-spon-tag', ai: false });
+    if (sponsored) tags.push({ text: 'Priority', cls: 'm-spon-tag', ai: false });
     // Renewal type (from the previous policy) and lead type, as on the desktop card
     const ptype = (/·\s*(OD only|TP only|OD\+TP)\s*$/.exec(String(c.prevCo || '')) || [])[1] || '';
     const rtypeText = ptype === 'OD+TP' ? 'OD + TP' : ptype || 'Type not known';

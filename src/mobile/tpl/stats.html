@@ -137,7 +137,7 @@
 <div class="m-expwin-ends m-tiny" aria-hidden="true"><span>Today</span><span>30</span><span>60</span><span>90 days</span></div>
 <p class="m-small">{{ st.expWin.note }}</p>
 </div>
-<p class="m-tiny">Policy issued + Lost + Still open = Leads allotted.</p>
+<p class="m-tiny">Renewed + Lost + Still open = All leads.</p>
 </sc-if>
 </section>
 
@@ -149,7 +149,6 @@
 <sc-for list="{{ st.ccRows }}" as="cc"><tr style="border-top: {{ cc.top }}"><th scope="row">{{ cc.k }}</th><td>{{ cc.t }}</td><td class="-caller">{{ cc.c }}</td><td class="-ai">{{ cc.a }}</td></tr></sc-for>
 </tbody>
 </table>
-<p class="m-tiny">Per lead means divided by all leads allotted, so Caller and AI add up to Total (apart from rounding).</p>
 </section>
 
 <section class="m-card m-stats-card" aria-labelledby="mstByH">

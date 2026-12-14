@@ -115,3 +115,4 @@
 .pk-kpis > li > strong { font-size: calc(20px * var(--fs)); color: var(--ink); }
 .pk-kpi-k { font-size: calc(12px * var(--fs)); font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pk-kpi-s { font-size: calc(12px * var(--fs)); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pk-team-ok { min-height: 28px; font-size: 13px; }

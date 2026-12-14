@@ -69,7 +69,7 @@ export default function (v: any, ctx: MobileCtx): any {
         if (val.indexOf('Left') === 0) {
           ctx.confirm({
             title: 'Mark ' + nm + ' as left?',
-            body: nm + ' will get no new leads and drops out of round robin. ' + (openN === '0' ? '' : 'Use Move leads for the ' + count(openN, 'open lead', 'open leads') + ' still with ' + nm + '. ') + 'Everyone on the team sees this change.',
+            body: nm + ' will get no new leads and is left out when leads are shared. ' + (openN === '0' ? '' : 'Use Move leads for the ' + count(openN, 'open lead', 'open leads') + ' still with ' + nm + '. ') + 'Everyone on the team sees this change.',
             yes: 'Mark as left', danger: true, run: apply,
           });
         } else apply();
@@ -85,12 +85,12 @@ export default function (v: any, ctx: MobileCtx): any {
 
   // ---- move leads ----
   const from = String(picked(adm.mvFrom).val || '');
-  const toLabel = String(picked(adm.mvTo).label || 'To round robin').replace(/^To /, '');
+  const toLabel = String(picked(adm.mvTo).label || 'To the others, in turn').replace(/^To /, '');
   const hits = parseInt(String(adm.mvCount || '0'), 10) || 0;
   const mvOff = !!adm.mvOff;
   const mvWhy = !mvOff ? '' : hits === 0
     ? 'No open lead of ' + from + ' matches. Change who or which leads.'
-    : 'Nobody else is active for round robin. Pick a person to move to.';
+    : 'Nobody else is active to share them. Pick a person to move to.';
   const doMove = () => {
     if (mvOff) { ctx.note(mvWhy); return; }
     const what = count(hits, 'lead', 'leads');

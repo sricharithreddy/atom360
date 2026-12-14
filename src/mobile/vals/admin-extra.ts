@@ -20,7 +20,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const sponsorOpts = [{ val: '', label: 'None', on: !sponsor }].concat(insurers.map((x) => ({ val: x, label: x, on: x === sponsor })));
   const onSponsor = (e: any) => {
     const val = e && e.target ? String(e.target.value) : '';
-    ctx.set({ mSponsor: val, mToast: val ? val + ' leads now go first for every caller.' : 'No sponsored insurer. Leads follow the normal priority.' });
+    ctx.set({ mSponsor: val, mToast: val ? val + ' leads now go first for every caller.' : 'No priority insurer. Leads follow the normal order.' });
   };
 
   // ---- move leads by insurer or renewal year
@@ -44,7 +44,7 @@ export default function (v: any, ctx: MobileCtx): any {
   return {
     isAdmin,
     sponsor, sponsorOn: !!sponsor, sponsorOpts, onSponsor,
-    sponsorLine: sponsor ? sponsorN + (sponsorN === 1 ? ' lead was' : ' leads were') + ' insured with ' + sponsor + ' last year. They go to the top of every caller’s list, with a Sponsored tag and higher priority.' : 'When an insurer sponsors the calling, its renewal leads can go first for every caller.',
+    sponsorLine: sponsor ? sponsorN + (sponsorN === 1 ? ' lead was' : ' leads were') + ' insured with ' + sponsor + ' last year. They go to the top of every caller’s list, with a Priority tag.' : 'When you have promised an insurer a number of policies this month, its renewal leads can go first for every caller. The customer still chooses the insurer.',
     mv: {
       fromOpts: opt([['any', 'Anyone']].concat(CALLERS.map((c) => [c, c])), mv.from),
       insOpts: opt([['any', 'Any insurer']].concat(insurers.map((x) => [x, x])), mv.ins),

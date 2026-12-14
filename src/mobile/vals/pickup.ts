@@ -120,7 +120,7 @@ export default function (v: any, ctx: MobileCtx): any {
     line: pp.status === 'collected' ? inr(g!.amt) + ' · ' + g!.mode + (g!.chqNo ? ' no ' + g!.chqNo : '') + (g!.bank ? ' · ' + g!.bank : '') + ' · ' + g!.at
       : pp.status === 'failed' ? (pp.last!.note || 'Call the customer and book another pickup if they still want one.')
         : whenText(pp) + ' · ' + pp.place.toLowerCase() + ' · ' + pp.mode + ' ' + inr(pp.amt),
-    sub: pp.status === 'collected' ? (pp.handed ? 'Handed to accounts at ' + pp.handed + '. ' : 'With ' + pp.exec + ' until it reaches accounts. ') + 'Record the renewal once the insurer issues the policy.'
+    sub: pp.status === 'collected' ? (pp.recd ? 'Accounts confirmed it at ' + pp.recd.at + '. ' : pp.handed ? 'Given to accounts at ' + pp.handed + '. Accounts has not confirmed it yet. ' : 'With ' + pp.exec + ' until it reaches accounts. ') + 'Record the renewal once the insurer issues the policy.'
       : pp.status === 'failed' ? 'Tried ' + pp.last!.at + '.'
         : (pp.last ? 'Moved: ' + pp.last.why.toLowerCase() + ' (tried ' + pp.last.at + '). ' : '') + pp.addr,
     hasPhoto: !!(g && g.thumb), photo: (g && g.thumb) || '', photoName: (g && g.photo) || '', hasFile: !!(g && g.photo && !g.thumb),
@@ -135,22 +135,31 @@ export default function (v: any, ctx: MobileCtx): any {
 
   // ---------------- team lead: every pickup
   const vis = all.filter((x) => x.status !== 'cancelled');
-  const today = vis.filter((x) => x.status === 'new' || x.day === DEMO_TODAY || (x.status === 'collected' && !x.handed));
+  const today = vis.filter((x) => x.status === 'new' || x.day === DEMO_TODAY || (x.status === 'collected' && !x.recd));
   const got = vis.filter((x) => x.status === 'collected');
-  const withExec = got.filter((x) => !x.handed);
+  const withExec = got.filter((x) => !x.recd);   // not confirmed by accounts yet, whoever holds it
+  const confirmRecd = (x: Pickup) => ctx.confirm({
+    title: 'Accounts has received it?', body: (x.got ? x.got.mode + ' ' + inr(x.got.amt) : 'The payment') + ' from ' + x.name + ', collected by ' + x.exec + '. Confirm only after accounts has counted it or holds the cheque.', yes: 'Accounts has it',
+    run: () => {
+      const hadd = { ...(self.state.hadd || {}) };
+      if (x.k != null) hadd[x.k] = [{ when: 'Today ' + NOW_TEXT, by: me, t: 'Payment pickup: accounts confirmed ' + (x.got ? x.got.mode.toLowerCase() + ' ' + inr(x.got.amt) : 'the payment'), msg: true }].concat(hadd[x.k] || []);
+      savePickup(ctx, { ...x, handed: x.handed || NOW_TEXT, recd: { by: me, at: NOW_TEXT } }, { hadd, mToast: 'Confirmed: accounts has it.' });
+    },
+  });
   const open = vis.filter((x) => x.status === 'new');
   const team = {
     on: isTL,
     kpis: [
       { k: 'To collect', v: String(open.length), s: inr(open.reduce((a, x) => a + x.amt, 0)) },
       { k: 'Collected', v: String(got.length), s: inr(got.reduce((a, x) => a + (x.got ? x.got.amt : 0), 0)) },
-      { k: 'Not handed over', v: String(withExec.length), s: withExec.length ? inr(withExec.reduce((a, x) => a + (x.got ? x.got.amt : 0), 0)) : 'All with accounts' },
+      { k: 'Not yet with accounts', v: String(withExec.length), s: withExec.length ? inr(withExec.reduce((a, x) => a + (x.got ? x.got.amt : 0), 0)) : 'Accounts has confirmed all' },
     ],
     rows: today.slice().sort((a, b) => rank(a) - rank(b)).map((x) => ({
       name: x.name, car: x.car, who: x.exec + ' · for ' + x.owner,
       line: teamLine(x), amt: inr(x.got ? x.got.amt : x.amt),
-      tag: x.status === 'collected' ? (x.handed ? 'With accounts' : 'With ' + x.exec) : x.status === 'failed' ? 'Failed' : x.last ? 'Moved' : slotGone(x.day, x.slot) ? 'Late' : 'Open',
-      cls: x.status === 'collected' ? '-green' : x.status === 'failed' || (x.status === 'new' && slotGone(x.day, x.slot)) ? '-magenta' : x.last ? '-orange' : '-blue',
+      canConfirm: isTL && x.status === 'collected' && !x.recd, confirm: () => confirmRecd(x),
+      tag: x.status === 'collected' ? (x.recd ? 'With accounts' : x.handed ? 'Accounts to confirm' : 'With ' + x.exec) : x.status === 'failed' ? 'Failed' : x.last ? 'Moved' : slotGone(x.day, x.slot) ? 'Late' : 'Open',
+      cls: x.status === 'collected' ? (x.recd ? '-green' : '-orange') : x.status === 'failed' || (x.status === 'new' && slotGone(x.day, x.slot)) ? '-magenta' : x.last ? '-orange' : '-blue',
     })),
   };
   team.rows = team.rows.slice(0, 12);

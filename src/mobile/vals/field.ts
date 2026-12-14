@@ -46,7 +46,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const card = (p: Pickup) => {
     const late = p.status === 'new' && slotGone(p.day, p.slot);
     const g = p.got;
-    const status = p.status === 'collected' ? (g!.mode === 'Cheque' ? 'Cheque collected ' : g!.mode + ' collected ') + g!.at + (p.handed ? ' · with accounts' : '')
+    const status = p.status === 'collected' ? (g!.mode === 'Cheque' ? 'Cheque collected ' : g!.mode + ' collected ') + g!.at + (p.recd ? ' · accounts has it' : p.handed ? ' · given to accounts, not confirmed yet' : '')
       : p.status === 'failed' ? 'Not collected · ' + p.last!.why.toLowerCase()
         : late ? 'Slot over · update it' : p.last ? 'Tried ' + (p.last.from || '').replace(/^Today, /, 'today ').replace(/ – \d+ \w+$/, '') + ': ' + p.last.why.toLowerCase() : '';
     return {
@@ -67,13 +67,13 @@ export default function (v: any, ctx: MobileCtx): any {
   const nChq = held.filter((p) => p.got!.mode === 'Cheque').length, nCash = held.filter((p) => p.got!.mode === 'Cash').length, nUpi = held.length - nChq - nCash;
   const heldWhat = [nChq ? nChq + (nChq === 1 ? ' cheque' : ' cheques') : '', nCash ? 'cash ' + inr(sum(held.filter((p) => p.got!.mode === 'Cash'))) : '', nUpi ? nUpi + ' UPI receipt' + (nUpi === 1 ? '' : 's') : ''].filter(Boolean).join(' and ');
   const handOver = () => ctx.confirm({
-    title: 'Hand over to accounts?', body: heldWhat + ' (' + inr(sum(held)) + ') for ' + held.map((p) => p.name).join(', ') + '. The callers see that accounts has it.', yes: 'Handed over',
+    title: 'Hand over to accounts?', body: heldWhat + ' (' + inr(sum(held)) + ') for ' + held.map((p) => p.name).join(', ') + '. It stays in your name until accounts confirms it on their screen.', yes: 'Given to accounts',
     run: () => {
       const ids: Record<string, boolean> = {}; held.forEach((p) => { ids[p.id] = true; });
       const list: Pickup[] = (self.state.pkList || []).filter((x: Pickup) => !ids[x.id]);
       const hadd = { ...(self.state.hadd || {}) };
-      held.forEach((p) => { if (p.k != null) hadd[p.k] = [{ when: 'Today ' + NOW_TEXT, by: me.name, t: 'Payment pickup: ' + (p.got!.mode === 'Cheque' ? 'cheque ' + p.got!.chqNo : p.got!.mode.toLowerCase()) + ' handed to accounts', msg: true }].concat(hadd[p.k] || []); });
-      ctx.set({ pkList: held.map((p): Pickup => ({ ...p, handed: NOW_TEXT })).concat(list), hadd, mToast: 'Handed to accounts: ' + heldWhat + '.' });
+      held.forEach((p) => { if (p.k != null) hadd[p.k] = [{ when: 'Today ' + NOW_TEXT, by: me.name, t: 'Payment pickup: ' + (p.got!.mode === 'Cheque' ? 'cheque ' + p.got!.chqNo : p.got!.mode.toLowerCase()) + ' given to accounts, waiting for accounts to confirm', msg: true }].concat(hadd[p.k] || []); });
+      ctx.set({ pkList: held.map((p): Pickup => ({ ...p, handed: NOW_TEXT })).concat(list), hadd, mToast: 'Given to accounts: ' + heldWhat + '. It stays in your name until accounts confirms.' });
     },
   });
 

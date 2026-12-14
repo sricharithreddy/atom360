@@ -64,7 +64,7 @@ const RULES: Rule[] = [
   { name: 'queue: stage filter', anchor: '<sc-for list="{{ tabs }}"', at: 'afterLoopBox', html: '' }, // after the tab row, filled below
   { name: 'queue: from the service desk', anchor: '<sc-for list="{{ groups }}"', at: 'before', html: '<sc-if value="{{ m.dk.hasSvc }}">' + wrap('dk-added dk-svc', '<div class="dk-added-h"><strong>From the service desk</strong><span>{{ m.dk.svcCount }}</span></div><div class="dk-added-grid"><sc-for list="{{ m.dk.svc }}" as="card">' + card + '</sc-for></div>') + '</sc-if>\n' },
   { name: 'queue: added by you', anchor: '<sc-for list="{{ groups }}"', at: 'before', html: '<sc-if value="{{ m.dk.hasAdded }}">' + wrap('dk-added', '<div class="dk-added-h"><strong>Added by you</strong><span>{{ m.dk.addedCount }}</span></div><div class="dk-added-grid"><sc-for list="{{ m.dk.added }}" as="card">' + card + '</sc-for></div>') + '</sc-if>\n' },
-  { name: 'card: sponsored tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dSponsor }}"><span class="dk-spon">Sponsored</span></sc-if>' },
+  { name: 'card: sponsored tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dSponsor }}"><span class="dk-spon">Priority</span></sc-if>' },
   // the service desk says the customer is at the workshop now
   { name: 'card: at workshop tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dHere }}"><span class="dk-here" title="{{ c.dHereText }}">{{ c.dHereLabel }}</span></sc-if>' },
   { name: 'composer: send (a quote becomes an outcome)', anchor: '<button type="button" onClick="{{ mg.send }}"', at: 'replace', html: '<button type="button" onClick="{{ m.dk.sendMsg }}"' },

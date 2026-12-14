@@ -87,12 +87,12 @@ export default function (v: any, ctx: MobileCtx): any {
   // ---- all outlets (Admin): the board's tiles, plus the cash and cheques field staff still hold ----
   const isOwn = ctx.shown(st.ownShow);
   const ow = st.ow || {};
-  const held = pickupsOf(ctx).filter((p) => p.status === 'collected' && !p.handed && p.got && p.got.mode !== 'UPI');
+  const held = pickupsOf(ctx).filter((p) => p.status === 'collected' && !p.recd && p.got && p.got.mode !== 'UPI');
   const heldAmt = held.reduce((a, p) => a + (p.got ? p.got.amt : 0), 0);
   const oldest = held.reduce((a, p) => Math.max(a, Math.round((Date.parse(DEMO_TODAY) - Date.parse(p.day)) / 86400000)), 0);
   const cash = {
-    id: 'cash', k: 'Cash and cheques with field staff', v: held.length ? inr(heldAmt) : '₹0',
-    s: held.length ? one(held.length, 'payment', 'payments') + ' collected and not yet with accounts. ' + (oldest > 0 ? 'The oldest is ' + one(oldest, 'day', 'days') + ' old.' : 'All collected today.') : 'Everything collected is with accounts.',
+    id: 'cash', k: 'Cash and cheques not yet with accounts', v: held.length ? inr(heldAmt) : '₹0',
+    s: held.length ? one(held.length, 'payment', 'payments') + ' collected by field staff and not confirmed by accounts. ' + (oldest > 0 ? 'The oldest is ' + one(oldest, 'day', 'days') + ' old.' : 'All collected today.') : 'Accounts has confirmed everything collected.',
     fg: oldest > 0 ? '#A3134F' : held.length ? '#9A3412' : '#166534',
   };
   const owT = list(ow.tiles);
