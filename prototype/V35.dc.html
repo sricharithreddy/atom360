@@ -2149,7 +2149,7 @@ class Component extends DCLogic {
       { id: 'reminder', label: 'Renewal reminder', subj: 'Your ' + modelT + ' insurance ' + endVerb + ' ' + endT, core: 'The insurance on your ' + carT + ' ' + endVerb + ' ' + endT + '. We can renew it today' + (ncbNewT !== '0%' ? ' with your ' + ncbNewT + ' no-claim bonus' : '') + '. Shall I share the quote?' },
       { id: 'quote', label: 'Quote details', subj: 'Renewal quote for your ' + carT, core: 'Here is the renewal quote for your ' + carT + ':\n\nInsurer: ' + qInsT + '\nPremium: ' + qAmtT + ' incl. GST\nIDV: ' + (hasQ ? lakh(sQ.idv) : '[IDV]') + '\nNCB: ' + (hasQ ? sQ.ncb : '[NCB]') + '\nAdd-ons: ' + (hasQ ? (sQ.addons || 'None') : '[add-ons]') + (cpList.length ? '\nCoupons: ' + cpList.map(n => n + ' (valid till ' + cpTill(n) + ')').join(', ') : '') + '\n\nReply to go ahead and I will send the payment link.' },
       { id: 'pay', label: 'Payment link', subj: 'Payment link for your ' + qInsT + ' policy', core: 'Please pay ' + qAmtT + ' for your ' + qInsT + ' policy on ' + carT + ' using this secure link:\n' + (linkDerived || '[payment link]') + '\n\nYour policy copy will be sent to you once the payment is received.' },
-      { id: 'docs', label: 'Documents needed', subj: 'Documents needed for your policy', core: missDocs.length ? 'To issue the policy for your ' + carT + ' we still need: ' + missDocs.join(', ') + '. Please send clear photos.' : 'We have all the documents needed for your ' + carT + '. Thank you.' },
+      { id: 'docs', label: 'Documents needed', subj: 'Documents needed for your policy', core: 'To issue the policy for your ' + carT + ' we still need: ' + missDocs.join(', ') + '. Please send clear photos.' },
       { id: 'missed', label: 'Missed call follow-up', subj: 'We tried to reach you about your car insurance', core: 'I tried calling about the insurance on your ' + carT + ', which ' + endVerb + ' ' + endT + '. What time suits you for a quick call?' },
       { id: 'insp', label: 'Self-inspection link', subj: 'Inspection needed for your ' + carT, core: 'The insurance on your ' + carT + ' has expired, so the insurer needs a short video of the car before the new policy can start. Please record it with this link:\n[self-inspection link]\n\nIt takes about 5 minutes. Record in daylight and show all four sides and the odometer.' },
       { id: 'policy', label: 'Policy copy', subj: 'Your policy copy for ' + carT, core: 'Your payment is received and the policy for your ' + carT + ' is issued. The policy copy is attached. Please keep a copy in the car.' }
@@ -2179,17 +2179,19 @@ class Component extends DCLogic {
     const ncbKept = ncbNewT !== '0%' && xi.dn >= -90;
     // which registered message stands for each thing a caller sends (Documents needed has none: photos cannot come back by SMS)
     const SMS_FOR = { reminder: xi.dn < 0 ? (ncbKept ? 's_lapsed' : 's_rem') : (xi.dn === 0 ? 's_exp' : (xi.dn === 3 ? 's_rem3' : (ncbKept ? 's_rem15' : 's_rem'))), quote: 's_quote', pay: 's_pay', missed: 's_missed', insp: 's_insp', policy: 's_policy' };
-    const tplList = isSms ? TPL.filter(t => SMS_FOR[t.id]) : TPL;
+    // only what fits this lead now: no "policy is issued" before it is, no inspection link while the cover runs, no document request when none is missing
+    const TPL_FITS = { policy: payOf(i) >= 3, insp: xi.dn < 0, docs: missDocs.length > 0 };
+    const tplList = TPL.filter(t => TPL_FITS[t.id] !== false && (!isSms || SMS_FOR[t.id]));
     const tplCur = tplList.find(t => t.id === mTplId) || tplList[0];
     const smsT = SMS_T.find(t => t.id === SMS_FOR[tplCur.id]) || SMS_T[0];
     const CALLER_PH = { anitha: '98480 55120', harsha: '98480 55134', ravi: '98480 55101', vikram: '98480 55100' };
     const ncbTillD = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + xi.dn + 90);
     const smsVars = { name: firstN, reg: xi.reg || modelT, expiry: li.end, ncb: ncbNewT, ncb_till: ncbTillD.getDate() + ' ' + MON[ncbTillD.getMonth()], caller_phone: CALLER_PH[meK] || '98480 55100', dealer: DEALER_NAME, insurer: qInsT, premium: qAmtT,
-      link: linkDerived || '[payment link]', link_till: linkQ && linkQ.exp != null ? fmtTime(linkQ.exp) + (linkQ.exp < 1440 ? ' today' : '') : 'today', policy_no: '[policy number]', insp_link: '[self-inspection link]' };
+      link: linkDerived || '[payment link]', link_till: linkQ && linkQ.exp != null ? fmtTime(linkQ.exp) + (linkQ.exp < 1440 ? ' today' : '') : 'today', policy_no: (hasQ ? String(sQ.ins).slice(0, 3).toUpperCase() : 'POL') + '/' + (3100000 + i * 7919) + '/26', insp_link: '[self-inspection link]' };
     const smsText = smsPlain(smsT.body.replace(/\{\{\s*(\w+)\s*\}\}/g, (m0, key) => smsVars[key] != null ? smsVars[key] : m0));
     const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is ' + meR.name + ' from ' + DEALER_NAME + '. ' + tplCur.core : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\n' + meR.name + '\n' + DEALER_NAME);
     const needsQ = tplCur.id === 'quote' || tplCur.id === 'pay';
-    const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && !linkDerived ? 'The selected quote has no payment link yet.' : (isSms && tplCur.id === 'policy' ? 'No policy number is on this lead yet. Send this after the policy is issued.' : ''))));
+    const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && !linkDerived ? 'The selected quote has no payment link yet.' : '')));
     const mUni = mLang !== 'English', mParts = smsParts(smsText, mUni), mCost = '₹' + (mParts * SMS_RATE).toFixed(2);
     const setCh = (ch) => { if (mOn && ch !== mCh) this.setState({ msg: { ...mS, ch, text: null, subj: null } }); };
     const CHS = [['wa', 'WhatsApp'], ['sms', 'SMS'], ['mail', 'Email']];

@@ -480,7 +480,7 @@ export default function (v: any, ctx: MobileCtx): any {
       known: knownPrev || a.prevFetched === 'ok', unknown: !knownPrev && a.prevFetched !== 'ok',
       rows: [{ k: 'Insurer', v: prevIns || '—' }, { k: 'Policy no', v: prevNo || '—' }, { k: 'Ends', v: prevEnd || '—' }].concat(!knownPrev && a.prevStart ? [{ k: 'Started', v: a.prevStart }] : []).concat(a.prevIdv ? [{ k: 'IDV last year', v: lakh(a.prevIdv) }] : []),
       claimOpts: claimOpts.map((o) => ({ label: o.label, press: o.press, pick: () => { o.pick(); nextUp(); } })),
-      claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: claimAns === 'yes' && !hadNcbp ? 'NCB drops to 0% after a claim' : 'NCB carries over: ' + ncbPrev + '% → ' + ncbNew + '%',
+      claimYes: claimAns === 'yes', claimNo: claimAns === 'no', ncbLine: claimAns === 'yes' && !hadNcbp ? 'NCB drops to 0% after a claim' : 'NCB moves up: ' + ncbPrev + '% → ' + ncbNew + '%',
       odOnly, tpPeriod: tpTile ? String(tpTile.v) : '', tpNo: a.tpNo || '', needTp, onTpNo: (e: any) => put({ tpNo: val(e).toUpperCase() }),
       fetch: fetchPrev, busy: prevBusy, fetchLabel: prevBusy ? 'Checking IIB…' : 'Fetch from IIB',
       insOpts: [{ val: '', label: 'Choose', on: !a.prevIns }].concat(INSURERS.map((x) => ({ val: x, label: x, on: x === a.prevIns }))),
