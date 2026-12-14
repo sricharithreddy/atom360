@@ -178,3 +178,8 @@
 .m-stats-cpimp li { display: flex; flex-direction: column; gap: 1px; font-size: calc(13px * var(--fs)); }
 .m-stats-cpimp-k { display: flex; align-items: center; gap: 6px; color: #3A4466; }
 .m-stats-cpimp-k i { width: 9px; height: 9px; border-radius: 3px; }
+
+/* All outlets (Admin): one number to a row, so the sentence under it has room */
+.m-stats-own { display: grid; gap: 8px; }
+.m-stats-own > .m-stat { gap: 3px; box-shadow: var(--shadow); border-radius: var(--r-lg); padding: 12px 14px; }
+.m-stats-own .m-stat-sub { font-weight: 600; line-height: 1.4; }

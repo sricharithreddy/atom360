@@ -56,12 +56,27 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <section aria-label="Stats" style="display: {{ st.show }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">
 <div role="tablist" aria-label="Stats views" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.75); border: 1px solid rgba(11,26,71,0.12)"><sc-for list="{{ st.tabs }}" as="t" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: {{ t.bg }}; color: #0B1A47; font-size: 13px; font-weight: {{ t.fw }}; box-shadow: {{ t.shadow }}; white-space: nowrap">{{ t.label }}</button></sc-for></div>
-<span aria-hidden="true" style="width: 1px; height: 22px; background: rgba(11,26,71,0.24)"></span>
-<div role="group" aria-label="Period" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid #8A93B3; background: #FFFFFF"><sc-for list="{{ st.periods }}" as="p" hint-placeholder-count="3"><button type="button" aria-pressed="{{ p.press }}" onClick="{{ p.pick }}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 13px; font-weight: 600; white-space: nowrap">{{ p.label }}</button></sc-for></div>
+<span aria-hidden="true" style="display: {{ st.sepShow }}; width: 1px; height: 22px; background: rgba(11,26,71,0.24)"></span>
+<div role="group" aria-label="Period" style="display: {{ st.ctlShow }}; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid #8A93B3; background: #FFFFFF"><sc-for list="{{ st.periods }}" as="p" hint-placeholder-count="3"><button type="button" aria-pressed="{{ p.press }}" onClick="{{ p.pick }}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 13px; font-weight: 600; white-space: nowrap">{{ p.label }}</button></sc-for></div>
 <div style="display: {{ st.customShow }}; align-items: center; gap: 6px"><label for="stFrom" style="font-size: 12px; color: #5B6482">From</label><input id="stFrom" type="date" value="{{ st.from }}" min="{{ st.minD }}" max="{{ st.maxD }}" onChange="{{ st.onFrom }}" style="height: 32px; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF"><label for="stTo" style="font-size: 12px; color: #5B6482">to</label><input id="stTo" type="date" value="{{ st.to }}" min="{{ st.minD }}" max="{{ st.maxD }}" onChange="{{ st.onTo }}" style="height: 32px; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF"></div>
-<span aria-hidden="true" style="width: 1px; height: 22px; background: rgba(11,26,71,0.24)"></span>
+<span aria-hidden="true" style="display: {{ st.sepShow }}; width: 1px; height: 22px; background: rgba(11,26,71,0.24)"></span>
 <sc-for list="{{ st.filters }}" as="f" hint-placeholder-count="4"><label for="{{ f.id }}" class="sr">{{ f.label }}</label><select id="{{ f.id }}" onChange="{{ f.on }}" title="{{ f.label }}" style="height: 32px; max-width: 142px; border: 1px solid {{ f.border }}; border-radius: 8px; padding: 0 6px; font-size: 13px; font-weight: {{ f.fw }}; color: #0B1A47; background: #FFFFFF"><sc-for list="{{ f.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ f.label }}: {{ o.label }}</option></sc-for></select></sc-for>
 <button type="button" onClick="{{ st.clear }}" style="display: {{ st.clearShow }}; border: 0; background: none; padding: 0 4px; font-size: 12px; font-weight: 700; color: #3B4CE8">Clear filters</button>
+</div>
+
+<div style="display: {{ st.ownShow }}; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 13px; color: #3A4466">{{ st.ow.head }}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px">
+<sc-for list="{{ m.stats.ownTiles }}" as="wt" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)"><span style="font-size: 12px; font-weight: 600; color: #5B6482">{{ wt.k }}</span><strong style="font-size: 22px">{{ wt.v }}</strong><span style="font-size: 12px; line-height: 1.4; font-weight: 600; color: {{ wt.fg }}">{{ wt.s }}</span></div></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Outlet by outlet</h2><span style="font-size: 12px; color: #5B6482">{{ st.ow.note }}</span></div>
+<div style="overflow-x: auto"><table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums">
+<thead><tr><th scope="col" style="text-align: left; padding: 6px 10px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Outlet</th><sc-for list="{{ st.ow.cols }}" as="wc" hint-placeholder-count="7"><th scope="col" style="text-align: right; padding: 6px 0 6px 12px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">{{ wc.t }}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{ st.ow.rows }}" as="wr" hint-placeholder-count="3"><tr><th scope="row" style="text-align: left; padding: 9px 10px 9px 0; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap">{{ wr.name }}<span style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">{{ wr.sub }}</span></th><sc-for list="{{ wr.cells }}" as="wv" hint-placeholder-count="7"><td style="text-align: right; padding: 9px 0 9px 12px; font-size: 14px; color: {{ wv.fg }}; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap">{{ wv.v }}</td></sc-for></tr></sc-for>
+<tr><th scope="row" style="text-align: left; padding: 9px 10px 0 0; font-size: 14px; font-weight: 700; white-space: nowrap">{{ st.ow.total.name }}<span style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">{{ st.ow.total.sub }}</span></th><sc-for list="{{ st.ow.total.cells }}" as="wv" hint-placeholder-count="7"><td style="text-align: right; padding: 9px 0 0 12px; font-size: 14px; font-weight: 700; color: {{ wv.fg }}; white-space: nowrap">{{ wv.v }}</td></sc-for></tr></tbody>
+</table></div>
+</div>
 </div>
 
 <div style="display: {{ st.overShow }}; flex-direction: column; gap: 12px">
@@ -2308,16 +2323,17 @@ class Component extends DCLogic {
       const pick = (vals, w) => { let r = rnd() * w.reduce((s, x) => s + x, 0); for (let n = 0; n < vals.length; n++) { r -= w[n]; if (r < 0) return vals[n]; } return vals[vals.length - 1]; };
       const HRS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], HW = [5, 9, 13, 13, 10, 6, 9, 12, 12, 11], HC = [0.62, 0.8, 0.95, 1, 0.9, 0.62, 0.82, 0.95, 1.05, 1.12];
       const SC = { 'Own renewal': 0.4, 'Renewal from service': 0.36, 'Renewal from sales': 0.35, Winback: 0.27, 'Own lost': 0.23, 'Other data': 0.2 };
-      const SI = { 'Own renewal': 0.66, 'Renewal from service': 0.58, 'Renewal from sales': 0.55, Winback: 0.38, 'Own lost': 0.3, 'Other data': 0.26 };
-      const BRS = [{ b: 'Kukatpally', lo: 30, hi: 42 }, { b: 'Gachibowli', lo: 28, hi: 40 }, { b: 'Secunderabad', lo: 18, hi: 26 }];
-      const L = [], ISSP = 0.62;
+      const SI = { 'Own renewal': 0.86, 'Renewal from service': 0.8, 'Renewal from sales': 0.76, Winback: 0.4, 'Own lost': 0.32, 'Other data': 0.26 };
+      const BRS = [{ b: 'Kukatpally', lo: 20, hi: 28 }, { b: 'Gachibowli', lo: 19, hi: 26 }, { b: 'Secunderabad', lo: 12, hi: 17 }];
+      const L = [], ISSP = 0.76;
       for (let d = 0; d <= TODAY_I; d++) BRS.forEach(B => {
-        const team = TEAM.filter(t => t.br === B.b), n = isSun(d) ? 3 : B.lo + Math.floor(rnd() * (B.hi - B.lo + 1));
+        const team = TEAM.filter(t => t.br === B.b), n = isSun(d) ? 2 : B.lo + Math.floor(rnd() * (B.hi - B.lo + 1));
         for (let j = 0; j < n; j++) {
-          const o = pick(team, team.map(t => t.w)), src = pick(SRC, [42, 20, 14, 10, 6, 8]), pt = pick(PTS, [82, 15, 3]);
+          const yv = (L.length * 37 + d * 11) % 100, yr = ['1st year', '2nd year', '3rd year', '4th year', '5th year', '6th year', '7th year'][yv < 26 ? 0 : yv < 46 ? 1 : yv < 62 ? 2 : yv < 74 ? 3 : yv < 84 ? 4 : yv < 92 ? 5 : 6];   // renewal year
+          const o = pick(team, team.map(t => t.w)), src = pick(SRC, [42, 20, 14, 10, 6, 8]), ptAny = pick(PTS, [95, 0, 5]), pt = yv < 46 ? 'OD only' : ptAny;   // the first two renewals are own damage only: third party came with the car for three years
           const age = TODAY_I - d, f = Math.min(1, (age + 1) / 30), f2 = Math.min(1, (age + 1) / 18), reach = rnd() < 0.86;
           const ai = rnd() < (src === 'Winback' || src === 'Own lost' || src === 'Other data' ? 0.72 : 0.42);
-          const nc = age === 0 ? (rnd() < 0.7 ? 1 : 0) : 2 + Math.floor(rnd() * 9 * f), na = ai ? 1 + Math.floor(rnd() * 4 * Math.max(f, 0.3)) : 0;
+          const nc = age === 0 ? (rnd() < 0.8 ? 1 : 0) : 4 + Math.floor(rnd() * 17 * f), na = ai ? 1 + Math.floor(rnd() * 4 * Math.max(f, 0.3)) : 0;
           const calls = [];
           const mkCall = (byAi) => { const h = pick(HRS, HW); const pickDay = () => Math.min(TODAY_I, d + Math.floor(rnd() * Math.min(age + 1, 30))); let day = pickDay(); for (let t = 0; t < 3 && isSun(day) && rnd() < 0.95; t++) day = pickDay(); const conn = rnd() < SC[src] * HC[HRS.indexOf(h)] * (byAi ? 0.6 : o.oc) * (reach ? 1 : 0.08); return { ai: byAi, h, day, conn, dur: conn ? (byAi ? 40 + Math.floor(rnd() * 140) : 90 + Math.floor(rnd() * 330)) : 0, logged: byAi || rnd() < o.ol }; };
           const keep = (c) => { if (!(c.day === TODAY_I && c.h >= 13)) calls.push(c); };          // today has only run till 1 pm
@@ -2330,14 +2346,13 @@ class Component extends DCLogic {
           const lost = !issued && (contacted ? rnd() < 0.3 * f2 : (age > 25 && rnd() < 0.3)) && lostAt <= TODAY_I;
           const aiq = ai && interested && conns.some(c => c.ai) && rnd() < 0.6;
           const cbP = contacted && rnd() < 0.35;
-          const yv = (L.length * 37 + d * 11) % 100, yr = ['1st year', '2nd year', '3rd year', '4th year', '5th year', '6th year', '7th year'][yv < 26 ? 0 : yv < 46 ? 1 : yv < 62 ? 2 : yv < 74 ? 3 : yv < 84 ? 4 : yv < 92 ? 5 : 6];   // renewal year, without touching the random sequence
           const cv = (L.length * 53 + d * 7) % 100, cu = (L.length * 29 + d * 3) % 100;   // coupon given with the policy, and whether it was used: again without touching the random sequence
           const cp = issued && cv < 46 ? ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'][cv < 18 ? 0 : cv < 31 ? 1 : cv < 40 ? 2 : 3] : '';
           const cpUseAt = offSun(issAt + 2 + (cu * 7) % 50), cpUseD = cp && cu < 72 && cpUseAt <= TODAY_I ? cpUseAt : -1;   // the day it was used at the service centre, often a later month
           const cpValid = { '₹500 renewal coupon': 365, '₹1,000 service coupon': 365, 'Accessories ₹750': 180, 'Free interior cleaning': 90 }[cp] || 0, cpExpD = cp ? issAt + (cu % 3 === 0 ? 30 : cpValid) : -1;   // each coupon has its own expiry, set when it is given (30 days to a year)
           L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpUseD, cpExpD, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
             issD: issued ? issAt : -1, lostD: lost ? lostAt : -1,
-            lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: 8000 + Math.floor(rnd() * 28) * 1000, exp: d + 12 + Math.floor(rnd() * 34) });
+            lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: pt === 'OD only' ? 6000 + Math.floor(rnd() * 16) * 500 : pt === 'TP only' ? 3800 + Math.floor(rnd() * 5) * 100 : 11000 + Math.floor(rnd() * 26) * 1000, exp: d + 12 + Math.floor(rnd() * 34) });
         }
       });
       this.__stData = L;
@@ -2364,8 +2379,8 @@ class Component extends DCLogic {
     }
     hsVals = this.__hs[hsKey];
 
-    const stTabs0 = [{ id: 'over', label: 'Overview' }, { id: 'leads', label: 'Lead funnel' }, { id: 'calls', label: 'Calling' }, { id: 'board', label: 'Leaderboard' }];
-    const stTab = stTabs0.some(t => t.id === this.state.stTab) ? this.state.stTab : 'over', stPer = this.state.stPer || 'this';
+    const stTabs0 = (isAdmin ? [{ id: 'own', label: 'All outlets' }] : []).concat([{ id: 'over', label: 'Overview' }, { id: 'leads', label: 'Lead funnel' }, { id: 'calls', label: 'Calling' }, { id: 'board', label: 'Leaderboard' }]);
+    const stTab = stTabs0.some(t => t.id === this.state.stTab) ? this.state.stTab : (isAdmin ? 'own' : 'over'), stPer = this.state.stPer || 'this';
     const stF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
     const stKey = JSON.stringify([meK, tgS, stTab, stPer, this.state.stFrom, this.state.stTo, stF, this.state.stBy, this.state.lbBy, this.state.lbScope, this.state.stExp]);
     if (this.__stKey !== stKey) {
@@ -2546,9 +2561,10 @@ class Component extends DCLogic {
       periods: [{ id: 'today', label: 'Today' }, { id: 'this', label: 'This month' }, { id: 'last', label: 'Last month' }, { id: 'custom', label: 'Custom' }].map(p => ({ label: p.label, press: p.id === stPer ? 'true' : 'false', bg: p.id === stPer ? '#0B1A47' : 'transparent', fg: p.id === stPer ? '#FFFFFF' : '#0B1A47', pick: () => setSt({ stPer: p.id }) })),
       customShow: stPer === 'custom' ? 'flex' : 'none', from: dIso(cFrom), to: dIso(cTo), minD: dIso(0), maxD: dIso(TODAY_I),
       onFrom: (e) => setSt({ stFrom: e.target.value }), onTo: (e) => setSt({ stTo: e.target.value }),
-      filters: fltr, clearShow: stActive ? 'inline' : 'none', clear: () => setSt({ stF: { src: 'all', ai: 'all', pt: 'all', own: 'all' } }),
+      filters: stTab === 'own' ? [] : fltr, clearShow: stActive && stTab !== 'own' ? 'inline' : 'none', clear: () => setSt({ stF: { src: 'all', ai: 'all', pt: 'all', own: 'all' } }),
+      ownShow: stTab === 'own' ? 'flex' : 'none', ctlShow: stTab === 'own' ? 'none' : 'flex', sepShow: stTab === 'own' ? 'none' : 'block',
       overShow: stTab === 'over' ? 'flex' : 'none', leadsShow: stTab === 'leads' ? 'flex' : 'none', callsShow: stTab === 'calls' ? 'flex' : 'none', boardShow: stTab === 'board' ? 'flex' : 'none',
-      overNote: who + ' · ' + rangeTxt, oTiles, cpTiles, cpImp, cpRows, cpOwn, cpShow: isTL ? 'flex' : 'none', cpNote: who + ' · ' + rangeTxt, att, lostRows, lostNote: nf(lostIn.length) + ' leads lost ' + rangeTxt, lostEmptyShow: lostRows.length ? 'none' : 'block',
+      overNote: MYBR + ' outlet · ' + who + ' · ' + rangeTxt, oTiles, cpTiles, cpImp, cpRows, cpOwn, cpShow: isTL ? 'flex' : 'none', cpNote: who + ' · ' + rangeTxt, att, lostRows, lostNote: nf(lostIn.length) + ' leads lost ' + rangeTxt, lostEmptyShow: lostRows.length ? 'none' : 'block',
       cohortNote: (isTL ? (stF.own === 'all' ? 'Team' : stF.own) : 'Your leads') + ' · allotted ' + rangeTxt + ', and what has happened to them so far.',
       callNote: who + ' · calls made ' + rangeTxt + '. Policies issued counts policies issued in this period.',
       funnel, exits, expWin, ccRows, emptyShow: T.all ? 'none' : 'block',
@@ -2955,15 +2971,15 @@ class Component extends DCLogic {
     this.__py = this.__py || {};
     if (!this.__py[pyKey]) {
       // which insurer each policy this month went to (fixed by the policy, not by today's settings), and its OD and TP share of the premium
-      const W = INS_W.map(x => x[1]), WT = W.reduce((s, x) => s + x, 0), per = {}, perOwn = {}, perOwnB = {};
+      const W = INS_W.map(x => x[1]), WT = W.reduce((s, x) => s + x, 0), per = {}, perOwn = {}, perOwnB = {}, perBr = {};
       let n = 0;
       SD.forEach((l, i) => { if (l.issD < MON1) return;
         let r = ((i * 7919) % 1000) / 1000 * WT, ins = INS_W[0][0]; for (let j = 0; j < W.length; j++) { r -= W[j]; if (r < 0) { ins = INS_W[j][0]; break; } }
         const net = l.prem / 1.18, tp = l.pt === 'OD only' ? 0 : Math.min(net, 3416), od = l.pt === 'TP only' ? 0 : net - tp, p = pyIns[ins] || { od: 0, tp: 0 };
         const pay = od * p.od / 100 + tp * p.tp / 100;
-        const e = per[ins] || (per[ins] = { pol: 0, pay: 0 }); e.pol++; e.pay += pay; n++;
+        const e = per[ins] || (per[ins] = { pol: 0, pay: 0 }); e.pol++; e.pay += pay; n++; perBr[l.br] = (perBr[l.br] || 0) + pay;
         perOwn[l.own] = (perOwn[l.own] || 0) + 1; if (l.src === 'Winback' || l.src === 'Own lost') perOwnB[l.own] = (perOwnB[l.own] || 0) + 1; });
-      this.__py[pyKey] = { per, n, perOwn, perOwnB };
+      this.__py[pyKey] = { per, n, perOwn, perOwnB, perBr };
     }
     const pyD = this.__py[pyKey], pyTot = Object.keys(pyD.per).reduce((s, k) => s + pyD.per[k].pay, 0);
     const pyRows = INSURERS.filter(n => n.indexOf('Other') !== 0).map(n => { const c = pyIns[n], e = pyD.per[n] || { pol: 0, pay: 0 }, on = c.on !== false;
@@ -3070,6 +3086,48 @@ class Component extends DCLogic {
     const rpDay = rp.at === '9 am' ? TODAY_I - 1 : TODAY_I, rpEsc = rl.escDays;
     // same rules as Stats (issued in the period; renewal rate = policies that fell due and were renewed), for all branches
     const rpD = (() => { let tN = 0, tP = 0, mN = 0, mP = 0, due = 0, dueR = 0, nr = 0; SD.forEach(l => { if (l.issD === rpDay) { tN++; tP += l.prem; } if (l.issD >= MON1 && l.issD <= rpDay) { mN++; mP += l.prem; } if (l.exp >= MON1 && l.exp <= rpDay) { due++; if (l.issued) dueR++; } if (!l.contacted && !l.lost && l.exp >= rpDay && l.exp <= rpDay + rpEsc) nr++; }); return { tN, tP, mN, mP, rate: Math.round(dueR / Math.max(1, due) * 100), nr }; })();
+    // ---- Owner view (Stats → All outlets, Admin only): the business on one screen, every outlet, this month so far.
+    // Same rules as the rest of Stats: a policy counts on the day it is issued, a lost lead on the day it is lost.
+    const OUTLETS = ['Kukatpally', 'Gachibowli', 'Secunderabad'], OWN_SRC = { 'Own renewal': 1, 'Renewal from service': 1, 'Renewal from sales': 1 };
+    const CPV = { '₹500 renewal coupon': 500, '₹1,000 service coupon': 1000, 'Accessories ₹750': 750, 'Free interior cleaning': 600 };
+    this.__ow = this.__ow || {};
+    if (!this.__ow[SD.length]) {
+      const by = {};
+      OUTLETS.forEach(b => { by[b] = { today: 0, mon: 0, prem: 0, due: 0, kept: 0, lost: 0, online: 0, agent: 0, lostPrem: 0, exp3: 0, cp: 0 }; });
+      SD.forEach(l => { const o = by[l.br]; if (!o) return;
+        if (l.issD === TODAY_I) o.today++;
+        if (l.issD >= MON1) { o.mon++; o.prem += l.prem; }
+        if (OWN_SRC[l.src] && l.exp >= MON1 && l.exp <= TODAY_I) { o.due++; if (l.issued) o.kept++; }
+        if (l.lostD >= MON1) { o.lost++; o.lostPrem += l.prem; if (l.lostWhy === 'Renewed online') o.online++; if (l.lostWhy === 'Renewed with another dealer or agent') o.agent++; }
+        if (l.exp >= TODAY_I && l.exp <= TODAY_I + 3 && !l.contacted && !l.lost && !l.issued) o.exp3++;
+        if (l.cp && l.cpUseD >= MON1) o.cp += CPV[l.cp]; });
+      this.__ow[SD.length] = by;
+    }
+    const owBy = this.__ow[SD.length], owSum = (k) => OUTLETS.reduce((a, b) => a + owBy[b][k], 0);
+    const owTg = (b) => sumT(TEAM.filter(t => t.br === b).map(t => t.n), 'pol'), owTgAll = OUTLETS.reduce((a, b) => a + owTg(b), 0);
+    const owInc = TEAM.reduce((a, t) => a + incAmt(pyD.perOwn[t.n] || 0, pyD.perOwnB[t.n] || 0, tgOf(t.n).pol), 0);   // incentive the callers have earned so far
+    const owSpend = wlSpent + owSum('cp') + owInc, owPace = Math.round(owSum('mon') * wdFac);
+    const owPer = pyTot / Math.max(1, owSpend), owFg = (n, t) => n >= t ? '#166534' : (n >= t * 0.85 ? '#9A3412' : '#A3134F');
+    const owRange = dLabel(MON1) + ' to ' + dLabel(TODAY_I);
+    const owTiles = [
+      { id: 'today', k: 'Renewed today', v: nf(owSum('today')), s: nf(owSum('mon')) + ' this month, target ' + nf(owTgAll) + '. At this pace ' + nf(owPace) + ' by month end.', fg: owFg(owPace, owTgAll) },
+      { id: 'prem', k: 'Premium this month', v: rs(owSum('prem')), s: 'About ' + rs(owSum('prem') / Math.max(1, owSum('mon'))) + ' a policy', fg: '#3A4466' },
+      { id: 'inc', k: 'Your income this month', v: rs(pyTot), s: 'Payout from insurers on these policies, before TDS' + (octShort ? '. They still owe ' + rs(octShort) + ' for October.' : '.'), fg: octShort ? '#9A3412' : '#3A4466' },
+      { id: 'kept', k: 'Own customers kept', v: pc(owSum('kept'), owSum('due')), s: nf(owSum('kept')) + ' of ' + nf(owSum('due')) + ' own customers whose policy ended this month renewed with you', fg: '#3A4466' },
+      { id: 'lost', k: 'Lost this month', v: nf(owSum('lost')), s: nf(owSum('online')) + ' renewed online, ' + nf(owSum('agent')) + ' with another dealer or agent. About ' + rs(owSum('lostPrem')) + ' of premium.', fg: '#3A4466' },
+      { id: 'exp3', k: 'Ending in 3 days, no one has spoken to them', v: nf(owSum('exp3')), s: owSum('exp3') ? 'Call these first. After the end date the car needs an inspection.' : 'None right now', fg: owSum('exp3') ? '#A3134F' : '#166534' },
+      { id: 'spend', k: 'Spent this month', v: rs(owSpend), s: 'Messages and AI calls ₹' + nf(wlSpent) + ', coupons used ₹' + nf(owSum('cp')) + ', caller incentive ₹' + nf(owInc) + (owInc ? '' : ' so far') + '. ₹' + nf(owPer) + ' of income for every ₹1 spent.', fg: '#3A4466' }
+    ];
+    const owCells = (o, tg, pay) => [nf(o.today), nf(o.mon) + ' of ' + nf(tg), rs(o.prem), rs(pay), pc(o.kept, o.due), nf(o.lost), nf(o.exp3)].map((v, i) => ({ v, fg: i === 6 && o.exp3 ? '#A3134F' : '#0B1A47' }));
+    const owTot = {}; ['today', 'mon', 'prem', 'due', 'kept', 'lost', 'exp3'].forEach(k => { owTot[k] = owSum(k); });
+    const owVals = {
+      head: 'All ' + OUTLETS.length + ' outlets · ' + owRange + ' (so far)', tiles: owTiles,
+      cols: ['Renewed today', 'This month', 'Premium', 'Your income', 'Own customers kept', 'Lost', 'Ending in 3 days, not spoken to'].map(t => ({ t })),
+      rows: OUTLETS.map(b => ({ name: b, sub: TEAM.filter(t => t.br === b).length + ' callers', cells: owCells(owBy[b], owTg(b), pyD.perBr[b] || 0) })),
+      total: { name: 'All outlets', sub: TEAM.length + ' callers', cells: owCells(owTot, owTgAll, pyTot) },
+      note: 'The other Stats tabs show the ' + MYBR + ' outlet in detail.'
+    };
+    stVals = { ...stVals, ow: owVals };
     const RPTO = ['Vikram', 'Ravi', 'Dealer principal', 'Sales GM'];
     const labOf = (opts, v) => (opts.find(o => o[0] === v) || ['', ''])[1];
     const SC_REC = [['1y', '1 year'], ['3y', '3 years'], ['5y', '5 years']], SC_KYC = [['1y', '1 year after the policy ends'], ['3y', '3 years after the policy ends']];
@@ -3142,7 +3200,9 @@ class Component extends DCLogic {
         (rp.at === '9 am' ? 'Yesterday: ' : 'Today: ') + rpD.tN + ' policies issued, ' + rs(rpD.tP) + ' premium.',
         'November so far: ' + nf(rpD.mN) + ' policies, ' + rs(rpD.mP) + ' · renewal rate ' + rpD.rate + '%.',
         rpD.nr + ' policies end in ' + rpEsc + (rpEsc === 1 ? ' day' : ' days') + ' and no one has reached the customer.',
-        'Insurers owe ' + rs(octShort) + ' of October payout. Wallet ₹' + nf(wl.bal) + '.'
+        'Your income this month: ' + rs(pyTot) + '. Insurers still owe ' + rs(octShort) + ' for October.',
+        'Lost this month: ' + nf(owSum('lost')) + ' (' + nf(owSum('online')) + ' online, ' + nf(owSum('agent')) + ' to another dealer or agent).',
+        'Spent this month: ' + rs(owSpend) + '. Wallet balance ₹' + nf(wl.bal) + '.'
       ].map(t => ({ t })),
       rpHead: (rp.at === '9 am' ? 'Tomorrow 9 am' : 'Today 7 pm') + ' · all branches',
       rpSend: () => rp.on && aSet({ ...logIt('Sent a test daily report to ' + meR.name), mToast: 'Test report sent to ' + meR.name + (rp.ch === 'mail' ? ' by email.' : rp.ch === 'both' ? ' on WhatsApp and email.' : ' on WhatsApp.') }),

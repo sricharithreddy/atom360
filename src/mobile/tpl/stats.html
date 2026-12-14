@@ -3,6 +3,7 @@
 <sc-for list="{{ st.tabs }}" as="tb"><button type="button" role="tab" aria-selected="{{ tb.selected }}" onClick="{{ tb.pick }}">{{ tb.label }}</button></sc-for>
 </div>
 
+<sc-if value="{{ m.stats.notOwn }}">
 <div class="m-scroller m-stats-per" role="group" aria-label="Period">
 <sc-for list="{{ st.periods }}" as="per"><button type="button" class="m-chip" aria-pressed="{{ per.press }}" onClick="{{ per.pick }}">{{ per.label }}</button></sc-for>
 </div>
@@ -35,6 +36,29 @@
 <div class="m-stats-fsum"><span class="m-grow m-small">{{ m.stats.fSummary }}</span><button type="button" class="m-link m-fixed" onClick="{{ st.clear }}">Clear filters</button></div>
 </sc-if>
 </div>
+
+</sc-if>
+
+<!-- ============ All outlets (Admin) ============ -->
+<sc-if value="{{ m.stats.isOwn }}">
+<p class="m-small m-stats-hint">{{ st.ow.head }}</p>
+<div class="m-stats-own">
+<sc-for list="{{ m.stats.ownTiles }}" as="owt">
+<div class="m-stat"><span class="m-stat-k">{{ owt.k }}</span><span class="m-stat-v">{{ owt.v }}</span><span class="m-stat-sub" style="color: {{ owt.fg }}">{{ owt.s }}</span></div>
+</sc-for>
+</div>
+<section class="m-stats-sec" aria-labelledby="mstOutH">
+<div class="m-stats-sechead"><h2 class="m-h3" id="mstOutH">Outlet by outlet</h2><p class="m-small">{{ st.ow.note }}</p></div>
+<sc-for list="{{ m.stats.outlets }}" as="out">
+<div class="m-card m-stats-caller {{ out.cls }}">
+<div class="m-stats-group-top"><span class="m-stats-caller-who"><span class="m-stats-group-name">{{ out.name }}</span><span class="m-small">{{ out.sub }}</span></span><span class="m-stats-group-head m-num"><strong>{{ out.head.v }}</strong><span>{{ out.head.k }}</span></span></div>
+<dl class="m-stats-pairs">
+<sc-for list="{{ out.rest }}" as="pair"><div><dt>{{ pair.k }}</dt><dd class="m-num"><strong>{{ pair.v }}</strong></dd></div></sc-for>
+</dl>
+</div>
+</sc-for>
+</section>
+</sc-if>
 
 <sc-if value="{{ m.stats.notBoard }}">
 <p class="m-stats-scope"><svg class="m-fixed" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg><span>{{ st.overNote }}</span></p>
