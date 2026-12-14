@@ -51,7 +51,7 @@ A review of the whole product, not only the code: what each screen is for, wheth
 **CEO:** Agreed on all three, and they are wording as much as logic.
 - "A bigger discount lowers your payout" reads as giving the customer part of the commission, which the Insurance Act does not allow. The discount is the insurer's own.
 - "Sponsored insurer" suggests an insurer pays for the calling. What the dealer actually does is put one insurer's renewals first because of a monthly commitment. It is now "Priority insurer", and it says the customer still chooses.
-- A corporate agent may tie up with at most 9 general insurers. The sample had 10 switched on. It now has 9, and a tenth cannot be switched on.
+- The first pass assumed a corporate agent (at most 9 general insurers). The owner has since said the dealer sells as a MISP under an insurance broker, so that limit is gone. See section 4.
 
 **Insurance manager:** "Why does my team lead see payout slabs?" And AI is making the first call to outside lists with no do-not-disturb check.
 
@@ -109,7 +109,7 @@ A review of the whole product, not only the code: what each screen is for, wheth
 **Insurance wording**
 - Discount limits: "The discount is the insurer's own... never paid from your payout." The switch is now "Never go above the insurer's limit".
 - "Sponsored insurer" is "Priority insurer".
-- At most 9 insurers for a corporate agent.
+- Payout reaches the dealer through the broker: the Insurers card, the income tile, the daily report and the October chase all say so ("Ask broker to chase").
 - AI does not make the first call to outside lists by default. Upload check marks numbers on the national do-not-disturb register.
 - AI retry line reads as one rule: "at most 3 times in all, at least 4 hours apart, and no more than once a day".
 - Call recordings can be played, not downloaded, as Security already said.
@@ -156,12 +156,15 @@ A review of the whole product, not only the code: what each screen is for, wheth
 
 ## 4. Decisions for the owner
 
-- **Admin tabs: ten or seven?** The designer's grouping by job (Team, Leads, AI calling, Messages, Insurers, Wallet, Privacy and sign-in) is clearer but moves things people know.
-- **How dealers sell: corporate agent, or MISP under an insurer or broker?** The app assumes a corporate agent. The wording on Security, the 9-insurer limit and the payout table all depend on the answer.
+Decided. The owner chose the first two and, with "Make your own decisions", left the rest to the product team:
+
+- **How dealers sell: a MISP under an insurance broker.** Security now shows "MISP under your insurance broker" with a designated person, and "Who may sell insurance" lists each person's MISP sales certificate. The 9-insurer limit is removed (it applies to corporate agents), Future Generali is back on, any insurer the broker works with can be quoted, and payout wording says it is paid through the broker. Third-party payout defaults to nil, with a note to enter the rates from the broker agreement. The broker's name is not invented; it is left for the dealer to enter.
+- **WhatsApp is personal.** It goes from each telecaller's own number and every WhatsApp step waits for one tap on the lead. Consequences now in the product: the wallet bills only SMS and AI calls (WhatsApp from a personal phone costs nothing); the sent log shows no delivered, read or replied figures for WhatsApp, because a personal number does not report them; a WhatsApp-only step cannot be set to Automatic; templates show no reply buttons; every WhatsApp message ends with the renewal desk number so the customer keeps the dealership's line when a telecaller leaves; marking someone as Left says their WhatsApp chats stay on their phone. Switching to WhatsApp Business brings back the old behaviour.
+- **Admin tabs stay at ten.** Regrouping into seven is clearer but moves things people already know; it is a later change once real users have used the ten.
+- **Demo controls stay visible for now.** They are needed to show the roles; they move behind a demo setting before a dealer sees the product.
+- **The sample's "today" stays Sunday 8 Nov 2026** (Stats treats it as a working day). Re-dating every lead and history line is too invasive for the value.
 - **Payout rates.** The fixed MISP fee caps were withdrawn in 2023 and now follow each insurer's board policy, and IRDAI proposed new commission limits in 2026. A compliance officer should confirm what the payout table may show, including any payout on third party.
 - **Discounts and coupons.** Service and accessory coupons given with a policy should be checked against the rebating rule.
-- **WhatsApp from the telecaller's own number** is the default. The insurance manager's point: "the customer leaves with her." A WhatsApp Business number as the default is safer.
-- **The sample's "today" is Sunday 8 Nov 2026.** Moving the whole sample to a weekday means re-dating every lead and history line.
-- **Demo controls** ("view as", "AI call: customer says yes", "Demo: customer paid") should sit behind a demo setting before a dealer sees the product.
+- **Personal WhatsApp risk.** The insurance manager's point stands: "the customer leaves with her." The desk number on every message reduces it, but a WhatsApp Business number would remove it. Worth revisiting once a dealer has used the product.
 
 Sources for the regulation points: [IRDAI press note on tie-up limits](https://policyholder.gov.in/documents/38105/0/IRDAI%20Press%20Note%20-%20Insuring%20India%20by%202047-%20New%20Landscape%20for%20Insurance%20Sector/a4903e22-02a3-cd63-058f-47808c75a42f), [Corporate agents can now tie up with 9 insurers](https://www.compliancecalendar.in/learn/corporate-agents-can-now-tie-up-with-9-insurers-irdai), [Mondaq notes on MISP distribution fees](https://mondaq.co.uk/india/insurance-laws-and-products/822978/key-notes-general-insurer-|-corporate-agency-and-remuneration--commission), [Business Today on the 2026 distribution proposals](https://businesstoday.in/personal-finance/story/insurance-commissions-may-fall-what-irdais-new-distribution-rules-mean-for-policyholders-557491-2026-09-24).

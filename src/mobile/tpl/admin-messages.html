@@ -7,7 +7,7 @@
 <sc-if value="{{ m.admMsg.isJourney }}">
 <section class="m-stack" aria-labelledby="mamJourneyH">
 <div class="m-admin-messages-sec"><h2 class="m-h2" id="mamJourneyH">What goes out, and when</h2><p class="m-small">Every step stops by itself when the sending rules say so.</p></div>
-<sc-if value="{{ m.admMsg.waOwn }}"><div class="m-banner -warn m-admin-messages-banner">{{ adm.waBanner }}</div></sc-if>
+<sc-if value="{{ m.admMsg.waOwn }}"><div class="m-banner -info m-admin-messages-banner">{{ adm.waBanner }}</div></sc-if>
 <sc-if value="{{ m.admMsg.waOwn }}" not><div class="m-banner -good m-admin-messages-banner">{{ adm.waBanner }}</div></sc-if>
 <select class="m-select" aria-label="Stage" onChange="{{ adm.onJG }}"><sc-for list="{{ adm.jGs }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select>
 <sc-for list="{{ m.admMsg.groups }}" as="grp">
@@ -72,7 +72,7 @@
 
 <!-- ============ Sending rules ============ -->
 <sc-if value="{{ m.admMsg.isRules }}">
-<sc-if value="{{ m.admMsg.waOwn }}"><div class="m-banner -warn m-admin-messages-banner">{{ adm.waBanner }}</div></sc-if>
+<sc-if value="{{ m.admMsg.waOwn }}"><div class="m-banner -info m-admin-messages-banner">{{ adm.waBanner }}</div></sc-if>
 <sc-if value="{{ m.admMsg.waOwn }}" not><div class="m-banner -good m-admin-messages-banner">{{ adm.waBanner }}</div></sc-if>
 
 <sc-if value="{{ m.admMsg.isAdmin }}">

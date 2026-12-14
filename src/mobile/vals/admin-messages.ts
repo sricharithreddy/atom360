@@ -77,7 +77,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const fbOn = !!adm.fb && adm.fb.press === 'true', pauseOn = !!adm.pause && adm.pause.press === 'true';
   const hours = (n: number) => plural(n, 'hour', 'hours');
   // Shorter option labels that fit a phone select; the values and handlers are the board's.
-  const SHORT: Record<string, string> = { own: 'Each caller’s own WhatsApp', api: 'WhatsApp Business', cust: 'Customer’s language', en: 'English only' };
+  const SHORT: Record<string, string> = { own: 'Each telecaller’s own WhatsApp', api: 'WhatsApp Business', cust: 'Customer’s language', en: 'English only' };
   const short = (opts: any) => list(opts).map((o: any) => ({ ...o, label: SHORT[o.val] || o.label }));
   const waModes = short(adm.waModes), langOpts = short(adm.langOpts);
   const waOwnMode = onLabel(waModes) === SHORT.own, langCust = onLabel(langOpts) === SHORT.cust;
@@ -85,7 +85,7 @@ export default function (v: any, ctx: MobileCtx): any {
   return {
     isAdmin, isLead: !isAdmin,
     isJourney: pane === 'journey', isTpl: pane === 'tpl', isSent: pane === 'sent', isRules: pane === 'rules',
-    waOwn: adm.waBannerFg === '#9A3412',
+    waOwn: adm.waIsOwn === true,
     // journey
     groups, noSteps: groups.length === 0,
     // templates
@@ -107,7 +107,7 @@ export default function (v: any, ctx: MobileCtx): any {
     // sending rules
     capDayOpts: range(1, 5, adm.capDay, String), capWeekOpts: range(1, 14, adm.capWeek, String), fbHOpts: range(1, 24, adm.fbH, hours),
     waModes, langOpts,
-    waHint: waOwnMode ? 'The caller sends each WhatsApp message with one tap.' : 'Automatic steps go by themselves.',
+    waHint: waOwnMode ? 'The telecaller sends each WhatsApp message with one tap. It costs nothing from the wallet.' : 'Automatic steps go by themselves.',
     langHint: langCust ? 'English is used when the customer’s language is not ready.' : 'Every customer gets the English wording.',
     fbOn, pauseOn, fbText: fbOn ? 'On' : 'Off', pauseText: pauseOn ? 'On' : 'Off',
     ro: {

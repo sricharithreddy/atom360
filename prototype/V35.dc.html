@@ -391,15 +391,15 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
 <div class="ad-kpis -four"><sc-for list="{{ adm.pyKpis }}" as="k" hint-placeholder-count="4"><div class="ad-kpi"><span>{{ k.k }}</span><strong>{{ k.v }}</strong><small>{{ k.s }}</small></div></sc-for></div>
 <section class="ad-card" aria-labelledby="pyH1" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
-<div class="ad-head"><h2 id="pyH1">Insurers you sell</h2><span class="ad-sub">Payout is what the insurer pays you on the premium before GST. Telecallers never see it. Turn an insurer off and telecallers cannot add its quotes.</span></div>
+<div class="ad-head"><h2 id="pyH1">Insurers you sell</h2><span class="ad-sub">Payout is the fee you earn on the premium before GST. It reaches you through your broker. Telecallers never see it. Turn an insurer off and telecallers cannot add its quotes.</span></div>
 <table class="ad-tbl ad-ins"><thead><tr><th scope="col">Insurer</th><th scope="col">Selling</th><th scope="col">Quotes come</th><th scope="col">Payout on own damage</th><th scope="col">Payout on third party</th><th scope="col" class="-r">Policies in Nov</th><th scope="col" class="-r">Payout in Nov</th></tr></thead>
 <tbody><sc-for list="{{ adm.pyRows }}" as="r" hint-placeholder-count="10"><tr><th scope="row" style="opacity: {{ r.rowOp }}">{{ r.name }}<small class="ad-tie" style="display: {{ r.tieShow }}; color: {{ r.tieFg }}">{{ r.tie }}</small></th><td><button type="button" role="switch" aria-checked="{{ r.press }}" aria-label="Selling {{ r.name }}" class="ad-sw" style="background: {{ r.bg }}" onClick="{{ r.flip }}"><span style="left: {{ r.knob }}"></span></button></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><select class="ad-sel" aria-label="How {{ r.name }} quotes come" onChange="{{ r.onQ }}"><sc-for list="{{ r.qOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="35" step="0.5" value="{{ r.od }}" onChange="{{ r.onOd }}" aria-label="{{ r.name }} payout on own damage, percent">%</label></td><td style="opacity: {{ r.rowOp }}; pointer-events: {{ r.pe }}"><label class="ad-numin -inl"><input type="number" min="0" max="5" step="0.5" value="{{ r.tp }}" onChange="{{ r.onTp }}" aria-label="{{ r.name }} payout on third party, percent">%</label></td><td class="-r">{{ r.pol }}</td><td class="-r -big">{{ r.pay }}</td></tr></sc-for></tbody></table>
-<p class="ad-note">A corporate agent may sell for 9 general insurers at most. Which insurer’s leads go first is set on Lead rules. Payout on third party is low because the premium is fixed by IRDAI.</p>
+<p class="ad-note">You sell as a motor insurance service provider (MISP) under your broker, so you can quote any insurer the broker works with. Enter the rates from your agreement with the broker. Third party often carries no fee. Which insurer’s leads go first is set on Lead rules.</p>
 </section>
 <section class="ad-card" aria-labelledby="pyH4" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
-<div class="ad-head"><h2 id="pyH4">Insurer targets and unpaid payouts</h2><span class="ad-sub">Insurers keep your payout rate when you give them the policies you promised. October payouts are checked against what came into the bank.</span></div>
+<div class="ad-head"><h2 id="pyH4">Insurer targets and unpaid payouts</h2><span class="ad-sub">Insurers keep your payout rate when you give them the policies you promised. October payouts come through your broker and are checked against what came into the bank.</span></div>
 <table class="ad-tbl ad-ins"><thead><tr><th scope="col">Insurer</th><th scope="col">November target</th><th scope="col">Done</th><th scope="col" style="width: 22%"></th><th scope="col" class="-r">At this pace</th><th scope="col" class="-r">October payout</th><th scope="col" class="-r">Received</th><th scope="col"></th></tr></thead>
-<tbody><sc-for list="{{ adm.itgRows }}" as="r" hint-placeholder-count="9"><tr><th scope="row">{{ r.name }}</th><td><span class="ad-muted" style="display: {{ r.offShow }}">Not selling</span><label class="ad-numin -inl" style="display: {{ r.tgShow }}"><input type="number" min="0" max="2000" step="5" value="{{ r.tg }}" onChange="{{ r.onTg }}" aria-label="{{ r.name }} November target, policies"></label></td><td>{{ r.done }}</td><td><div class="ad-bar"><span style="width: {{ r.w }}; background: {{ r.bar }}"></span></div></td><td class="-r -big" style="color: {{ r.paceFg }}">{{ r.pace }}</td><td class="-r">{{ r.due }}</td><td class="-r" style="color: {{ r.gotFg }}; font-weight: 700">{{ r.got }}<small class="ad-tie">{{ r.short }}</small></td><td class="-r"><button type="button" class="ad-ib" style="display: {{ r.chaseShow }}" onClick="{{ r.chase }}">Remind insurer</button><span class="ad-muted" style="display: {{ r.chasedShow }}">Reminded today</span></td></tr></sc-for></tbody></table>
+<tbody><sc-for list="{{ adm.itgRows }}" as="r" hint-placeholder-count="9"><tr><th scope="row">{{ r.name }}</th><td><span class="ad-muted" style="display: {{ r.offShow }}">Not selling</span><label class="ad-numin -inl" style="display: {{ r.tgShow }}"><input type="number" min="0" max="2000" step="5" value="{{ r.tg }}" onChange="{{ r.onTg }}" aria-label="{{ r.name }} November target, policies"></label></td><td>{{ r.done }}</td><td><div class="ad-bar"><span style="width: {{ r.w }}; background: {{ r.bar }}"></span></div></td><td class="-r -big" style="color: {{ r.paceFg }}">{{ r.pace }}</td><td class="-r">{{ r.due }}</td><td class="-r" style="color: {{ r.gotFg }}; font-weight: 700">{{ r.got }}<small class="ad-tie">{{ r.short }}</small></td><td class="-r"><button type="button" class="ad-ib" style="display: {{ r.chaseShow }}" onClick="{{ r.chase }}">Ask broker to chase</button><span class="ad-muted" style="display: {{ r.chasedShow }}">Asked today</span></td></tr></sc-for></tbody></table>
 <p class="ad-note">{{ adm.octShort }}</p>
 </section>
 <div class="ad-grid ad-g-ai" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
@@ -459,9 +459,9 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-col">
 <section class="ad-card" aria-labelledby="wlH1">
-<div class="ad-head"><h2 id="wlH1">What it was spent on</h2><span class="ad-sub">One prepaid wallet pays for WhatsApp, SMS and AI calls. Email is free.</span></div>
+<div class="ad-head"><h2 id="wlH1">What it was spent on</h2><span class="ad-sub">{{ adm.wlSub }}</span></div>
 <table class="ad-tbl ad-stg"><thead><tr><th scope="col">1 to 8 Nov</th><th scope="col" class="-r">Used</th><th scope="col" class="-r">Rate</th><th scope="col" class="-r">Cost</th></tr></thead><tbody><sc-for list="{{ adm.wlUse }}" as="u" hint-placeholder-count="4"><tr><th scope="row">{{ u.k }}<small>{{ u.ex }}</small></th><td class="-r">{{ u.n }}</td><td class="-r ad-muted">{{ u.rate }}</td><td class="-r -big">{{ u.amt }}</td></tr></sc-for><tr><th scope="row">Total</th><td></td><td></td><td class="-r -big">{{ adm.wlUseTot }}</td></tr></tbody></table>
-<p class="ad-note">AI calls also stop at the AI calling budget. Rates include the WhatsApp fee charged by Meta.</p>
+<p class="ad-note">AI calls also stop at the AI calling budget. {{ adm.wlRateNote }}</p>
 </section>
 <section class="ad-card" aria-labelledby="wlH3">
 <div class="ad-head -row"><h2 id="wlH3">Wallet statement</h2><button type="button" class="ad-btn" onClick="{{ adm.wlStmt }}">Download statement</button></div>
@@ -507,8 +507,8 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 <div class="ad-col">
 <section class="ad-card" aria-labelledby="scH3">
-<div class="ad-head"><h2 id="scH3">IRDAI certificates</h2><span class="ad-sub">Only people with a valid certificate may sell or quote insurance for the dealership.</span></div>
-<div class="ad-lic"><div class="ad-grow"><strong>Corporate agent licence · CA0614</strong><span>Valid till 31 Mar 2028 · Principal officer: Vikram Reddy</span></div><span class="ad-okpill">Valid</span></div>
+<div class="ad-head"><h2 id="scH3">Who may sell insurance</h2><span class="ad-sub">Only people with a valid MISP sales certificate may sell or quote insurance for the dealership.</span></div>
+<div class="ad-lic"><div class="ad-grow"><strong>MISP under your insurance broker</strong><span>Agreement valid till 31 Mar 2028 · Designated person: Vikram Reddy</span></div><span class="ad-okpill">Valid</span></div>
 <table class="ad-tbl"><tbody><sc-for list="{{ adm.scCert }}" as="c" hint-placeholder-count="4"><tr><th scope="row">{{ c.n }}</th><td class="ad-muted">Valid till {{ c.till }}</td><td class="-r" style="color: {{ c.fg }}; font-weight: 700">{{ c.st }}</td></tr></sc-for></tbody></table>
 <div class="ad-line -top"><div class="ad-grow"><strong>Stop new leads when a certificate ends</strong><span>Their open leads move to others, the same as when someone is on leave.</span></div><button type="button" role="switch" aria-checked="{{ adm.scCertSw.press }}" aria-label="Stop new leads when a certificate ends" class="ad-sw" style="background: {{ adm.scCertSw.bg }}" onClick="{{ adm.flipScCert }}"><span style="left: {{ adm.scCertSw.knob }}"></span></button></div>
 </section>
@@ -1157,6 +1157,7 @@ class Component extends DCLogic {
     // ---- V25 · who owns a lead
     const DESK_PHONE = '040 4455 8120'; // the renewal desk's line: the one number customers call back, in every SMS
     const DEALER_NAME = 'Autoprism Motors'; // the same sample dealership as the quote card (src/mobile/vals/quote-card.ts)
+    const WA_SIGN = '\n\n' + DEALER_NAME + ' renewal desk: ' + DESK_PHONE;   // closes every WhatsApp sent from a telecaller's own number, so the customer also holds the dealership's line
     const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Team lead' }, vikram: { name: 'Vikram', role: 'Admin' }, naresh: { name: 'Naresh', role: 'Service advisor' }, prakash: { name: 'Prakash', role: 'Field executive' } };
     const meK = ROLES[this.state.me] ? this.state.me : 'anitha', meR = ROLES[meK], isTL = meR.role === 'Team lead' || meR.role === 'Admin';
     // who renewed this customer with us before, and who gets the lead if that person is gone (round robin)
@@ -1257,9 +1258,9 @@ class Component extends DCLogic {
     const putQuotes = (k, arr) => this.setState({ qStore: { ...qStore, [k]: arr } });
     const INSURERS = ['IndusInd General', 'ICICI Lombard', 'HDFC ERGO', 'Tata AIG', 'Bajaj Allianz', 'Cholamandalam', 'SBI General', 'New India Assurance', 'Digit', 'Acko', 'Future Generali', 'Other (type the name)'];
     // what the dealership has agreed with each insurer (Admin → Insurers): quotes on or off, how quotes come in, payout on own damage and third party
-    const PAYINS0 = { 'IndusInd General': { q: 'api', od: 17.5, tp: 2.5 }, 'ICICI Lombard': { q: 'api', od: 18, tp: 2.5 }, 'HDFC ERGO': { q: 'api', od: 17, tp: 2.5 }, 'Tata AIG': { q: 'api', od: 19, tp: 2.5 }, 'Bajaj Allianz': { q: 'api', od: 16, tp: 2.5 }, Cholamandalam: { q: 'api', od: 18.5, tp: 2.5 },
-      'SBI General': { q: 'pdf', od: 15, tp: 2.5 }, 'New India Assurance': { q: 'pdf', od: 12.5, tp: 2.5 }, Digit: { q: 'api', od: 19, tp: 2.5 }, Acko: { q: 'pdf', od: 0, tp: 0, on: false, tie: 'No tie-up · sells online only' }, 'Future Generali': { q: 'pdf', od: 15, tp: 2.5, on: false, tie: 'Tie-up ended on 31 Oct' } };
-    const INS_W = [['ICICI Lombard', 22], ['HDFC ERGO', 19], ['Tata AIG', 16], ['IndusInd General', 14], ['Bajaj Allianz', 11], ['Cholamandalam', 9], ['Digit', 7], ['SBI General', 5], ['New India Assurance', 6]];   // share of last month's policies
+    const PAYINS0 = { 'IndusInd General': { q: 'api', od: 17.5, tp: 0 }, 'ICICI Lombard': { q: 'api', od: 18, tp: 0 }, 'HDFC ERGO': { q: 'api', od: 17, tp: 0 }, 'Tata AIG': { q: 'api', od: 19, tp: 0 }, 'Bajaj Allianz': { q: 'api', od: 16, tp: 0 }, Cholamandalam: { q: 'api', od: 18.5, tp: 0 },
+      'SBI General': { q: 'pdf', od: 15, tp: 0 }, 'New India Assurance': { q: 'pdf', od: 12.5, tp: 0 }, Digit: { q: 'api', od: 19, tp: 0 }, Acko: { q: 'pdf', od: 0, tp: 0, on: false, tie: 'Not with your broker · sells online only' }, 'Future Generali': { q: 'pdf', od: 15, tp: 0 } };
+    const INS_W = [['ICICI Lombard', 22], ['HDFC ERGO', 19], ['Tata AIG', 16], ['IndusInd General', 14], ['Bajaj Allianz', 11], ['Cholamandalam', 9], ['Digit', 7], ['SBI General', 5], ['New India Assurance', 4], ['Future Generali', 2]];   // share of last month's policies
     const DISC0 = { tc: 5, tl: 10, ad: 15 }, INC0 = { per: 150, wb: 250, bonus: 3000, from: 60 };
     const insOn = (n) => { const c = ((this.state.payo || {}).ins || {})[n] || PAYINS0[n]; return !c || c.on !== false; };
     const availIns = (k) => INSURERS.filter(n => n.indexOf('Other') === 0 || (insOn(n) && !quotesFor(k).some(q => q.ins === n)));
@@ -2207,7 +2208,7 @@ class Component extends DCLogic {
     const smsVars = { name: firstN, reg: xi.reg || modelT, expiry: li.end, ncb: ncbNewT, ncb_till: ncbTillD.getDate() + ' ' + MON[ncbTillD.getMonth()], caller_phone: DESK_PHONE, dealer: DEALER_NAME, insurer: qInsT, premium: qAmtT,
       link: linkDerived || '[payment link]', link_till: linkQ && linkQ.exp != null ? fmtTime(linkQ.exp) + (linkQ.exp < 1440 ? ' today' : '') : 'today', policy_no: (hasQ ? String(sQ.ins).slice(0, 3).toUpperCase() : 'POL') + '/' + (3100000 + i * 7919) + '/26', insp_link: '[self-inspection link]' };
     const smsText = smsPlain(smsT.body.replace(/\{\{\s*(\w+)\s*\}\}/g, (m0, key) => smsVars[key] != null ? smsVars[key] : m0));
-    const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is ' + meR.name + ' from ' + DEALER_NAME + '. ' + tplCur.core : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\n' + meR.name + '\n' + DEALER_NAME);
+    const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is ' + meR.name + ' from ' + DEALER_NAME + '. ' + tplCur.core + ((this.state.mr || {}).waMode === 'api' ? '' : WA_SIGN) : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\n' + meR.name + '\n' + DEALER_NAME);
     const needsQ = tplCur.id === 'quote' || tplCur.id === 'pay';
     const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && !linkDerived ? 'The selected quote has no payment link yet.' : '')));
     const mUni = mLang !== 'English', mParts = smsParts(smsText, mUni), mCost = '₹' + (mParts * SMS_RATE).toFixed(2);
@@ -2689,7 +2690,7 @@ class Component extends DCLogic {
       onRep: (e) => { const v = e.target.value; this.setState({ adRep: { ...repS, [p.n]: v }, ...logIt(p.n + ' now reports to ' + v) }); },
       pkShow: pkApp(p) ? 'inline-flex' : 'none', pkPlain: pkApp(p) ? 'none' : 'inline', pkPress: pkOf(p) ? 'true' : 'false', pkText: pkOf(p) ? 'On' : 'Off', pkBg: pkOf(p) ? '#166534' : '#C9CEE0', pkKnob: pkOf(p) ? '18px' : '2px',
       pkFlip: () => { const on = !pkOf(p); this.setState({ pkOn: { ...pkS, [p.n]: on }, ...logIt((on ? 'Turned on payment pickups for ' : 'Turned off payment pickups for ') + p.n) }); },
-      hint: st === 'On leave' && tc ? 'Leads stay with ' + p.n + '. Use Move leads for the ones due now.' : (st === 'Left' && tc ? 'New leads skip ' + p.n + '. Earlier customers are shared among the others.' : ''), hintShow: (st !== 'Active' && tc) ? 'block' : 'none' }; });
+      hint: st === 'On leave' && tc ? 'Leads stay with ' + p.n + '. Use Move leads for the ones due now.' : (st === 'Left' && tc ? 'New leads skip ' + p.n + '. Earlier customers are shared among the others. WhatsApp chats stay on ' + p.n + '’s phone, so call those customers from the desk number.' : ''), hintShow: (st !== 'Active' && tc) ? 'block' : 'none' }; });
     const TCS = ['Anitha', 'Harsha', 'Meghana'];
     const mv = { from: 'Anitha', src: 'all', exp: 'any', to: 'rr', ...(this.state.adMv || {}) };
     const mvHits = leads.map((_, k) => k).filter(k => ownerOf(k) === mv.from && (mv.src === 'all' || extra[k].src === mv.src) && (mv.exp === 'any' || (mv.exp === 'expired' ? extra[k].dn < 0 : (extra[k].dn >= 0 && extra[k].dn <= Number(mv.exp)))));
@@ -2766,15 +2767,16 @@ class Component extends DCLogic {
     const stepM = this.state.stepMode || {}, tById = (id) => TPLS.find(t => t.id === id);
     const msTab = ['journey', 'tpl', 'sent', 'rules'].indexOf(this.state.msTab) >= 0 ? this.state.msTab : 'journey';
     const jG = this.state.jG || 'All';
-    const MODES = [['auto', 'Automatic'], ['tap', 'One tap by caller'], ['off', 'Off']];
+    const MODES = [['auto', 'Automatic'], ['tap', 'One tap by telecaller'], ['off', 'Off']];
     const steps = STEPS.filter(s => jG === 'All' || s.g === jG).map((s, ix, arr) => {
       const hasWa = s.tp.some(id => tById(id).ch === 'wa'), hasSms = s.tp.some(id => tById(id).ch === 'sms'), set = stepM[s.id] || s.mode;
-      const eff = set === 'auto' && hasWa && mr.waMode === 'own' ? 'tap' : set, n = Number(s.id.slice(1)), sent = 60 + (n * 53) % 340;
+      const own = mr.waMode === 'own', waOnly = own && hasWa && !hasSms;   // a WhatsApp-only step cannot go by itself from a personal number
+      const eff = set === 'auto' && hasWa && own ? 'tap' : set, n = Number(s.id.slice(1)), sent = 60 + (n * 53) % 340;
       return { first: ix === 0 || arr[ix - 1].g !== s.g, gShow: (ix === 0 || arr[ix - 1].g !== s.g) ? 'flex' : 'none', g: s.g, gFg: GCOL[s.g], bar: GCOL[s.g], when: s.when, sub: s.sub,
         tps: s.tp.map(id => { const t = tById(id); return { name: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', open: () => this.setState({ msTab: 'tpl', tplSel: id }) }; }),
-        modeOpts: MODES.map(m => ({ val: m[0], label: m[1], on: m[0] === set })), onMode: (e) => this.setState({ stepMode: { ...stepM, [s.id]: e.target.value }, ...logIt('Message step “' + s.when + '”: ' + MODES.find(m => m[0] === e.target.value)[1]) }),
-        effText: set === 'off' ? 'Not sent' : (eff === 'tap' ? (hasSms && set === 'auto' ? 'SMS goes by itself. WhatsApp waits for one tap.' : 'Shows on the lead as “Send” for the caller') : 'Goes by itself'), effFg: set === 'off' ? '#A3134F' : (eff === 'tap' ? '#9A3412' : '#166534'), rowOp: set === 'off' ? 0.55 : 1,
-        stat: set === 'off' ? '—' : (hasWa ? nf(sent) + ' sent · ' + (38 + (n * 17) % 45) + '% read · ' + (4 + (n * 7) % 22) + '% replied' : nf(sent) + ' sent · ' + (93 + n % 5) + '% delivered') };
+        modeOpts: MODES.filter(m => !waOnly || m[0] !== 'auto').map(m => ({ val: m[0], label: m[1], on: m[0] === (waOnly && set === 'auto' ? 'tap' : set) })), onMode: (e) => this.setState({ stepMode: { ...stepM, [s.id]: e.target.value }, ...logIt('Message step “' + s.when + '”: ' + MODES.find(m => m[0] === e.target.value)[1]) }),
+        effText: set === 'off' ? 'Not sent' : (eff === 'tap' ? (hasSms && set === 'auto' ? 'SMS goes by itself. WhatsApp waits for one tap.' : 'Shows on the lead as “Send”') : 'Goes by itself'), effFg: set === 'off' ? '#A3134F' : (eff === 'tap' ? '#5B6482' : '#166534'), rowOp: set === 'off' ? 0.55 : 1,
+        stat: set === 'off' ? '—' : (hasWa ? (own ? nf(sent) + ' sent by telecallers' : nf(sent) + ' sent · ' + (38 + (n * 17) % 45) + '% read · ' + (4 + (n * 7) % 22) + '% replied') : nf(sent) + ' sent · ' + (93 + n % 5) + '% delivered') };
     });
     const tplCh = this.state.tplCh || 'all', tplQ = String(this.state.tplQ || '').trim().toLowerCase();
     const tplList = TPLS.filter(t => (tplCh === 'all' || t.ch === tplCh) && (!tplQ || (t.name + ' ' + t.body).toLowerCase().indexOf(tplQ) >= 0));
@@ -2794,7 +2796,8 @@ class Component extends DCLogic {
     ];
     const SFG = { Sent: '#5B6482', Delivered: '#2A37B8', Read: '#166534', Replied: '#6A26D0', Failed: '#A3134F' };
     const slCh = this.state.slCh || 'all', slSt = this.state.slSt || 'all';
-    const sentRows = SENT0.filter(r => (slCh === 'all' || tById(r[2]).ch === slCh) && (slSt === 'all' || r[3] === slSt)).map(r => { const t = tById(r[2]); return { when: r[0], who: r[1], msg: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', st: r[3], stFg: SFG[r[3]], note: r[3] === 'Failed' ? 'Number is not on WhatsApp. SMS sent instead.' : (r[3] === 'Replied' ? 'Messages paused. Lead flagged for ' + ownerOf(3) + '.' : ''), by: r[4] === 'Auto' ? 'Automatic' : r[4] }; });
+    const slOwn = mr.waMode === 'own', SL_BY = { 'Priya Sharma': 'Harsha', 'Ramesh Kumar': 'Anitha', 'Suresh Babu': 'Meghana', 'Sunita Rao': 'Harsha', 'Venkat Swamy': 'Meghana', 'Arjun Reddy': 'Anitha', 'Lakshmi Devi': 'Harsha' };
+    const sentRows = SENT0.filter(r => (slCh === 'all' || tById(r[2]).ch === slCh) && (slSt === 'all' || (slOwn && tById(r[2]).ch === 'wa' ? 'Sent' : r[3]) === slSt)).map(r => { const t = tById(r[2]), st = slOwn && t.ch === 'wa' ? 'Sent' : r[3]; return { when: r[0], who: r[1], msg: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', st: st, stFg: SFG[st], note: slOwn && t.ch === 'wa' ? 'From the telecaller’s phone' : (r[3] === 'Failed' ? 'Number is not on WhatsApp. SMS sent instead.' : (r[3] === 'Replied' ? 'Messages paused. Lead flagged for ' + ownerOf(3) + '.' : '')), by: r[4] === 'Auto' ? (slOwn && t.ch === 'wa' ? SL_BY[r[1]] || 'Anitha' : 'Automatic') : r[4] }; });
     const HOURS = ['7 am', '8 am', '9 am', '10 am', '6 pm', '7 pm', '8 pm', '9 pm', '10 pm'];
 
     // ---- V36 · Lead rules: who first gets a new lead. Same model as the sales CRM's Lead Rules:
@@ -2987,7 +2990,7 @@ class Component extends DCLogic {
     const pyD = this.__py[pyKey], pyTot = Object.keys(pyD.per).reduce((s, k) => s + pyD.per[k].pay, 0);
     const pyRows = INSURERS.filter(n => n.indexOf('Other') !== 0).map(n => { const c = pyIns[n], e = pyD.per[n] || { pol: 0, pay: 0 }, on = c.on !== false;
       const setI = (patch, txt) => setPy({ ins: { ...(pyS.ins || {}), [n]: { ...c, ...patch } } }, txt);
-      return { name: n, ...tog(on), flip: () => !on && INSURERS.filter(x => x.indexOf('Other') !== 0 && insOn(x)).length >= 9 ? aSet({ mToast: 'You already sell for 9 insurers, the most a corporate agent may. Turn one off first.' }) : setI({ on: !on }, n + (on ? ' turned off. Telecallers cannot add its quotes.' : ' turned on for quotes')), rowOp: on ? 1 : 0.5, pe: on ? 'auto' : 'none',
+      return { name: n, ...tog(on), flip: () => setI({ on: !on }, n + (on ? ' turned off. Telecallers cannot add its quotes.' : ' turned on for quotes')), rowOp: on ? 1 : 0.5, pe: on ? 'auto' : 'none',
         tie: on && !(c.od > 0) ? 'Set the payout before telecallers quote it' : (c.tie || ''), tieShow: (on && !(c.od > 0)) || c.tie ? 'block' : 'none', tieFg: on && !(c.od > 0) ? '#A3134F' : '#5B6482',
         qOpts: [['api', 'Live from the insurer'], ['pdf', 'Upload the PDF']].map(o => ({ val: o[0], label: o[1], on: o[0] === c.q })), onQ: (e2) => setI({ q: e2.target.value }, n + ' quotes: ' + (e2.target.value === 'api' ? 'live from the insurer' : 'upload the PDF')),
         od: String(c.od), onOd: aiNum(0, 35, c.od, v => setI({ od: v }, n + ' payout on own damage set to ' + v + '%')),
@@ -3002,7 +3005,7 @@ class Component extends DCLogic {
       return { name: n, tgShow: off ? 'none' : 'inline-flex', offShow: off ? 'inline' : 'none', tg: String(tg), onTg: aiNum(0, 2000, tg, v => setPy({ tg: { ...pyTg, [n]: v } }, n + ' target for November set to ' + v + ' policies')),
         done: nf(done), pace: nf(pace), paceFg: pace >= tg ? '#166534' : (pace >= tg * 0.85 ? '#9A3412' : '#A3134F'), w: Math.min(100, Math.round(done / Math.max(1, tg) * 100)) + '%', bar: pace >= tg ? '#166534' : (pace >= tg * 0.85 ? '#D97706' : '#A3134F'),
         due: rs(o[0]), got: short ? (o[1] ? rs(o[1]) : 'Not paid') : 'Paid in full', gotFg: short ? '#A3134F' : '#166534', short: short ? 'Short ' + rs(short) : '', chaseShow: short && !pyChased[n] ? 'inline-flex' : 'none', chasedShow: short && pyChased[n] ? 'inline' : 'none',
-        chase: () => setPy({ chased: { ...pyChased, [n]: true } }, 'Reminded ' + n + ' about ₹' + nf(short) + ' of October payout') }; });
+        chase: () => setPy({ chased: { ...pyChased, [n]: true } }, 'Asked the broker to chase ' + n + ' for ₹' + nf(short) + ' of October payout') }; });
     const octShort = Object.keys(OCT).reduce((a, n) => a + OCT[n][0] - OCT[n][1], 0);
     const discOf = (role) => role === 'Admin' ? pyDisc.ad : (role === 'Team lead' ? pyDisc.tl : pyDisc.tc);
     const DLIM = { tc: [0, pyDisc.tl], tl: [pyDisc.tc, pyDisc.ad], ad: [pyDisc.tl, 25] };   // a team lead approves above the telecaller limit, so never less
@@ -3025,19 +3028,22 @@ class Component extends DCLogic {
     const aiK = this.__aiK[SD.length];
     const wlS = this.state.wal || {}, wl0 = { low: 5000, auto: true, autoAmt: 25000, keep: true, amt: 10000, ...wlS };
     const setWl = (patch, txt) => aSet({ wal: { ...wlS, ...patch }, ...(txt ? logIt(txt) : {}) });
-    const WUSE = [
+    // WhatsApp from a telecaller's own phone costs nothing here; WhatsApp Business is billed per message
+    const waOwn = mr.waMode !== 'api', wlWhat = waOwn ? 'SMS and AI calls' : 'WhatsApp, SMS and AI calls';
+    const WUSE = (waOwn ? [] : [
       { k: 'WhatsApp · updates', ex: 'Quotes, payment links, policy copies, reminders', n: 3180, unit: 'messages', rate: 0.16 },
-      { k: 'WhatsApp · offers', ex: 'Winback offers and coupons', n: 640, unit: 'messages', rate: 0.94 },
-      { k: 'SMS', ex: 'Payment links and OTPs, when WhatsApp fails', n: 2050, unit: 'messages', rate: 0.15 },
+      { k: 'WhatsApp · offers', ex: 'Winback offers and coupons', n: 640, unit: 'messages', rate: 0.94 }
+    ]).concat([
+      { k: 'SMS', ex: waOwn ? 'Reminders that go by themselves, payment links and OTPs' : 'Payment links and OTPs, when WhatsApp fails', n: 2050, unit: 'messages', rate: 0.15 },
       { k: 'AI calls', ex: 'Billed by the minute', n: this.__aiMin[SD.length], unit: 'minutes', rate: 4.5 }
-    ];
+    ]);
     const wlSpent = WUSE.reduce((s, u) => s + Math.round(u.n * u.rate), 0), wlDay = wlSpent / 8;
     const WL_OPEN = 4699, WL_AUTO = 25000;   // brought forward from October; it was under the alert, so auto-recharge ran on 1 Nov
     const wl = { bal: WL_OPEN + WL_AUTO - wlSpent, ...wl0 }, wlDays = Math.floor(wl.bal / wlDay);
     // the statement: each day's use is its share of the month's spend, so the lines add up to the balance
     const WDAY = [['Today', 'Used so far', 1286], ['7 Nov', 'Used', 1742], ['6 Nov', 'Used', 1655], ['5 Nov', 'Used', 1598], ['4 Nov', 'Used', 1461], ['3 Nov', 'Used', 1502], ['2 Nov', 'Used', 1389], ['1 Nov', 'Used', 646]];
     const wdSum = WDAY.reduce((a, d) => a + d[2], 0), wdAmt = WDAY.map(d => Math.round(wlSpent * d[2] / wdSum)); wdAmt[0] += wlSpent - wdAmt.reduce((a, x) => a + x, 0);
-    const WTX0 = WDAY.map((d, i) => ({ when: d[0], what: d[1] + ' · WhatsApp, SMS, AI calls', amt: -wdAmt[i] })).concat([
+    const WTX0 = WDAY.map((d, i) => ({ when: d[0], what: d[1] + ' · ' + wlWhat, amt: -wdAmt[i] })).concat([
       { when: '1 Nov', what: 'Auto-recharge · UPI AutoPay', amt: WL_AUTO }, { when: '1 Nov', what: 'Balance brought forward from October', amt: WL_OPEN }
     ]);
     const wlTx = (wl.tx || []).concat(WTX0).slice(0, 12).map(t => ({ when: t.when, what: t.what, amt: (t.amt > 0 ? '+ ₹' : '− ₹') + nf(Math.abs(t.amt)), fg: t.amt > 0 ? '#166534' : '#0B1A47' }));
@@ -3127,11 +3133,11 @@ class Component extends DCLogic {
     const owTiles = [
       { id: 'today', k: 'Renewed today', v: nf(owSum('today')), s: nf(owSum('mon')) + ' this month, target ' + nf(owTgAll) + '. At this pace ' + nf(owPace) + ' by month end.', fg: owFg(owPace, owTgAll) },
       { id: 'prem', k: 'Premium this month', v: rs(owSum('prem')), s: 'About ' + rs(owSum('prem') / Math.max(1, owSum('mon'))) + ' a policy', fg: '#3A4466' },
-      { id: 'inc', k: 'Your income this month', v: rs(pyTot), s: 'Payout from insurers on these policies, before TDS' + (octShort ? '. They still owe ' + rs(octShort) + ' for October.' : '.'), fg: octShort ? '#9A3412' : '#3A4466' },
+      { id: 'inc', k: 'Your income this month', v: rs(pyTot), s: 'Payout on these policies, before TDS, paid through your broker' + (octShort ? '. ' + rs(octShort) + ' of October has not come yet.' : '.'), fg: octShort ? '#9A3412' : '#3A4466' },
       { id: 'kept', k: 'Own customers kept', v: pc(owSum('kept'), owSum('due')), s: nf(owSum('kept')) + ' of ' + nf(owSum('due')) + ' own customers whose policy ended this month renewed with you', fg: '#3A4466' },
       { id: 'lost', k: 'Lost this month', v: nf(owSum('lost')), s: nf(owSum('online')) + ' renewed online, ' + nf(owSum('agent')) + ' with another dealer or agent. About ' + rs(owSum('lostPrem')) + ' of premium.', fg: '#3A4466' },
       { id: 'exp3', k: 'Ending in 3 days, no one has spoken to them', v: nf(owSum('exp3')), s: owSum('exp3') ? 'Call these first. After the end date the car needs an inspection.' : 'None right now', fg: owSum('exp3') ? '#A3134F' : '#166534' },
-      { id: 'spend', k: 'Spent this month', v: rs(owSpend), s: 'Messages and AI calls ₹' + nf(wlSpent) + ', coupons used ₹' + nf(owSum('cp')) + ', caller incentive ₹' + nf(owInc) + (owInc ? '' : ' so far') + '. ₹' + nf(owPer) + ' of income for every ₹1 spent.', fg: '#3A4466' }
+      { id: 'spend', k: 'Spent this month', v: rs(owSpend), s: wlWhat + ' ₹' + nf(wlSpent) + ', coupons used ₹' + nf(owSum('cp')) + ', caller incentive ₹' + nf(owInc) + (owInc ? '' : ' so far') + '. ₹' + nf(owPer) + ' of income for every ₹1 spent.', fg: '#3A4466' }
     ];
     const owCells = (o, tg, pay) => [nf(o.today), nf(o.mon) + ' of ' + nf(tg), rs(o.prem), rs(pay), pc(o.kept, o.due), nf(o.lost), nf(o.exp3)].map((v, i) => ({ v, fg: i === 6 && o.exp3 ? '#A3134F' : '#0B1A47' }));
     const owTot = {}; ['today', 'mon', 'prem', 'due', 'kept', 'lost', 'exp3'].forEach(k => { owTot[k] = owSum(k); });
@@ -3227,7 +3233,7 @@ class Component extends DCLogic {
         (rp.at === '9 am' ? 'Yesterday: ' : 'Today: ') + rpD.tN + ' policies issued, ' + rs(rpD.tP) + ' premium.',
         'November so far: ' + nf(rpD.mN) + ' policies, ' + rs(rpD.mP) + ' · renewal rate ' + rpD.rate + '%.',
         rpD.nr + ' policies end in ' + rpEsc + (rpEsc === 1 ? ' day' : ' days') + ' and no one has reached the customer.',
-        'Your income this month: ' + rs(pyTot) + '. Insurers still owe ' + rs(octShort) + ' for October.',
+        'Your income this month: ' + rs(pyTot) + '. ' + rs(octShort) + ' of October payout has not come through the broker yet.',
         'Lost this month: ' + nf(owSum('lost')) + ' (' + nf(owSum('online')) + ' online, ' + nf(owSum('agent')) + ' to another dealer or agent).',
         'Spent this month: ' + rs(owSpend) + '. Wallet balance ₹' + nf(wl.bal) + '.'
       ].map(t => ({ t })),
@@ -3235,16 +3241,16 @@ class Component extends DCLogic {
       rpSend: () => rp.on && aSet({ ...logIt('Sent a test daily report to ' + meR.name), mToast: 'Test report sent to ' + meR.name + (rp.ch === 'mail' ? ' by email.' : rp.ch === 'both' ? ' on WhatsApp and email.' : ' on WhatsApp.') }),
       payShow: adTabD === 'pay' ? 'flex' : 'none', walShow: adTabD === 'wal' ? 'flex' : 'none', secShow: adTabD === 'sec' ? 'flex' : 'none',
       pyKpis: [{ k: 'Policies this month', v: nf(pyD.n), s: 'all branches, so far' }, { k: 'Payout earned', v: rs(pyTot), s: 'at the rates below' }, { k: 'Average per policy', v: '₹' + nf(pyD.n ? pyTot / pyD.n : 0), s: 'before TDS' }, { k: 'Insurers you sell', v: String(pyRows.filter(r => r.press === 'true').length), s: 'of ' + pyRows.length }],
-      pyRows, itgRows, octShort: 'October payout still owed: ' + rs(octShort) + ' from ' + Object.keys(OCT).filter(n => OCT[n][0] > OCT[n][1]).length + ' insurers. Insurers usually pay by the 20th of the next month.',
+      pyRows, itgRows, octShort: 'October payout still owed: ' + rs(octShort) + ' from ' + Object.keys(OCT).filter(n => OCT[n][0] > OCT[n][1]).length + ' insurers. It usually comes through the broker by the 20th of the next month.',
       discRows, discOver: selV([['tl', 'the team lead approves it on the lead'], ['no', 'it is not allowed']], pyOver), onDiscOver: (e) => setPy({ over: e.target.value }, 'Discount above the limit: ' + (e.target.value === 'tl' ? 'team lead approves' : 'not allowed')),
       discCap: tog(pyCap), flipDiscCap: () => setPy({ cap: !pyCap }, 'Discounts above the insurer’s limit are ' + (pyCap ? 'no longer blocked' : 'blocked')),
       incPer: incNum('per', 0, 2000, v => 'Incentive per renewal set to ₹' + nf(v)), incWb: incNum('wb', 0, 3000, v => 'Incentive per Winback or Own lost renewal set to ₹' + nf(v)),
       incBonus: incNum('bonus', 0, 50000, v => 'Bonus for meeting the month’s target set to ₹' + nf(v)), incFrom: incNum('from', 0, 100, v => 'Incentive now starts after ' + v + '% of the target'),
       incOwn, incTot: '₹' + nf(incOwn.reduce((s, r) => s + Number(r.amt.replace(/\D/g, '')), 0)), incTotP: '₹' + nf(incOwn.reduce((s, r) => s + r.amtP, 0)),
       wlBal: '₹' + nf(wl.bal), wlBalFg: wl.bal < wl.low ? '#A3134F' : '#0B1A47', wlLast: wlDays < 1 ? 'Runs out today at this pace' : 'Lasts about ' + wlDays + ' days at this month’s pace',
-      wlKpis: [{ k: 'Used this month', v: '₹' + nf(wlSpent), s: '1 to 8 Nov' }, { k: 'A day, on average', v: '₹' + nf(wlDay), s: 'WhatsApp, SMS and AI calls' }, { k: 'Auto-recharge', v: wl.auto ? '₹' + nf(wl.autoAmt) : 'Off', s: wl.auto ? 'when below ₹' + nf(wl.low) : 'you recharge by hand' }],
+      wlKpis: [{ k: 'Used this month', v: '₹' + nf(wlSpent), s: '1 to 8 Nov' }, { k: 'A day, on average', v: '₹' + nf(wlDay), s: wlWhat }, { k: 'Auto-recharge', v: wl.auto ? '₹' + nf(wl.autoAmt) : 'Off', s: wl.auto ? 'when below ₹' + nf(wl.low) : 'you recharge by hand' }],
       wlUse: WUSE.map(u => ({ k: u.k, ex: u.ex, n: nf(u.n) + ' ' + u.unit, rate: '₹' + u.rate.toFixed(2) + (u.unit === 'minutes' ? ' a minute' : ' each'), amt: '₹' + nf(u.n * u.rate) })),
-      wlUseTot: '₹' + nf(wlSpent),
+      wlUseTot: '₹' + nf(wlSpent), wlRateNote: waOwn ? 'SMS rates include the telecom operator’s charge.' : 'Rates include the WhatsApp fee charged by Meta.', wlSub: waOwn ? 'One prepaid wallet pays for SMS and AI calls. WhatsApp goes from each telecaller’s own phone, so it costs nothing here. Email is free.' : 'One prepaid wallet pays for WhatsApp, SMS and AI calls. Email is free.',
       wlLow: String(wl.low), onWlLow: aiNum(500, 100000, wl.low, v => setWl({ low: v }, 'Wallet low-balance alert set to ₹' + nf(v))),
       wlAuto: tog(wl.auto), flipWlAuto: () => setWl({ auto: !wl.auto }, 'Wallet auto-recharge ' + (wl.auto ? 'off' : 'on')), wlAutoOp: wl.auto ? 1 : 0.5,
       wlAutoAmt: String(wl.autoAmt), wlAutoOff: !wl.auto, onWlAutoAmt: aiNum(500, 1000000, wl.autoAmt, v => { if (wl.auto) setWl({ autoAmt: v }, 'Auto-recharge amount set to ₹' + nf(v)); }),
@@ -3291,21 +3297,22 @@ class Component extends DCLogic {
       msTabs: [['journey', 'Journey'], ['tpl', 'Templates'], ['sent', 'Sent log'], ['rules', 'Sending rules']].map(t => ({ label: t[1], press: t[0] === msTab ? 'true' : 'false', bg: t[0] === msTab ? '#0B1A47' : 'transparent', fg: t[0] === msTab ? '#FFFFFF' : '#0B1A47', pick: () => this.setState({ msTab: t[0] }) })),
       jShow: msTab === 'journey' ? 'flex' : 'none', tShow: msTab === 'tpl' ? 'grid' : 'none', sShow: msTab === 'sent' ? 'flex' : 'none', rShow: msTab === 'rules' ? 'grid' : 'none',
       jGs: selO([['All', 'All stages']].concat(Object.keys(GCOL).map(g => [g, g])), jG), onJG: (e) => this.setState({ jG: e.target.value }), steps,
-      waBanner: mr.waMode === 'own' ? 'WhatsApp goes from each caller’s own number, so WhatsApp steps wait for one tap from the caller. SMS goes by itself.' : 'WhatsApp Business is connected, so automatic steps go by themselves.', waBannerBg: mr.waMode === 'own' ? '#FFF4EE' : '#E3F4E8', waBannerFg: mr.waMode === 'own' ? '#9A3412' : '#166534',
+      waBanner: mr.waMode === 'own' ? 'WhatsApp goes from each telecaller’s own number: every WhatsApp step shows on the lead and waits for one tap. SMS goes by itself. Each message ends with the desk number, ' + DESK_PHONE + '.' : 'WhatsApp Business is connected, so automatic steps go by themselves.', waBannerBg: mr.waMode === 'own' ? '#ECEEFE' : '#E3F4E8', waBannerFg: mr.waMode === 'own' ? '#2A37B8' : '#166534', waIsOwn: mr.waMode === 'own',
       tplChs: selO([['all', 'WhatsApp and SMS'], ['wa', 'WhatsApp only'], ['sms', 'SMS only']], tplCh), onTplCh: (e) => this.setState({ tplCh: e.target.value }), tplQ: this.state.tplQ || '', onTplQ: (e) => this.setState({ tplQ: e.target.value }), tplRows, tplCount: tplRows.length + ' of ' + TPLS.length,
-      tName: selT.name, tCh: selT.ch === 'wa' ? 'WhatsApp' : 'SMS', tCat: selT.cat + (selT.ch === 'wa' ? ' template' : ' message'), tSt: sl0[0], tStBg: sl0[1], tStFg: sl0[2], tBody: selBody,
+      tName: selT.name, tCh: selT.ch === 'wa' ? 'WhatsApp' : 'SMS', tCat: selT.ch === 'wa' && mr.waMode === 'own' ? 'Sent by the telecaller' : selT.cat + (selT.ch === 'wa' ? ' template' : ' message'), tSt: sl0[0], tStBg: sl0[1], tStFg: sl0[2], tBody: selBody,
       onTBody: (e) => aSet({ tplEdit: { ...tplE, [selT.id]: e.target.value }, tplSt: { ...tplSt, [selT.id]: null } }),
       tVars: Object.keys(VARS).map(k => ({ label: k.replace(/_/g, ' '), add: () => aSet({ tplEdit: { ...tplE, [selT.id]: selBody + (/\s$/.test(selBody) || !selBody ? '' : ' ') + '{{' + k + '}}' }, tplSt: { ...tplSt, [selT.id]: null } }) })),
-      tPrev: selT.ch === 'sms' ? fillS(selBody) : fillT(selBody), tBubble: selT.ch === 'wa' ? '#E7F8EC' : '#F1F3FA', tBtns: selT.btns.map(b => ({ b })), tBtnsShow: selT.btns.length ? 'flex' : 'none',
+      tPrev: selT.ch === 'sms' ? fillS(selBody) : fillT(selBody) + (mr.waMode === 'own' ? WA_SIGN : ''), tBubble: selT.ch === 'wa' ? '#E7F8EC' : '#F1F3FA', tBtns: selT.btns.map(b => ({ b })), tBtnsShow: selT.btns.length && mr.waMode !== 'own' ? 'flex' : 'none',
       tCount: selT.ch === 'sms' ? fillS(selBody).length + ' characters · ' + segs(selBody) + (segs(selBody) === 1 ? ' SMS' : ' SMS parts, charged as ' + segs(selBody)) : fillT(selBody).length + ' characters', tCountFg: selT.ch === 'sms' && segs(selBody) > 1 ? '#9A3412' : '#5B6482',
       tUsed: usedIn.length ? 'Used in: ' + usedIn.join(' · ') : 'Not used in the journey. Callers can still send it from a lead.',
       tSendShow: edited && needAp(selT) && stT !== 'pending' ? 'inline-flex' : 'none', tSend: () => aSet({ tplSt: { ...tplSt, [selT.id]: 'pending' }, ...logIt('Changed “' + selT.name + '” on ' + (selT.ch === 'wa' ? 'WhatsApp' : 'SMS') + ' and sent it for approval') }),
       tUndoShow: edited ? 'inline-flex' : 'none', tUndo: () => aSet({ tplEdit: { ...tplE, [selT.id]: null }, tplSt: { ...tplSt, [selT.id]: null } }),
-      tWarn: edited && !needAp(selT) ? 'WhatsApp from a caller’s own number needs no approval. Callers get this wording at once.' : edited ? (stT === 'pending' ? 'The old wording keeps going out until this is approved.' : (selT.ch === 'wa' ? 'WhatsApp must approve changed wording before it can be sent.' : 'Changed SMS wording must be registered on DLT before it can be sent.')) : '', tWarnShow: edited ? 'block' : 'none',
+      tWarn: edited && !needAp(selT) ? 'WhatsApp from a telecaller’s own number needs no approval. Telecallers get this wording at once.' : edited ? (stT === 'pending' ? 'The old wording keeps going out until this is approved.' : (selT.ch === 'wa' ? 'WhatsApp must approve changed wording before it can be sent.' : 'Changed SMS wording must be registered on DLT before it can be sent.')) : '', tWarnShow: edited ? 'block' : 'none',
       tLangs: LANGS.map(l => ({ val: l, label: l, on: l === tplLang })), onTLang: (e) => this.setState({ tplLang: e.target.value }), tLangNote: tplLang === 'English' ? '' : 'Preview stays in English. The ' + tplLang + ' wording is added once and approved separately.', tLangShow: tplLang === 'English' ? 'none' : 'block',
       slChs: selO([['all', 'WhatsApp and SMS'], ['wa', 'WhatsApp only'], ['sms', 'SMS only']], slCh), onSlCh: (e) => this.setState({ slCh: e.target.value }), slSts: selO([['all', 'Any status']].concat(Object.keys(SFG).map(s => [s, s])), slSt), onSlSt: (e) => this.setState({ slSt: e.target.value }), sentRows, sentEmpty: sentRows.length ? 'none' : 'block',
-      sentKpis: [{ k: 'Sent in 30 days', v: '21,400', s: 'WhatsApp 13,900 · SMS 7,500 · all outlets' }, { k: 'Delivered', v: '93%', s: '1,498 failed, mostly not on WhatsApp' }, { k: 'Read', v: '61%', s: 'WhatsApp only' }, { k: 'Replied', v: '14%', s: 'Each reply pauses messages and flags the lead' }],
-      waModes: selO([['own', 'Each caller’s own WhatsApp (one tap)'], ['api', 'WhatsApp Business (automatic)']], mr.waMode), onWaMode: (e) => setMr({ waMode: e.target.value }, 'WhatsApp sending: ' + (e.target.value === 'own' ? 'each caller’s own number' : 'WhatsApp Business')),
+      sentKpis: mr.waMode === 'own' ? [{ k: 'Sent in 30 days', v: '13,700', s: 'SMS 7,500 · WhatsApp 6,200 from telecallers’ phones · all outlets' }, { k: 'SMS delivered', v: '96%', s: '300 failed, mostly numbers that are switched off' }, { k: 'WhatsApp waiting for a tap', v: '184', s: 'Ready on the lead, not sent yet' }, { k: 'WhatsApp read or replied', v: 'Not known', s: 'A personal number does not report it. Replies come to the telecaller’s phone.' }]
+        : [{ k: 'Sent in 30 days', v: '21,400', s: 'WhatsApp 13,900 · SMS 7,500 · all outlets' }, { k: 'Delivered', v: '93%', s: '1,498 failed, mostly not on WhatsApp' }, { k: 'Read', v: '61%', s: 'WhatsApp only' }, { k: 'Replied', v: '14%', s: 'Each reply pauses messages and flags the lead' }],
+      waModes: selO([['own', 'Each telecaller’s own WhatsApp (one tap)'], ['api', 'WhatsApp Business (automatic)']], mr.waMode), onWaMode: (e) => setMr({ waMode: e.target.value }, 'WhatsApp sending: ' + (e.target.value === 'own' ? 'each telecaller’s own number' : 'WhatsApp Business')),
       qFrom: selO(HOURS.slice(4).map(h => [h, h]), mr.qFrom), onQFrom: (e) => setMr({ qFrom: e.target.value }, 'Quiet hours now start at ' + e.target.value), qTo: selO(HOURS.slice(0, 4).map(h => [h, h]), mr.qTo), onQTo: (e) => setMr({ qTo: e.target.value }, 'Quiet hours now end at ' + e.target.value),
       capDay: String(mr.capDay), onCapDay: (e) => setMr({ capDay: Math.max(1, Math.min(5, Number(e.target.value) || 1)) }), capWeek: String(mr.capWeek), onCapWeek: (e) => setMr({ capWeek: Math.max(1, Math.min(14, Number(e.target.value) || 1)) }),
       fb: tog(mr.fb), flipFb: () => setMr({ fb: !mr.fb }, 'SMS fallback ' + (mr.fb ? 'off' : 'on')), fbH: String(mr.fbH), onFbH: (e) => setMr({ fbH: Math.max(1, Math.min(24, Number(e.target.value) || 1)) }),
