@@ -1138,6 +1138,7 @@ class Component extends DCLogic {
     const nxtSet = this.state.nxtSet || {};
     Object.keys(nxtSet).forEach(k => { if (leads[k]) leads[k] = { ...leads[k], next: nxtSet[k].next }; });
     // ---- V25 · who owns a lead
+    const DESK_PHONE = '040 4455 8120'; // the renewal desk's line: the one number customers call back, in every SMS
     const DEALER_NAME = 'Autoprism Motors'; // the same sample dealership as the quote card (src/mobile/vals/quote-card.ts)
     const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Team lead' }, vikram: { name: 'Vikram', role: 'Admin' }, naresh: { name: 'Naresh', role: 'Service advisor' }, prakash: { name: 'Prakash', role: 'Field executive' } };
     const meK = ROLES[this.state.me] ? this.state.me : 'anitha', meR = ROLES[meK], isTL = meR.role === 'Team lead' || meR.role === 'Admin';
@@ -2169,7 +2170,8 @@ class Component extends DCLogic {
       { id: 's_pay', ch: 'sms', name: 'Payment link', cat: 'Service', body: 'Dear {{name}}, pay {{premium}} for {{reg}} insurance here: {{link}} Valid till {{link_till}}. {{dealer}}', btns: [] },
       { id: 's_insp', ch: 'sms', name: 'Inspection link', cat: 'Service', body: 'Dear {{name}}, the insurer needs a short video of {{reg}} before the policy starts. Record it here: {{insp_link}} {{dealer}}', btns: [] },
       { id: 's_policy', ch: 'sms', name: 'Policy issued', cat: 'Service', body: 'Dear {{name}}, policy {{policy_no}} for {{reg}} is issued. The copy is sent on WhatsApp and email. {{dealer}}', btns: [] },
-      { id: 's_lapsed', ch: 'sms', name: 'Policy expired', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} has expired. Your {{ncb}} NCB is safe till {{ncb_till}}. Call {{caller_phone}}. {{dealer}}', btns: [] }
+      { id: 's_lapsed', ch: 'sms', name: 'Policy expired', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} has expired. Your {{ncb}} NCB is safe till {{ncb_till}}. Call {{caller_phone}}. {{dealer}}', btns: [] },
+      { id: 's_ncb', ch: 'sms', name: 'No-claim bonus ending', cat: 'Service', body: 'Dear {{name}}, your {{ncb}} NCB on {{reg}} is lost after {{ncb_till}}. Renew before that to keep it. Call {{caller_phone}}. {{dealer}}', btns: [] }
     ];
     // SMS is sent in the plain (GSM) character set: a rupee sign would turn the whole message into 70-character parts
     const smsPlain = (t) => String(t).replace(/₹\s?/g, 'Rs ').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
@@ -2184,9 +2186,8 @@ class Component extends DCLogic {
     const tplList = TPL.filter(t => TPL_FITS[t.id] !== false && (!isSms || SMS_FOR[t.id]));
     const tplCur = tplList.find(t => t.id === mTplId) || tplList[0];
     const smsT = SMS_T.find(t => t.id === SMS_FOR[tplCur.id]) || SMS_T[0];
-    const CALLER_PH = { anitha: '98480 55120', harsha: '98480 55134', ravi: '98480 55101', vikram: '98480 55100' };
     const ncbTillD = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + xi.dn + 90);
-    const smsVars = { name: firstN, reg: xi.reg || modelT, expiry: li.end, ncb: ncbNewT, ncb_till: ncbTillD.getDate() + ' ' + MON[ncbTillD.getMonth()], caller_phone: CALLER_PH[meK] || '98480 55100', dealer: DEALER_NAME, insurer: qInsT, premium: qAmtT,
+    const smsVars = { name: firstN, reg: xi.reg || modelT, expiry: li.end, ncb: ncbNewT, ncb_till: ncbTillD.getDate() + ' ' + MON[ncbTillD.getMonth()], caller_phone: DESK_PHONE, dealer: DEALER_NAME, insurer: qInsT, premium: qAmtT,
       link: linkDerived || '[payment link]', link_till: linkQ && linkQ.exp != null ? fmtTime(linkQ.exp) + (linkQ.exp < 1440 ? ' today' : '') : 'today', policy_no: (hasQ ? String(sQ.ins).slice(0, 3).toUpperCase() : 'POL') + '/' + (3100000 + i * 7919) + '/26', insp_link: '[self-inspection link]' };
     const smsText = smsPlain(smsT.body.replace(/\{\{\s*(\w+)\s*\}\}/g, (m0, key) => smsVars[key] != null ? smsVars[key] : m0));
     const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is ' + meR.name + ' from ' + DEALER_NAME + '. ' + tplCur.core : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\n' + meR.name + '\n' + DEALER_NAME);
@@ -2692,7 +2693,7 @@ class Component extends DCLogic {
     const aiFirst = ['Own renewal', 'Renewal from service', 'Renewal from sales', 'Winback', 'Own lost', 'Other data'].map(s => { const on = !!rl.aiFirst[s]; return { label: s, checked: on, flip: () => setRl({ aiFirst: { ...rl.aiFirst, [s]: !on } }, 'AI first call for ' + s + ': ' + (on ? 'off' : 'on')) }; });
 
     // messages
-    const VARS = { name: 'Ramesh', car: 'Creta SX Diesel', reg: 'TS09 EX 4521', expiry: '14 Nov', ncb: '45%', ncb_till: '12 Feb', caller: 'Anitha', caller_phone: '98480 55120', dealer: DEALER_NAME, insurer: 'Cholamandalam', premium: '₹18,450', idv: '₹8.42 L', addons: 'Zero dep, RSA', link: '[payment link]', link_till: '1:40 pm today', callback_time: 'today, 5 pm', policy_no: '10110234118801', coupon: '₹1,000 service coupon', insp_link: '[inspection link]' };
+    const VARS = { name: 'Ramesh', car: 'Creta SX Diesel', reg: 'TS09 EX 4521', expiry: '14 Nov', ncb: '45%', ncb_till: '12 Feb', caller: 'Anitha', caller_phone: DESK_PHONE, dealer: DEALER_NAME, insurer: 'Cholamandalam', premium: '₹18,450', idv: '₹8.42 L', addons: 'Zero dep, RSA', link: '[payment link]', link_till: '1:40 pm today', callback_time: 'today, 5 pm', policy_no: '10110234118801', coupon: '₹1,000 service coupon', insp_link: '[inspection link]' };
     const TPLS = [
       { id: 'w_rem45', ch: 'wa', name: 'Renewal reminder · first', cat: 'Utility', body: 'Hi {{name}}, the insurance on your {{car}} ({{reg}}) ends on {{expiry}}. I am {{caller}} from {{dealer}}. Shall I send this year’s renewal quote?', btns: ['Send quote', 'Call me'] },
       { id: 'w_rem15', ch: 'wa', name: 'Renewal reminder · 15 days', cat: 'Utility', body: 'Hi {{name}}, 15 days are left on your {{car}} insurance (ends {{expiry}}). Renew in time to keep your {{ncb}} no-claim bonus. Reply here or call {{caller_phone}}.', btns: ['Send quote', 'Call me'] },
@@ -2740,7 +2741,7 @@ class Component extends DCLogic {
       { id: 'j18', g: 'After expiry', when: 'Inspection link sent', sub: 'when the caller sends it', tp: ['w_insp'], mode: 'tap' },
       { id: 'j19', g: 'After expiry', when: 'No inspection video in 24 hours', sub: 'at 10 am', tp: ['w_insprem'], mode: 'auto' },
       { id: 'j20', g: 'After expiry', when: '30 days after expiry', sub: 'at 10 am', tp: ['w_lapsed'], mode: 'auto' },
-      { id: 'j21', g: 'After expiry', when: '85 days after expiry', sub: '5 days before the no-claim bonus is lost', tp: ['w_ncb', 's_lapsed'], mode: 'auto' }
+      { id: 'j21', g: 'After expiry', when: '85 days after expiry', sub: '5 days before the no-claim bonus is lost', tp: ['w_ncb', 's_ncb'], mode: 'auto' }
     ];
     const GCOL = { 'Before expiry': '#3B4CE8', 'While you are talking': '#9A3412', 'Payment and policy': '#166534', 'After expiry': '#A3134F' };
     const stepM = this.state.stepMode || {}, tById = (id) => TPLS.find(t => t.id === id);
@@ -2754,7 +2755,7 @@ class Component extends DCLogic {
         tps: s.tp.map(id => { const t = tById(id); return { name: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', open: () => this.setState({ msTab: 'tpl', tplSel: id }) }; }),
         modeOpts: MODES.map(m => ({ val: m[0], label: m[1], on: m[0] === set })), onMode: (e) => this.setState({ stepMode: { ...stepM, [s.id]: e.target.value }, ...logIt('Message step “' + s.when + '”: ' + MODES.find(m => m[0] === e.target.value)[1]) }),
         effText: set === 'off' ? 'Not sent' : (eff === 'tap' ? (hasSms && set === 'auto' ? 'SMS goes by itself. WhatsApp waits for one tap.' : 'Shows on the lead as “Send” for the caller') : 'Goes by itself'), effFg: set === 'off' ? '#A3134F' : (eff === 'tap' ? '#9A3412' : '#166534'), rowOp: set === 'off' ? 0.55 : 1,
-        stat: set === 'off' ? '—' : nf(sent) + ' sent · ' + (38 + (n * 17) % 45) + '% read · ' + (4 + (n * 7) % 22) + '% replied' };
+        stat: set === 'off' ? '—' : (hasWa ? nf(sent) + ' sent · ' + (38 + (n * 17) % 45) + '% read · ' + (4 + (n * 7) % 22) + '% replied' : nf(sent) + ' sent · ' + (93 + n % 5) + '% delivered') };
     });
     const tplCh = this.state.tplCh || 'all', tplQ = String(this.state.tplQ || '').trim().toLowerCase();
     const tplList = TPLS.filter(t => (tplCh === 'all' || t.ch === tplCh) && (!tplQ || (t.name + ' ' + t.body).toLowerCase().indexOf(tplQ) >= 0));
@@ -3131,7 +3132,7 @@ class Component extends DCLogic {
       upAdd: () => upNew && setUp({ step: 'done', last: { file: upC.file, n: upNew, split: upSplit, noEnd: upNoEnd }, hist: [{ when: 'Today', file: upC.file, by: meR.name, rows: upC.rows, add: upNew, dup: upC.ch[0] }].concat(up.hist || []) }, 'Uploaded ' + upC.file + ': added ' + nf(upNew) + ' leads as ' + up.type + ', ' + upC.ch[0] + ' already leads, ' + upC.ch[2] + ' without a usable mobile'),
       upBad: () => aSet(logIt('Downloaded ' + upC.ch[2] + ' rows with a missing or wrong mobile from ' + upC.file)),
       upDoneT: up.last ? nf(up.last.n) + ' leads added from ' + up.last.file + '.' : '', upDoneS: up.last ? 'Lead rules gave them out: ' + up.last.split + '. ' + (up.last.noEnd ? 'They show in Call now from today.' : 'They show in Call now from ' + upHoldD + ' days before the policy ends.') : '',
-      upAgain: () => setUp({ step: 'pick' }), upTpl: () => aSet(logIt('Downloaded the renewal data template')),
+      upAgain: () => setUp({ step: 'pick' }), upTpl: () => aSet({ ...logIt('Downloaded the renewal data template'), mToast: 'Template saved to Downloads.' }),
       upHist: (up.hist || []).concat(UPH0).slice(0, 6).map(h => ({ when: h.when, file: h.file, by: h.by, rows: nf(h.rows), add: nf(h.add), dup: nf(h.dup) })),
       rpOn: tog(rp.on), flipRpOn: () => setRp({ on: !rp.on }, 'Daily report ' + (rp.on ? 'off' : 'on')), rpOp: rp.on ? 1 : 0.5, rpPe: rp.on ? 'auto' : 'none',
       rpTo: RPTO.map(n => ({ label: n, press: rp.to.indexOf(n) >= 0 ? 'true' : 'false', pick: () => { if (!rp.on) return; const nx = flipIn(rp.to, n); if (nx.length) setRp({ to: RPTO.filter(x => nx.indexOf(x) >= 0) }, 'Daily report goes to ' + RPTO.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
@@ -3144,7 +3145,7 @@ class Component extends DCLogic {
         'Insurers owe ' + rs(octShort) + ' of October payout. Wallet ₹' + nf(wl.bal) + '.'
       ].map(t => ({ t })),
       rpHead: (rp.at === '9 am' ? 'Tomorrow 9 am' : 'Today 7 pm') + ' · all branches',
-      rpSend: () => rp.on && aSet(logIt('Sent a test daily report to ' + meR.name)),
+      rpSend: () => rp.on && aSet({ ...logIt('Sent a test daily report to ' + meR.name), mToast: 'Test report sent to ' + meR.name + (rp.ch === 'mail' ? ' by email.' : rp.ch === 'both' ? ' on WhatsApp and email.' : ' on WhatsApp.') }),
       payShow: adTabD === 'pay' ? 'flex' : 'none', walShow: adTabD === 'wal' ? 'flex' : 'none', secShow: adTabD === 'sec' ? 'flex' : 'none',
       pyKpis: [{ k: 'Policies this month', v: nf(pyD.n), s: 'all branches, so far' }, { k: 'Payout earned', v: rs(pyTot), s: 'at the rates below' }, { k: 'Average per policy', v: '₹' + nf(pyD.n ? pyTot / pyD.n : 0), s: 'before TDS' }, { k: 'Insurers you sell', v: String(pyRows.filter(r => r.press === 'true').length), s: 'of ' + pyRows.length }],
       pyRows, itgRows, octShort: 'October payout still owed: ' + rs(octShort) + ' from ' + Object.keys(OCT).filter(n => OCT[n][0] > OCT[n][1]).length + ' insurers. Insurers usually pay by the 20th of the next month.',
@@ -3166,7 +3167,7 @@ class Component extends DCLogic {
       wlQuick: [5000, 10000, 25000, 50000].map(v => ({ label: '₹' + nf(v), press: wl.amt === v ? 'true' : 'false', pick: () => setWl({ amt: v }) })),
       wlGst: wlAmtOk ? 'You pay ₹' + nf(wl.amt * 1.18) + ' (₹' + nf(wl.amt) + ' + 18% GST). The tax invoice comes by email.' : 'Enter ₹500 to ₹10,00,000.', wlGstFg: wlAmtOk ? '#5B6482' : '#A3134F',
       wlPayOff: !wlAmtOk, wlPay: () => { if (wlAmtOk) setWl({ bal: wl.bal + wl.amt, tx: [{ when: 'Today', what: 'Recharge by ' + meR.name + ' · UPI', amt: wl.amt }].concat(wl.tx || []) }, 'Recharged the wallet with ₹' + nf(wl.amt)); },
-      wlTx, wlStmt: () => aSet(logIt('Downloaded the wallet statement for November')),
+      wlTx, wlStmt: () => aSet({ ...logIt('Downloaded the wallet statement for November'), mToast: 'Wallet statement for November saved to Downloads.' }),
       scExp: selV([['admin', 'Only the admin'], ['tl', 'The admin and team leads'], ['none', 'Nobody']], sc.exp), onScExp: (e) => setSc({ exp: e.target.value }, 'Lead downloads: ' + { admin: 'only the admin', tl: 'the admin and team leads', none: 'nobody' }[e.target.value]),
       scMask: MASKS.map(m => ({ label: m, press: sc.mask.indexOf(m) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(sc.mask, m); setSc({ mask: MASKS.filter(x => nx.indexOf(x) >= 0) }, (nx.indexOf(m) >= 0 ? 'Hidden' : 'Shown') + ' in downloads: ' + m.toLowerCase()); } })),
       scDnc: dncL.map(d => ({ who: d.who, ph: d.ph, what: d.what === 'all' ? 'Calls and messages' : 'Calls only', why: d.why, by: d.when + ' · ' + d.by,
