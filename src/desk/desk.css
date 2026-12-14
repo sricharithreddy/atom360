@@ -7,7 +7,9 @@
 .m-desk .m-sheet.-full .m-sheet-card { height: auto; max-height: 90vh; }
 .m-desk .m-sheet-foot { border-radius: 0 0 20px 20px; }
 .m-desk .m-layer { top: 4vh; bottom: 4vh; border-radius: 20px; overflow: hidden; box-shadow: 0 24px 70px rgba(11, 26, 71, 0.35); border: 1px solid #D3D8E6; }
-.m-desk .m-toast { top: 16px; }
+/* a quiet note in the corner, so it never covers the search or the header controls */
+.m-desk .m-toast { top: auto; bottom: 20px; left: auto; right: 20px; margin: 0; max-width: 360px; padding: 8px 4px 8px 14px; font-size: 13px; }
+.m-desk .m-toast > button { width: 32px; height: 32px; }
 .m-desk .m-dialog { z-index: 120; }
 /* "Added by you" above the queue */
 .m-desk.dk-added { margin: 0 0 16px; }

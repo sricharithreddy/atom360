@@ -180,6 +180,7 @@
 .m-stats-cpimp-k i { width: 9px; height: 9px; border-radius: 3px; }
 
 /* All outlets (Admin): one number to a row, so the sentence under it has room */
-.m-stats-own { display: grid; gap: 8px; }
+.m-stats-own { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .m-stats-own > .m-stat { gap: 3px; box-shadow: var(--shadow); border-radius: var(--r-lg); padding: 12px 14px; }
-.m-stats-own .m-stat-sub { font-weight: 600; line-height: 1.4; }
+.m-stats-own .m-stat-sub { font-weight: 600; line-height: 1.35; font-size: calc(12px * var(--fs)); }
+.m-stats-own .m-stat-k { min-height: 2.8em; }

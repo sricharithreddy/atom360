@@ -50,7 +50,7 @@
 <section class="m-stats-sec" aria-labelledby="mstOutH">
 <div class="m-stats-sechead"><h2 class="m-h3" id="mstOutH">Outlet by outlet</h2><p class="m-small">{{ st.ow.note }}</p></div>
 <sc-for list="{{ m.stats.outlets }}" as="out">
-<div class="m-card m-stats-caller {{ out.cls }}">
+<div class="m-card m-stats-caller m-stats-outlet {{ out.cls }}">
 <div class="m-stats-group-top"><span class="m-stats-caller-who"><span class="m-stats-group-name">{{ out.name }}</span><span class="m-small">{{ out.sub }}</span></span><span class="m-stats-group-head m-num"><strong>{{ out.head.v }}</strong><span>{{ out.head.k }}</span></span></div>
 <dl class="m-stats-pairs">
 <sc-for list="{{ out.rest }}" as="pair"><div><dt>{{ pair.k }}</dt><dd class="m-num"><strong>{{ pair.v }}</strong></dd></div></sc-for>

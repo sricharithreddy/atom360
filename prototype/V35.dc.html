@@ -74,7 +74,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Outlet by outlet</h2><span style="font-size: 12px; color: #5B6482">{{ st.ow.note }}</span></div>
 <div style="overflow-x: auto"><table style="width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums">
 <thead><tr><th scope="col" style="text-align: left; padding: 6px 10px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Outlet</th><sc-for list="{{ st.ow.cols }}" as="wc" hint-placeholder-count="7"><th scope="col" style="text-align: right; padding: 6px 0 6px 12px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">{{ wc.t }}</th></sc-for></tr></thead>
-<tbody><sc-for list="{{ st.ow.rows }}" as="wr" hint-placeholder-count="3"><tr><th scope="row" style="text-align: left; padding: 9px 10px 9px 0; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap">{{ wr.name }}<span style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">{{ wr.sub }}</span></th><sc-for list="{{ wr.cells }}" as="wv" hint-placeholder-count="7"><td style="text-align: right; padding: 9px 0 9px 12px; font-size: 14px; color: {{ wv.fg }}; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap">{{ wv.v }}</td></sc-for></tr></sc-for>
+<tbody><sc-for list="{{ st.ow.rows }}" as="wr" hint-placeholder-count="3"><tr><th scope="row" style="text-align: left; padding: 9px 10px 9px 0; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap">{{ wr.name }}<span style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">{{ wr.sub }}</span></th><sc-for list="{{ wr.cells }}" as="wv" hint-placeholder-count="7"><td style="text-align: right; vertical-align: middle; padding: 9px 0 9px 12px; font-size: 14px; color: {{ wv.fg }}; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap">{{ wv.v }}<span aria-hidden="true" style="display: {{ wv.bd }}; height: 4px; margin-top: 4px; border-radius: 2px; background: #E4E7F2"><span style="display: block; height: 100%; width: {{ wv.bw }}; border-radius: 2px; background: {{ wv.bc }}"></span></span></td></sc-for></tr></sc-for>
 <tr><th scope="row" style="text-align: left; padding: 9px 10px 0 0; font-size: 14px; font-weight: 700; white-space: nowrap">{{ st.ow.total.name }}<span style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">{{ st.ow.total.sub }}</span></th><sc-for list="{{ st.ow.total.cells }}" as="wv" hint-placeholder-count="7"><td style="text-align: right; padding: 9px 0 0 12px; font-size: 14px; font-weight: 700; color: {{ wv.fg }}; white-space: nowrap">{{ wv.v }}</td></sc-for></tr></tbody>
 </table></div>
 </div>
@@ -2775,8 +2775,8 @@ class Component extends DCLogic {
       return { first: ix === 0 || arr[ix - 1].g !== s.g, gShow: (ix === 0 || arr[ix - 1].g !== s.g) ? 'flex' : 'none', g: s.g, gFg: GCOL[s.g], bar: GCOL[s.g], when: s.when, sub: s.sub,
         tps: s.tp.map(id => { const t = tById(id); return { name: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', open: () => this.setState({ msTab: 'tpl', tplSel: id }) }; }),
         modeOpts: MODES.filter(m => !waOnly || m[0] !== 'auto').map(m => ({ val: m[0], label: m[1], on: m[0] === (waOnly && set === 'auto' ? 'tap' : set) })), onMode: (e) => this.setState({ stepMode: { ...stepM, [s.id]: e.target.value }, ...logIt('Message step “' + s.when + '”: ' + MODES.find(m => m[0] === e.target.value)[1]) }),
-        effText: set === 'off' ? 'Not sent' : (eff === 'tap' ? (hasSms && set === 'auto' ? 'SMS goes by itself. WhatsApp waits for one tap.' : 'Shows on the lead as “Send”') : 'Goes by itself'), effFg: set === 'off' ? '#A3134F' : (eff === 'tap' ? '#5B6482' : '#166534'), rowOp: set === 'off' ? 0.55 : 1,
-        stat: set === 'off' ? '—' : (hasWa ? (own ? nf(sent) + ' sent by telecallers' : nf(sent) + ' sent · ' + (38 + (n * 17) % 45) + '% read · ' + (4 + (n * 7) % 22) + '% replied') : nf(sent) + ' sent · ' + (93 + n % 5) + '% delivered') };
+        effText: set === 'off' ? 'Not sent' : (eff === 'tap' ? (hasSms && set === 'auto' ? 'SMS goes by itself' : '') : 'Goes by itself'), effFg: set === 'off' ? '#A3134F' : (eff === 'tap' ? '#5B6482' : '#166534'), rowOp: set === 'off' ? 0.55 : 1,
+        stat: set === 'off' ? '—' : (hasWa ? (own ? nf(sent) + ' sent' : nf(sent) + ' sent · ' + (38 + (n * 17) % 45) + '% read · ' + (4 + (n * 7) % 22) + '% replied') : nf(sent) + ' sent · ' + (93 + n % 5) + '% delivered') };
     });
     const tplCh = this.state.tplCh || 'all', tplQ = String(this.state.tplQ || '').trim().toLowerCase();
     const tplList = TPLS.filter(t => (tplCh === 'all' || t.ch === tplCh) && (!tplQ || (t.name + ' ' + t.body).toLowerCase().indexOf(tplQ) >= 0));
@@ -3131,20 +3131,22 @@ class Component extends DCLogic {
     const owPer = pyTot / Math.max(1, owSpend), owFg = (n, t) => n >= t ? '#166534' : (n >= t * 0.85 ? '#9A3412' : '#A3134F');
     const owRange = dLabel(MON1) + ' to ' + dLabel(TODAY_I);
     const owTiles = [
-      { id: 'today', k: 'Renewed today', v: nf(owSum('today')), s: nf(owSum('mon')) + ' this month, target ' + nf(owTgAll) + '. At this pace ' + nf(owPace) + ' by month end.', fg: owFg(owPace, owTgAll) },
-      { id: 'prem', k: 'Premium this month', v: rs(owSum('prem')), s: 'About ' + rs(owSum('prem') / Math.max(1, owSum('mon'))) + ' a policy', fg: '#3A4466' },
-      { id: 'inc', k: 'Your income this month', v: rs(pyTot), s: 'Payout on these policies, before TDS, paid through your broker' + (octShort ? '. ' + rs(octShort) + ' of October has not come yet.' : '.'), fg: octShort ? '#9A3412' : '#3A4466' },
-      { id: 'kept', k: 'Own customers kept', v: pc(owSum('kept'), owSum('due')), s: nf(owSum('kept')) + ' of ' + nf(owSum('due')) + ' own customers whose policy ended this month renewed with you', fg: '#3A4466' },
-      { id: 'lost', k: 'Lost this month', v: nf(owSum('lost')), s: nf(owSum('online')) + ' renewed online, ' + nf(owSum('agent')) + ' with another dealer or agent. About ' + rs(owSum('lostPrem')) + ' of premium.', fg: '#3A4466' },
-      { id: 'exp3', k: 'Ending in 3 days, no one has spoken to them', v: nf(owSum('exp3')), s: owSum('exp3') ? 'Call these first. After the end date the car needs an inspection.' : 'None right now', fg: owSum('exp3') ? '#A3134F' : '#166534' },
-      { id: 'spend', k: 'Spent this month', v: rs(owSpend), s: wlWhat + ' ₹' + nf(wlSpent) + ', coupons used ₹' + nf(owSum('cp')) + ', caller incentive ₹' + nf(owInc) + (owInc ? '' : ' so far') + '. ₹' + nf(owPer) + ' of income for every ₹1 spent.', fg: '#3A4466' }
+      { id: 'today', k: 'Renewed today', v: nf(owSum('today')), s: nf(owSum('mon')) + ' of ' + nf(owTgAll) + ' this month. On pace for ' + nf(owPace) + '.', fg: owFg(owPace, owTgAll) },
+      { id: 'prem', k: 'Premium this month', v: rs(owSum('prem')), s: rs(owSum('prem') / Math.max(1, owSum('mon'))) + ' a policy', fg: '#3A4466' },
+      { id: 'inc', k: 'Your income this month', v: rs(pyTot), s: 'Before TDS, via your broker' + (octShort ? '. ' + rs(octShort) + ' of October still due.' : '.'), fg: octShort ? '#9A3412' : '#3A4466' },
+      { id: 'kept', k: 'Own customers kept', v: pc(owSum('kept'), owSum('due')), s: nf(owSum('kept')) + ' of ' + nf(owSum('due')) + ' whose policy ended this month', fg: '#3A4466' },
+      { id: 'lost', k: 'Lost this month', v: nf(owSum('lost')), s: nf(owSum('online')) + ' online, ' + nf(owSum('agent')) + ' other dealer or agent. ' + rs(owSum('lostPrem')) + ' premium.', fg: '#3A4466' },
+      { id: 'exp3', k: 'Ending in 3 days, not called', v: nf(owSum('exp3')), s: owSum('exp3') ? 'Call these first.' : 'None right now', fg: owSum('exp3') ? '#A3134F' : '#166534' },
+      { id: 'spend', k: 'Spent this month', v: rs(owSpend), s: 'Wallet ₹' + nf(wlSpent) + ' · coupons ₹' + nf(owSum('cp')) + ' · incentive ₹' + nf(owInc) + '. ₹' + nf(owPer) + ' earned per ₹1.', fg: '#3A4466' }
     ];
-    const owCells = (o, tg, pay) => [nf(o.today), nf(o.mon) + ' of ' + nf(tg), rs(o.prem), rs(pay), pc(o.kept, o.due), nf(o.lost), nf(o.exp3)].map((v, i) => ({ v, fg: i === 6 && o.exp3 ? '#A3134F' : '#0B1A47' }));
+    const owWorst = Math.max(...OUTLETS.map(b => owBy[b].exp3));   // red marks the one outlet with the most uncalled, not every row
+    const owCells = (o, tg, pay, row) => [nf(o.today), nf(o.mon) + ' of ' + nf(tg), rs(o.prem), rs(pay), pc(o.kept, o.due), nf(o.lost), nf(o.exp3)].map((v, i) => ({ v, fg: i === 6 && row && o.exp3 && o.exp3 === owWorst ? '#A3134F' : '#0B1A47',
+      bd: i === 1 ? 'block' : 'none', bw: Math.min(100, Math.round(o.mon / Math.max(1, tg) * 100)) + '%', bc: o.mon / Math.max(1, tg) >= 0.85 * wdGone / NOV_WD ? '#166534' : '#9A3412' }));   // green when level with the month so far
     const owTot = {}; ['today', 'mon', 'prem', 'due', 'kept', 'lost', 'exp3'].forEach(k => { owTot[k] = owSum(k); });
     const owVals = {
       head: 'All ' + OUTLETS.length + ' outlets · ' + owRange + ' (so far)', tiles: owTiles,
-      cols: ['Renewed today', 'This month', 'Premium', 'Your income', 'Own customers kept', 'Lost', 'Ending in 3 days, not spoken to'].map(t => ({ t })),
-      rows: OUTLETS.map(b => ({ name: b, sub: TEAM.filter(t => t.br === b).length + ' callers', cells: owCells(owBy[b], owTg(b), pyD.perBr[b] || 0) })),
+      cols: ['Renewed today', 'This month', 'Premium', 'Your income', 'Own customers kept', 'Lost', 'Ending in 3 days, not called'].map(t => ({ t })),
+      rows: OUTLETS.map(b => ({ name: b, sub: TEAM.filter(t => t.br === b).length + ' callers', cells: owCells(owBy[b], owTg(b), pyD.perBr[b] || 0, true) })),
       total: { name: 'All outlets', sub: TEAM.length + ' callers', cells: owCells(owTot, owTgAll, pyTot) },
       note: 'The other Stats tabs show the ' + MYBR + ' outlet in detail.'
     };
