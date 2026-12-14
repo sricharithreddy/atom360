@@ -3154,7 +3154,7 @@ class Component extends DCLogic {
       const csv = '﻿' + [[tabName + ' · ' + (stTab === 'own' ? owVals.head : this.__stCore.overNote)]].concat(dlRows()).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
       try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { /* no file system in this preview: the note below still shows */ }
       this.setState({ ...logIt('Downloaded Stats · ' + tabName), mToast: 'Saved to Downloads: ' + name }); };
-    stVals = { ...stVals, ow: owVals, dlShow: dlCan ? 'inline-flex' : 'none', dl: stDl };
+    stVals = { ...stVals, ow: isAdmin ? owVals : { head: '', note: '', tiles: [], cols: [], rows: [], total: { name: '', sub: '', cells: [] } }, dlShow: dlCan ? 'inline-flex' : 'none', dl: stDl };
     const RPTO = ['Vikram', 'Ravi', 'Dealer principal', 'Sales GM'];
     const labOf = (opts, v) => (opts.find(o => o[0] === v) || ['', ''])[1];
     const SC_REC = [['1y', '1 year'], ['3y', '3 years'], ['5y', '5 years']], SC_KYC = [['1y', '1 year after the policy ends'], ['3y', '3 years after the policy ends']];

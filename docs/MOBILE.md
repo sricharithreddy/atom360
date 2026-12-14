@@ -72,7 +72,7 @@ The phone is a calling tool first and a dashboard second.
 | --- | --- |
 | Show "sold by us / external" on the customer profile | Customer tab **Profile**: *Sold by us · year · showroom* or *Bought elsewhere*; also a chip at the top of the lead's Overview |
 | Update address, email, profession, DOB, phone | Profile **Edit**: new mobile, email, date of birth, profession (address was already editable). A changed mobile or email is written to History |
-| A sponsoring insurer's leads on top | Admin → Targets and rules → **Sponsored insurer** on the phone, Admin → Lead rules on the desktop (admin sets it). Those leads go first in every list, get a *Sponsored* tag and at least 4 priority stars |
+| A priority insurer's leads on top | Admin → Targets and rules → **Priority insurer** on the phone, Admin → Lead rules on the desktop (admin sets it). Those leads go first in every list, get a *Sponsored* tag and at least 4 priority stars |
 | Renewal year filter up to the 7th year | Sample data now has exact years (1st to 7th); the Filters list them in order |
 | Average time per call | Stats → Leads → Calls and contacts: **Avg time per call** next to avg attempts and contacts (also in Calling → Talk time) |
 | Breakdown by policy year | Stats → Leads → Breakdown → **Renewal year** |
@@ -81,7 +81,7 @@ The phone is a calling tool first and a dashboard second.
 | Month-wise data check to stop lead mismatches | Menu → **Data check** (team lead and admin): per month, last year vs uploaded vs given to a caller, by category; *Ask operations to check* |
 | How a quote was shared | Quotes tab → **Shared with the customer**: quote card or text; WhatsApp, SMS or email; insurer and price, time and caller; quotes told on a call too |
 
-Sample figures: the coupons, data check and profile details are examples until the backend provides them. The manager tools (sponsored insurer, moves, breakdowns, coupons, data check) are desk work too, so they also belong in the desktop design.
+Sample figures: the coupons, data check and profile details are examples until the backend provides them. The manager tools (priority insurer, moves, breakdowns, coupons, data check) are desk work too, so they also belong in the desktop design.
 
 ## Desktop parity
 
@@ -91,7 +91,7 @@ Features that started on the phone are on the desktop board too, using the same 
 | --- | --- |
 | Add a policy (upload or type) | Header **+ Add lead** (one button; it replaced **Scan policy** and **+ New enquiry**, which both opened the same sheet). A desk has no camera, so the first choice reads **Upload policy copy**: the PDF or photo the customer sent. Saved policies show above the queue under **Added by you** |
 | Priority stars set by the app | Queue cards (callers can no longer change them) |
-| Sponsored insurer | Admin → Targets and rules; its leads go first on the queue with a **Sponsored** tag |
+| Priority insurer | Admin → Targets and rules; its leads go first on the queue with a **Priority** tag. The customer still chooses the insurer |
 | Stage filter | **Stage** selector next to the view tabs |
 | Quote card | **Quote card** button next to *Send quote on WhatsApp* |
 | Quote share history | Policy & quotes column, **Shared with the customer** |
@@ -346,7 +346,7 @@ The desktop admin has six tabs: Team, **Lead rules**, **AI calling**, Targets an
 **Lead rules** follow the sales CRM's Lead Rules (`salescrm_backend` docs/admin_api.md §26):
 - A **base rule** (every active telecaller at the branch) that cannot be edited, plus **exception rules** for one branch, matching any mix of **lead type** (Own renewal, Renewal from sales, Renewal from service, Winback, Own lost, Other data), **renewal type** (OD + TP, OD only, TP only, Not known), **model**, and, under "More conditions", policy status (before expiry or expired), renewal number, fuel, language and premium band. An empty condition means all.
 - Each rule's mode is **Only to this group** (they get these leads and no others), **These leads + all other leads**, or **Do not allot these leads**. When several rules fit, the most specific wins; on a tie, the newest.
-- Order for a new lead: allot it N days before expiry (default 45) → rules → **earlier renewer first** (only if the rule allows that telecaller) → match the customer's language (optional) → share the rest (**fewest open leads first**, recommended, or equal turns) → daily cap.
+- Order for a new lead: allot it N days before expiry (default 45) → rules → **same telecaller as last year** (only if the rule allows that telecaller) → match the customer's language (optional) → share the rest (**fewest open leads first**, recommended, or equal turns) → daily cap.
 - Rules only pick a lead's first telecaller. Later moves are done with Team → Move leads. People on leave or who have left get no new leads.
 - **This week's allotment** runs the rules over the week's leads and shows what each telecaller gets and why. **Try a lead** shows, step by step, who a lead would go to.
 
@@ -416,12 +416,26 @@ A customer who agrees to renew but wants to pay by cheque or cash at home or off
 - An optional note.
 Save checks slot, place, address and amount. The lead is marked Hot and the history line reads "pickup booked · Prakash · today 4 pm – 7 pm · ₹31,200".
 
-**Field app.** The Pickups tab lists To collect today, Coming up and Done today, plus a "With you" banner with a Handed over button for cheques and cash not yet given to accounts. Each card shows the amount, mode, slot, address, who to meet, the documents and the note. There is a Call button (through the dealer line, so no number is shown), Maps, and **Collect payment**. The collect sheet asks:
+**Field app.** The Pickups tab lists To collect today, Coming up and Done today, plus a "With you" banner with a Hand over button for cheques and cash not yet given to accounts. After hand-over the payment still shows in the executive's name until a team lead or admin confirms that accounts has it. Each card shows the amount, mode, slot, address, who to meet, the documents and the note. There is a Call button (through the dealer line, so no number is shown), Maps, and **Collect payment**. The collect sheet asks:
 - **Collected.** For a cheque, take a photo. The AI reads the cheque number, bank, date, payee, drawer and signature, then checks that the amount matches, the payee is the insurer, the date is not post-dated or older than 90 days, and that the cheque is signed. For cash, enter the receipt number; for UPI, the 12-digit reference. Then tick the documents received.
 - **Couldn't collect.** Choose a reason: not at home or office, asked for another day (choose a new day and slot, and the pickup stays open), will pay online, not renewing, or address not found.
 
 **Where it shows.**
 - Telecaller: a tag on the queue card ("Pickup today", "Cheque collected", "Pickup failed"), a pickup panel on the lead with the cheque photo and details, Cancel, and *Record the renewal*, which opens Renewed with us prefilled with insurer, amount, mode, cheque number and date. Collected and failed pickups also appear in Alerts.
-- Team lead: Stats → Payment pickups shows To collect, Collected and Not handed over, plus every pickup with its executive and caller.
+- Team lead: Stats → Payment pickups shows To collect, Collected and Not yet with accounts, plus every pickup with its executive and caller. A collected payment has an **Accounts has it** button; only that confirmation moves it to "With accounts".
 
 **Scan, upload or type in a customer.** Every service-desk and field login starts with "Add a customer", which offers Scan policy (camera), Upload copy (photo or PDF) and Type it in.
+
+## Owner view, downloads and who sees what (Dec 2026 review)
+
+**Stats → All outlets (Admin only, desktop and phone).** The first tab the Admin sees. Eight numbers for the whole business, this month so far: renewed today (with the month against target and the pace), premium, income (insurer payout, with what insurers still owe for last month), own customers kept (of own customers whose policy ended this month), lost (and how many went online or to another dealer or agent), policies ending in 3 days that nobody has spoken to, cash and cheques not yet confirmed by accounts, and spend (messages and AI calls, coupons used, caller incentive) with income per rupee spent. Under it, the same columns outlet by outlet. The daily report carries the same lines. The other Stats tabs cover one outlet and now say which.
+
+**Download.** Every Stats tab has a Download button that saves what is on screen as a spreadsheet file (CSV). Who may use it is Admin → Security → Downloads ("Who can download Stats and lead lists"); each download is written to Activity.
+
+**Team leads** no longer see Admin → Insurers, Wallet or Security: payouts, the wallet and security settings are the Admin's alone.
+
+**Saved.** Every change in Admin shows a short "Saved." note and is written to Activity.
+
+**Insurance wording.** A discount is the insurer's own, inside what it allows for the car, and is never paid from the dealership's payout. A corporate agent cannot switch on a tenth general insurer. Outside lists do not get an AI first call by default, and the upload check marks numbers on the national do-not-disturb register. Call recordings can be played on a lead but not downloaded.
+
+**Sample data.** Stats, Wallet, AI calling and the sent log share one day (8 Nov 2026) and one set of calls. Wallet AI minutes are counted from the calls Stats shows; the wallet statement adds up to the balance. First and second renewals are own damage only. The hand-built sample leads (12) and the generated Stats data are still two sets, so "open leads" on Team does not match Stats.

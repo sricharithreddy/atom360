@@ -26,6 +26,6 @@ They live in `src/rules/` as pure functions with tests, so the backend can impor
 
 - **Ownership** (`canEditLead`, `callBlock`): only the owner, a team lead or an admin edits a lead or logs an outcome. Anyone can search and view.
 - **Calling rules** (`callBlock`): wrong number, do not call, not the owner, outside calling hours, in that order.
-- **Allocation** (`allocateLead`): earlier renewer first if still active (on leave counts), then round robin.
+- **Allocation** (`allocateLead`): the telecaller who renewed the customer last year first if still active (on leave counts), then the others in turn.
 - **AI in parallel** (`aiState`): AI picks up a call pending for more than `dealer.aiPickupDays`; never for do-not-call customers.
 - **Queue** (`queueGroup`, `queueRank`): promised callbacks first, then AI qualified, then by due time.
