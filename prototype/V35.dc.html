@@ -2303,12 +2303,12 @@ class Component extends DCLogic {
     let stVals, navVals, lnVals, hsVals, adVals, svcVals;
     {
     const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const SD0 = Date.UTC(2026, 8, 1), DAYMS = 86400000, TODAY_I = 71;        // data runs 1 Sep to 11 Nov 2026
+    const SD0 = Date.UTC(2026, 8, 1), DAYMS = 86400000, TODAY_I = 68;        // data runs 1 Sep to 8 Nov 2026, the same "today" as the leads, the wallet and the pickups
     const dOf = (i) => new Date(SD0 + i * DAYMS);
     const dLabel = (i) => { const d = dOf(i); return d.getUTCDate() + ' ' + MONS[d.getUTCMonth()]; };
     const dIso = (i) => dOf(i).toISOString().slice(0, 10);
     const isoI = (s) => { const t = Date.parse(String(s || '') + 'T00:00:00Z'); return isNaN(t) ? null : Math.max(0, Math.min(TODAY_I, Math.round((t - SD0) / DAYMS))); };
-    const isSun = (i) => (2 + i) % 7 === 0;
+    const isSun = (i) => (2 + i) % 7 === 0 && i !== TODAY_I;   // the weekly off; the sample's today is a working day
     const wDays = (a, b) => { let n = 0; for (let x = a; x <= b; x++) if (!isSun(x)) n++; return n; };
     const SRC = ['Own renewal', 'Renewal from service', 'Renewal from sales', 'Winback', 'Own lost', 'Other data'];
     const PTS = ['OD+TP', 'OD only', 'TP only'];
@@ -2320,7 +2320,7 @@ class Component extends DCLogic {
     const MYBR = 'Kukatpally', CALLERS = TEAM.filter(t => t.br === MYBR).map(t => t.n);
     const LOSTWHY = ['Renewed online', 'Renewed with another dealer or agent', 'Premium too high', 'Could not reach', 'Vehicle sold', 'Other'];
     if (!this.__stData) {
-      let a = 20261111;
+      let a = 20261108;
       const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
       const pick = (vals, w) => { let r = rnd() * w.reduce((s, x) => s + x, 0); for (let n = 0; n < vals.length; n++) { r -= w[n]; if (r < 0) return vals[n]; } return vals[vals.length - 1]; };
       const HRS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], HW = [5, 9, 13, 13, 10, 6, 9, 12, 12, 11], HC = [0.62, 0.8, 0.95, 1, 0.9, 0.62, 0.82, 0.95, 1.05, 1.12];
@@ -2335,9 +2335,9 @@ class Component extends DCLogic {
           const o = pick(team, team.map(t => t.w)), src = pick(SRC, [42, 20, 14, 10, 6, 8]), ptAny = pick(PTS, [95, 0, 5]), pt = yv < 46 ? 'OD only' : ptAny;   // the first two renewals are own damage only: third party came with the car for three years
           const age = TODAY_I - d, f = Math.min(1, (age + 1) / 30), f2 = Math.min(1, (age + 1) / 18), reach = rnd() < 0.86;
           const ai = rnd() < (src === 'Winback' || src === 'Own lost' || src === 'Other data' ? 0.72 : 0.42);
-          const nc = age === 0 ? (rnd() < 0.8 ? 1 : 0) : 4 + Math.floor(rnd() * 17 * f), na = ai ? 1 + Math.floor(rnd() * 4 * Math.max(f, 0.3)) : 0;
+          const nc = age === 0 ? (rnd() < 0.8 ? 1 : 0) : 4 + Math.floor(rnd() * 17 * f), na = ai ? 2 + Math.floor(rnd() * 5 * Math.max(f, 0.3)) : 0;
           const calls = [];
-          const mkCall = (byAi) => { const h = pick(HRS, HW); const pickDay = () => Math.min(TODAY_I, d + Math.floor(rnd() * Math.min(age + 1, 30))); let day = pickDay(); for (let t = 0; t < 3 && isSun(day) && rnd() < 0.95; t++) day = pickDay(); const conn = rnd() < SC[src] * HC[HRS.indexOf(h)] * (byAi ? 0.6 : o.oc) * (reach ? 1 : 0.08); return { ai: byAi, h, day, conn, dur: conn ? (byAi ? 40 + Math.floor(rnd() * 140) : 90 + Math.floor(rnd() * 330)) : 0, logged: byAi || rnd() < o.ol }; };
+          const mkCall = (byAi) => { const h = pick(HRS, HW); const pickDay = () => Math.min(TODAY_I, d + Math.floor(rnd() * Math.min(age + 1, 30))); let day = pickDay(); for (let t = 0; t < 3 && isSun(day) && rnd() < 0.95; t++) day = pickDay(); const conn = rnd() < SC[src] * HC[HRS.indexOf(h)] * (byAi ? 0.85 : o.oc) * (reach ? 1 : 0.08); return { ai: byAi, h, day, conn, dur: conn ? (byAi ? 70 + Math.floor(rnd() * 260) : 90 + Math.floor(rnd() * 330)) : 0, logged: byAi || rnd() < o.ol }; };
           const keep = (c) => { if (!(c.day === TODAY_I && c.h >= 13)) calls.push(c); };          // today has only run till 1 pm
           for (let c = 0; c < nc; c++) keep(mkCall(false));
           for (let c = 0; c < na; c++) keep(mkCall(true));
@@ -2386,7 +2386,7 @@ class Component extends DCLogic {
     const stF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
     const stKey = JSON.stringify([meK, tgS, stTab, stPer, this.state.stFrom, this.state.stTo, stF, this.state.stBy, this.state.lbBy, this.state.lbScope, this.state.stExp]);
     if (this.__stKey !== stKey) {
-    const cFrom = isoI(this.state.stFrom || '2026-10-15'), cTo = isoI(this.state.stTo || '2026-11-11');
+    const cFrom = isoI(this.state.stFrom || '2026-10-15'), cTo = isoI(this.state.stTo || '2026-11-08');
     const [r0, r1] = stPer === 'today' ? [TODAY_I, TODAY_I] : (stPer === 'last' ? [30, 60] : (stPer === 'custom' ? [Math.min(cFrom, cTo), Math.max(cFrom, cTo)] : [61, TODAY_I]));
     const inR = (x) => x >= r0 && x <= r1;
     const rangeTxt = stPer === 'today' ? 'today, ' + dLabel(TODAY_I) : (r0 === r1 ? dLabel(r0) : dLabel(r0) + ' to ' + dLabel(r1)) + (r1 === TODAY_I ? ' (so far)' : '');
@@ -2938,9 +2938,9 @@ class Component extends DCLogic {
         pickAi: () => { if (!on) setRl({ aiFirst: { ...rl.aiFirst, [t]: true } }, 'AI first call for ' + t + ': on'); }, pickTc: () => { if (on) setRl({ aiFirst: { ...rl.aiFirst, [t]: false } }, 'AI first call for ' + t + ': off'); },
         days: String(d), daysShow: on ? 'flex' : 'none', tcShow: on ? 'none' : 'inline', onDays: aiNum(7, 60, d, v => setAi({ start: { ...aiStart, [t]: v } }, 'AI first call for ' + t + ' now starts ' + v + ' days before expiry')) }; });
     const TRIGS = [
-      { id: 'pend', pre: 'A scheduled call is still not made after', num: rl.aiDays, unit: rl.aiDays === 1 ? 'day' : 'days', min: 1, max: 15, set: (v) => setRl({ aiDays: v }, 'AI now picks up calls pending more than ' + v + ' days'), does: 'AI makes the call. The lead shows “With AI” in the queue, and the telecaller can still call.', stat: '212 calls · 41% reached · 38 handed back' },
-      { id: 'noAns', nk: 'noAnsN', pre: 'The customer has not answered', post: 'from the telecaller', min: 2, max: 6, unit: 'calls', does: 'AI tries at another time of day, like early evening or Saturday morning.', stat: '318 calls · 37% reached · 61 handed back' },
-      { id: 'near', nk: 'nearD', pre: 'The policy ends in', post: 'and no one has spoken to the customer yet', min: 1, max: 10, unit: 'days', does: 'AI calls at once, even if a call is booked for later.', stat: '74 calls · 52% reached · 29 handed back' },
+      { id: 'pend', pre: 'A scheduled call is still not made after', num: rl.aiDays, unit: rl.aiDays === 1 ? 'day' : 'days', min: 1, max: 15, set: (v) => setRl({ aiDays: v }, 'AI now picks up calls pending more than ' + v + ' days'), does: 'AI makes the call. The lead shows “With AI” in the queue, and the telecaller can still call.', stat: '212 calls · 24% connected · 38 handed back' },
+      { id: 'noAns', nk: 'noAnsN', pre: 'The customer has not answered', post: 'from the telecaller', min: 2, max: 6, unit: 'calls', does: 'AI tries at another time of day, like early evening or Saturday morning.', stat: '318 calls · 21% connected · 49 handed back' },
+      { id: 'near', nk: 'nearD', pre: 'The policy ends in', post: 'and no one has spoken to the customer yet', min: 1, max: 10, unit: 'days', does: 'AI calls at once, even if a call is booked for later.', stat: '74 calls · 31% connected · 19 handed back' },
       { id: 'cb', nk: 'cbMin', pre: 'A promised callback is', post: 'late', min: 10, max: 120, unit: 'minutes', does: 'AI calls to say sorry and books a new time. The team lead is told too.', stat: 'Off · not used yet' },
       { id: 'pay', nk: 'payH', pre: 'The customer agreed but has not paid', post: 'after the link was sent', min: 1, max: 48, unit: 'hours', does: 'AI reminds them and offers to send the link again. It never asks for card, UPI or OTP.', stat: '96 calls · 63% reached · 41 paid' },
       { id: 'insp', nk: 'inspH', pre: 'No inspection video', post: 'after the link was sent', min: 4, max: 72, unit: 'hours', does: 'AI explains how to record it and sends the link again.', stat: '18 calls · 72% reached · 11 videos' },
@@ -3015,21 +3015,32 @@ class Component extends DCLogic {
         proj: '₹' + nf(amtP), projSub: gotP + ' policies' + (gotP >= tg ? ' · target met' : ''), amtP }; });
     const incNum = (k, min, max, txt) => ({ v: String(pyInc[k]), on: aiNum(min, max, pyInc[k], v => setPy({ inc: { ...pyInc, [k]: v } }, txt(v))) });
 
-    const wlS = this.state.wal || {}, wl = { bal: 18420, low: 5000, auto: true, autoAmt: 25000, keep: true, amt: 10000, ...wlS };
+    this.__aiMin = this.__aiMin || {};
+    if (this.__aiMin[SD.length] == null) this.__aiMin[SD.length] = SD.reduce((a, l) => a + l.calls.reduce((b, c) => b + (c.ai && c.conn && c.day >= MON1 ? Math.ceil(c.dur / 60) : 0), 0), 0);   // AI minutes billed this month: every outlet, each call rounded up to the minute
+    // AI calling headline figures: the same calls Stats counts, every outlet, last 30 days
+    this.__aiK = this.__aiK || {};
+    if (!this.__aiK[SD.length]) { const o = { n: 0, conn: 0, hand: 0, ren: 0, prem: 0 }, from = TODAY_I - 29;
+      SD.forEach(l => { let hit = false; l.calls.forEach(c => { if (c.ai && c.day >= from) { o.n++; if (c.conn) { o.conn++; hit = true; } } }); if (hit && l.aiq) { o.hand++; if (l.issued) { o.ren++; o.prem += l.prem; } } });
+      this.__aiK[SD.length] = o; }
+    const aiK = this.__aiK[SD.length];
+    const wlS = this.state.wal || {}, wl0 = { low: 5000, auto: true, autoAmt: 25000, keep: true, amt: 10000, ...wlS };
     const setWl = (patch, txt) => aSet({ wal: { ...wlS, ...patch }, ...(txt ? logIt(txt) : {}) });
     const WUSE = [
       { k: 'WhatsApp · updates', ex: 'Quotes, payment links, policy copies, reminders', n: 3180, unit: 'messages', rate: 0.16 },
       { k: 'WhatsApp · offers', ex: 'Winback offers and coupons', n: 640, unit: 'messages', rate: 0.94 },
       { k: 'SMS', ex: 'Payment links and OTPs, when WhatsApp fails', n: 2050, unit: 'messages', rate: 0.15 },
-      { k: 'AI calls', ex: 'Billed by the minute', n: 2191, unit: 'minutes', rate: 4.5 }
+      { k: 'AI calls', ex: 'Billed by the minute', n: this.__aiMin[SD.length], unit: 'minutes', rate: 4.5 }
     ];
-    const wlSpent = WUSE.reduce((s, u) => s + Math.round(u.n * u.rate), 0), wlDay = wlSpent / 8, wlDays = Math.floor(wl.bal / wlDay);
-    const WTX0 = [
-      { when: 'Today', what: 'Used so far · WhatsApp, SMS, AI calls', amt: -1286 }, { when: '7 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1742 },
-      { when: '6 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1655 }, { when: '5 Nov', what: 'Recharge by Vikram · UPI', amt: 10000 },
-      { when: '5 Nov', what: 'Used · WhatsApp, SMS, AI calls', amt: -1598 }, { when: '1 Nov', what: 'Auto-recharge · UPI AutoPay', amt: 25000 }
-    ];
-    const wlTx = (wl.tx || []).concat(WTX0).slice(0, 8).map(t => ({ when: t.when, what: t.what, amt: (t.amt > 0 ? '+ ₹' : '− ₹') + nf(Math.abs(t.amt)), fg: t.amt > 0 ? '#166534' : '#0B1A47' }));
+    const wlSpent = WUSE.reduce((s, u) => s + Math.round(u.n * u.rate), 0), wlDay = wlSpent / 8;
+    const WL_OPEN = 4699, WL_AUTO = 25000;   // brought forward from October; it was under the alert, so auto-recharge ran on 1 Nov
+    const wl = { bal: WL_OPEN + WL_AUTO - wlSpent, ...wl0 }, wlDays = Math.floor(wl.bal / wlDay);
+    // the statement: each day's use is its share of the month's spend, so the lines add up to the balance
+    const WDAY = [['Today', 'Used so far', 1286], ['7 Nov', 'Used', 1742], ['6 Nov', 'Used', 1655], ['5 Nov', 'Used', 1598], ['4 Nov', 'Used', 1461], ['3 Nov', 'Used', 1502], ['2 Nov', 'Used', 1389], ['1 Nov', 'Used', 646]];
+    const wdSum = WDAY.reduce((a, d) => a + d[2], 0), wdAmt = WDAY.map(d => Math.round(wlSpent * d[2] / wdSum)); wdAmt[0] += wlSpent - wdAmt.reduce((a, x) => a + x, 0);
+    const WTX0 = WDAY.map((d, i) => ({ when: d[0], what: d[1] + ' · WhatsApp, SMS, AI calls', amt: -wdAmt[i] })).concat([
+      { when: '1 Nov', what: 'Auto-recharge · UPI AutoPay', amt: WL_AUTO }, { when: '1 Nov', what: 'Balance brought forward from October', amt: WL_OPEN }
+    ]);
+    const wlTx = (wl.tx || []).concat(WTX0).slice(0, 12).map(t => ({ when: t.when, what: t.what, amt: (t.amt > 0 ? '+ ₹' : '− ₹') + nf(Math.abs(t.amt)), fg: t.amt > 0 ? '#166534' : '#0B1A47' }));
     const wlAmtOk = wl.amt >= 500 && wl.amt <= 1000000;
 
     const scS = this.state.secu || {}, sc = { exp: 'admin', mask: ['Phone number', 'Address', 'Policy number'], idle: 30, office: true, otp: true, rec: '3y', kyc: '1y', del: '3y', stop: true, cert: true, officer: 'Vikram Reddy', ...scS };
@@ -3176,7 +3187,7 @@ class Component extends DCLogic {
       aiOnT: tog(aiOnAll), flipAiOn: () => setRl({ aiOn: !aiOnAll }, 'Turned AI calling ' + (aiOnAll ? 'off' : 'on')), aiOnText: aiOnAll ? 'On' : 'Off',
       aiBodyOp: aiOnAll ? 1 : 0.5,
       aiSum: aiOnAll ? 'AI calls in ' + aic.langs.join(', ') + ' · ' + aic.from + ' to ' + aic.to + ' · ' + (aic.days.length === 7 ? 'every day' : (WD.slice(WD.indexOf(aic.days[0]), WD.indexOf(aic.days[0]) + aic.days.length).join() === aic.days.join() && aic.days.length > 2 ? aic.days[0] + ' to ' + aic.days[aic.days.length - 1] : aic.days.join(', '))) : 'Telecallers make every call. Your settings are kept for when you turn it back on.',
-      aiKpis: [{ k: 'AI calls', v: '1,240', s: 'last 30 days' }, { k: 'Reached', v: '46%', s: '570 customers' }, { k: 'Handed to telecallers', v: '182', s: 'wanted a quote or a person' }, { k: 'Renewed after an AI call', v: '64', s: '₹11.4 L premium' }, { k: 'Cost', v: '₹9,860', s: 'of ₹' + nf(aic.budget) + ' this month' }],
+      aiKpis: [{ k: 'AI calls', v: nf(aiK.n), s: 'last 30 days, all outlets' }, { k: 'Connected', v: pc(aiK.conn, aiK.n), s: nf(aiK.conn) + ' calls the customer picked up' }, { k: 'Handed to telecallers', v: nf(aiK.hand), s: 'wanted a quote or a person' }, { k: 'Renewed after an AI call', v: nf(aiK.ren), s: rs(aiK.prem) + ' premium' }, { k: 'Cost this month', v: '₹' + nf(Math.round(this.__aiMin[SD.length] * 4.5)), s: 'of ₹' + nf(aic.budget) + ' budget · ₹4.50 a minute' }],
       aiFirstRows, aiTrigs: TRIGS, aiStages,
       aiHand: String(aic.hand), onAiHand: aiNum(5, 60, aic.hand, v => setAi({ hand: v }, 'After an AI hand-over, a person must call within ' + v + ' minutes')),
       aiHandTo: [['next', 'the next free telecaller calls'], ['tl', 'the team lead is told']].map(o => ({ val: o[0], label: o[1], on: o[0] === aic.handTo })), onAiHandTo: (e) => setAi({ handTo: e.target.value }, 'Late hand-over: ' + (e.target.value === 'next' ? 'the next free telecaller calls' : 'the team lead is told')),
@@ -3293,7 +3304,7 @@ class Component extends DCLogic {
       tWarn: edited && !needAp(selT) ? 'WhatsApp from a caller’s own number needs no approval. Callers get this wording at once.' : edited ? (stT === 'pending' ? 'The old wording keeps going out until this is approved.' : (selT.ch === 'wa' ? 'WhatsApp must approve changed wording before it can be sent.' : 'Changed SMS wording must be registered on DLT before it can be sent.')) : '', tWarnShow: edited ? 'block' : 'none',
       tLangs: LANGS.map(l => ({ val: l, label: l, on: l === tplLang })), onTLang: (e) => this.setState({ tplLang: e.target.value }), tLangNote: tplLang === 'English' ? '' : 'Preview stays in English. The ' + tplLang + ' wording is added once and approved separately.', tLangShow: tplLang === 'English' ? 'none' : 'block',
       slChs: selO([['all', 'WhatsApp and SMS'], ['wa', 'WhatsApp only'], ['sms', 'SMS only']], slCh), onSlCh: (e) => this.setState({ slCh: e.target.value }), slSts: selO([['all', 'Any status']].concat(Object.keys(SFG).map(s => [s, s])), slSt), onSlSt: (e) => this.setState({ slSt: e.target.value }), sentRows, sentEmpty: sentRows.length ? 'none' : 'block',
-      sentKpis: [{ k: 'Sent in 30 days', v: '4,180', s: 'WhatsApp 2,960 · SMS 1,220' }, { k: 'Delivered', v: '93%', s: '292 failed, mostly not on WhatsApp' }, { k: 'Read', v: '61%', s: 'WhatsApp only' }, { k: 'Replied', v: '14%', s: 'Each reply pauses messages and flags the lead' }],
+      sentKpis: [{ k: 'Sent in 30 days', v: '21,400', s: 'WhatsApp 13,900 · SMS 7,500 · all outlets' }, { k: 'Delivered', v: '93%', s: '1,498 failed, mostly not on WhatsApp' }, { k: 'Read', v: '61%', s: 'WhatsApp only' }, { k: 'Replied', v: '14%', s: 'Each reply pauses messages and flags the lead' }],
       waModes: selO([['own', 'Each caller’s own WhatsApp (one tap)'], ['api', 'WhatsApp Business (automatic)']], mr.waMode), onWaMode: (e) => setMr({ waMode: e.target.value }, 'WhatsApp sending: ' + (e.target.value === 'own' ? 'each caller’s own number' : 'WhatsApp Business')),
       qFrom: selO(HOURS.slice(4).map(h => [h, h]), mr.qFrom), onQFrom: (e) => setMr({ qFrom: e.target.value }, 'Quiet hours now start at ' + e.target.value), qTo: selO(HOURS.slice(0, 4).map(h => [h, h]), mr.qTo), onQTo: (e) => setMr({ qTo: e.target.value }, 'Quiet hours now end at ' + e.target.value),
       capDay: String(mr.capDay), onCapDay: (e) => setMr({ capDay: Math.max(1, Math.min(5, Number(e.target.value) || 1)) }), capWeek: String(mr.capWeek), onCapWeek: (e) => setMr({ capWeek: Math.max(1, Math.min(14, Number(e.target.value) || 1)) }),
