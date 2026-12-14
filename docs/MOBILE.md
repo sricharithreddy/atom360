@@ -48,7 +48,7 @@ The phone is a calling tool first and a dashboard second.
   - **History**: two views. **Calls & messages** (calls, AI calls, WhatsApp and email), and **Service** (visits to our workshop: periodic service, repairs, claim repairs, with amount and kilometres).
   - **Customer**: contact (hidden until you call or message), language, address, and documents, claims and coupons.
 - **The action dock** at the bottom of the lead page always holds the next step of the calling loop:
-  - before a call: WhatsApp, Email, Outcome, **Call**
+  - before a call: WhatsApp, Email, Outcome, **Call** (SMS is one tap further: the composer has a WhatsApp · SMS · Email switch)
   - during or after a call: End, **No answer**, **Connected**. Either one opens the outcome sheet with that step already chosen.
 - **Sheets** slide up from the bottom for a single task: filters, alerts, call outcome, message composer.
 - **A live call follows you.** A green strip under the top bar leads back to the lead you are on a call with.
@@ -79,7 +79,7 @@ The phone is a calling tool first and a dashboard second.
 | Coupons and extra discount by caller | Stats → Overview (team lead and admin): coupons issued, average and highest discount, quotes over the 5% limit |
 | Move leads by insurer and renewal year | Admin → Team → **Move by insurer or renewal year** (from, to, insurer, year, including 5th to 7th) with a confirm |
 | Month-wise data check to stop lead mismatches | Menu → **Data check** (team lead and admin): per month, last year vs uploaded vs given to a caller, by category; *Ask operations to check* |
-| How a quote was shared | Quotes tab → **Shared with the customer**: quote card or text, WhatsApp or email, insurer and price, time and caller; quotes told on a call too |
+| How a quote was shared | Quotes tab → **Shared with the customer**: quote card or text; WhatsApp, SMS or email; insurer and price, time and caller; quotes told on a call too |
 
 Sample figures: the coupons, data check and profile details are examples until the backend provides them. The manager tools (sponsored insurer, moves, breakdowns, coupons, data check) are desk work too, so they also belong in the desktop design.
 
@@ -89,7 +89,7 @@ Features that started on the phone are on the desktop board too, using the same 
 
 | Feature | Where on the desktop |
 | --- | --- |
-| Add a policy (scan or type) | Header **Scan policy** and **+ New enquiry** (they did nothing before); saved policies show above the queue under **Added by you** |
+| Add a policy (upload or type) | Header **+ Add lead** (one button; it replaced **Scan policy** and **+ New enquiry**, which both opened the same sheet). A desk has no camera, so the first choice reads **Upload policy copy**: the PDF or photo the customer sent. Saved policies show above the queue under **Added by you** |
 | Priority stars set by the app | Queue cards (callers can no longer change them) |
 | Sponsored insurer | Admin → Targets and rules; its leads go first on the queue with a **Sponsored** tag |
 | Stage filter | **Stage** selector next to the view tabs |
@@ -105,15 +105,32 @@ Phone-only on purpose (space-saving choices for a small screen): the lean cards 
 
 How it is built: `src/desk/inject.ts` adds these parts to the board's template at named spots, reusing the phone's own markup where it fits (inside `.m-app.m-desk`, styled by `src/desk/desk.css`). The design file itself is not edited for them. If a new board moves one of those spots, the app logs which part could not be placed and `npm test` fails with its name.
 
+### SMS from a lead
+
+A caller can send **WhatsApp, SMS or email** from any lead: the composer has a switch at the top (desktop and phone).
+On desktop the queue card and the lead header also have an **SMS** button.
+
+- **SMS uses registered wording only.** In India a business SMS must use a sender ID and a template registered on DLT
+  (TRAI). So the SMS text is shown as the customer will get it, with this lead's details filled in, and cannot be edited.
+  WhatsApp and email stay editable. The wording is changed in Admin → Messages → Templates (and needs approval there).
+- **The same messages as Admin.** The composer reads the SMS list Admin shows (`SMS_T` in the board). A caller picks what
+  to send (reminder, quote, payment link, missed call, inspection link, policy issued) and the app picks the registered
+  message: the reminder depends on days left and on whether a no-claim bonus is at stake. "Documents needed" has no SMS:
+  photos cannot come back by SMS.
+- **Cost is shown before sending:** characters, SMS parts and the wallet amount (₹0.15 a part). A Hindi or Telugu SMS
+  holds 70 characters a part, not 160, so it usually costs two or three parts; the count says so.
+- **Plain characters.** SMS text uses "Rs", not "₹": one rupee sign would turn the whole message into 70-character parts.
+- **Same stops as WhatsApp.** Wrong number and "no calls or messages" block SMS too. A sent SMS is logged in History
+  ("SMS sent · Payment link"), and an SMS quote goes into the quote share log like any other quote.
+
 ## Showing it on a computer
 
 The live site has a **Desktop / Mobile** switch at the bottom of the left rail. **Mobile** opens the phone layout in a phone frame, with buttons for the phone's Back button and for restarting the demo with fresh sample data. Desktop and phone keep separate sample data, so switching back and forth keeps each where you left it. `/?view=mobile` opens straight in phone view. On a real phone the switch is not shown.
 
 ## Not in this version
 
-- A real dialler. "Call" starts the same in-app call session as on desktop; it does not ring the customer. The same goes for WhatsApp and email, which are recorded, not sent.
+- A real dialler. "Call" starts the same in-app call session as on desktop; it does not ring the customer. The same goes for WhatsApp, SMS and email, which are recorded, not sent.
 - A native app, offline use, notifications.
-- Scan policy and New enquiry (they have no behaviour on desktop yet).
 - A landscape or tablet-specific layout. Tablets held upright get the phone layout in a centred column; wider screens get the desktop app.
 - Saved data. As on desktop, everything is sample data and resets on reload.
 - Real service history. The Service view shows sample workshop visits kept in `src/mobile/vals/lead-history.ts` until the dealer's workshop system is connected. The desktop does not show service history yet.
@@ -157,7 +174,7 @@ Because the phone layout lives in this repository, the next board must be based 
 |---|---|---|---|
 | 1 | "Due now" vs "Today" | Naming problem | The desktop tab is now **Call now**, the same name as the group it filters. "Today" is the whole screen. |
 | 2 | "Call now · promised callbacks first, then AI qualified…" caption | Valid | Caption removed on desktop (the phone never showed it). The order still applies. |
-| 3 | Scan policy / New enquiry do nothing | Already fixed | Both open Add policy (live after the next deploy). |
+| 3 | Scan policy / New enquiry do nothing | Fixed | Merged into one **+ Add lead** button that opens Add policy (upload a policy copy, or type it in). |
 | 4 | Callback vs follow-up | Explained | Callback = the customer gave a time (a promise, can be late). Follow-up = we decided to try again, no time promised. |
 | 5 | A 2nd renewal can't expire OD and TP together | Valid, real bug | A new car has 1 yr OD + 3 yr TP, so the 1st and 2nd renewals are OD only. Sample data fixed; OD-only quotes no longer charge third party (₹3,416) or PA cover (₹375). |
 | 6 | A call script or flow | Not doing | Owner decided to leave it out (no guidance text on screen). |
