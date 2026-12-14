@@ -1138,6 +1138,7 @@ class Component extends DCLogic {
     const nxtSet = this.state.nxtSet || {};
     Object.keys(nxtSet).forEach(k => { if (leads[k]) leads[k] = { ...leads[k], next: nxtSet[k].next }; });
     // ---- V25 · who owns a lead
+    const DEALER_NAME = 'Autoprism Motors'; // the same sample dealership as the quote card (src/mobile/vals/quote-card.ts)
     const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Team lead' }, vikram: { name: 'Vikram', role: 'Admin' }, naresh: { name: 'Naresh', role: 'Service advisor' }, prakash: { name: 'Prakash', role: 'Field executive' } };
     const meK = ROLES[this.state.me] ? this.state.me : 'anitha', meR = ROLES[meK], isTL = meR.role === 'Team lead' || meR.role === 'Admin';
     // who renewed this customer with us before, and who gets the lead if that person is gone (round robin)
@@ -2183,10 +2184,10 @@ class Component extends DCLogic {
     const smsT = SMS_T.find(t => t.id === SMS_FOR[tplCur.id]) || SMS_T[0];
     const CALLER_PH = { anitha: '98480 55120', harsha: '98480 55134', ravi: '98480 55101', vikram: '98480 55100' };
     const ncbTillD = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + xi.dn + 90);
-    const smsVars = { name: firstN, reg: xi.reg || modelT, expiry: li.end, ncb: ncbNewT, ncb_till: ncbTillD.getDate() + ' ' + MON[ncbTillD.getMonth()], caller_phone: CALLER_PH[meK] || '98480 55100', dealer: '[Dealership name]', insurer: qInsT, premium: qAmtT,
+    const smsVars = { name: firstN, reg: xi.reg || modelT, expiry: li.end, ncb: ncbNewT, ncb_till: ncbTillD.getDate() + ' ' + MON[ncbTillD.getMonth()], caller_phone: CALLER_PH[meK] || '98480 55100', dealer: DEALER_NAME, insurer: qInsT, premium: qAmtT,
       link: linkDerived || '[payment link]', link_till: linkQ && linkQ.exp != null ? fmtTime(linkQ.exp) + (linkQ.exp < 1440 ? ' today' : '') : 'today', policy_no: '[policy number]', insp_link: '[self-inspection link]' };
     const smsText = smsPlain(smsT.body.replace(/\{\{\s*(\w+)\s*\}\}/g, (m0, key) => smsVars[key] != null ? smsVars[key] : m0));
-    const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is Anitha from [Dealership name]. ' + tplCur.core : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\nAnitha\n[Dealership name]');
+    const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is ' + meR.name + ' from ' + DEALER_NAME + '. ' + tplCur.core : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\n' + meR.name + '\n' + DEALER_NAME);
     const needsQ = tplCur.id === 'quote' || tplCur.id === 'pay';
     const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && !linkDerived ? 'The selected quote has no payment link yet.' : (isSms && tplCur.id === 'policy' ? 'No policy number is on this lead yet. Send this after the policy is issued.' : ''))));
     const mUni = mLang !== 'English', mParts = smsParts(smsText, mUni), mCost = '₹' + (mParts * SMS_RATE).toFixed(2);
@@ -2689,7 +2690,7 @@ class Component extends DCLogic {
     const aiFirst = ['Own renewal', 'Renewal from service', 'Renewal from sales', 'Winback', 'Own lost', 'Other data'].map(s => { const on = !!rl.aiFirst[s]; return { label: s, checked: on, flip: () => setRl({ aiFirst: { ...rl.aiFirst, [s]: !on } }, 'AI first call for ' + s + ': ' + (on ? 'off' : 'on')) }; });
 
     // messages
-    const VARS = { name: 'Ramesh', car: 'Creta SX Diesel', reg: 'TS09 EX 4521', expiry: '14 Nov', ncb: '45%', ncb_till: '12 Feb', caller: 'Anitha', caller_phone: '98480 •• 120', dealer: '[Dealership name]', insurer: 'Cholamandalam', premium: '₹18,450', idv: '₹8.42 L', addons: 'Zero dep, RSA', link: '[payment link]', link_till: '1:40 pm today', callback_time: 'today, 5 pm', policy_no: '10110234118801', coupon: '₹1,000 service coupon', insp_link: '[inspection link]' };
+    const VARS = { name: 'Ramesh', car: 'Creta SX Diesel', reg: 'TS09 EX 4521', expiry: '14 Nov', ncb: '45%', ncb_till: '12 Feb', caller: 'Anitha', caller_phone: '98480 55120', dealer: DEALER_NAME, insurer: 'Cholamandalam', premium: '₹18,450', idv: '₹8.42 L', addons: 'Zero dep, RSA', link: '[payment link]', link_till: '1:40 pm today', callback_time: 'today, 5 pm', policy_no: '10110234118801', coupon: '₹1,000 service coupon', insp_link: '[inspection link]' };
     const TPLS = [
       { id: 'w_rem45', ch: 'wa', name: 'Renewal reminder · first', cat: 'Utility', body: 'Hi {{name}}, the insurance on your {{car}} ({{reg}}) ends on {{expiry}}. I am {{caller}} from {{dealer}}. Shall I send this year’s renewal quote?', btns: ['Send quote', 'Call me'] },
       { id: 'w_rem15', ch: 'wa', name: 'Renewal reminder · 15 days', cat: 'Utility', body: 'Hi {{name}}, 15 days are left on your {{car}} insurance (ends {{expiry}}). Renew in time to keep your {{ncb}} no-claim bonus. Reply here or call {{caller_phone}}.', btns: ['Send quote', 'Call me'] },
