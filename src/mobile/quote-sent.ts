@@ -26,7 +26,7 @@ export function nextChoices(): Pick[] {
 interface Pending { k: number; name: string; line: string; note: string }
 
 /** Call right after the board has sent the quote. Returns true when the next-call picker opened. */
-export function afterQuoteSent(ctx: MobileCtx, v: any, ch: 'WhatsApp' | 'Email', note = ''): boolean {
+export function afterQuoteSent(ctx: MobileCtx, v: any, ch: 'WhatsApp' | 'SMS' | 'Email', note = ''): boolean {
   const s = ctx.self.state, k = s.sel;
   const q = selectedQuote(v);
   const line = 'Quote sent · ' + [q.insurer, q.amt].filter(Boolean).join(' ') + (q.insurer || q.amt ? ' · ' : '') + ch;

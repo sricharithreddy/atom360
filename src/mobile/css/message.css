@@ -13,3 +13,10 @@
 .m-msg-under { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 20px; }
 .m-msg-reset { margin: -6px 0 -8px; }
 .m-msg .m-msg-reset { color: var(--primary); }
+
+/* WhatsApp · SMS · Email */
+.m-msg-ch > button { min-height: 40px; }
+/* SMS: registered wording, shown as it will arrive */
+.m-msg-fixed { gap: 6px; }
+.m-msg-fixed-l { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--text); }
+.m-msg-sms { margin: 0; padding: 12px 14px; border: 1px solid #D9C7A3; border-radius: var(--r); font-size: calc(15px * var(--fs)); line-height: 1.45; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -9,7 +9,7 @@
 <div class="m-sheet-body m-ap">
 <label class="m-ap-choice -scan" for="mapScan">
 <span class="m-ap-ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h2M17 4h2a2 2 0 0 1 2 2v2M21 16v2a2 2 0 0 1-2 2h-2M7 20H5a2 2 0 0 1-2-2v-2"></path><path d="M7 9h10M7 12h10M7 15h6"></path></svg></span>
-<span class="m-ap-txt"><strong>Scan policy copy</strong><span>Photo or PDF. We read the details.</span></span>
+<span class="m-ap-txt"><strong>{{ m.add.scanTitle }}</strong><span>{{ m.add.scanSub }}</span></span>
 </label>
 <input id="mapScan" class="m-sr" type="file" accept="image/*,application/pdf" onChange="{{ m.add.onScan }}">
 <button type="button" class="m-ap-choice" onClick="{{ m.add.manual }}">

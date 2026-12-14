@@ -662,7 +662,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div style="display: flex; flex-direction: column; align-items: center; gap: 1px; padding-bottom: 4px"><span style="font-size: 16px; font-weight: 700; color: {{ c.daysFg }}">{{ c.daysLeft }}</span><span style="font-size: 13px; color: #5B6482">Ends {{ c.polDate }}</span></div>
 <button type="button" aria-label="Call {{ c.name }}" onClick="{{ c.call }}" style="width: 100%; height: 40px; border: 0; border-radius: 999px; background: {{ c.callBg }}; color: {{ c.callFg }}; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: {{ c.callShadow }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: {{ c.callIcon }}"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>{{ c.callLabel }}</button>
 <button type="button" onClick="{{ c.wa }}" aria-label="WhatsApp {{ c.name }}" style="width: 100%; height: 36px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.8); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</button>
-<button type="button" onClick="{{ c.mail }}" aria-label="Email {{ c.name }}" style="width: 100%; height: 36px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.8); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>Email</button>
+<div style="display: flex; gap: 6px"><button type="button" onClick="{{ c.sms }}" aria-label="SMS {{ c.name }}" style="flex: 1 1 0; min-width: 0; height: 36px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.8); color: #0B1A47; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"></rect><path d="M8 21l4-4M8 9h8M8 12.5h5"></path></svg>SMS</button><button type="button" onClick="{{ c.mail }}" aria-label="Email {{ c.name }}" style="flex: 1 1 0; min-width: 0; height: 36px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.8); color: #0B1A47; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>Email</button></div>
 </div>
 </div>
 </article>
@@ -723,6 +723,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <span style="font-size: 13px; line-height: 1.3; color: #3A4466">{{ sel.vehicle }} · speaks {{ sel.lang }} · {{ sel.source }}</span>
 </div>
 <button type="button" onClick="{{ panelWa }}" style="height: 34px; padding: 0 12px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.85); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"></path></svg>WhatsApp</button>
+<button type="button" onClick="{{ panelSms }}" style="height: 34px; padding: 0 12px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.85); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"></rect><path d="M8 21l4-4M8 9h8M8 12.5h5"></path></svg>SMS</button>
 <button type="button" onClick="{{ panelMail }}" style="height: 34px; padding: 0 12px; border: 1px solid rgba(11,26,71,0.22); border-radius: 999px; background: rgba(255,255,255,0.85); color: #0B1A47; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 7px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg>Email</button>
 <button type="button" onClick="{{ startCall }}" style="height: 34px; padding: 0 18px 0 14px; border: 0; border-radius: 999px; background: {{ callBg }}; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 7px; box-shadow: 0 8px 20px rgba(59,76,232,0.35)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"></path></svg>{{ callLabel }}</button>
 <button type="button" aria-label="Close lead" onClick="{{ closeDetail }}" style="width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(11,26,71,0.07); font-size: 20px; color: #0B1A47">×</button>
@@ -934,7 +935,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 
 <div style="display: {{ ow.roShow }}; flex-direction: column; gap: 8px">
 <span style="font-size: 12.5px; line-height: 1.35; color: #C5CBEA">You can message the customer from here.</span>
-<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px"><button type="button" onClick="{{ panelWa }}" style="height: 34px; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; background: rgba(255,255,255,0.10); color: #FFFFFF; font-size: 13px; font-weight: 700">Send WhatsApp</button><button type="button" onClick="{{ panelMail }}" style="height: 34px; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; background: rgba(255,255,255,0.10); color: #FFFFFF; font-size: 13px; font-weight: 700">Send email</button></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr) minmax(0, 0.95fr); gap: 6px"><button type="button" onClick="{{ panelWa }}" style="height: 34px; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; background: rgba(255,255,255,0.10); color: #FFFFFF; font-size: 13px; font-weight: 700">WhatsApp</button><button type="button" onClick="{{ panelSms }}" style="height: 34px; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; background: rgba(255,255,255,0.10); color: #FFFFFF; font-size: 13px; font-weight: 700">SMS</button><button type="button" onClick="{{ panelMail }}" style="height: 34px; border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; background: rgba(255,255,255,0.10); color: #FFFFFF; font-size: 13px; font-weight: 700">Email</button></div>
 </div>
 <div class="co-form" style="display: {{ ow.ctlShow }}">
 <div class="co-grid2">
@@ -1087,13 +1088,15 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div style="flex: 1; min-width: 0"><h2 id="mg1" style="margin: 0; font-size: 20px; font-weight: 700">{{ mg.title }}</h2><p style="margin: 2px 0 0; font-size: 14px; color: #5B6482">{{ mg.to }}</p></div>
 <button type="button" onClick="{{ mg.close }}" aria-label="Close" style="width: 36px; height: 36px; border: 1px solid rgba(11,26,71,0.22); border-radius: 50%; background: rgba(255,255,255,0.85); font-size: 20px; line-height: 1; color: #0B1A47">×</button>
 </div>
+<div role="group" aria-label="Send by" style="display: flex; align-self: flex-start; gap: 2px; padding: 3px; border-radius: 999px; background: #ECEEF6"><sc-for list="{{ mg.chOpts }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.press }}" onClick="{{ o.pick }}" style="height: 34px; padding: 0 18px; border: 0; border-radius: 999px; background: {{ o.bg }}; color: {{ o.fg }}; font-size: 14px; font-weight: 700">{{ o.label }}</button></sc-for></div>
 <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="mgT" style="font-size: 13px; font-weight: 600; color: #3A4466">Template</label><select id="mgT" onChange="{{ mg.onTpl }}" style="height: 42px; border: 1px solid #8A93B3; border-radius: 12px; padding: 0 12px; font-size: 15px; color: #0B1A47; background: #FFFFFF; width: 100%"><sc-for list="{{ mg.tplOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.id }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><label for="mgL" style="font-size: 13px; font-weight: 600; color: #3A4466">Language</label><select id="mgL" onChange="{{ mg.onLang }}" style="height: 42px; border: 1px solid #8A93B3; border-radius: 12px; padding: 0 12px; font-size: 15px; color: #0B1A47; background: #FFFFFF; width: 100%"><sc-for list="{{ mg.langOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 </div>
 <span style="display: {{ mg.langNoteShow }}; font-size: 13px; line-height: 1.4; color: #5B6482">{{ mg.langNote }}</span>
 <div style="display: {{ mg.subjShow }}; flex-direction: column; gap: 4px"><label for="mgS" style="font-size: 13px; font-weight: 600; color: #3A4466">Subject</label><input id="mgS" type="text" value="{{ mg.subj }}" onChange="{{ mg.onSubj }}" style="height: 42px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 12px; padding: 0 12px; font-size: 15px; color: #0B1A47; width: 100%"></div>
-<div style="display: flex; flex-direction: column; gap: 4px"><label for="mgB" style="font-size: 13px; font-weight: 600; color: #3A4466">Message · filled in from this lead, edit if needed</label><textarea id="mgB" value="{{ mg.text }}" onChange="{{ mg.onText }}" style="height: 220px; box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #8A93B3; border-radius: 14px; padding: 12px 14px; font-family: inherit; font-size: 15px; line-height: 1.5; color: #0B1A47; background: {{ mg.bubble }}"></textarea></div>
+<div style="display: {{ mg.fixedShow }}; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #3A4466">Message · as the customer will get it</span><div style="box-sizing: border-box; width: 100%; border: 1px solid #D9C7A3; border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.5; color: #0B1A47; background: {{ mg.bubble }}; white-space: pre-wrap; overflow-wrap: anywhere">{{ mg.text }}</div><span style="font-size: 13px; line-height: 1.4; font-weight: 600; color: {{ mg.countFg }}">{{ mg.count }}</span><span style="font-size: 13px; line-height: 1.4; color: #5B6482">{{ mg.fixedNote }}</span></div>
+<div style="display: {{ mg.editShow }}; flex-direction: column; gap: 4px"><label for="mgB" style="font-size: 13px; font-weight: 600; color: #3A4466">Message · filled in from this lead, edit if needed</label><textarea id="mgB" value="{{ mg.text }}" onChange="{{ mg.onText }}" style="height: 220px; box-sizing: border-box; width: 100%; resize: vertical; border: 1px solid #8A93B3; border-radius: 14px; padding: 12px 14px; font-family: inherit; font-size: 15px; line-height: 1.5; color: #0B1A47; background: {{ mg.bubble }}"></textarea></div>
 <span style="display: {{ mg.warnShow }}; font-size: 14px; line-height: 1.4; font-weight: 600; color: #9A3412">{{ mg.warn }}</span>
 <div style="display: flex; justify-content: flex-end; gap: 10px">
 <button type="button" onClick="{{ mg.close }}" style="height: 44px; padding: 0 18px; border: 1px solid #8A93B3; border-radius: 999px; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #0B1A47">Cancel</button>
@@ -1298,7 +1301,7 @@ class Component extends DCLogic {
       mPressed: unm.m ? 'true' : 'false', ePressed: unm.e ? 'true' : 'false',
       mIconShow: unm.m ? 'none' : 'inline-flex', mIconHide: unm.m ? 'inline-flex' : 'none', eIconShow: unm.e ? 'none' : 'inline-flex', eIconHide: unm.e ? 'inline-flex' : 'none',
       toggleM: () => this.setState({ unm: { ...unm, m: !unm.m } }), toggleE: () => this.setState({ unm: { ...unm, e: !unm.e } }),
-      panelWa: () => this.setState({ exposed: i, unm: { m: false, e: false } }), panelMail: () => this.setState({ exposed: i, unm: { m: false, e: false } })
+      panelWa: () => this.setState({ exposed: i, unm: { m: false, e: false } }), panelMail: () => this.setState({ exposed: i, unm: { m: false, e: false } }), panelSms: () => this.setState({ exposed: i, unm: { m: false, e: false } })
     };
     const sh = this.state.sheet, dr = this.state.draft || { ins: '', insOther: '', amt: '', idv: 0, ncb: '0%', addons: '', link: '', dur: '30' };
     const isNew = !!sh && sh.qi === -1;
@@ -1578,6 +1581,7 @@ class Component extends DCLogic {
         call: (e) => { stop(e); if (bl) { go(k, { sel: k, open: true, s1: null, out: null, exposed: null, unm: { m: false, e: false }, msg: null }); return; } go(k, { sel: k, open: true, s1: null, out: null, exposed: k, unm: { m: false, e: false }, msg: null, ...(cs && cs.k === k && cs.st === 'live' ? {} : dial(k)) }); },
         wa: (e) => { stop(e); const ok = !(bl && bl.wa); go(k, { sel: k, open: true, s1: null, out: null, exposed: ok ? k : null, unm: { m: false, e: false }, msg: ok ? { ch: 'wa', k, tpl: 'reminder', text: null, subj: null } : null }); },
         mail: (e) => { stop(e); const ok = !(bl && bl.wa); go(k, { sel: k, open: true, s1: null, out: null, exposed: ok ? k : null, unm: { m: false, e: false }, msg: ok ? { ch: 'mail', k, tpl: 'reminder', text: null, subj: null } : null }); },
+        sms: (e) => { stop(e); const ok = !(bl && bl.wa); go(k, { sel: k, open: true, s1: null, out: null, exposed: ok ? k : null, unm: { m: false, e: false }, msg: ok ? { ch: 'sms', k, tpl: 'reminder', text: null, subj: null } : null }); },
         addIns: addInsurer(k), getLive: getLive(k),
         polOpen: (e) => { stop(e); go(k, { sel: k, open: true, s1: null, out: null, msg: null, qview: { k, v: 'prev' } }); } };
     };
@@ -2151,22 +2155,61 @@ class Component extends DCLogic {
     ];
     const M_LANGS = ['English', 'Hindi', 'Telugu', 'Marathi', 'Bengali'];
     const mLang = mOn && mS.lang ? mS.lang : (M_LANGS.indexOf(langI) >= 0 ? langI : 'English');
-    const tplCur = TPL.find(t => t.id === mTplId) || TPL[0];
-    const genText = mCh === 'wa' ? 'Hi ' + firstN + ', this is Anitha from [Dealership name]. ' + tplCur.core : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\nAnitha\n[Dealership name]';
+    // SMS: an Indian business SMS can only carry wording registered on DLT (TRAI), from the dealership's sender ID.
+    // So the caller picks a registered message and the lead's details are filled in; the wording cannot be changed here.
+    // Admin → Messages → Templates lists the same messages (TPLS, below).
+    const SMS_T = [
+      { id: 's_rem', ch: 'sms', name: 'Renewal reminder', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} is due for renewal. End date: {{expiry}}. Call {{caller_phone}} to renew today. {{dealer}}', btns: [] },
+      { id: 's_rem15', ch: 'sms', name: 'Reminder · 15 days', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} ends on {{expiry}}. Renew with {{dealer}} to keep your {{ncb}} NCB. Call {{caller_phone}}.', btns: [] },
+      { id: 's_rem3', ch: 'sms', name: 'Reminder · 3 days', cat: 'Service', body: 'Dear {{name}}, 3 days left: insurance for {{reg}} ends on {{expiry}}. Call {{caller_phone}} to renew today. {{dealer}}', btns: [] },
+      { id: 's_exp', ch: 'sms', name: 'Expires today', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} ends today. From tomorrow an inspection is needed. Call {{caller_phone}}. {{dealer}}', btns: [] },
+      { id: 's_missed', ch: 'sms', name: 'We tried to reach you', cat: 'Service', body: 'Dear {{name}}, we tried calling about insurance for {{reg}} ending {{expiry}}. Please call {{caller_phone}}. {{dealer}}', btns: [] },
+      { id: 's_quote', ch: 'sms', name: 'Quote', cat: 'Service', body: 'Dear {{name}}, renewal quote for {{reg}}: {{insurer}}, {{premium}} incl. GST. Call {{caller_phone}} to go ahead. {{dealer}}', btns: [] },
+      { id: 's_pay', ch: 'sms', name: 'Payment link', cat: 'Service', body: 'Dear {{name}}, pay {{premium}} for {{reg}} insurance here: {{link}} Valid till {{link_till}}. {{dealer}}', btns: [] },
+      { id: 's_insp', ch: 'sms', name: 'Inspection link', cat: 'Service', body: 'Dear {{name}}, the insurer needs a short video of {{reg}} before the policy starts. Record it here: {{insp_link}} {{dealer}}', btns: [] },
+      { id: 's_policy', ch: 'sms', name: 'Policy issued', cat: 'Service', body: 'Dear {{name}}, policy {{policy_no}} for {{reg}} is issued. The copy is sent on WhatsApp and email. {{dealer}}', btns: [] },
+      { id: 's_lapsed', ch: 'sms', name: 'Policy expired', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} has expired. Your {{ncb}} NCB is safe till {{ncb_till}}. Call {{caller_phone}}. {{dealer}}', btns: [] }
+    ];
+    // SMS is sent in the plain (GSM) character set: a rupee sign would turn the whole message into 70-character parts
+    const smsPlain = (t) => String(t).replace(/₹\s?/g, 'Rs ').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+    const smsParts = (t, uni) => { const n = String(t).length; return uni ? (n <= 70 ? 1 : Math.ceil(n / 67)) : (n <= 160 ? 1 : Math.ceil(n / 153)); };
+    const SMS_RATE = 0.15;
+    const isSms = mCh === 'sms', chName = mCh === 'wa' ? 'WhatsApp' : (isSms ? 'SMS' : 'Email');
+    const ncbKept = ncbNewT !== '0%' && xi.dn >= -90;
+    // which registered message stands for each thing a caller sends (Documents needed has none: photos cannot come back by SMS)
+    const SMS_FOR = { reminder: xi.dn < 0 ? (ncbKept ? 's_lapsed' : 's_rem') : (xi.dn === 0 ? 's_exp' : (xi.dn === 3 ? 's_rem3' : (ncbKept ? 's_rem15' : 's_rem'))), quote: 's_quote', pay: 's_pay', missed: 's_missed', insp: 's_insp', policy: 's_policy' };
+    const tplList = isSms ? TPL.filter(t => SMS_FOR[t.id]) : TPL;
+    const tplCur = tplList.find(t => t.id === mTplId) || tplList[0];
+    const smsT = SMS_T.find(t => t.id === SMS_FOR[tplCur.id]) || SMS_T[0];
+    const CALLER_PH = { anitha: '98480 55120', harsha: '98480 55134', ravi: '98480 55101', vikram: '98480 55100' };
+    const ncbTillD = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + xi.dn + 90);
+    const smsVars = { name: firstN, reg: xi.reg || modelT, expiry: li.end, ncb: ncbNewT, ncb_till: ncbTillD.getDate() + ' ' + MON[ncbTillD.getMonth()], caller_phone: CALLER_PH[meK] || '98480 55100', dealer: '[Dealership name]', insurer: qInsT, premium: qAmtT,
+      link: linkDerived || '[payment link]', link_till: linkQ && linkQ.exp != null ? fmtTime(linkQ.exp) + (linkQ.exp < 1440 ? ' today' : '') : 'today', policy_no: '[policy number]', insp_link: '[self-inspection link]' };
+    const smsText = smsPlain(smsT.body.replace(/\{\{\s*(\w+)\s*\}\}/g, (m0, key) => smsVars[key] != null ? smsVars[key] : m0));
+    const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is Anitha from [Dealership name]. ' + tplCur.core : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\nAnitha\n[Dealership name]');
     const needsQ = tplCur.id === 'quote' || tplCur.id === 'pay';
-    const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && !linkDerived ? 'The selected quote has no payment link yet.' : '')));
+    const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && !linkDerived ? 'The selected quote has no payment link yet.' : (isSms && tplCur.id === 'policy' ? 'No policy number is on this lead yet. Send this after the policy is issued.' : ''))));
+    const mUni = mLang !== 'English', mParts = smsParts(smsText, mUni), mCost = '₹' + (mParts * SMS_RATE).toFixed(2);
+    const setCh = (ch) => { if (mOn && ch !== mCh) this.setState({ msg: { ...mS, ch, text: null, subj: null } }); };
+    const CHS = [['wa', 'WhatsApp'], ['sms', 'SMS'], ['mail', 'Email']];
     const closeMsg = () => this.setState({ msg: null });
     const msgVals = {
-      msgOpen: mOn, panelWa: () => { if (!(blI && blI.wa)) openMsg('wa', 'reminder'); }, panelMail: () => { if (!(blI && blI.wa)) openMsg('mail', 'reminder'); },
+      msgOpen: mOn, panelWa: () => { if (!(blI && blI.wa)) openMsg('wa', 'reminder'); }, panelMail: () => { if (!(blI && blI.wa)) openMsg('mail', 'reminder'); }, panelSms: () => { if (!(blI && blI.wa)) openMsg('sms', 'reminder'); },
       mg: {
-        title: (mCh === 'wa' ? 'WhatsApp to ' : 'Email to ') + li.name.replace(' +1 vehicle', ''), to: 'To ' + (mCh === 'wa' ? maskPhone(phones10[i]) : maskMail(mailAddr)),
-        chipBg: mCh === 'wa' ? '#DCF5E4' : '#E8EBFF', chipFg: mCh === 'wa' ? '#166534' : '#2A37B8', bubble: mCh === 'wa' ? '#F3FBF5' : '#FFFFFF',
+        title: chName + ' to ' + li.name.replace(' +1 vehicle', ''), to: 'To ' + (mCh === 'mail' ? maskMail(mailAddr) : maskPhone(phones10[i])),
+        chipBg: mCh === 'wa' ? '#DCF5E4' : (isSms ? '#FFF1DC' : '#E8EBFF'), chipFg: mCh === 'wa' ? '#166534' : (isSms ? '#8A4B00' : '#2A37B8'), bubble: mCh === 'wa' ? '#F3FBF5' : (isSms ? '#FFFAF1' : '#FFFFFF'),
+        ch: mCh, chOpts: CHS.map(c => ({ id: c[0], label: c[1], on: c[0] === mCh, press: c[0] === mCh ? 'true' : 'false', bg: c[0] === mCh ? '#0B1A47' : 'transparent', fg: c[0] === mCh ? '#FFFFFF' : '#3A4466', pick: () => setCh(c[0]) })),
+        // SMS: registered wording, shown as it will arrive; no free typing
+        fixed: isSms, editShow: isSms ? 'none' : 'flex', fixedShow: isSms ? 'flex' : 'none',
+        fixedNote: 'Goes from the dealership’s sender ID, not your phone. The wording is registered on DLT, so it cannot be changed here.',
+        count: isSms ? (mUni ? smsText.length + ' characters in English · about ' + mParts + (mParts === 1 ? ' SMS' : ' SMS parts') + ' in ' + mLang + ' · about ' + mCost + ' from the wallet' : smsText.length + ' characters · ' + mParts + (mParts === 1 ? ' SMS' : ' SMS parts') + ' · ' + mCost + ' from the wallet') : '',
+        countFg: isSms && mParts > 1 ? '#9A3412' : '#5B6482',
         langOpts: M_LANGS.map(v => ({ val: v, label: v, on: v === mLang })), onLang: (e) => this.setState({ msg: { ...mS, lang: e.target.value } }), langNote: mLang === 'English' ? '' : 'This preview is in English. The customer gets the ' + mLang + ' version.', langNoteShow: mLang === 'English' ? 'none' : 'block',
-        tplOpts: TPL.map(t => ({ id: t.id, label: t.label, on: t.id === tplCur.id })), onTpl: (e) => this.setState({ msg: { ...mS, tpl: e.target.value, text: null, subj: null } }),
-        text: mOn && mS.text != null ? mS.text : genText, onText: (e) => this.setState({ msg: { ...mS, text: e.target.value } }),
+        tplOpts: tplList.map(t => ({ id: t.id, label: t.label, on: t.id === tplCur.id })), onTpl: (e) => this.setState({ msg: { ...mS, tpl: e.target.value, text: null, subj: null } }),
+        text: mOn && mS.text != null && !isSms ? mS.text : genText, onText: (e) => { if (!isSms) this.setState({ msg: { ...mS, text: e.target.value } }); },
         subjShow: mCh === 'mail' ? 'flex' : 'none', subj: mOn && mS.subj != null ? mS.subj : tplCur.subj, onSubj: (e) => this.setState({ msg: { ...mS, subj: e.target.value } }),
-        warn: mWarn, warnShow: mWarn ? 'block' : 'none', close: closeMsg, sendLabel: mCh === 'wa' ? 'Send on WhatsApp' : 'Send email',
-        send: () => { const entry = { when: 'Today ' + fmtTime(NOW), by: meR.name, t: (mCh === 'wa' ? 'WhatsApp' : 'Email') + ' sent · ' + tplCur.label + (mLang === 'English' ? '' : ' · ' + mLang), msg: true }; this.setState({ msg: null, hadd: { ...hadd, [i]: [entry].concat(hadd[i] || []) }, toast: (mCh === 'wa' ? 'WhatsApp' : 'Email') + ' sent to ' + li.name.replace(' +1 vehicle', '') + ' · ' + tplCur.label + '.' }); }
+        warn: mWarn, warnShow: mWarn ? 'block' : 'none', close: closeMsg, sendLabel: mCh === 'wa' ? 'Send on WhatsApp' : (isSms ? 'Send SMS' : 'Send email'),
+        send: () => { const entry = { when: 'Today ' + fmtTime(NOW), by: meR.name, t: chName + ' sent · ' + tplCur.label + (mLang === 'English' ? '' : ' · ' + mLang), msg: true }; this.setState({ msg: null, hadd: { ...hadd, [i]: [entry].concat(hadd[i] || []) }, toast: chName + ' sent to ' + li.name.replace(' +1 vehicle', '') + ' · ' + tplCur.label + '.' }); }
       }
     };
     const edAmt = isLiveI ? aq.amt : (hasAmtI ? numOf(drI.amt) : null);
@@ -2666,13 +2709,7 @@ class Component extends DCLogic {
       { id: 'w_insp', ch: 'wa', name: 'Inspection link', cat: 'Utility', body: 'Please record a short video of your {{car}} with this link: {{insp_link}}. It takes about 5 minutes. Record in daylight and show all four sides and the odometer.', btns: ['Start video'] },
       { id: 'w_insprem', ch: 'wa', name: 'Inspection reminder', cat: 'Utility', body: 'Hi {{name}}, we are waiting for the inspection video of your {{car}}. The policy can start only after it. The link: {{insp_link}}', btns: ['Start video'] },
       { id: 'w_ncb', ch: 'wa', name: 'No-claim bonus ending', cat: 'Utility', body: 'Hi {{name}}, your {{ncb}} no-claim bonus on the {{car}} is lost after {{ncb_till}}. Renewing before that keeps the discount. Shall I call you today?', btns: ['Call me'] },
-      { id: 's_rem15', ch: 'sms', name: 'Reminder · 15 days', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} ends on {{expiry}}. Renew with {{dealer}} to keep your {{ncb}} NCB. Call {{caller_phone}}.', btns: [] },
-      { id: 's_rem3', ch: 'sms', name: 'Reminder · 3 days', cat: 'Service', body: 'Dear {{name}}, 3 days left: insurance for {{reg}} ends on {{expiry}}. Call {{caller_phone}} to renew today. {{dealer}}', btns: [] },
-      { id: 's_exp', ch: 'sms', name: 'Expires today', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} ends today. From tomorrow an inspection is needed. Call {{caller_phone}}. {{dealer}}', btns: [] },
-      { id: 's_missed', ch: 'sms', name: 'We tried to reach you', cat: 'Service', body: 'Dear {{name}}, we tried calling about insurance for {{reg}} ending {{expiry}}. Please call {{caller_phone}}. {{dealer}}', btns: [] },
-      { id: 's_pay', ch: 'sms', name: 'Payment link', cat: 'Service', body: 'Dear {{name}}, pay {{premium}} for {{reg}} insurance here: {{link}} Valid till {{link_till}}. {{dealer}}', btns: [] },
-      { id: 's_policy', ch: 'sms', name: 'Policy issued', cat: 'Service', body: 'Dear {{name}}, policy {{policy_no}} for {{reg}} is issued. The copy is sent on WhatsApp and email. {{dealer}}', btns: [] },
-      { id: 's_lapsed', ch: 'sms', name: 'Policy expired', cat: 'Service', body: 'Dear {{name}}, insurance for {{reg}} has expired. Your {{ncb}} NCB is safe till {{ncb_till}}. Call {{caller_phone}}. {{dealer}}', btns: [] }
+      ...SMS_T
     ];
     const tplE = this.state.tplEdit || {}, tplSt = this.state.tplSt || {};
     const bodyOf = (t) => tplE[t.id] != null ? tplE[t.id] : t.body;
@@ -2719,7 +2756,8 @@ class Component extends DCLogic {
     const tplCh = this.state.tplCh || 'all', tplQ = String(this.state.tplQ || '').trim().toLowerCase();
     const tplList = TPLS.filter(t => (tplCh === 'all' || t.ch === tplCh) && (!tplQ || (t.name + ' ' + t.body).toLowerCase().indexOf(tplQ) >= 0));
     const selT = tById(this.state.tplSel) || tplList[0] || TPLS[0], selBody = bodyOf(selT), edited = selBody !== selT.body, stT = tplSt[selT.id];
-    const segs = (b) => { const n = fillT(b).length; return n <= 160 ? 1 : Math.ceil(n / 153); };
+    const fillS = (b) => smsPlain(fillT(b));
+    const segs = (b) => smsParts(fillS(b), false);
     const needAp = (t) => t.ch === 'sms' || mr.waMode === 'api';
     const stLabel = (t) => { const e2 = bodyOf(t) !== t.body, s2 = tplSt[t.id]; if (!needAp(t)) return [e2 ? 'Edited · in use' : 'Ready to use', '#E3F4E8', '#166534']; return s2 === 'pending' ? ['Waiting for approval', '#FFF4EE', '#9A3412'] : (e2 ? ['Edited · not approved yet', '#FDE7F1', '#A3134F'] : [t.ch === 'wa' ? 'Approved by WhatsApp' : 'Registered on DLT', '#E3F4E8', '#166534']); };
     const tplRows = tplList.map(t => { const sl = stLabel(t); return { name: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', st: sl[0], stFg: sl[2], bg: t.id === selT.id ? '#ECEEFE' : 'transparent', cur: t.id === selT.id ? 'true' : 'false', pick: () => this.setState({ tplSel: t.id }) }; });
@@ -3167,8 +3205,8 @@ class Component extends DCLogic {
       tName: selT.name, tCh: selT.ch === 'wa' ? 'WhatsApp' : 'SMS', tCat: selT.cat + (selT.ch === 'wa' ? ' template' : ' message'), tSt: sl0[0], tStBg: sl0[1], tStFg: sl0[2], tBody: selBody,
       onTBody: (e) => aSet({ tplEdit: { ...tplE, [selT.id]: e.target.value }, tplSt: { ...tplSt, [selT.id]: null } }),
       tVars: Object.keys(VARS).map(k => ({ label: k.replace(/_/g, ' '), add: () => aSet({ tplEdit: { ...tplE, [selT.id]: selBody + (/\s$/.test(selBody) || !selBody ? '' : ' ') + '{{' + k + '}}' }, tplSt: { ...tplSt, [selT.id]: null } }) })),
-      tPrev: fillT(selBody), tBubble: selT.ch === 'wa' ? '#E7F8EC' : '#F1F3FA', tBtns: selT.btns.map(b => ({ b })), tBtnsShow: selT.btns.length ? 'flex' : 'none',
-      tCount: selT.ch === 'sms' ? fillT(selBody).length + ' characters · ' + segs(selBody) + (segs(selBody) === 1 ? ' SMS' : ' SMS parts, charged as ' + segs(selBody)) : fillT(selBody).length + ' characters', tCountFg: selT.ch === 'sms' && segs(selBody) > 1 ? '#9A3412' : '#5B6482',
+      tPrev: selT.ch === 'sms' ? fillS(selBody) : fillT(selBody), tBubble: selT.ch === 'wa' ? '#E7F8EC' : '#F1F3FA', tBtns: selT.btns.map(b => ({ b })), tBtnsShow: selT.btns.length ? 'flex' : 'none',
+      tCount: selT.ch === 'sms' ? fillS(selBody).length + ' characters · ' + segs(selBody) + (segs(selBody) === 1 ? ' SMS' : ' SMS parts, charged as ' + segs(selBody)) : fillT(selBody).length + ' characters', tCountFg: selT.ch === 'sms' && segs(selBody) > 1 ? '#9A3412' : '#5B6482',
       tUsed: usedIn.length ? 'Used in: ' + usedIn.join(' · ') : 'Not used in the journey. Callers can still send it from a lead.',
       tSendShow: edited && needAp(selT) && stT !== 'pending' ? 'inline-flex' : 'none', tSend: () => aSet({ tplSt: { ...tplSt, [selT.id]: 'pending' }, ...logIt('Changed “' + selT.name + '” on ' + (selT.ch === 'wa' ? 'WhatsApp' : 'SMS') + ' and sent it for approval') }),
       tUndoShow: edited ? 'inline-flex' : 'none', tUndo: () => aSet({ tplEdit: { ...tplE, [selT.id]: null }, tplSt: { ...tplSt, [selT.id]: null } }),

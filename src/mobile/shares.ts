@@ -1,9 +1,9 @@
-// Quote share log: how each quote reached the customer (card or text, WhatsApp or email), with the
+// Quote share log: how each quote reached the customer (card or text; WhatsApp, SMS or email), with the
 // insurer and price. Kept on the phone until the backend stores it.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MobileCtx } from './logic';
 
-export interface Share { kind: 'Quote card' | 'Text'; ch: 'WhatsApp' | 'Email'; insurer: string; amt: string; when: string; by: string }
+export interface Share { kind: 'Quote card' | 'Text'; ch: 'WhatsApp' | 'SMS' | 'Email'; insurer: string; amt: string; when: string; by: string }
 
 export function selectedQuote(v: any): { insurer: string; amt: string } {
   const t = (v.qTabs || []).filter((x: any) => x.sel === 'true' || x.sel === true)[0] || {};

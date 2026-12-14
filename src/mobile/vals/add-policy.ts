@@ -7,6 +7,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const self: any = ctx.self;
   const s = self.state;
   const isOpen = !!s.mAdd;
+  const desk = !self.__alt;
   const a = s.mAdd || { step: 'none' };
   const list: Policy[] = s.mAdded || [];
   const start = () => ctx.set({ mAdd: { step: 'choose' }, mSheet: null });
@@ -87,7 +88,10 @@ export default function (v: any, ctx: MobileCtx): any {
   return {
     open: isOpen, start,
     choose: a.step === 'choose', reading: a.step === 'reading', form: a.step === 'form',
-    title: a.step === 'form' ? (a.mode === 'edit' ? f.name || 'Policy' : f.scanned ? 'Check the scanned details' : 'Add a policy') : 'Add a policy',
+    title: a.step === 'form' ? (a.mode === 'edit' ? f.name || 'Policy' : f.scanned ? (desk ? 'Check the details we read' : 'Check the scanned details') : (desk ? 'Add a lead' : 'Add a policy')) : (desk ? 'Add a lead' : 'Add a policy'),
+    // a phone has a camera; at a desk the copy is a file the customer sent
+    scanTitle: desk ? 'Upload policy copy' : 'Scan policy copy',
+    scanSub: desk ? 'The PDF or photo the customer sent on WhatsApp or email. AI reads the details.' : 'Photo or PDF. We read the details.',
     file: a.file || f.file || '', thumb: a.thumb || '', hasThumb: !!a.thumb,
     scanned: !!f.scanned && a.mode !== 'edit', isEdit: a.mode === 'edit',
     onScan, manual: () => set({ step: 'form', mode: 'new', f: emptyPolicy(), tried: false }), back: () => set({ step: 'choose' }),
