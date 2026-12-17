@@ -90,3 +90,14 @@ describe('gateReason and settings', () => {
 
 import { inrShort } from './approvals';
 describe('inrShort', () => { it('writes lakhs and thousands', () => { expect(inrShort(188030)).toBe('₹1.88 L'); expect(inrShort(52600)).toBe('₹52.6k'); expect(inrShort(900)).toBe('₹900'); expect(inrShort(240630)).toBe('₹2.41 L'); }); });
+
+import { adminAccess, approverOf } from './approvals';
+describe('admin access is an entitlement on a manager login', () => {
+  it('Vikram has it by default; Ravi does not', () => { expect(roleOf({ me: 'vikram' })).toBe('Admin'); expect(roleOf({ me: 'ravi' })).toBe('Team lead'); });
+  it('can be given to Ravi and taken from Vikram', () => {
+    const st = { admAcc: { ravi: true, vikram: false } };
+    expect(roleOf({ me: 'ravi', ...st })).toBe('Admin'); expect(roleOf({ me: 'vikram', ...st })).toBe('Team lead');
+    expect(approverOf(st, 'Admin')).toBe('Ravi'); expect(adminAccess(st).vikram).toBe(false);
+  });
+  it('a caller never has it', () => { expect(roleOf({ me: 'anitha', admAcc: { anitha: true } })).toBe('Telecaller'); });
+});

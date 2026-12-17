@@ -455,3 +455,7 @@ Callers can no longer give any discount or coupon they like. The rules sit in on
 **State.** `aprQ` requests (the sample queue until the first change), `aprS` coupon rules, `aprEd` approver drafts, `aprW` the discount each caller typed per lead, `aprWhy` reasons, `aprTab`. The sample requests match the sample leads, so the demo works as Anitha, Harsha, Ravi and Vikram.
 
 **Insurer lists.** The Admin pickers (Priority insurer, Move leads by insurer) now list every insurer the broker works with (`src/mobile/insurers.ts`), not just those found on sample leads; "New India" on an old policy matches "New India Assurance".
+
+### Admin is access, not a login (Dec 2026)
+
+There is no separate Admin login. Admin is an entitlement added to a manager's own login, as in a sales CRM. Vikram and Ravi are both team leads; Vikram has admin access by default. Admin → Team has an "Admin access" switch on each manager's row (only someone with admin access can change it, and at least one person must keep it). State: `state.admAcc`. The board derives the effective role from it (`meR.role` is `Admin` for a manager with the entitlement), so every admin-only screen and the top approval tier follow the switch. The demo picker reads "Vikram · Team lead · admin access". The mock backend in `src/mock/seed.ts` still has a separate `admin` role and needs the same change when it is connected.

@@ -185,9 +185,19 @@ export function statusFor(role: Role, me: string, lead: string, pct: number, cps
 // ---------------------------------------------------------------- from the board's state
 const NAME_OF: Record<string, string> = { anitha: 'Anitha', harsha: 'Harsha', ravi: 'Ravi', vikram: 'Vikram', naresh: 'Naresh', prakash: 'Prakash' };
 export const nameOf = (state: any): string => NAME_OF[state && state.me] || 'Anitha';
-export const roleOf = (state: any): Role => (state && state.me === 'vikram' ? 'Admin' : state && state.me === 'ravi' ? 'Team lead' : 'Telecaller');
-/** Team lead and admin names, for "Ask Ravi". */
-export const APPROVER: Record<'Team lead' | 'Admin', string> = { 'Team lead': 'Ravi', Admin: 'Vikram' };
+/** Admin is access added to a manager's own login, not a login of its own (state.admAcc, Admin → Team). */
+export const adminAccess = (state: any): Record<string, boolean> => ({ vikram: true, ...((state && state.admAcc) || {}) });
+export const roleOf = (state: any): Role => {
+  const me = state && state.me;
+  if (me !== 'ravi' && me !== 'vikram') return 'Telecaller';
+  return adminAccess(state)[me] ? 'Admin' : 'Team lead';
+};
+/** Team lead and admin names, for "Ask Ravi". The admin is the first manager who has admin access. */
+export const approverOf = (state: any, tier: 'Team lead' | 'Admin'): string => {
+  if (tier === 'Team lead') return 'Ravi';
+  const a = adminAccess(state);
+  return a.vikram ? 'Vikram' : a.ravi ? 'Ravi' : 'Vikram';
+};
 
 /** The limits and rules in force. The discount limits and the discount switch live with the insurer settings (state.payo). */
 export function settingsOf(state: any): { lim: Limits; rules: Rules } {
@@ -204,7 +214,7 @@ export function gateReason(state: any, lead: string): string {
   const { lim, rules } = settingsOf(state);
   const role = roleOf(state);
   const s = statusFor(role, nameOf(state), lead, wantedOf(state, lead), couponsOf(state), lim, rules, listOf(state));
-  const to = s.verdict.to ? APPROVER[s.verdict.to] : '';
+  const to = s.verdict.to ? approverOf(state, s.verdict.to) : '';
   switch (s.kind) {
     case 'no': return 'Not allowed: ' + (s.verdict.lines[0] || 'over the limit');
     case 'need': return 'Ask ' + to + ' to approve the ' + (s.verdict.disc === 'ask' && s.verdict.cps === 'ask' ? 'discount and coupons' : s.verdict.disc === 'ask' ? 'discount' : 'coupons') + ' first';

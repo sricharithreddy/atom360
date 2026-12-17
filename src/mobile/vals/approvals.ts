@@ -3,7 +3,7 @@ import { plain } from '../profile';
 import { leadRows } from '../leadinfo';
 import { NOW_TEXT } from '../pickup';
 import {
-  type Req, COUPONS, COUPON_VALUE, MONTH_GIVEN, REQ_MY_BRANCH, APPROVER, inr, inrShort, couponsValue, couponsOf, wantedOf,
+  type Req, COUPONS, COUPON_VALUE, MONTH_GIVEN, REQ_MY_BRANCH, approverOf, inr, inrShort, couponsValue, couponsOf, wantedOf,
   askLine, canDecide, discAmount, listOf, maxFor, nameOf, roleOf, settingsOf, statusFor, judge,
 } from '../approvals';
 
@@ -64,7 +64,7 @@ export default function (v: any, ctx: MobileCtx): any {
     return {
       id: r.id, lead: r.lead, car: r.car + (r.reg ? ' · ' + r.reg : ''), ins: r.ins, prem: inr(r.prem), days: dayText(r.days), daysBad: r.days < 0 || r.days <= 7,
       dayCls: r.days < 0 ? '-red' : r.days <= 7 ? '-orange' : '', by: r.by, at: r.at, ask: askLine(r.disc, r.cps), off: r.disc > 0 ? '≈ ' + inr(discAmount(r.prem, r.disc)) + ' off the own-damage premium' : '',
-      why: r.why, over: why.lines.map((t) => ({ t })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + APPROVER[r.to] : '',
+      why: r.why, over: why.lines.map((t) => ({ t })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + approverOf(s, r.to) : '',
       open: openLead(r),
       st: r.st, isWait: r.st === 'wait', isOk: r.st === 'ok', isNo: r.st === 'no', can,
       toTag: r.to === 'Admin' ? 'Needs the admin' : 'Team lead',
@@ -108,7 +108,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const wanted = lead ? wantedOf(s, lead) : 0;
   const cps = couponsOf(s);
   const status = lead ? statusFor(role, me, lead, wanted, cps, lim, rules, list) : null;
-  const to = status && status.verdict.to ? APPROVER[status.verdict.to] : '';
+  const to = status && status.verdict.to ? approverOf(s, status.verdict.to) : '';
   const vehicle = String((v.sel && v.sel.vehicle) || '').split(/\s*·\s*/);
   const dm = /Expired\s+(\d+)/.exec(String((v.sel && v.sel.days) || '')) || null, dp = /(\d+)/.exec(String((v.sel && v.sel.days) || ''));
   const days = dm ? -Number(dm[1]) : dp ? Number(dp[1]) : 0;
@@ -135,7 +135,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const free = role === 'Telecaller'
     ? 'Up to ' + lim.tc + '% and ' + plural(rules.cOn ? rules.cFreeN : rules.cMax, 'coupon', 'coupons') + (rules.cOn ? ' (up to ' + inr(rules.cFreeV) + ')' : '') + ' without asking.'
     : 'Up to ' + (role === 'Admin' ? lim.ad : lim.tl) + '% and ' + plural(rules.cMax, 'coupon', 'coupons') + ' without asking.';
-  const above = rules.dOn && role === 'Telecaller' ? ' Ravi approves up to ' + lim.tl + '%, Vikram up to ' + lim.ad + '%.' : (rules.dOn && role === 'Team lead' ? ' Vikram approves up to ' + lim.ad + '%.' : (!rules.dOn ? ' Bigger discounts are switched off.' : ''));
+  const above = rules.dOn && role === 'Telecaller' ? ' ' + approverOf(s, 'Team lead') + ' approves up to ' + lim.tl + '%, ' + approverOf(s, 'Admin') + ' up to ' + lim.ad + '%.' : (rules.dOn && role === 'Team lead' ? ' ' + approverOf(s, 'Admin') + ' approves up to ' + lim.ad + '%.' : (!rules.dOn ? ' Bigger discounts are switched off.' : ''));
   const heads: Record<string, string> = { free: wanted > 0 || cps.length ? 'Inside your limit' : 'No approval needed', no: 'Not allowed', need: 'Needs ' + to + '’s OK', wait: 'Waiting for ' + to, ok: 'Approved by ' + (asked ? asked.dBy : ''), declined: (asked && asked.dBy ? asked.dBy : 'The approver') + ' declined' };
   const tones: Record<string, string> = { free: 'info', no: 'bad', need: 'warn', wait: 'warn', ok: 'good', declined: 'bad' };
   const leadVals = {
