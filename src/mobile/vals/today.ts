@@ -5,6 +5,7 @@ import { stageView, stageLabel, stagesByName, QUICK } from '../stages';
 import { addedCards } from '../added';
 import { svcCards, hereFor, hereLine } from '../service';
 import { pickupFor, pkTag } from '../pickup';
+import { sameIns } from '../insurers';
 
 const SNOOZE_MS = 10 * 60 * 1000;
 const LIVE_BG = '#166534';
@@ -61,7 +62,7 @@ export function cardPriority(ctx: MobileCtx, c: any): { prio: number; sponsored:
   const blocked = c.callBg === '#DDE1EE';
   const mood = blocked ? '' : (c.aiText === 'AI qualified' ? 'Hot' : moodOf(ctx, c.name));
   const late = String(c.cbShow) !== 'none' && /late/.test(String(c.cbText || ''));
-  const sponsored = !!s.mSponsor && String(c.prevCo || '').split(/\s*·\s*/)[0] === s.mSponsor;
+  const sponsored = !!s.mSponsor && sameIns(String(c.prevCo || '').split(/\s*·\s*/)[0], s.mSponsor);
   const p0 = priorityOf(c, mood, blocked, late, stagesByName(ctx)[plainName(c.name)] || 'new');
   const here = hereFor(ctx, c.name);
   const pk = pkBump(ctx, c.name);
@@ -103,7 +104,7 @@ export default function (v: any, ctx: MobileCtx): any {
     // Tags: only what the summary box, the streak and the circle do not already say.
     const tags: any[] = [];
     // a sponsoring insurer's renewal leads go first (Admin → Targets and rules)
-    const sponsored = !!s.mSponsor && String(c.prevCo || '').split(/\s*·\s*/)[0] === s.mSponsor;
+    const sponsored = !!s.mSponsor && sameIns(String(c.prevCo || '').split(/\s*·\s*/)[0], s.mSponsor);
     if (sponsored) tags.push({ text: 'Priority', cls: 'm-spon-tag', ai: false });
     // Renewal type (from the previous policy) and lead type, as on the desktop card
     const ptype = (/·\s*(OD only|TP only|OD\+TP)\s*$/.exec(String(c.prevCo || '')) || [])[1] || '';

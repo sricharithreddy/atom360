@@ -1,5 +1,6 @@
 import type { MobileCtx } from '../logic';
 import { leadRows, yearOf } from '../leadinfo';
+import { insurerList, sameIns } from '../insurers';
 
 /** Admin additions from dealer feedback (m.adx.*): a sponsored insurer whose leads go first, and moving
  *  leads by insurer or renewal year. Phone layer, sample version. */
@@ -12,11 +13,11 @@ export default function (v: any, ctx: MobileCtx): any {
   const isAdmin = (v.adm || {}).lockPe === 'auto';
   const show = s.view === 'admin' || !!s.mAdxNeed;
   const rows = show ? leadRows(ctx) : [];
-  const insurers = Array.from(new Set(rows.map((r) => r.ins).filter(Boolean))).sort();
+  const insurers = insurerList(rows.map((r) => r.ins));
 
   // ---- sponsored insurer
   const sponsor: string = s.mSponsor || '';
-  const sponsorN = rows.filter((r) => r.ins === sponsor).length;
+  const sponsorN = rows.filter((r) => sameIns(r.ins, sponsor)).length;
   const sponsorOpts = [{ val: '', label: 'None', on: !sponsor }].concat(insurers.map((x) => ({ val: x, label: x, on: x === sponsor })));
   const onSponsor = (e: any) => {
     const val = e && e.target ? String(e.target.value) : '';
@@ -27,7 +28,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const mv = s.mMove || { from: 'any', ins: 'any', yr: 'any', to: '' };
   const setMv = (patch: any) => ctx.set({ mMove: { ...mv, ...patch } });
   const yrOk = (r: any) => { const y = yearOf(r.ren); if (mv.yr === 'any') return true; if (mv.yr === '5-7') return y >= 5 && y <= 7; if (mv.yr === '1-4') return y >= 1 && y <= 4; return String(y) === mv.yr; };
-  const match = rows.filter((r) => (mv.from === 'any' || r.owner === mv.from) && (mv.ins === 'any' || r.ins === mv.ins) && yrOk(r) && (!mv.to || r.owner !== mv.to));
+  const match = rows.filter((r) => (mv.from === 'any' || r.owner === mv.from) && (mv.ins === 'any' || sameIns(r.ins, mv.ins)) && yrOk(r) && (!mv.to || r.owner !== mv.to));
   const opt = (list: string[][], cur: string) => list.map((x) => ({ val: x[0], label: x[1], on: x[0] === cur }));
   const canMove = !!mv.to && match.length > 0;
   const doMove = () => {

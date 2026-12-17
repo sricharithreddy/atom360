@@ -26,6 +26,9 @@ import pickupCard from '../mobile/tpl/pickup-card.html?raw';
 import pickupList from '../mobile/tpl/pickup-list.html?raw';
 import pickupCollect from '../mobile/tpl/pickup-collect.html?raw';
 import pickupTeam from '../mobile/tpl/pickup-team.html?raw';
+import approvals from '../mobile/tpl/approvals.html?raw';
+import approvalStrip from '../mobile/tpl/approval-strip.html?raw';
+import approvalsSettings from '../mobile/tpl/approvals-settings.html?raw';
 import { assemble } from '../mobile/assemble';
 
 /** The text between `start` (included) and the matching end tag of its element. */
@@ -56,6 +59,7 @@ const AD_PANEL = "<sc-if value=\"{{ m.ad.on }}\"><div class=\"dk-ad\" role=\"sta
 const AD_START = "<sc-if value=\"{{ m.ad.on }}\" not><button type=\"button\" class=\"dk-adstart\" onClick=\"{{ m.ad.start }}\" title=\"Opens each lead in this list in turn and calls after a 5 second preview\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z\"></path></svg>Start calling</button></sc-if><sc-if value=\"{{ m.ad.on }}\"><span class=\"dk-adrun\"><button type=\"button\" class=\"dk-adstart\" onClick=\"{{ m.ad.resume }}\">Resume calling \u00b7 {{ m.ad.pos }}</button><button type=\"button\" class=\"dk-adstop\" onClick=\"{{ m.ad.stop }}\">Stop</button></span></sc-if>";
 
 const RULES: Rule[] = [
+
   // One way in, not two: "Scan policy" and "+ New enquiry" both opened Add a policy. A desk has no camera to scan
   // with, so the sheet's first choice reads "Upload policy copy" here (the PDF or photo the customer sent).
   { name: 'header: Scan policy (merged into Add lead)', anchor: /<button type="button" style="[^"]*">Scan policy<\/button>\n?/, at: 'replace', html: '' },
@@ -94,6 +98,14 @@ const RULES: Rule[] = [
   { name: 'card: payment pickup tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dPk }}"><span class="dk-pick {{ c.dPkCls }}" title="{{ c.dPkText }}">{{ c.dPk }}</span></sc-if>' },
   { name: 'stats: payment pickups', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', pickupTeam) + '</sc-if>\n' },
   { name: 'stats: coupons by caller', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', managerCoupons) + '</sc-if>\n' },
+  // Approvals: the team lead and the admin start on a list of requests, not on a call queue
+  { name: 'rail: Approvals instead of Today for the team lead and admin', anchor: /<a href="#" onClick="\{\{ nav\.today \}\}"[^\n]*<\/a>/, at: 'replace',
+    html: (m) => '<sc-if value="{{ m.apr.isTeam }}"><a href="#" onClick="{{ nav.appr }}" aria-current="{{ nav.apprCur }}" style="position: relative; width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.apprBg }}; color: {{ nav.apprFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.apprFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>Approvals<span aria-label="{{ m.apr.sub }}" style="display: {{ m.apr.badgeShow }}; position: absolute; top: 3px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #F472B6; color: #FFFFFF; font-size: 10px; font-weight: 700; align-items: center; justify-content: center">{{ m.apr.badge }}</span></a></sc-if><sc-if value="{{ m.apr.isTeam }}" not>' + m + '</sc-if>' },
+  { name: 'approvals: the requests screen', anchor: '<section aria-label="Stats"', at: 'before',
+    html: '<section aria-label="Approvals" style="display: {{ aprShow }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px">' + wrap('dk-inline', approvals) + '</section>\n' },
+  { name: 'approvals: settings tab', anchor: '<div class="ad-sec" style="display: {{ adm.walShow }}">', at: 'before', html: approvalsSettings },
+  { name: 'send bar: discount is a real field', anchor: '<input id="dc12" type="text" value="0%"', at: 'replace', html: '<input id="dc12" type="text" inputmode="numeric" value="{{ m.apr.lead.disc }}" onChange="{{ m.apr.lead.onDisc }}" placeholder="0"' },
+  { name: 'send bar: approval status and ask', anchor: '<button type="button" disabled="{{ send.cant }}" onClick="{{ send.open }}"', at: 'before', html: wrap('dk-inline ap-sendstrip', approvalStrip) },
 ];
 RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ m.dk.onStage }}"><sc-for list="{{ m.dk.stageOpts }}" as="so"><option value="{{ so.val }}" selected="{{ so.on }}">{{ so.label }}</option></sc-for></select></label>\n';
 void CHEV;

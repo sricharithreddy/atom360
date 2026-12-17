@@ -1,0 +1,43 @@
+<section class="ap-screen m-stack" aria-labelledby="apH">
+<div class="m-stack -tight">
+<h2 class="m-h2" id="apH">Approvals</h2>
+<p class="m-small">{{ m.apr.screen.head }}. {{ m.apr.screen.rule }}</p>
+</div>
+<div class="ap-kpis">
+<sc-for list="{{ m.apr.screen.kpis }}" as="kp"><div class="m-stat {{ kp.cls }}"><span class="m-stat-k">{{ kp.k }}</span><strong class="m-stat-v">{{ kp.v }}</strong><span class="m-stat-sub">{{ kp.sub }}</span></div></sc-for>
+</div>
+<div class="m-seg" role="tablist" aria-label="Requests">
+<sc-for list="{{ m.apr.screen.tabs }}" as="tb"><button type="button" role="tab" aria-selected="{{ tb.sel }}" onClick="{{ tb.pick }}">{{ tb.label }} <span class="m-chip-count">{{ tb.n }}</span></button></sc-for>
+</div>
+<sc-if value="{{ m.apr.screen.none }}"><p class="m-card m-small ap-none">{{ m.apr.screen.noneText }}</p></sc-if>
+<ul class="ap-list">
+<sc-for list="{{ m.apr.screen.cards }}" as="c">
+<li class="m-card ap-card">
+<div class="m-inline -between -top">
+<div class="m-grow"><h3 class="m-h3 ap-lead">{{ c.lead }}</h3><p class="m-small">{{ c.car }}</p><p class="m-small">{{ c.ins }} · {{ c.prem }}</p></div>
+<div class="ap-side"><span class="m-tag {{ c.dayCls }}">{{ c.days }}</span><span class="m-tiny">{{ c.by }} · {{ c.at }}</span></div>
+</div>
+<div class="ap-ask"><strong>{{ c.ask }}</strong><span>{{ c.off }}</span></div>
+<sc-for list="{{ c.over }}" as="ol"><p class="ap-over">{{ ol.t }}</p></sc-for>
+<sc-if value="{{ c.hasWhy }}"><p class="ap-why">“{{ c.why }}”</p></sc-if>
+<sc-if value="{{ c.isWait }}">
+<sc-if value="{{ c.can }}">
+<div class="ap-edit m-stack -tight">
+<sc-if value="{{ c.hasDisc }}"><div class="m-field"><label for="{{ c.discId }}">Discount you approve (%)</label><div class="ap-discrow"><input id="{{ c.discId }}" class="m-input ap-num" type="text" inputmode="numeric" autocomplete="off" value="{{ c.disc }}" onChange="{{ c.onDisc }}"><span class="m-small">{{ c.discMax }} · {{ c.discOff }}</span></div></div></sc-if>
+<sc-if value="{{ c.hasCps }}"><div class="m-field"><span class="m-field-label">Coupons you approve</span><sc-for list="{{ c.cps }}" as="cp"><label class="m-check"><input type="checkbox" checked="{{ cp.on }}" onChange="{{ cp.toggle }}"><span>{{ cp.label }} <span class="m-small">{{ cp.val }}</span></span></label></sc-for></div></sc-if>
+<div class="m-field"><label for="{{ c.noteId }}">Note to {{ c.by }} (optional)</label><input id="{{ c.noteId }}" class="m-input" type="text" autocomplete="off" value="{{ c.note }}" onChange="{{ c.onNote }}" placeholder="Why, or what to do instead"></div>
+<div class="ap-chips"><sc-for list="{{ c.chips }}" as="ch"><button type="button" class="m-chip" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
+<div class="ap-btns"><button type="button" class="m-btn -danger -grow" onClick="{{ c.decline }}">Decline</button><button type="button" class="m-btn -good -grow" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></div>
+</div>
+</sc-if>
+<sc-if value="{{ c.can }}" not><p class="m-banner -info">{{ c.waitFor }}</p></sc-if>
+<button type="button" class="m-btn -quiet -sm ap-open" onClick="{{ c.open }}">Open lead</button>
+</sc-if>
+<sc-if value="{{ c.isWait }}" not>
+<p class="ap-done {{ c.doneCls }}">{{ c.doneLine }}</p>
+<sc-if value="{{ c.doneNote }}"><p class="ap-why">“{{ c.doneNote }}”</p></sc-if>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</section>

@@ -1,0 +1,27 @@
+<div class="ad-sec" style="display: {{ adm.aprShow }}">
+<div class="ad-grid ad-g-ai" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<section class="ad-card" aria-labelledby="apS1">
+<div class="ad-head"><h2 id="apS1">Discount approvals</h2><span class="ad-sub">The most a person may take off the own-damage premium on a quote. The discount is the insurer’s own, inside what it allows for that car. It is never paid from your payout.</span></div>
+<div class="ad-line"><div class="ad-grow"><strong>Ask before a bigger discount</strong><span>On: a caller who wants more than their limit asks the team lead (or the admin) from the lead. Off: nobody can go above their own limit.</span></div><button type="button" role="switch" aria-checked="{{ m.apr.set.dSw.press }}" aria-label="Ask before a bigger discount" class="ad-sw" style="background: {{ m.apr.set.dSw.bg }}" onClick="{{ m.apr.set.flipD }}"><span style="left: {{ m.apr.set.dSw.knob }}"></span></button></div>
+<table class="ad-tbl"><tbody><sc-for list="{{ adm.discRows }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.label }}</th><td><label class="ad-numin -inl"><input type="number" min="{{ r.min }}" max="{{ r.max }}" value="{{ r.v }}" onChange="{{ r.on }}" aria-label="{{ r.label }} discount limit, percent">% at most</label></td></tr></sc-for></tbody></table>
+<p class="ad-note">A caller gives up to their own limit without asking. A team lead approves up to theirs, and the admin up to the admin’s. A team lead’s limit can’t be lower than a telecaller’s, and the admin’s can’t be lower than a team lead’s.</p>
+<div class="ad-line -top"><div class="ad-grow"><strong>Never go above the insurer’s limit</strong><span>A discount bigger than the insurer allows on that policy is blocked for everyone.</span></div><button type="button" role="switch" aria-checked="{{ adm.discCap.press }}" aria-label="Never go above the insurer’s limit" class="ad-sw" style="background: {{ adm.discCap.bg }}" onClick="{{ adm.flipDiscCap }}"><span style="left: {{ adm.discCap.knob }}"></span></button></div>
+</section>
+<section class="ad-card" aria-labelledby="apS2">
+<div class="ad-head"><h2 id="apS2">Coupon approvals</h2><span class="ad-sub">Coupons are for service and accessories at the dealership. Each one costs the dealership its value.</span></div>
+<div class="ad-line"><div class="ad-grow"><strong>Ask before extra coupons</strong><span>On: a telecaller who goes past the free amount asks the team lead. Off: telecallers choose freely, up to the most per renewal.</span></div><button type="button" role="switch" aria-checked="{{ m.apr.set.cSw.press }}" aria-label="Ask before extra coupons" class="ad-sw" style="background: {{ m.apr.set.cSw.bg }}" onClick="{{ m.apr.set.flipC }}"><span style="left: {{ m.apr.set.cSw.knob }}"></span></button></div>
+<table class="ad-tbl"><tbody>
+<tr><th scope="row">A telecaller can give</th><td><label class="ad-numin -inl"><input type="number" min="0" max="5" value="{{ m.apr.set.cFreeN }}" onChange="{{ m.apr.set.onFreeN }}" aria-label="Coupons a telecaller can give without asking">coupons</label></td></tr>
+<tr><th scope="row">worth up to</th><td><label class="ad-numin -inl">₹<input type="number" style="width: 88px" min="0" max="20000" step="100" value="{{ m.apr.set.cFreeV }}" onChange="{{ m.apr.set.onFreeV }}" aria-label="Most a telecaller’s free coupons can be worth, in rupees">in all</label></td></tr>
+<tr><th scope="row">Most on one renewal</th><td><label class="ad-numin -inl"><input type="number" min="1" max="6" value="{{ m.apr.set.cMax }}" onChange="{{ m.apr.set.onMax }}" aria-label="Most coupons on one renewal, even with approval">coupons</label></td></tr>
+</tbody></table>
+<p class="ad-note">Above the most, nobody can add more, even with approval.</p>
+<div class="ad-line -top"><div class="ad-grow"><strong>Callers must say why</strong><span>The request carries a short reason, so the approver can decide quickly.</span></div><button type="button" role="switch" aria-checked="{{ m.apr.set.rSw.press }}" aria-label="Callers must say why" class="ad-sw" style="background: {{ m.apr.set.rSw.bg }}" onClick="{{ m.apr.set.flipR }}"><span style="left: {{ m.apr.set.rSw.knob }}"></span></button></div>
+</section>
+<section class="ad-card" aria-labelledby="apS3">
+<div class="ad-head"><h2 id="apS3">What this means on the floor</h2><span class="ad-sub">Read back from the settings above.</span></div>
+<ul class="ad-list"><sc-for list="{{ m.apr.set.example }}" as="ex"><li>{{ ex.t }}</li></sc-for></ul>
+<p class="ad-note">Requests go to the Approvals screen of the team lead and the admin. Cash back or a refund of premium to the customer is not allowed under the Insurance Act.</p>
+</section>
+</div>
+</div>

@@ -403,14 +403,6 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <p class="ad-note">{{ adm.octShort }}</p>
 </section>
 <div class="ad-grid ad-g-ai" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
-<section class="ad-card" aria-labelledby="pyH2">
-<div class="ad-head"><h2 id="pyH2">Discount limits</h2><span class="ad-sub">The most a person may take off the own-damage premium on a quote. The discount is the insurer’s own, inside what it allows for that car. It is never paid from your payout.</span></div>
-<table class="ad-tbl"><tbody><sc-for list="{{ adm.discRows }}" as="r" hint-placeholder-count="3"><tr><th scope="row">{{ r.label }}</th><td><label class="ad-numin -inl"><input type="number" min="{{ r.min }}" max="{{ r.max }}" value="{{ r.v }}" onChange="{{ r.on }}" aria-label="{{ r.label }} discount limit, percent">% at most</label></td></tr></sc-for></tbody></table>
-<p class="ad-note">A team lead’s limit can’t be lower than a telecaller’s, and the admin’s can’t be lower than a team lead’s.</p>
-<div class="ad-line -top"><span>Above the limit,</span><select class="ad-sel" aria-label="Above the limit" onChange="{{ adm.onDiscOver }}"><sc-for list="{{ adm.discOver }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
-<div class="ad-line -top"><div class="ad-grow"><strong>Never go above the insurer’s limit</strong><span>A discount bigger than the insurer allows on that policy is blocked for everyone.</span></div><button type="button" role="switch" aria-checked="{{ adm.discCap.press }}" aria-label="Never go above the insurer’s limit" class="ad-sw" style="background: {{ adm.discCap.bg }}" onClick="{{ adm.flipDiscCap }}"><span style="left: {{ adm.discCap.knob }}"></span></button></div>
-<p class="ad-note">Cash back or a refund of premium to the customer is not allowed under the Insurance Act. Coupons are for service and accessories at the dealership.</p>
-</section>
 <section class="ad-card" aria-labelledby="pyH3">
 <div class="ad-head"><h2 id="pyH3">Telecaller incentive</h2><span class="ad-sub">Paid each month on policies issued, after the telecaller crosses part of their target.</span></div>
 <div class="ad-line"><span>Starts after</span><label class="ad-numin -inl"><input type="number" min="0" max="100" value="{{ adm.incFrom.v }}" onChange="{{ adm.incFrom.on }}" aria-label="Starts after percent of target">% of the target,</label><span>then</span><label class="ad-numin -inl">₹<input type="number" min="0" max="2000" step="10" value="{{ adm.incPer.v }}" onChange="{{ adm.incPer.on }}" aria-label="Rupees per renewal">a renewal</label></div>
@@ -2102,11 +2094,13 @@ class Component extends DCLogic {
       saveBg: savedI ? (pendingI ? '#7B84A6' : '#166534') : '#3B4CE8', saveOp: saveCantI ? (pendingI ? 0.7 : 0.92) : 1, saveShadow: saveCantI ? 'none' : '0 10px 22px rgba(59,76,232,0.35)',
       discard: () => { const nd = { ...(this.state.dfts || {}) }; delete nd[qKeyI]; this.setState({ dfts: nd }); }, discardShow: dirtyI && !isNewI ? 'inline-flex' : 'none'
     };
-    const sendReason = !sQ ? 'Add a quote to send it' : (sQ.amt == null ? 'Fill the premium and save to send this quote' : (dirtyI ? 'Save your changes to send this quote' : ''));
+    const sendReason0 = !sQ ? 'Add a quote to send it' : (sQ.amt == null ? 'Fill the premium and save to send this quote' : (dirtyI ? 'Save your changes to send this quote' : ''));
+    // discount and coupon approvals (Admin → Approvals): Send waits until what is offered is free or approved
+    const sendReason = sendReason0 || (this.aprGate && sQ ? this.aprGate(leads[i].name) : '');
     const sendLine = sendReason || (sQ.ins + ' · ' + fmt(sQ.amt) + ' · ' + (sQ.kind === 'live' ? 'payment link ready' : (sQ.link ? 'link ' + (sQ.exp != null && sQ.exp <= NOW ? 'expired' : 'active') : 'no payment link yet')));
     const sendWarn = !sendReason && sQ.ai && !sQ.checked ? 'Figures were read from a PDF by AI. Tick "I have checked the figures" on the quote before you send.' : (!sendReason && sQ.kind !== 'live' && !sQ.link ? 'No payment link on this quote. Add one first, or send the quote without it.' : '');
     const dLim = { ...DISC0, ...((this.state.payo || {}).disc || {}) };
-    const send = { discMax: 'max ' + (meR.role === 'Admin' ? dLim.ad : (meR.role === 'Team lead' ? dLim.tl : dLim.tc)) + '%', line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1 };
+    const send = { ins: sQ ? sQ.ins : '', amt: sQ && sQ.amt != null ? sQ.amt : 0, discMax: 'max ' + (meR.role === 'Admin' ? dLim.ad : (meR.role === 'Team lead' ? dLim.tl : dLim.tc)) + '%', line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1 };
     // ---- V19 · address, previous policy, remarks, message templates
     const viewHistory = (e) => {
       const root = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('aside') : null;
@@ -2300,7 +2294,9 @@ class Component extends DCLogic {
       pick: (e) => { const dr = this.state.addrEdit != null || this.state.altEdit != null; this.setState({ ...(cs ? park() : {}), me: e.target.value, open: false, q: '', msg: null, exposed: null, tab: 'all' }); if (dr) this.setState({ addrEdit: null, altEdit: null }); } };
     const calling = live;
     // ---- V32 · Stats (overview, leads, calling, leaderboard), Learn, live numbers on the Today strip
-    const view = ['stats', 'learn', 'admin'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || isTL) ? this.state.view : 'today';
+    const view0 = ['stats', 'learn', 'admin'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || isTL) ? this.state.view : 'today';
+    // the team lead and the admin start on Approvals, not on a call queue; opening a lead (search, Open lead) shows the lead as usual
+    const view = view0 === 'today' && isTL && !isOpen ? 'appr' : view0;
     let stVals, navVals, lnVals, hsVals, adVals, svcVals;
     {
     const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -2663,7 +2659,7 @@ class Component extends DCLogic {
     const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
     const AD_ONLY = { pay: 1, wal: 1, sec: 1 };   // payouts, the wallet and security: the admin alone
-    const adTabD = ['team', 'alloc', 'ai', 'rules', 'pay', 'up', 'msg', 'wal', 'sec', 'log'].indexOf(this.state.adTab) >= 0 && (isAdmin || !AD_ONLY[this.state.adTab]) ? this.state.adTab : 'team';
+    const adTabD = ['team', 'alloc', 'apr', 'ai', 'rules', 'pay', 'up', 'msg', 'wal', 'sec', 'log'].indexOf(this.state.adTab) >= 0 && (isAdmin || !AD_ONLY[this.state.adTab]) ? this.state.adTab : 'team';
     // the lock is not only for the mouse: settings change only when the admin changes them (keyboard included)
     const aSet = (o) => { if (isAdmin) this.setState(o); };
     const lock = { pe: isAdmin ? 'auto' : 'none', op: isAdmin ? 1 : 0.6, noteShow: isAdmin ? 'none' : 'inline' };
@@ -3171,8 +3167,8 @@ class Component extends DCLogic {
       show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'Changes here apply to the whole team.' : 'Team leads can change status and move leads. Only the admin changes targets, rules and messages, and only the admin sees payouts, the wallet and security.',
       tabs: adTabs0.map(t => ({ label: t.label, selected: t.id === adTab ? 'true' : 'false', bg: t.id === adTab ? '#FFFFFF' : 'transparent', fw: t.id === adTab ? 700 : 500, shadow: t.id === adTab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       // desktop: lead rules and AI calling get their own tabs (the phone keeps its four)
-      tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
-      allocShow: adTabD === 'alloc' ? 'flex' : 'none', aiShow: adTabD === 'ai' ? 'flex' : 'none',
+      tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'apr', label: 'Approvals' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
+      allocShow: adTabD === 'alloc' ? 'flex' : 'none', aprShow: adTabD === 'apr' ? 'flex' : 'none', aiShow: adTabD === 'ai' ? 'flex' : 'none',
       lrRows, lrNone: lrRows.length ? 'none' : 'block', lrBase: 'Every active telecaller at the branch · ' + (lrMethod === 'load' ? 'fewest open leads first' : 'equal turns'),
       lrAddShow: lrEd ? 'none' : 'flex', lrAdd: () => aSet({ lrEd: { id: null, d: { ...blank } }, lrDel: null }),
       edShow: lrEd ? 'flex' : 'none', edTitle: lrEd && lrEd.id != null ? 'Change rule ' + lrNo(lrS.find(r => r.id === lrEd.id)) : 'New rule',
@@ -3325,7 +3321,7 @@ class Component extends DCLogic {
     };
     const goView = (v) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ view: v, open: false, fOpen: false, msg: null }); };
     const nv = (v) => ({ cur: view === v ? 'page' : 'false', bg: view === v ? 'rgba(255,255,255,0.14)' : 'transparent', fg: view === v ? '#FFFFFF' : '#AEB6D6', fw: view === v ? 600 : 500 });
-    navVals = { today: goView('today'), stats: goView('stats'), learn: goView('learn'), admin: goView('admin'), adminCur: nv('admin').cur, adminBg: nv('admin').bg, adminFg: nv('admin').fg, adminFw: nv('admin').fw, todayCur: nv('today').cur, todayBg: nv('today').bg, todayFg: nv('today').fg, todayFw: nv('today').fw, statsCur: nv('stats').cur, statsBg: nv('stats').bg, statsFg: nv('stats').fg, statsFw: nv('stats').fw, learnCur: nv('learn').cur, learnBg: nv('learn').bg, learnFg: nv('learn').fg, learnFw: nv('learn').fw, learnDot: (unread || mustLeft) ? 'block' : 'none' };
+    navVals = { appr: goView('appr'), apprCur: nv('appr').cur, apprBg: nv('appr').bg, apprFg: nv('appr').fg, apprFw: nv('appr').fw, today: goView('today'), stats: goView('stats'), learn: goView('learn'), admin: goView('admin'), adminCur: nv('admin').cur, adminBg: nv('admin').bg, adminFg: nv('admin').fg, adminFw: nv('admin').fw, todayCur: nv('today').cur, todayBg: nv('today').bg, todayFg: nv('today').fg, todayFw: nv('today').fw, statsCur: nv('stats').cur, statsBg: nv('stats').bg, statsFg: nv('stats').fg, statsFw: nv('stats').fw, learnCur: nv('learn').cur, learnBg: nv('learn').bg, learnFg: nv('learn').fg, learnFw: nv('learn').fw, learnDot: (unread || mustLeft) ? 'block' : 'none' };
     // ---- V38 · service desk: what a service advisor may see of each lead (no numbers, no quotes), who gets a new lead, when
     svcVals = { allotD, method: lrMethod, staff: PEOPLE.filter(p => pkOf(p) && stOf(p.n) === 'Active').map(p => p.n), callers: TCS.filter(n => stOf(n) === 'Active'), open: TCS.reduce((o, n) => ({ ...o, [n]: openOf(n) }), {}),
       leads: leads.map((l, k) => ({ k, name: l.name.replace(' +1 vehicle', ''), model: extra[k].model, reg: extra[k].reg, end: l.end, dn: extra[k].dn, ins: extra[k].ins, ptype: extra[k].ptype, src: extra[k].src, owner: ownerOf(k), status: extra[k].status, last: extra[k].hist, mob: phones10[k] || '', ncb: String(l.ncb || '').split('→')[0].replace(/\D/g, ''), idv: (/₹([\d.]+) L/.exec(l.idvLast || '') || [])[1] || '', polNo: policyNos[k] === 'Not known' ? '' : policyNos[k] || '', renewed: renDone(k), kyc: extra[k].kyc })) };
@@ -3335,7 +3331,7 @@ class Component extends DCLogic {
       ...sheetVals,
       srch, me: meVals,
       ...contactVals,
-      st: stVals, nav: navVals, ln: lnVals, hs: hsVals, adm: adVals, svc: svcVals, homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
+      st: stVals, nav: navVals, ln: lnVals, hs: hsVals, adm: adVals, svc: svcVals, aprShow: view === 'appr' ? 'flex' : 'none', homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
       ...queueVals,
       ...layoutVals,
       ...panelVals,

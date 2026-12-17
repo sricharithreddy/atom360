@@ -1,0 +1,15 @@
+<div class="ap-strip m-stack -tight">
+<sc-if value="{{ m.apr.lead.noHead }}"><p class="m-tiny ap-hint">{{ m.apr.lead.hint }}</p></sc-if>
+<sc-if value="{{ m.apr.lead.hasHead }}">
+<div class="m-banner {{ m.apr.lead.cls }} ap-banner" role="status">
+<div class="m-grow m-stack -tight">
+<strong>{{ m.apr.lead.head }}</strong>
+<sc-for list="{{ m.apr.lead.lines }}" as="al"><span>{{ al.t }}</span></sc-for>
+<sc-if value="{{ m.apr.lead.meta }}"><span class="m-small">{{ m.apr.lead.meta }}</span></sc-if>
+<sc-if value="{{ m.apr.lead.earlier }}"><span class="m-small">{{ m.apr.lead.useText }}</span><button type="button" class="m-btn -soft -sm" onClick="{{ m.apr.lead.useApproved }}">Use what was approved</button></sc-if>
+<sc-if value="{{ m.apr.lead.isNeed }}"><div class="ap-askrow"><sc-if value="{{ m.apr.lead.needWhy }}"><div class="m-field"><label for="apw">Why does the customer need this?</label><input id="apw" class="m-input" type="text" autocomplete="off" value="{{ m.apr.lead.why }}" onChange="{{ m.apr.lead.onWhy }}" placeholder="e.g. Other dealer quoted lower"></div></sc-if><button type="button" class="m-btn -primary" onClick="{{ m.apr.lead.ask }}">{{ m.apr.lead.askLabel }}</button></div></sc-if>
+<sc-if value="{{ m.apr.lead.isWait }}"><button type="button" class="m-btn -sm" onClick="{{ m.apr.lead.withdraw }}">Withdraw request</button></sc-if>
+</div>
+</div>
+</sc-if>
+</div>

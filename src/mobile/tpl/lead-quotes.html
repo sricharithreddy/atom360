@@ -206,6 +206,16 @@
 </section>
 </sc-if>
 
+<!-- Discount and approval -->
+<sc-if value="{{ m.quotes.cpShow }}">
+<sc-if value="{{ m.apr.lead.show }}">
+<section class="m-card m-stack -tight m-quotes-disc" aria-label="Discount">
+<div class="m-field"><label for="mqDisc">Discount (% off own damage)</label><div class="ap-disc-row"><input id="mqDisc" class="m-input ap-num" type="text" inputmode="numeric" autocomplete="off" value="{{ m.apr.lead.disc }}" onChange="{{ m.apr.lead.onDisc }}" placeholder="0"><span class="m-small">{{ m.apr.lead.discOff }}</span></div></div>
+<!--@approval-strip-->
+</section>
+</sc-if>
+</sc-if>
+
 <!-- Coupons -->
 <sc-if value="{{ m.quotes.cpShow }}">
 <section class="m-card -nopad m-quotes-cp" aria-label="Coupons">

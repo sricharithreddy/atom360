@@ -3,7 +3,7 @@ import type { MobileCtx } from '../logic';
 /** Manager tools from dealer feedback (m.mgr.*): coupons and discounts by caller, and a month-wise
  *  data check of leads against last year. SAMPLE FIGURES until the backend reports them. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const LIMIT0 = 5; // discount allowed on a quote, in percent, until the admin sets it (Admin → Insurers → Discount limits)
+const LIMIT0 = 5; // discount allowed on a quote, in percent, until the admin sets it (Admin → Approvals)
 const COUPONS = [
   { who: 'Anitha', n: 18, value: 14500, avg: 2.4, max: 5, over: 0 },
   { who: 'Harsha', n: 25, value: 21000, avg: 3.9, max: 7, over: 3 },

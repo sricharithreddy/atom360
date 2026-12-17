@@ -2,6 +2,7 @@ import type { MobileCtx } from '../logic';
 import { hereFor } from '../service';
 import { pkOfCard } from './today';
 import { inr } from '../pickup';
+import { listOf, nameOf, roleOf, askLine } from '../approvals';
 
 /** Notifications (m.alerts.*): callback reminders and the other things that need the caller now.
  *  They are read from the whole queue, whatever tab or filter Today shows. */
@@ -76,10 +77,15 @@ export default function (v: any, ctx: MobileCtx): any {
     const c = cards.filter((x) => String(x.name || '').replace(/ \(\+1 car\)$/, '') === recs[k].name)[0];
     return c ? item(c, 'Renewal to check: ' + recs[k].issues.join('; '), '-orange') : null;
   }).filter(Boolean);
-  const count = (due.show ? 1 : 0) + here.length + pks.length + pending.length + ai.length + checks.length;
-  const none = !due.show && !snoozed && !here.length && !pks.length && !pending.length && !ai.length && !later.length && !checks.length;
+  // discounts and coupons: a caller hears back from the approver (the approver sees the requests on their Approvals screen)
+  const apr = roleOf(self.state) !== 'Telecaller' ? [] : listOf(self.state).filter((r) => r.by === nameOf(self.state) && r.st !== 'wait' && /^Today/.test(r.dAt || '')).map((r) => {
+    const c = cards.filter((x) => String(x.name || '').replace(/ \(\+1 car\)$/, '') === r.lead)[0];
+    return { name: r.lead, car: r.car, cls: r.st === 'ok' ? '-green' : '-orange', text: (r.st === 'ok' ? r.dBy + ' approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + '. You can send the quote.' : r.dBy + ' declined ' + askLine(r.disc, r.cps) + (r.note ? ': ' + r.note : '.')), open: c ? open(c.pick) : () => ctx.set({ mSheet: null }) };
+  });
+  const count = apr.length + (due.show ? 1 : 0) + here.length + pks.length + pending.length + ai.length + checks.length;
+  const none = !apr.length && !due.show && !snoozed && !here.length && !pks.length && !pending.length && !ai.length && !later.length && !checks.length;
   return {
-    due, here, hasHere: here.length > 0, pks, hasPks: pks.length > 0, pending, ai, later, checks, hasChecks: checks.length > 0,
+    apr, hasApr: apr.length > 0, due, here, hasHere: here.length > 0, pks, hasPks: pks.length > 0, pending, ai, later, checks, hasChecks: checks.length > 0,
     hasPending: pending.length > 0, hasAi: ai.length > 0, hasLater: later.length > 0,
     count: count > 9 ? '9+' : count ? String(count) : '',
     aria: count ? 'Alerts, ' + count + (count === 1 ? ' needs you' : ' need you') : 'Alerts',

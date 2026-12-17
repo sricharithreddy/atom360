@@ -25,6 +25,7 @@ import './css/lead-history.css';
 import './css/relationship.css';
 import './css/service.css';
 import './css/pickup.css';
+import './css/approvals.css';
 import shell from './tpl/shell.html?raw';
 import lead from './tpl/lead.html?raw';
 import today from './tpl/today.html?raw';
@@ -61,11 +62,13 @@ import pickupCard from './tpl/pickup-card.html?raw';
 import pickupList from './tpl/pickup-list.html?raw';
 import pickupCollect from './tpl/pickup-collect.html?raw';
 import pickupTeam from './tpl/pickup-team.html?raw';
+import approvals from './tpl/approvals.html?raw';
+import approvalStrip from './tpl/approval-strip.html?raw';
 import { assemble } from './assemble';
 
 export { MOBILE_QUERY, withMobile } from './logic';
 
 export const mobileTemplate = assemble(shell, {
-  lead, today, filters, 'lead-summary': leadSummary, 'lead-quotes': leadQuotes, 'lead-customer': leadCustomer,
+  approvals, 'approval-strip': approvalStrip, lead, today, filters, 'lead-summary': leadSummary, 'lead-quotes': leadQuotes, 'lead-customer': leadCustomer,
   outcome, message, stats, learn, admin, 'admin-messages': adminMessages, alerts, 'lead-history': leadHistory, 'add-policy': addPolicy, 'quote-card': quoteCard, issue, 'veh-edit': vehEdit, 'quote-sent': quoteSent, renew, 'renew-status': renewStatus, 'admin-sponsor': adminSponsor, 'admin-move': adminMove, 'manager-coupons': managerCoupons, datacheck, relationship, 'rel-strip': relStrip, service, 'service-car': serviceCar, 'pickup-form': pickupForm, 'pickup-status': pickupStatus, 'pickup-card': pickupCard, 'pickup-list': pickupList, 'pickup-collect': pickupCollect, 'pickup-team': pickupTeam,
 });

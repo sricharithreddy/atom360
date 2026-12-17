@@ -393,3 +393,11 @@ section[aria-labelledby="qo12"] > :first-child, section[aria-labelledby="cu35"] 
 @media (max-width: 1180px) { .ad-rp { grid-template-columns: minmax(0, 1fr); } }
 .ad-tgrid.-up { grid-template-columns: repeat(3, minmax(0, max-content)); }
 .ad-tgrid.-up .ad-sel { min-width: 190px; }
+
+/* Approvals (desktop): the approver's cards in two columns, and the strip above the Send button */
+.m-desk .ap-screen { max-width: 1180px; }
+.m-desk .ap-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; align-items: start; }
+.m-desk .ap-kpis { max-width: 720px; }
+.m-desk .m-seg { max-width: 320px; }
+.m-app.m-desk.ap-sendstrip { flex: 1 1 100%; margin: 0; }
+.m-desk.ap-sendstrip .ap-banner { padding: 8px 12px; }

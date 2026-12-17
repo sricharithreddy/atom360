@@ -1,0 +1,37 @@
+/* Approvals: the approver's screen and the strip on a lead. Phone first; the desktop uses the same markup wider. */
+.ap-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ap-kpis .m-stat { padding: 10px; }
+.ap-kpis .m-stat-v { font-size: calc(20px * var(--fs)); overflow-wrap: anywhere; }
+.ap-kpis .m-stat.-hot { background: var(--orange-soft); border-color: #F3C9A8; }
+.ap-kpis .m-stat.-hot .m-stat-v { color: var(--orange); }
+.ap-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ap-card { display: flex; flex-direction: column; gap: 10px; }
+.ap-lead { margin: 0; }
+.ap-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; text-align: right; }
+.ap-ask { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--r); background: var(--primary-soft); color: var(--primary-dark); }
+.ap-ask strong { font-size: calc(16px * var(--fs)); }
+.ap-ask span { font-size: 13px; }
+.ap-over { margin: 0; font-size: 13px; line-height: 1.35; color: var(--orange); font-weight: 600; }
+.ap-why { margin: 0; font-size: 14px; line-height: 1.4; color: var(--text); font-style: italic; }
+.ap-edit { padding-top: 4px; border-top: 1px solid var(--line-soft); }
+.ap-discrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ap-num { width: 88px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-btns { display: flex; gap: 8px; }
+.ap-open { align-self: flex-start; }
+.ap-done { margin: 0; font-size: 13px; font-weight: 600; }
+.ap-done.-ok { color: var(--green); }
+.ap-done.-no { color: var(--red); }
+.ap-none { text-align: center; padding: 22px 14px; }
+.ap-hint { margin: 0; }
+.ap-banner .m-stack { width: 100%; }
+.ap-banner .m-btn { align-self: flex-start; }
+.ap-disc-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ap-askrow { display: flex; flex-direction: column; gap: 8px; }
+.ap-askrow .m-btn { align-self: flex-start; }
+.m-desk .ap-askrow { flex-direction: row; align-items: flex-end; flex-wrap: wrap; }
+.m-desk .ap-askrow .m-field { flex: 1 1 220px; }
+.m-desk .ap-askrow .m-input { min-height: 38px; }
+.m-desk .ap-askrow .m-btn { min-height: 38px; }
+.m-desk .ap-strip .ap-banner { padding: 8px 10px; font-size: 13px; }
+.m-desk .ap-strip .ap-banner .m-stack { gap: 4px; }
