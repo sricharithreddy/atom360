@@ -48,7 +48,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const name = plain(lead.name || (v.sel && v.sel.name) || '');
   const meet = d.meet != null ? d.meet : name;
   const err: Record<string, string> = {};
-  if (!execs.length) err.exec = 'No one can take payment pickups. Ask the admin to turn it on in Admin → Team.';
+  if (!execs.length) err.exec = 'No one can take payment pickups. Ask a manager with admin access to turn it on in Admin → Team.';
   if (!slot) err.slot = 'Pick a time the customer agreed to.';
   if (!d.place) err.place = 'Home or office?';
   if (addr.trim().length < 12) err.addr = 'Add the full address with a landmark.';

@@ -257,7 +257,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 
 <div style="display: {{ adm.rulesShow }}; flex-direction: column; gap: 12px">
-<span style="display: {{ adm.lockNote }}; font-size: 13px; font-weight: 600; color: #9A3412">You can read these. Only the admin can change them.</span>
+<span style="display: {{ adm.lockNote }}; font-size: 13px; font-weight: 600; color: #9A3412">You can read these. Changing them needs admin access.</span>
 <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
 <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Targets</h2><span style="font-size: 12px; color: #5B6482">Set per telecaller. The team number adds up by itself. Stats and the Today strip use these.</span></div>
@@ -286,7 +286,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </section>
 </div>
 <div class="ad-sec" style="display: {{ adm.allocShow }}">
-<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
 <div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-col">
 <section class="ad-card" aria-labelledby="lrH1">
@@ -343,7 +343,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 
 <div class="ad-sec" style="display: {{ adm.aiShow }}">
-<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
 <section class="ad-card ad-aihead" aria-labelledby="aiH0" style="pointer-events: {{ adm.lockPe }}"><div class="ad-grow"><h2 id="aiH0">AI calling</h2><span class="ad-sub">{{ adm.aiSum }}</span></div><strong class="ad-ontext">{{ adm.aiOnText }}</strong><button type="button" role="switch" aria-checked="{{ adm.aiOnT.press }}" aria-label="AI calling" class="ad-sw -lg" style="background: {{ adm.aiOnT.bg }}" onClick="{{ adm.flipAiOn }}"><span style="left: {{ adm.aiOnT.knob }}"></span></button></section>
 <div class="ad-kpis" style="opacity: {{ adm.aiBodyOp }}"><sc-for list="{{ adm.aiKpis }}" as="k" hint-placeholder-count="5"><div class="ad-kpi"><span>{{ k.k }}</span><strong>{{ k.v }}</strong><small>{{ k.s }}</small></div></sc-for></div>
 <div class="ad-grid ad-g-ai" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
@@ -388,7 +388,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 
 <div class="ad-sec" style="display: {{ adm.payShow }}">
-<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
 <div class="ad-kpis -four"><sc-for list="{{ adm.pyKpis }}" as="k" hint-placeholder-count="4"><div class="ad-kpi"><span>{{ k.k }}</span><strong>{{ k.v }}</strong><small>{{ k.s }}</small></div></sc-for></div>
 <section class="ad-card" aria-labelledby="pyH1" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-head"><h2 id="pyH1">Insurers you sell</h2><span class="ad-sub">Payout is the fee you earn on the premium before GST. It reaches you through your broker. Telecallers never see it. Turn an insurer off and telecallers cannot add its quotes.</span></div>
@@ -413,7 +413,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 
 <div class="ad-sec" style="display: {{ adm.upShow }}">
-<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
 <div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-col">
 <section class="ad-card" aria-labelledby="upH1">
@@ -446,7 +446,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 
 <div class="ad-sec" style="display: {{ adm.walShow }}">
-<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
 <div class="ad-kpis -four"><div class="ad-kpi -hero"><span>Balance</span><strong style="color: {{ adm.wlBalFg }}">{{ adm.wlBal }}</strong><small>{{ adm.wlLast }}</small></div><sc-for list="{{ adm.wlKpis }}" as="k" hint-placeholder-count="3"><div class="ad-kpi"><span>{{ k.k }}</span><strong>{{ k.v }}</strong><small>{{ k.s }}</small></div></sc-for></div>
 <div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-col">
@@ -469,7 +469,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </section>
 <section class="ad-card" aria-labelledby="wlH4">
 <div class="ad-head"><h2 id="wlH4">When the balance is low</h2></div>
-<div class="ad-line"><span>Tell the admin when it falls below ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="100000" step="500" value="{{ adm.wlLow }}" onChange="{{ adm.onWlLow }}" aria-label="Low balance alert in rupees"></label></div>
+<div class="ad-line"><span>Alert managers with admin access when it falls below ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="100000" step="500" value="{{ adm.wlLow }}" onChange="{{ adm.onWlLow }}" aria-label="Low balance alert in rupees"></label></div>
 <div class="ad-line -top"><div class="ad-grow"><strong>Auto-recharge</strong><span>By UPI AutoPay, when the balance falls below the alert.</span></div><button type="button" role="switch" aria-checked="{{ adm.wlAuto.press }}" aria-label="Auto-recharge" class="ad-sw" style="background: {{ adm.wlAuto.bg }}" onClick="{{ adm.flipWlAuto }}"><span style="left: {{ adm.wlAuto.knob }}"></span></button></div>
 <div class="ad-line" style="opacity: {{ adm.wlAutoOp }}"><span>Add ₹</span><label class="ad-numin -inl -wide"><input type="number" min="500" max="1000000" step="500" value="{{ adm.wlAutoAmt }}" disabled="{{ adm.wlAutoOff }}" onChange="{{ adm.onWlAutoAmt }}" aria-label="Auto-recharge amount in rupees"></label><span>each time</span></div>
 <span class="ad-sm" style="color: #A3134F">{{ adm.wlAutoWarn }}</span>
@@ -480,7 +480,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 
 <div class="ad-sec" style="display: {{ adm.secShow }}">
-<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Only the admin can change them.</span>
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
 <div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <div class="ad-col">
 <section class="ad-card" aria-labelledby="scH2">
@@ -519,7 +519,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-line"><div class="ad-grow"><strong>OTP for managers</strong></div><button type="button" role="switch" aria-checked="{{ adm.scOtp.press }}" aria-label="OTP for managers" class="ad-sw" style="background: {{ adm.scOtp.bg }}" onClick="{{ adm.flipScOtp }}"><span style="left: {{ adm.scOtp.knob }}"></span></button></div>
 <div class="ad-line -top"><div class="ad-grow"><strong>Telecallers sign in from the office only</strong><span>The branch Wi-Fi. The phone app works anywhere for managers.</span></div><button type="button" role="switch" aria-checked="{{ adm.scOffice.press }}" aria-label="Telecallers sign in from the office only" class="ad-sw" style="background: {{ adm.scOffice.bg }}" onClick="{{ adm.flipScOffice }}"><span style="left: {{ adm.scOffice.knob }}"></span></button></div>
 <div class="ad-line -top"><span>Sign out after</span><select class="ad-sel" aria-label="Sign out after" onChange="{{ adm.onScIdle }}"><sc-for list="{{ adm.scIdle }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span>with no activity</span></div>
-<span class="ad-lab ad-sess-h">Where the admin is signed in</span>
+<span class="ad-lab ad-sess-h">Where you are signed in</span>
 <table class="ad-tbl"><tbody><sc-for list="{{ adm.scSess }}" as="s" hint-placeholder-count="3"><tr><th scope="row">{{ s.dev }}<small class="ad-tie">{{ s.where }}</small></th><td class="ad-muted">{{ s.when }}</td><td class="-r"><button type="button" class="ad-ib" style="display: {{ s.outShow }}" onClick="{{ s.out }}">Sign out</button></td></tr></sc-for></tbody></table>
 </section>
 </div>
@@ -530,7 +530,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
 <div role="group" aria-label="Messages views" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid #8A93B3; background: #FFFFFF"><sc-for list="{{ adm.msTabs }}" as="m" hint-placeholder-count="4"><button type="button" aria-pressed="{{ m.press }}" onClick="{{ m.pick }}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 13px; font-weight: 600; white-space: nowrap">{{ m.label }}</button></sc-for></div>
 <span style="padding: 5px 10px; border-radius: 8px; background: {{ adm.waBannerBg }}; font-size: 12px; font-weight: 600; color: {{ adm.waBannerFg }}">{{ adm.waBanner }}</span>
-<span style="display: {{ adm.lockNote }}; font-size: 12px; font-weight: 600; color: #9A3412">Read only for managers.</span>
+<span style="display: {{ adm.lockNote }}; font-size: 12px; font-weight: 600; color: #9A3412">Read only without admin access.</span>
 </div>
 
 <div style="display: {{ adm.jShow }}; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
@@ -1140,7 +1140,7 @@ class Component extends DCLogic {
       { name: 'Venkat Swamy', why: 'Comparing quotes · follow up', whyLong: 'Another dealer quoted ₹1,200 less · call at 4:40 pm, match add-ons, then offer the coupon', wc: I, vehicle: 'Creta EX · TG11 MK 4410', source: 'Sales', end: '1 Dec', days: '23 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹9.10 L', idvLast: 'was ₹9.90 L', prev: 'ICICI Lombard', prevNote: 'Sold by us', premium: '₹19,900', off: 'ICICI Lombard', offAmt: '₹20,450', next: '4:40 pm', bar: B, tags: ['fu'], say: ['Ask which quote he is comparing', 'Match add-ons before matching price', 'Offer up to 5% to close today'] },
       { name: 'Fatima Begum', why: 'Callback asked for 5 pm', whyLong: 'Was driving, asked for a call after 5 pm · WhatsApp the quote, then call at 5 pm', wc: I, vehicle: 'Venue · TG13 FB 5521', source: 'Service', end: '27 Nov', days: '19 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹7.80 L', idvLast: 'was ₹8.60 L', prev: 'New India', prevNote: 'Insured elsewhere', premium: '₹16,300', off: 'IndusInd General', offAmt: '₹16,720', next: '5:00 pm', bar: B, tags: ['fu'], say: ['Serviced with us: cashless claims', 'NCB rises to 25%', 'Free car wash with renewal'] },
       { name: 'Rahul Verma', why: 'Discussing with family', whyLong: 'Heard the quote, his wife wants to see it · WhatsApp it now, call tomorrow 10 am', wc: I, vehicle: 'Creta Electric · TG09 RV 7720', source: 'Own renewal · 1st', end: '22 Nov', days: '14 days', daysFg: '#9A3412', ncb: '0→20%', idv: '₹18.80 L', idvLast: 'was ₹21.00 L', prev: 'Bajaj Allianz', prevNote: 'Sold by us', premium: '₹31,400', off: 'Bajaj Allianz', offAmt: '₹32,050', next: 'Tom 10 am', bar: C, tags: ['fu'], say: ['First NCB: 20% off own damage', 'Only own damage due: TP paid till 2028', 'Offer to send the comparison to the family'] },
-      { name: 'Lakshmi Devi', why: 'Lost last year · welcome-back offer', whyLong: 'Lost to Digit online last year · on DND, no calls · WhatsApp the ₹500 welcome-back offer', wc: N, vehicle: 'Grand i10 Nios · TS12 LD 0921', source: 'Own lost', end: '3 Dec', days: '25 days', daysFg: '#3A4466', ncb: '35→45%', idv: '₹4.40 L', idvLast: 'was ₹5.10 L', prev: 'Digit', prevNote: 'Online', premium: '₹8,700', off: 'HDFC ERGO', offAmt: '₹8,700', next: 'Tom 11 am', bar: B, tags: [], say: ['Welcome back offer: ₹500 off', 'Cashless claims at our workshop', 'Ask what made her switch'] },
+      { name: 'Lakshmi Devi', why: 'Lost last year · welcome-back offer', whyLong: 'Lost to Digit online last year · on DND, no calls · WhatsApp the ₹500 welcome-back offer', wc: N, vehicle: 'Grand i10 Nios · TS12 LD 0921', source: 'Own lost', end: '3 Dec', days: '25 days', daysFg: '#3A4466', ncb: '35→45%', idv: '₹4.40 L', idvLast: 'was ₹5.10 L', prev: 'Digit', prevNote: 'Online', premium: '₹8,700', off: 'HDFC ERGO', offAmt: '₹8,700', next: 'Tom 11 am', bar: B, tags: [], say: ['Welcome back: a ₹500 coupon for her next service', 'Cashless claims at our workshop', 'Ask what made her switch'] },
       { name: 'Anjali Gupta', why: 'No earlier policy found', whyLong: 'New lead, no policy history · call tomorrow 12 pm, ask her insurer and end date', wc: N, vehicle: 'Aura', source: 'Other data', end: '9 Dec', days: '31 days', daysFg: '#3A4466', ncb: '—', idv: '₹5.90 L', idvLast: 'estimate', prev: 'Unknown', prevNote: 'Ask on call', premium: '₹11,200', off: 'Tata AIG', offAmt: '₹11,200', next: 'Tom 12 pm', bar: B, tags: [], say: ['Ask current insurer and end date', 'Ask about claims for NCB', 'Offer a quick comparison'] }
     ];
     // a next call set outside the call outcome (after a quote is sent) moves the lead in the queue
@@ -1523,7 +1523,7 @@ class Component extends DCLogic {
     const copyVals = (key, label, text, show) => ({ copy: copyTxt(key, text), copyLabel: 'Copy ' + label + ' ' + text, copyShow: show ? 'inline-flex' : 'none', copyFg: copiedKey === key ? '#166534' : '#5B6482', iconCopy: copiedKey === key ? 'none' : 'inline-flex', iconDone: copiedKey === key ? 'inline-flex' : 'none' });
     const chassisNos = ["MALC381CRRM585498", "MALC381CRSM743002", "MALC381CRMM491445", "MALC381CRMM380110", "MALC381CRKM245269", "MALC381CRMM295187", "MALC381CRSM809512", "MALC381CRRM106747", "", "MALC381CRSM627205", "MALC381CRNM586247", "MALC381CRPM734072"];
     const engineNos = ["G4LAEM184740", "G4FLEM450249", "G4LAEM681194", "D4FEEM746604", "D4HAEM834106", "G4LAEM142882", "G4LAEM863564", "G4FLEM497430", "", "MTM837652E", "G4LAEM573978", "G4LAEM860286"];
-    const callLog = [[{"when": "Today 12:40 pm", "by": "You", "t": "Picked up, asked for a call at 1 pm", "rmk": "Wants the Venue quote on WhatsApp. Likes Chola. Asked if zero dep is worth it. Call after lunch, 1 pm."}, {"when": "Yesterday 11:20 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:55 am", "by": "You", "t": "Agreed to renew \u00b7 payment link sent", "rmk": "Paying by UPI today. Wants the policy PDF on WhatsApp."}, {"when": "Yesterday 3:30 pm", "by": "You", "t": "Heard quote \u00b7 will confirm", "rmk": "Compared with an ICICI quote online. Fine with our price."}, {"when": "5 Nov 10:05 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:30 am", "by": "You", "t": "Not answered"}, {"when": "Yesterday 5:10 pm", "by": "You", "t": "Not answered"}], [{"when": "Today 11:40 am", "by": "AI", "t": "No answer (3rd try)"}, {"when": "Yesterday 3:05 pm", "by": "AI", "t": "No answer \u00b7 WhatsApp sent"}, {"when": "6 Nov 4:15 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 12:20 pm", "by": "You", "t": "Agreed \u00b7 will pay today", "rmk": "Will pay by UPI this afternoon. Call at 3:30 pm to check it went through."}, {"when": "Yesterday 4:00 pm", "by": "You", "t": "Heard quote \u00b7 asked for 5% off", "rmk": "Asked for 5% off. Told him the most we can give is 5% with a coupon."}], [{"when": "Today 9:20 am", "by": "AI", "t": "No answer"}, {"when": "7 Nov 11:05 am", "by": "You", "t": "Picked up \u00b7 asked for a call on 8 Nov", "rmk": "Travelling this week. Call on 8 Nov morning."}], [{"when": "Today 1:02 pm", "by": "AI", "t": "Interested \u00b7 wants to renew", "rmk": "Told the AI she wants the same insurer and asked if NCB carries over."}, {"when": "Today 12:10 pm", "by": "You", "t": "Missed call"}, {"when": "Yesterday 3:40 pm", "by": "You", "t": "Missed call \u00b7 WhatsApp sent"}, {"when": "6 Nov 5:55 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 9:40 am", "by": "AI", "t": "No answer"}, {"when": "6 Nov 3:45 pm", "by": "You", "t": "Heard quote \u00b7 comparing with another dealer", "rmk": "Another dealer quoted about \u20b91,200 less. Send our coupon offer."}], [{"when": "Today 12:50 pm", "by": "You", "t": "Picked up \u00b7 asked for a call after 5 pm", "rmk": "Was driving. Call after 5 pm."}], [{"when": "Yesterday 4:10 pm", "by": "You", "t": "Heard quote \u00b7 discussing with family", "rmk": "Wife wants to see it first. Send the quote on WhatsApp first, then call."}, {"when": "5 Nov 3:20 pm", "by": "You", "t": "Not answered"}], [], []];
+    const callLog = [[{"when": "Today 12:40 pm", "by": "You", "t": "Picked up, asked for a call at 1 pm", "rmk": "Wants the Venue quote on WhatsApp. Likes Chola. Asked if zero dep is worth it. Call after lunch, 1 pm."}, {"when": "Yesterday 11:20 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:55 am", "by": "You", "t": "Agreed to renew \u00b7 payment link sent", "rmk": "Paying by UPI today. Wants the policy PDF on WhatsApp."}, {"when": "Yesterday 3:30 pm", "by": "You", "t": "Heard quote \u00b7 will confirm", "rmk": "Compared with an ICICI quote online. Fine with our price."}, {"when": "5 Nov 10:05 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:30 am", "by": "You", "t": "Not answered"}, {"when": "Yesterday 5:10 pm", "by": "You", "t": "Not answered"}], [{"when": "Today 11:40 am", "by": "AI", "t": "No answer (3rd try)"}, {"when": "Yesterday 3:05 pm", "by": "AI", "t": "No answer \u00b7 WhatsApp sent"}, {"when": "6 Nov 4:15 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 12:20 pm", "by": "You", "t": "Agreed \u00b7 will pay today", "rmk": "Will pay by UPI this afternoon. Call at 3:30 pm to check it went through."}, {"when": "Yesterday 4:00 pm", "by": "You", "t": "Heard quote \u00b7 asked for a discount", "rmk": "Wants more than 5% off. Asking Ravi for 5% with two coupons."}], [{"when": "Today 9:20 am", "by": "AI", "t": "No answer"}, {"when": "7 Nov 11:05 am", "by": "You", "t": "Picked up \u00b7 asked for a call on 8 Nov", "rmk": "Travelling this week. Call on 8 Nov morning."}], [{"when": "Today 1:02 pm", "by": "AI", "t": "Interested \u00b7 wants to renew", "rmk": "Told the AI she wants the same insurer and asked if NCB carries over."}, {"when": "Today 12:10 pm", "by": "You", "t": "Missed call"}, {"when": "Yesterday 3:40 pm", "by": "You", "t": "Missed call \u00b7 WhatsApp sent"}, {"when": "6 Nov 5:55 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 9:40 am", "by": "AI", "t": "No answer"}, {"when": "6 Nov 3:45 pm", "by": "You", "t": "Heard quote \u00b7 comparing with another dealer", "rmk": "Another dealer quoted about \u20b91,200 less. Send our coupon offer."}], [{"when": "Today 12:50 pm", "by": "You", "t": "Picked up \u00b7 asked for a call after 5 pm", "rmk": "Was driving. Call after 5 pm."}], [{"when": "Yesterday 4:10 pm", "by": "You", "t": "Heard quote \u00b7 discussing with family", "rmk": "Wife wants to see it first. Send the quote on WhatsApp first, then call."}, {"when": "5 Nov 3:20 pm", "by": "You", "t": "Not answered"}], [], []];
     const engNo = (k) => engineNos[k]; // for the electric car this is the motor no
     // year the car was sold: the policy year minus the renewal count ("2nd renewal" due Nov 2026 → sold 2024)
     const saleYr = (x) => { const n = parseInt(x.ren, 10), y = parseInt(String(x.month).split(" ")[1], 10); return n && y ? String(y - n) : "Not known"; };
@@ -1938,7 +1938,7 @@ class Component extends DCLogic {
     ];
 
     const CPN_OPTS = ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'];
-    const cpsS = this.state.cps, cpList = cpsS && cpsS.k === i ? cpsS.list : [];
+    const cpsS = this.state.cps, cpList = cpsS && cpsS.k === i ? cpsS.list : (this.aprCps ? this.aprCps(leads[i].name) : []);
     const cpApplied = cpList.indexOf('₹500 renewal coupon') >= 0, cpApplied2 = cpList.indexOf('₹1,000 service coupon') >= 0;
     const cpExpMap = cpsS && cpsS.k === i && cpsS.exp ? cpsS.exp : {};
     const cpExp = (n) => cpExpMap[n] || (n === '₹500 renewal coupon' ? '2026-12-31' : ymd(addDays(TODAY, 30)));
@@ -2367,7 +2367,7 @@ class Component extends DCLogic {
     const ms = (s) => { s = Math.round(s); return Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
     const rs = (n) => n >= 100000 ? '₹' + (n / 100000).toFixed(n >= 1000000 ? 1 : 2) + ' L' : '₹' + nf(n);
     const NOV_WD = 25, isAdmin = meR.role === 'Admin';
-    const tgS = this.state.tg || {}, tgOf = (n) => ({ pol: 112, calls: 120, ...(tgS[n] || {}) }), sumT = (names, k) => names.reduce((s, n) => s + tgOf(n)[k], 0);   // targets per telecaller, set by the admin
+    const tgS = this.state.tg || {}, tgOf = (n) => ({ pol: 112, calls: 120, ...(tgS[n] || {}) }), sumT = (names, k) => names.reduce((s, n) => s + tgOf(n)[k], 0);   // targets per telecaller, set by a manager with admin access
 
     // ---- Today strip, from the same data
     this.__hs = this.__hs || {};
@@ -2659,9 +2659,9 @@ class Component extends DCLogic {
     // ---- V32 · Admin: team, targets and rules, messages, activity
     const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
-    const AD_ONLY = { pay: 1, wal: 1, sec: 1 };   // payouts, the wallet and security: the admin alone
+    const AD_ONLY = { pay: 1, wal: 1, sec: 1 };   // payouts, the wallet and security: admin access only
     const adTabD = ['team', 'alloc', 'apr', 'ai', 'rules', 'pay', 'up', 'msg', 'wal', 'sec', 'log'].indexOf(this.state.adTab) >= 0 && (isAdmin || !AD_ONLY[this.state.adTab]) ? this.state.adTab : 'team';
-    // the lock is not only for the mouse: settings change only when the admin changes them (keyboard included)
+    // the lock is not only for the mouse: settings change only for a manager with admin access (keyboard included)
     const aSet = (o) => { if (isAdmin) this.setState(o); };
     const lock = { pe: isAdmin ? 'auto' : 'none', op: isAdmin ? 1 : 0.6, noteShow: isAdmin ? 'none' : 'inline' };
     const LOG0 = [
@@ -2791,13 +2791,13 @@ class Component extends DCLogic {
     const tplLang = this.state.tplLang || 'English';
     const SENT0 = [
       ['Today 12:58 pm', 'Priya Sharma', 'w_cb', 'Read', 'Auto'], ['Today 12:15 pm', 'Kavya Nair', 'w_missed', 'Delivered', 'Anitha'], ['Today 11:55 am', 'Mohammed Irfan', 'w_pay', 'Read', 'Anitha'], ['Today 11:56 am', 'Mohammed Irfan', 's_pay', 'Delivered', 'Auto'],
-      ['Today 10:00 am', 'Ramesh Kumar', 'w_rem7', 'Replied', 'Auto'], ['Today 10:00 am', 'Suresh Babu', 'w_rem7', 'Read', 'Auto'], ['Today 10:00 am', 'Sunita Rao', 'w_lapsed', 'Failed', 'Auto'], ['Today 10:02 am', 'Sunita Rao', 's_lapsed', 'Delivered', 'Auto'],
-      ['Yesterday 4:12 pm', 'Rahul Verma', 'w_quote', 'Read', 'Meghana'], ['Yesterday 3:41 pm', 'Kavya Nair', 'w_missed', 'Delivered', 'Anitha'], ['Yesterday 11:00 am', 'Venkat Swamy', 'w_qfu', 'Delivered', 'Auto'], ['Yesterday 10:00 am', 'Fatima Begum', 's_rem15', 'Delivered', 'Auto'],
-      ['9 Nov 10:00 am', 'Arjun Reddy', 'w_rem15', 'Sent', 'Auto'], ['9 Nov 10:00 am', 'Lakshmi Devi', 'w_rem45', 'Read', 'Auto']
+      ['Today 10:00 am', 'Suresh Babu', 'w_rem7', 'Read', 'Auto'], ['Today 10:00 am', 'Sunita Rao', 'w_lapsed', 'Failed', 'Auto'], ['Today 10:02 am', 'Sunita Rao', 's_lapsed', 'Delivered', 'Auto'],
+      ['Yesterday 4:12 pm', 'Rahul Verma', 'w_quote', 'Read', 'Meghana'], ['Yesterday 3:06 pm', 'Ramesh Kumar', 'w_rem7', 'Delivered', 'Auto'], ['Yesterday 3:41 pm', 'Kavya Nair', 'w_missed', 'Delivered', 'Anitha'], ['Yesterday 11:00 am', 'Venkat Swamy', 'w_qfu', 'Delivered', 'Auto'], 
+      ['19 Oct 10:00 am', 'Lakshmi Devi', 'w_rem45', 'Read', 'Auto'], ['15 Oct 10:00 am', 'Arjun Reddy', 'w_rem45', 'Read', 'Auto'], ['13 Oct 10:00 am', 'Fatima Begum', 'w_rem45', 'Delivered', 'Auto']
     ];
     const SFG = { Sent: '#5B6482', Delivered: '#2A37B8', Read: '#166534', Replied: '#6A26D0', Failed: '#A3134F' };
     const slCh = this.state.slCh || 'all', slSt = this.state.slSt || 'all';
-    const slOwn = mr.waMode === 'own', SL_BY = { 'Priya Sharma': 'Harsha', 'Ramesh Kumar': 'Anitha', 'Suresh Babu': 'Meghana', 'Sunita Rao': 'Harsha', 'Venkat Swamy': 'Meghana', 'Arjun Reddy': 'Anitha', 'Lakshmi Devi': 'Harsha' };
+    const slOwn = mr.waMode === 'own', SL_BY = { 'Priya Sharma': 'Anitha', 'Ramesh Kumar': 'Anitha', 'Suresh Babu': 'Anitha', 'Sunita Rao': 'Anitha', 'Venkat Swamy': 'Harsha', 'Arjun Reddy': 'Anitha', 'Lakshmi Devi': 'Anitha', 'Fatima Begum': 'Anitha' };   // the owner of each lead (own-number WhatsApp goes from their phone)
     const sentRows = SENT0.filter(r => (slCh === 'all' || tById(r[2]).ch === slCh) && (slSt === 'all' || (slOwn && tById(r[2]).ch === 'wa' ? 'Sent' : r[3]) === slSt)).map(r => { const t = tById(r[2]), st = slOwn && t.ch === 'wa' ? 'Sent' : r[3]; return { when: r[0], who: r[1], msg: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', st: st, stFg: SFG[st], note: slOwn && t.ch === 'wa' ? 'From the telecaller’s phone' : (r[3] === 'Failed' ? 'Number is not on WhatsApp. SMS sent instead.' : (r[3] === 'Replied' ? 'Messages paused. Lead flagged for ' + ownerOf(3) + '.' : '')), by: r[4] === 'Auto' ? (slOwn && t.ch === 'wa' ? SL_BY[r[1]] || 'Anitha' : 'Automatic') : r[4] }; });
     const HOURS = ['7 am', '8 am', '9 am', '10 am', '6 pm', '7 pm', '8 pm', '9 pm', '10 pm'];
 
@@ -3169,7 +3169,7 @@ class Component extends DCLogic {
     const SC_REC = [['1y', '1 year'], ['3y', '3 years'], ['5y', '5 years']], SC_KYC = [['1y', '1 year after the policy ends'], ['3y', '3 years after the policy ends']];
     const SC_DEL = [['2y', '2 years'], ['3y', '3 years'], ['5y', '5 years']], SC_IDLE = [['15', '15 minutes'], ['30', '30 minutes'], ['60', '1 hour']];
     adVals = {
-      show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'Changes here apply to the whole team.' : 'Managers can change status and move leads. Only the admin changes targets, rules and messages, and only the admin sees payouts, the wallet and security.',
+      show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'Changes here apply to the whole team.' : 'You can change status and move leads. Targets, rules, messages, payouts, the wallet and security need admin access' + (Object.keys(admAcc).filter((k) => admAcc[k] && ROLES[k]).length ? ' (' + Object.keys(admAcc).filter((k) => admAcc[k] && ROLES[k]).map((k) => ROLES[k].name).join(', ') + ' has it).' : '.'),
       tabs: adTabs0.map(t => ({ label: t.label, selected: t.id === adTab ? 'true' : 'false', bg: t.id === adTab ? '#FFFFFF' : 'transparent', fw: t.id === adTab ? 700 : 500, shadow: t.id === adTab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       // desktop: lead rules and AI calling get their own tabs (the phone keeps its four)
       tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'apr', label: 'Approvals' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),

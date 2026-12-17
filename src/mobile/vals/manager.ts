@@ -1,9 +1,10 @@
 import type { MobileCtx } from '../logic';
+import { listOf } from '../approvals';
 
 /** Manager tools from dealer feedback (m.mgr.*): coupons and discounts by caller, and a month-wise
  *  data check of leads against last year. SAMPLE FIGURES until the backend reports them. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const LIMIT0 = 5; // discount allowed on a quote, in percent, until the admin sets it (Admin → Approvals)
+const LIMIT0 = 5; // discount allowed on a quote, in percent, until a manager with admin access sets it (Admin → Approvals)
 const COUPONS = [
   { who: 'Anitha', n: 18, value: 14500, avg: 2.4, max: 5, over: 0 },
   { who: 'Harsha', n: 25, value: 21000, avg: 3.9, max: 7, over: 3 },
@@ -38,10 +39,16 @@ export default function (v: any, ctx: MobileCtx): any {
   // ---- coupons and discounts by caller
   // counts and value follow the Stats period and filters (same data as the team summary); discounts are still samples
   const own: any[] = (v.st && Array.isArray(v.st.cpOwn)) ? v.st.cpOwn : [];
-  const coupons = COUPONS.map((c0) => ({ ...c0, ...(own.filter((o) => o.who === c0.who)[0] || {}) })).map((c) => ({
-    who: c.who, n: String(c.n), value: '₹' + nf(c.value), avg: c.avg.toFixed(1) + '%', max: c.max + '%',
-    over: c.max > LIMIT ? Math.max(1, c.over) + (Math.max(1, c.over) === 1 ? ' quote' : ' quotes') + ' over ' + LIMIT + '%' : 'None over ' + LIMIT + '%', overBad: c.max > LIMIT,
-  }));
+  // approved requests (Approvals) are quotes too: fold them into the highest discount and the count over the limit
+  const okd = listOf(s).filter((r) => r.st === 'ok');
+  const coupons = COUPONS.map((c0) => ({ ...c0, ...(own.filter((o) => o.who === c0.who)[0] || {}) })).map((c) => {
+    const mine = okd.map((r) => (r.by === c.who ? (r.dDisc != null ? r.dDisc : r.disc) : 0));
+    const max = Math.max(c.max, ...mine), overN = (c.max > LIMIT ? Math.max(1, c.over) : 0) + mine.filter((d) => d > LIMIT).length;
+    return {
+      who: c.who, n: String(c.n), value: '₹' + nf(c.value), avg: c.avg.toFixed(1) + '%', max: max + '%',
+      over: overN ? overN + (overN === 1 ? ' quote' : ' quotes') + ' over ' + LIMIT + '%' : 'None over ' + LIMIT + '%', overBad: overN > 0,
+    };
+  });
 
   // ---- data check, month by month
   const month: string = MONTHS.indexOf(s.mDcMonth) >= 0 ? s.mDcMonth : 'Nov 2026';

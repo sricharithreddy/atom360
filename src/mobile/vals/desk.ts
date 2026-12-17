@@ -6,7 +6,8 @@ import { svcCards, hereFor, hereText } from '../service';
 import { pkTag, pkLine } from '../pickup';
 import { STAGES, stagesByName, plainName } from '../stages';
 import { cardPriority, pkOfCard } from './today';
-import { profileOf } from '../profile';
+import { profileOf, plain } from '../profile';
+import { msgGate } from '../approvals';
 
 /** Values the desktop board uses for features that started on the phone (m.dk.*). The desktop parts
  *  that use them are added to the board's template by src/desk/inject.ts. */
@@ -63,6 +64,8 @@ export default function (v: any, ctx: MobileCtx): any {
     // Send in the board's composer: a quote goes into the share log and becomes an outcome
     sendMsg: () => {
       const st = ctx.self.state, msg = st.msg;
+      const gate = msg ? msgGate(st, plain((v.sel && v.sel.name) || ''), msg.tpl) : '';
+      if (gate) { ctx.note(gate + '.'); return; }
       const quote = !!msg && msg.tpl === 'quote', ch = msg && msg.ch === 'mail' ? 'Email' : msg && msg.ch === 'sms' ? 'SMS' : 'WhatsApp';
       if (quote) logShare(ctx, ctx.fresh(), 'Text', ch);
       ctx.fresh().mg.send();

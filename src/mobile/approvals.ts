@@ -80,7 +80,13 @@ export function judge(role: Role, pctIn: number, cps: string[], lim: Limits, r: 
   else if (role === 'Telecaller') {
     // with approvals off there is nobody to ask: a telecaller gives up to the hard cap
     const over = r.cOn && (n > r.cFreeN || val > r.cFreeV);
-    if (over) { cpl = 'ask'; raise('Manager'); lines.push(plural(n, 'coupon', 'coupons') + ' worth ' + inr(val) + ' is above ' + plural(r.cFreeN, 'coupon', 'coupons') + ' or ' + inr(r.cFreeV) + '.'); }
+    if (over) {
+      cpl = 'ask'; raise('Manager');
+      const byN = n > r.cFreeN, byV = val > r.cFreeV;
+      lines.push(byN && byV ? plural(n, 'coupon', 'coupons') + ' worth ' + inr(val) + ' is above your ' + plural(r.cFreeN, 'coupon', 'coupons') + ' and ' + inr(r.cFreeV) + ' limit.'
+        : byN ? plural(n, 'coupon', 'coupons') + ' is above your limit of ' + r.cFreeN + '.'
+          : 'Coupons worth ' + inr(val) + ' are above your ' + inr(r.cFreeV) + ' limit.');
+    }
   }
   // (a manager or the admin gives coupons up to the hard cap without asking)
 
@@ -102,24 +108,31 @@ export interface Req {
   st: ReqStatus;
   /** What the approver decided. */
   dBy?: string; dAt?: string; dDisc?: number; dCps?: string[]; note?: string;
+  /** Own damage only (third party already paid): the whole premium before GST is own damage and add-ons. */
+  od?: boolean;
 }
 
 /** The sample queue: what Ravi and Vikram see on a normal working day. */
 export const SEED: Req[] = [
-  { id: 'a1', lead: 'Suresh Babu', car: 'Tucson', reg: 'TS09 SB 1010', ins: 'HDFC ERGO', prem: 31900, days: 7, by: 'Anitha', br: 'Kukatpally', at: 'Today 12:48 pm', disc: 9, cps: [], why: 'Another dealer quoted ₹2,000 less. He will pay today if we match it.', to: 'Manager', st: 'wait' },
-  { id: 'a2', lead: 'Venkat Swamy', car: 'Creta EX', reg: 'TG11 MK 4410', ins: 'ICICI Lombard', prem: 20450, days: 23, by: 'Harsha', br: 'Kukatpally', at: 'Today 12:21 pm', disc: 5, cps: ['₹1,000 service coupon', 'Accessories ₹750'], why: 'Third renewal with us. Asked for something extra for staying.', to: 'Manager', st: 'wait' },
-  { id: 'a3', lead: 'Mohammed Irfan', car: 'Verna SX', reg: 'TG08 JQ 9012', ins: 'SBI General', prem: 25100, days: 17, by: 'Anitha', br: 'Kukatpally', at: 'Today 11:40 am', disc: 14, cps: [], why: 'Says the online price is ₹2,900 lower. Agreed to renew on a call at 3:30 pm if matched.', to: 'Admin', st: 'wait' },
-  { id: 'a4', lead: 'Sunita Rao', car: 'Venue SX', reg: 'TS10 GA 7781', ins: 'Tata AIG', prem: 15250, days: -4, by: 'Meghana', br: 'Kukatpally', at: 'Yesterday 5:05 pm', disc: 0, cps: ['₹500 renewal coupon', '₹1,000 service coupon'], why: 'Policy expired 4 days ago. A coupon may bring her back before the inspection.', to: 'Manager', st: 'wait' },
-  { id: 'd1', lead: 'Rahul Verma', car: 'Creta Electric', reg: 'TG09 RV 7720', ins: 'Bajaj Allianz', prem: 32050, days: 14, by: 'Anitha', br: 'Kukatpally', at: 'Today 10:12 am', disc: 8, cps: [], why: 'Compared with another dealer’s quote.', to: 'Manager', st: 'ok', dBy: 'Ravi', dAt: 'Today 10:31 am', dDisc: 8, dCps: [] },
-  { id: 'd2', lead: 'Priya Sharma', car: 'Venue S(O)', reg: 'TG08 GH 1123', ins: 'IndusInd General', prem: 10640, days: 12, by: 'Harsha', br: 'Kukatpally', at: 'Yesterday 4:50 pm', disc: 9, cps: ['Free interior cleaning'], why: 'Wants the same price as last year.', to: 'Manager', st: 'ok', dBy: 'Ravi', dAt: 'Yesterday 5:20 pm', dDisc: 6, dCps: ['Free interior cleaning'], note: 'Gave 6%, not 9%. The cleaning stays.' },
-  { id: 'd3', lead: 'Kavya Nair', car: 'Exter SX', reg: 'TG09 FB 3301', ins: 'Cholamandalam', prem: 9850, days: 28, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 2:15 pm', disc: 7, cps: [], why: 'First renewal. Asked for a discount.', to: 'Manager', st: 'no', dBy: 'Ravi', dAt: 'Yesterday 2:40 pm', note: 'Premium is already low and she has 28 days. Offer the ₹500 coupon instead.' },
-  { id: 'd4', lead: 'Ramesh Kumar', car: 'Creta SX D', reg: 'TS09 EX 4521', ins: 'ICICI Lombard', prem: 18920, days: 6, by: 'Harsha', br: 'Kukatpally', at: '6 Nov 6:02 pm', disc: 13, cps: [], why: 'Five renewals with us. Threatens to move.', to: 'Admin', st: 'ok', dBy: 'Vikram', dAt: '6 Nov 6:30 pm', dDisc: 13, dCps: [] },
+  { id: 'a1', lead: 'Arjun Reddy', car: 'i20 Asta', reg: 'TS07 HK 2210', ins: 'HDFC ERGO', prem: 17640, days: 21, by: 'Anitha', br: 'Kukatpally', at: 'Today 12:35 pm', disc: 8, cps: [], why: 'Paid ₹16,900 at Acko online last year; ours is ₹17,640. 8% brings it under ₹17,000 with zero dep and RSA, which Acko did not have. Calling him at 3:40 pm.', to: 'Manager', st: 'wait' },
+  { id: 'a2', lead: 'Venkat Swamy', od: true, car: 'Creta EX', reg: 'TG11 MK 4410', ins: 'ICICI Lombard', prem: 20450, days: 23, by: 'Harsha', br: 'Kukatpally', at: 'Today 11:05 am', disc: 5, cps: ['₹1,000 service coupon', '₹500 renewal coupon'], why: 'Another dealer quoted about ₹1,200 less. 5% and the two coupons beat it. Calling him at 4:40 pm.', to: 'Manager', st: 'wait' },
+  { id: 'a3', lead: 'Fatima Begum', od: true, car: 'Venue', reg: 'TG13 FB 5521', ins: 'IndusInd General', prem: 16720, days: 19, by: 'Anitha', br: 'Kukatpally', at: 'Today 12:58 pm', disc: 11, cps: [], why: 'Insured with New India, not with us. Our quote is about ₹1,800 above what she paid last year. Want this ready for the 5 pm call.', to: 'Admin', st: 'wait' },
+  { id: 'a4', lead: 'Sunita Rao', car: 'Venue SX', reg: 'TS10 GA 7781', ins: 'Tata AIG', prem: 15250, days: -4, by: 'Anitha', br: 'Kukatpally', at: 'Today 11:34 am', disc: 0, cps: ['₹500 renewal coupon', '₹1,000 service coupon'], why: 'Expired 4 Nov and not answering. Two coupons in the WhatsApp may get her to book the inspection.', to: 'Manager', st: 'wait' },
+  { id: 'd1', lead: 'Rahul Verma', od: true, car: 'Creta Electric', reg: 'TG09 RV 7720', ins: 'Bajaj Allianz', prem: 32050, days: 14, by: 'Meghana', br: 'Kukatpally', at: 'Yesterday 4:25 pm', disc: 12, cps: [], why: 'His wife found an online quote about ₹3,000 lower. They decide after seeing ours on WhatsApp.', to: 'Admin', st: 'ok', dBy: 'Vikram', dAt: 'Today 10:20 am', dDisc: 10, dCps: [], note: 'Gave 10%. Send it with the cover side by side; the online one has no zero dep.' },
+  { id: 'd2', lead: 'Suresh Babu', car: 'Tucson', reg: 'TS09 SB 1010', ins: 'HDFC ERGO', prem: 31900, days: 7, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 4:05 pm', disc: 5, cps: ['₹1,000 service coupon', 'Accessories ₹750'], why: 'Asked for more than 5%. Two coupons on top of 5% should close it today.', to: 'Manager', st: 'ok', dBy: 'Ravi', dAt: 'Yesterday 4:30 pm', dDisc: 5, dCps: ['₹1,000 service coupon', 'Accessories ₹750'] },
+  { id: 'd3', lead: 'Lakshmi Devi', car: 'Grand i10 Nios', reg: 'TS12 LD 0921', ins: 'HDFC ERGO', prem: 8700, days: 25, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 6:10 pm', disc: 10, cps: [], why: 'Lost to Digit online last year. Want to win her back.', to: 'Manager', st: 'no', dBy: 'Ravi', dAt: 'Yesterday 6:40 pm', note: 'She has not replied yet. Send the ₹500 welcome-back coupon first and ask again if she answers.' },
 ];
 
 export const REQ_MY_BRANCH = 'Kukatpally';
 
-/** Sample figures for the approver's header: what was given this month on top of the live queue. */
-export const MONTH_GIVEN = { disc: 186400, cps: 52600, approved: 41, declined: 7 };
+/**
+ * Sample figures for the approver's header: what was approved earlier this month (1 to 7 Nov), before the
+ * requests in the live queue. Only what went above a caller's own limit is here; Stats has every coupon given.
+ */
+export const MONTH_APPROVED: Record<'branch' | 'all', { n: number; no: number; disc: number; cps: number }> = {
+  branch: { n: 21, no: 4, disc: 18600, cps: 11900 },
+  all: { n: 38, no: 7, disc: 34200, cps: 21400 },
+};
 
 export function listOf(state: any): Req[] { return Array.isArray(state && state.aprQ) ? state.aprQ : SEED; }
 
@@ -127,7 +140,7 @@ export function listOf(state: any): Req[] { return Array.isArray(state && state.
 export function canDecide(role: Role, r: Req, lim: Limits): boolean {
   if (r.st !== 'wait') return false;
   if (role === 'Admin') return true;
-  return role === 'Manager' && r.to === 'Manager' && r.disc <= lim.tl;
+  return role === 'Manager' && tierOf(r, lim) === 'Manager';
 }
 
 /** The most the approver may give for this request (a manager is held to the manager limit). */
@@ -156,8 +169,26 @@ export function askLine(disc: number, cps: string[]): string {
   return p.join(' · ') || 'Nothing';
 }
 
-/** Rough rupees a discount takes off: own damage is about three quarters of the premium before GST. */
-export const discAmount = (prem: number, pct: number) => Math.round((prem / 1.18) * 0.75 * pct / 100);
+/** Third party per year (IRDAI): over 1,500 cc ₹7,897 (Tucson), electric ₹6,712, else ₹3,416; plus ₹375 owner-driver cover. */
+const tpFor = (car: string) => (/tucson/i.test(car) ? 7897 : /electric|ioniq|kona/i.test(car) ? 6712 : 3416) + 375;
+/**
+ * Rough rupees a discount takes off. The discount is on own damage only: the premium before GST, less third party
+ * (none when it is own damage only) and the usual zero dep and RSA add-ons (₹2,725).
+ */
+export const discAmount = (prem: number, pct: number, car = '', od = false) => {
+  const net = prem / 1.18, base = Math.max(net * 0.3, net - (od ? 0 : tpFor(car)) - 2725);
+  return Math.round(base * Math.max(0, pct) / 100);
+};
+/** Who decides a request now: the manager limit may have been lowered since it was sent. */
+export const tierOf = (r: Req, lim: Limits): 'Manager' | 'Admin' => (r.to === 'Admin' || r.disc > lim.tl ? 'Admin' : 'Manager');
+/** Minutes since 1 Nov, from "Today 12:35 pm", "Yesterday 4:05 pm" or "6 Nov 6:02 pm" (today is 8 Nov). */
+export function minutesOf(at: string): number {
+  const m = /^(Today|Yesterday|(\d+) \w+)\s+(\d+):(\d+)\s*(am|pm)/i.exec(String(at || ''));
+  if (!m) return 0;
+  const day = m[1] === 'Today' ? 8 : m[1] === 'Yesterday' ? 7 : Number(m[2]);
+  const h = (Number(m[3]) % 12) + (m[5].toLowerCase() === 'pm' ? 12 : 0);
+  return day * 1440 + h * 60 + Number(m[4]);
+}
 
 // ---------------------------------------------------------------- one lead, one caller
 /** free: send as it is · no: cannot be given · need: ask first · wait: asked, no answer yet · ok: approved · declined: asked and refused */
@@ -205,19 +236,36 @@ export function settingsOf(state: any): { lim: Limits; rules: Rules } {
   return { lim: { ...LIMITS0, ...(p.disc || {}) }, rules: { ...RULES0, ...((state && state.aprS) || {}), dOn: p.over !== 'no' } };
 }
 
-/** The coupons chosen for the selected lead (the board keeps one list, for one lead at a time). */
-export const couponsOf = (state: any): string[] => (state && state.cps && state.cps.k === state.sel && Array.isArray(state.cps.list) ? state.cps.list : []);
-export const wantedOf = (state: any, lead: string): number => Math.max(0, Number(((state && state.aprW) || {})[lead]) || 0);
+/** The caller's latest request for a lead: until they change anything, the lead shows what they asked for. */
+const ownLatest = (state: any, lead: string): Req | undefined => (lead ? listOf(state).filter((r) => r.lead === lead && r.by === nameOf(state))[0] : undefined);
+/** The coupons chosen for the selected lead (the board keeps one list, for one lead at a time), else those last asked for. */
+export const couponsOf = (state: any, lead = ''): string[] => {
+  if (state && state.cps && state.cps.k === state.sel && Array.isArray(state.cps.list)) return state.cps.list;
+  const r = ownLatest(state, lead);
+  return r ? (r.st === 'ok' && r.dCps ? r.dCps : r.cps).slice() : [];
+};
+/** The discount typed for a lead, else the one last asked for (or what was approved). */
+export const wantedOf = (state: any, lead: string): number => {
+  const w = ((state && state.aprW) || {})[lead];
+  if (w != null) return Math.max(0, Number(w) || 0);
+  const r = ownLatest(state, lead);
+  return r ? (r.st === 'ok' && r.dDisc != null ? r.dDisc : r.disc) : 0;
+};
+
+/** Messages that carry the price or the payment link wait for approval like Send does. */
+export const msgGate = (state: any, lead: string, tpl: string): string => (tpl === 'quote' || tpl === 'pay' ? gateReason(state, lead) : '');
 
 /** Why Send is blocked for this lead, or '' when the discount and coupons can go. */
 export function gateReason(state: any, lead: string): string {
   const { lim, rules } = settingsOf(state);
   const role = roleOf(state);
-  const s = statusFor(role, nameOf(state), lead, wantedOf(state, lead), couponsOf(state), lim, rules, listOf(state));
+  const s = statusFor(role, nameOf(state), lead, wantedOf(state, lead), couponsOf(state, lead), lim, rules, listOf(state));
   const to = s.verdict.to ? approverOf(state, s.verdict.to) : '';
   switch (s.kind) {
     case 'no': return 'Not allowed: ' + (s.verdict.lines[0] || 'over the limit');
-    case 'need': return 'Ask ' + to + ' to approve the ' + (s.verdict.disc === 'ask' && s.verdict.cps === 'ask' ? 'discount and coupons' : s.verdict.disc === 'ask' ? 'discount' : 'coupons') + ' first';
+    case 'need':
+      if (s.req && s.req.st === 'ok') return s.req.dBy + ' approved ' + askLine(s.req.dDisc != null ? s.req.dDisc : s.req.disc, s.req.dCps || s.req.cps).toLowerCase() + '. Use that, or ask again';
+      return 'Ask ' + to + ' to approve the ' + (s.verdict.disc === 'ask' && s.verdict.cps === 'ask' ? 'discount and coupons' : s.verdict.disc === 'ask' ? 'discount' : 'coupons') + ' first';
     case 'wait': return 'Waiting for ' + to + ' to approve';
     case 'declined': return (s.req && s.req.dBy ? s.req.dBy : 'The approver') + ' declined this. Change the discount or coupons';
     default: return '';

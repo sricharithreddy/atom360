@@ -1,4 +1,4 @@
-<!-- Admin: team, targets and rules, messages (own part), activity. Only the manager and the admin get here. -->
+<!-- Admin: team, targets and rules, messages (own part), activity. Only managers get here; changing settings needs admin access. -->
 <div class="m-seg -scroll m-admin-tabs" role="tablist" aria-label="Admin views">
 <sc-for list="{{ m.admin.tabs }}" as="tb"><button type="button" role="tab" aria-selected="{{ tb.selected }}" onClick="{{ tb.pick }}">{{ tb.label }}</button></sc-for>
 </div>
@@ -51,7 +51,7 @@
 
 <!-- Manager: values as plain text. The board locks these with CSS only, so no input is rendered at all. -->
 <sc-if value="{{ m.admin.isLead }}">
-<div class="m-banner -warn" role="note"><svg class="m-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span><strong>View only.</strong> Only the admin can change these.</span></div>
+<div class="m-banner -warn" role="note"><svg class="m-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span><strong>View only.</strong> Changing these needs admin access.</span></div>
 
 <section class="m-card m-admin-card" aria-labelledby="madTgH">
 <div class="m-admin-sec -in"><h2 class="m-h2" id="madTgH">Targets</h2><p class="m-small">Set per telecaller. Stats and the Today strip use these.</p></div>

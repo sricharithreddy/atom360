@@ -46,9 +46,14 @@ describe('requests', () => {
     expect(covers(ok, 9, [C1])).toBe(false); expect(covers(ok, 8, [C1, C2])).toBe(false);
     expect(covers({ ...ok, st: 'no' }, 0, [])).toBe(false); expect(covers({ ...ok, st: 'wait' }, 0, [])).toBe(false);
   });
-  it('knows an ask already waiting', () => { expect(sameAsk(base, 9, [])).toBe(true); expect(sameAsk(base, 11, [])).toBe(false); expect(sameAsk({ ...base, st: 'ok' }, 9, [])).toBe(false); });
+  it('knows an ask already waiting', () => { expect(sameAsk(base, 8, [])).toBe(true); expect(sameAsk(base, 11, [])).toBe(false); expect(sameAsk({ ...base, st: 'ok' }, 8, [])).toBe(false); });
   it('words the ask', () => { expect(askLine(12, [])).toBe('12% off'); expect(askLine(0, [C1, C2])).toBe('2 coupons (₹1,500)'); expect(askLine(5, [C2])).toBe('5% off · 1 coupon (₹1,000)'); expect(askLine(0, [])).toBe('Nothing'); });
-  it('estimates the rupees a discount takes off', () => { expect(discAmount(33600, 9)).toBe(1922); expect(discAmount(33600, 0)).toBe(0); });
+  it('estimates the rupees a discount takes off own damage', () => {
+    // ₹33,600 is ₹28,475 before GST; less ₹3,416 + ₹375 third party and ₹2,725 add-ons = ₹21,959 own damage
+    expect(discAmount(33600, 9)).toBe(1976); expect(discAmount(33600, 0)).toBe(0);
+    expect(discAmount(33600, 9, 'Creta EX', true)).toBe(2317);   // own damage only: no third party in it
+    expect(discAmount(31900, 9, 'Tucson')).toBe(1443);           // over 1,500 cc pays ₹7,897 third party
+  });
   it('the sample queue has waiting and decided requests, each addressed to someone', () => {
     expect(SEED.filter((r) => r.st === 'wait').length).toBeGreaterThanOrEqual(3);
     expect(SEED.filter((r) => r.st !== 'wait').length).toBeGreaterThanOrEqual(3);
@@ -61,14 +66,16 @@ describe('statusFor', () => {
   const st = (role: any, me: string, lead: string, pct: number, cps: string[], list = SEED2) => statusFor(role, me, lead, pct, cps, L0, R0, list);
   it('is free inside the limit', () => { expect(st('Telecaller', 'Anitha', 'Priya Sharma', 4, []).kind).toBe('free'); });
   it('says need when nothing was asked', () => { expect(st('Telecaller', 'Anitha', 'Ramesh Kumar', 8, []).kind).toBe('need'); });
-  it('says wait for the same ask', () => { expect(st('Telecaller', 'Anitha', 'Suresh Babu', 9, []).kind).toBe('wait'); });
-  it('a changed ask needs a new request', () => { expect(st('Telecaller', 'Anitha', 'Suresh Babu', 8, []).kind).toBe('need'); });
+  it('says wait for the same ask', () => { expect(st('Telecaller', 'Anitha', 'Arjun Reddy', 8, []).kind).toBe('wait'); });
+  it('a changed ask needs a new request', () => { expect(st('Telecaller', 'Anitha', 'Arjun Reddy', 9, []).kind).toBe('need'); });
   it('covers what was approved, and no more', () => {
-    expect(st('Telecaller', 'Anitha', 'Rahul Verma', 8, []).kind).toBe('ok');
-    expect(st('Telecaller', 'Anitha', 'Rahul Verma', 9, []).kind).toBe('need');
+    expect(st('Telecaller', 'Meghana', 'Rahul Verma', 10, []).kind).toBe('ok');      // asked 12%, given 10%
+    expect(st('Telecaller', 'Meghana', 'Rahul Verma', 12, []).kind).toBe('need');
+    expect(st('Telecaller', 'Anitha', 'Suresh Babu', 5, [C2, C3]).kind).toBe('ok');
+    expect(st('Telecaller', 'Anitha', 'Suresh Babu', 5, [C1, C2, C3]).kind).toBe('need');
   });
-  it('lowering after approval is fine', () => { expect(st('Telecaller', 'Anitha', 'Rahul Verma', 6, []).kind).toBe('ok'); });
-  it('a refused ask stays refused until it changes', () => { expect(st('Telecaller', 'Anitha', 'Kavya Nair', 7, []).kind).toBe('declined'); });
+  it('lowering after approval is fine', () => { expect(st('Telecaller', 'Meghana', 'Rahul Verma', 8, []).kind).toBe('ok'); });
+  it('a refused ask stays refused until it changes', () => { expect(st('Telecaller', 'Anitha', 'Lakshmi Devi', 10, []).kind).toBe('declined'); expect(st('Telecaller', 'Anitha', 'Lakshmi Devi', 8, []).kind).toBe('need'); });
   it('only the caller who asked is covered', () => { expect(st('Telecaller', 'Harsha', 'Rahul Verma', 8, []).kind).toBe('need'); });
   it('is no above the admin limit', () => { expect(st('Telecaller', 'Anitha', 'Priya Sharma', 20, []).kind).toBe('no'); });
 });
@@ -79,8 +86,8 @@ describe('gateReason and settings', () => {
   it('lets a free ask go', () => { expect(gateReason(st('anitha', 'Priya Sharma', 3), 'Priya Sharma')).toBe(''); });
   it('blocks and names the approver', () => { expect(gateReason(st('anitha', 'Ramesh Kumar', 8), 'Ramesh Kumar')).toBe('Ask Ravi to approve the discount first'); });
   it('names the admin above the manager limit', () => { expect(gateReason(st('anitha', 'Ramesh Kumar', 12), 'Ramesh Kumar')).toBe('Ask Vikram to approve the discount first'); });
-  it('waits for a pending ask', () => { expect(gateReason(st('anitha', 'Suresh Babu', 9), 'Suresh Babu')).toBe('Waiting for Ravi to approve'); });
-  it('lets an approved ask go', () => { expect(gateReason(st('anitha', 'Rahul Verma', 8), 'Rahul Verma')).toBe(''); });
+  it('waits for a pending ask', () => { expect(gateReason(st('anitha', 'Arjun Reddy', 8), 'Arjun Reddy')).toBe('Waiting for Ravi to approve'); });
+  it('lets an approved ask go', () => { expect(gateReason(st('anitha', 'Suresh Babu', 5, [C2, C3]), 'Suresh Babu')).toBe(''); });
   it('is off when the switch is off', () => { expect(gateReason(st('anitha', 'Ramesh Kumar', 8, [], { payo: { over: 'no' } }), 'Ramesh Kumar')).toMatch(/^Not allowed/); });
   it('reads the limits from the insurer settings', () => {
     expect(settingsOf({ payo: { disc: { tc: 7 }, over: 'tl' }, aprS: { cMax: 2 } })).toEqual({ lim: { tc: 7, tl: 10, ad: 15 }, rules: { dOn: true, cOn: true, cFreeN: 1, cFreeV: 1000, cMax: 2, reason: true } });
@@ -100,4 +107,44 @@ describe('admin access is an entitlement on a manager login', () => {
     expect(approverOf(st, 'Admin')).toBe('Ravi'); expect(adminAccess(st).vikram).toBe(false);
   });
   it('a caller never has it', () => { expect(roleOf({ me: 'anitha', admAcc: { anitha: true } })).toBe('Telecaller'); });
+});
+
+import { tierOf, minutesOf } from './approvals';
+describe('who decides and when it was asked', () => {
+  const a1 = SEED.filter((r) => r.id === 'a1')[0];
+  it('sends a request to admin access when the manager limit was lowered after it was sent', () => {
+    expect(tierOf(a1, L)).toBe('Manager');
+    expect(tierOf(a1, { ...L, tl: 7 })).toBe('Admin');
+    expect(canDecide('Manager', a1, { ...L, tl: 7 })).toBe(false);
+  });
+  it('orders Today after Yesterday after a date', () => {
+    expect(minutesOf('Today 12:35 pm')).toBeGreaterThan(minutesOf('Today 11:05 am'));
+    expect(minutesOf('Today 9:00 am')).toBeGreaterThan(minutesOf('Yesterday 6:10 pm'));
+    expect(minutesOf('Yesterday 9:00 am')).toBeGreaterThan(minutesOf('6 Nov 6:02 pm'));
+    expect(minutesOf('Today 12:05 pm')).toBeGreaterThan(minutesOf('Today 11:59 am'));
+  });
+  it('names only the coupon limit that was crossed', () => {
+    expect(judge('Telecaller', 0, [C1, C2], L, R).lines[0]).toBe('2 coupons worth ₹1,500 is above your 1 coupon and ₹1,000 limit.');
+    expect(judge('Telecaller', 0, [C1, C3], L, { ...R, cFreeV: 2000 }).lines[0]).toBe('2 coupons is above your limit of 1.');
+    expect(judge('Telecaller', 0, [C2], L, { ...R, cFreeV: 750 }).lines[0]).toBe('Coupons worth ₹1,000 are above your ₹750 limit.');
+  });
+  it('raises every sample request by the owner of its lead', () => {
+    const owner: Record<string, string> = { 'Arjun Reddy': 'Anitha', 'Venkat Swamy': 'Harsha', 'Fatima Begum': 'Anitha', 'Sunita Rao': 'Anitha', 'Rahul Verma': 'Meghana', 'Suresh Babu': 'Anitha', 'Lakshmi Devi': 'Anitha' };
+    SEED.forEach((r) => expect(r.by).toBe(owner[r.lead]));
+  });
+});
+
+import { wantedOf, couponsOf } from './approvals';
+describe('a lead shows what its caller asked for', () => {
+  it('fills the discount and coupons from the latest request until the caller changes them', () => {
+    expect(wantedOf({ me: 'anitha' }, 'Arjun Reddy')).toBe(8);
+    expect(wantedOf({ me: 'anitha', aprW: { 'Arjun Reddy': 0 } }, 'Arjun Reddy')).toBe(0);
+    expect(couponsOf({ me: 'anitha', sel: 2 }, 'Sunita Rao')).toEqual(['₹500 renewal coupon', '₹1,000 service coupon']);
+    expect(couponsOf({ me: 'ravi', sel: 2 }, 'Sunita Rao')).toEqual([]);
+    expect(gateReason({ me: 'anitha' }, 'Arjun Reddy')).toBe('Waiting for Ravi to approve');
+    expect(gateReason({ me: 'anitha' }, 'Suresh Babu')).toBe('');
+  });
+  it('says what was approved when the caller asks for more', () => {
+    expect(gateReason({ me: 'anitha', aprW: { 'Suresh Babu': 8 } }, 'Suresh Babu')).toBe('Ravi approved 5% off · 2 coupons (₹1,750). Use that, or ask again');
+  });
 });
