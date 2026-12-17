@@ -136,8 +136,11 @@ async function draw(d: CardData): Promise<string> {
 
   // footer
   c.fillStyle = soft; c.fillRect(0, H - 120, W, 120);
-  c.fillStyle = ink; c.font = F(700, 27); c.fillText(d.caller + ' · ' + DEALER.name, 64, H - 70);
-  c.fillStyle = muted; c.font = F(500, 21); c.fillText('Premium as per the insurer on the quote date. Sold through our insurance broker partner. Subject to policy terms.', 64, H - 34);
+  c.fillStyle = ink; c.font = F(700, 27); c.fillText(fit(c, d.caller + ' · ' + DEALER.name, W - 128), 64, H - 78);
+  // the disclosure IRDAI asks of every solicitation, on two lines so neither is cut off
+  c.fillStyle = muted; c.font = F(500, 19);
+  c.fillText(fit(c, 'Insurance is the subject matter of solicitation. Sold through our IRDAI-registered broker partner.', W - 128), 64, H - 46);
+  c.fillText(fit(c, 'Premium as per the insurer on the quote date. Subject to the policy terms.', W - 128), 64, H - 20);
   return cv.toDataURL('image/png');
 }
 

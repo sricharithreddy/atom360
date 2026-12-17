@@ -43,10 +43,11 @@ export default function (v: any, ctx: MobileCtx): any {
   const okd = listOf(s).filter((r) => r.st === 'ok');
   const coupons = COUPONS.map((c0) => ({ ...c0, ...(own.filter((o) => o.who === c0.who)[0] || {}) })).map((c) => {
     const mine = okd.map((r) => (r.by === c.who ? (r.dDisc != null ? r.dDisc : r.disc) : 0));
-    const max = Math.max(c.max, ...mine), overN = (c.max > LIMIT ? Math.max(1, c.over) : 0) + mine.filter((d) => d > LIMIT).length;
+    // above the caller's limit only ever happens with an approval (Approvals), so it is not a breach: show it plainly
+    const max = Math.max(c.max, ...mine), aboveN = (c.max > LIMIT ? Math.max(1, c.over) : 0) + mine.filter((d) => d > LIMIT).length;
     return {
       who: c.who, n: String(c.n), value: '₹' + nf(c.value), avg: c.avg.toFixed(1) + '%', max: max + '%',
-      over: overN ? overN + (overN === 1 ? ' quote' : ' quotes') + ' over ' + LIMIT + '%' : 'None over ' + LIMIT + '%', overBad: overN > 0,
+      over: aboveN ? aboveN + ' approved above ' + LIMIT + '%' : 'None above ' + LIMIT + '%', overCls: aboveN ? '' : '-green',
     };
   });
 

@@ -9,6 +9,7 @@
 <div class="m-seg" role="tablist" aria-label="Requests">
 <sc-for list="{{ m.apr.screen.tabs }}" as="tb"><button type="button" role="tab" aria-selected="{{ tb.sel }}" onClick="{{ tb.pick }}">{{ tb.label }} <span class="m-chip-count">{{ tb.n }}</span></button></sc-for>
 </div>
+<sc-if value="{{ m.apr.screen.freed }}"><p class="m-banner -info">{{ m.apr.screen.freed }}</p></sc-if>
 <sc-if value="{{ m.apr.screen.none }}"><p class="m-card m-small ap-none">{{ m.apr.screen.noneText }}</p></sc-if>
 <ul class="ap-list">
 <sc-for list="{{ m.apr.screen.cards }}" as="c">
@@ -22,13 +23,16 @@
 <sc-if value="{{ c.hasWhy }}"><p class="ap-why">“{{ c.why }}”</p></sc-if>
 <sc-if value="{{ c.isWait }}">
 <sc-if value="{{ c.can }}">
+<sc-if value="{{ c.editOpen }}">
 <div class="ap-edit m-stack -tight">
 <sc-if value="{{ c.hasDisc }}"><div class="m-field"><label for="{{ c.discId }}">Discount you approve (%)</label><div class="ap-discrow"><input id="{{ c.discId }}" class="m-input ap-num" type="text" inputmode="numeric" autocomplete="off" value="{{ c.disc }}" onChange="{{ c.onDisc }}"><span class="m-small">{{ c.discMax }}</span></div></div></sc-if>
 <sc-if value="{{ c.hasCps }}"><div class="m-field"><span class="m-field-label">Coupons you approve</span><sc-for list="{{ c.cps }}" as="cp"><label class="m-check"><input type="checkbox" checked="{{ cp.on }}" onChange="{{ cp.toggle }}"><span>{{ cp.label }} <span class="m-small">{{ cp.val }}</span></span></label></sc-for></div></sc-if>
-<div class="m-field"><label for="{{ c.noteId }}">Note to {{ c.by }} (needed to decline)</label><input id="{{ c.noteId }}" class="m-input" type="text" autocomplete="off" value="{{ c.note }}" onChange="{{ c.onNote }}" placeholder="Why, or what to do instead"></div>
-<div class="ap-chips"><sc-for list="{{ c.chips }}" as="ch"><button type="button" class="m-chip" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
-<div class="ap-btns"><button type="button" class="m-btn -danger -grow" onClick="{{ c.decline }}">Decline</button><button type="button" class="m-btn -good -grow" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></div>
+<div class="m-field"><label for="{{ c.noteId }}">Note to {{ c.by }} ({{ c.noteNeed }})</label><input id="{{ c.noteId }}" class="m-input" type="text" autocomplete="off" value="{{ c.note }}" onChange="{{ c.onNote }}" placeholder="Why, or what to do instead"></div>
+<div class="ap-chips" role="group" aria-label="Notes for an approval"><span class="m-tiny ap-chipk">Approve</span><sc-for list="{{ c.chipsOk }}" as="ch"><button type="button" class="m-chip" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
+<div class="ap-chips" role="group" aria-label="Notes for a decline"><span class="m-tiny ap-chipk">Decline</span><sc-for list="{{ c.chipsNo }}" as="ch"><button type="button" class="m-chip" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
 </div>
+</sc-if>
+<div class="ap-btns"><button type="button" class="m-btn -danger -grow" onClick="{{ c.decline }}">Decline</button><sc-if value="{{ c.editOpen }}" not><button type="button" class="m-btn -quiet" aria-expanded="false" onClick="{{ c.openEdit }}">Change</button></sc-if><button type="button" class="m-btn -good -grow" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></div>
 </sc-if>
 <sc-if value="{{ c.can }}" not><p class="m-banner -info">{{ c.waitFor }}</p></sc-if>
 <button type="button" class="m-btn -quiet -sm ap-open" onClick="{{ c.open }}">Open lead</button>

@@ -28,7 +28,7 @@ export const TP_PREMIUM = 3416; // private car 1,000–1,500 cc, per IRDAI
  *  The models sold here: Tucson (2.0 diesel) is over 1,500 cc; the electric Hyundais (Creta Electric, Kona, Ioniq 5)
  *  are over 65 kW; the rest are 1,000–1,500 cc. */
 export const tpFor = (model: any, ev = false): number => (ev || isEv(model) ? 6712 : /tucson|santa fe/i.test(String(model || '')) ? 7897 : TP_PREMIUM);
-export const PA_PREMIUM = 375;  // owner-driver personal accident, ₹15 lakh
+export const PA_PREMIUM = 750;  // owner-driver personal accident, ₹15 lakh cover (IRDAI 2018)
 
 export const rupees = (t: any) => { const n = parseInt(String(t == null ? '' : t).replace(/[^0-9]/g, ''), 10); return n > 0 ? n : 0; };
 export const inr = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');

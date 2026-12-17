@@ -41,7 +41,7 @@ export const MODES: PkMode[] = ['Cheque', 'Cash', 'UPI'];
 const PAYEE: Record<string, string> = {
   'Acko': 'Acko General Insurance Ltd', 'Bajaj General': 'Bajaj General Insurance Ltd', 'Cholamandalam': 'Cholamandalam MS General Insurance Co Ltd',
   'Digit': 'Go Digit General Insurance Ltd', 'HDFC ERGO': 'HDFC ERGO General Insurance Co Ltd', 'ICICI Lombard': 'ICICI Lombard General Insurance Co Ltd',
-  'IFFCO Tokio': 'IFFCO Tokio General Insurance Co Ltd', 'IndusInd General': 'IndusInd General Insurance Co Ltd', 'National Insurance': 'National Insurance Co Ltd',
+  'IFFCO Tokio': 'IFFCO-Tokio General Insurance Co Ltd', 'IndusInd General': 'IndusInd General Insurance Co Ltd', 'National Insurance': 'National Insurance Co Ltd',
   'New India': 'The New India Assurance Co Ltd', 'New India Assurance': 'The New India Assurance Co Ltd', 'Generali Central': 'Generali Central Insurance Co Ltd', 'Oriental Insurance': 'The Oriental Insurance Co Ltd', 'Royal Sundaram': 'Royal Sundaram General Insurance Co Ltd',
   'SBI General': 'SBI General Insurance Co Ltd', 'Tata AIG': 'Tata AIG General Insurance Co Ltd', 'United India': 'United India Insurance Co Ltd',
 };

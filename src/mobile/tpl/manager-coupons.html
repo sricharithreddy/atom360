@@ -4,7 +4,7 @@
 <ul class="m-list m-mgr-list">
 <sc-for list="{{ m.mgr.coupons }}" as="cpr">
 <li class="m-mgr-row">
-<div class="m-inline -between"><strong class="m-h3">{{ cpr.who }}</strong><sc-if value="{{ cpr.overBad }}"><span class="m-tag -red">{{ cpr.over }}</span></sc-if><sc-if value="{{ cpr.overBad }}" not><span class="m-tag -green">{{ cpr.over }}</span></sc-if></div>
+<div class="m-inline -between"><strong class="m-h3">{{ cpr.who }}</strong><span class="m-tag {{ cpr.overCls }}">{{ cpr.over }}</span></div>
 <dl class="m-mgr-kv"><div><dt>Coupons issued</dt><dd>{{ cpr.n }} · {{ cpr.value }}</dd></div><div><dt>Avg discount</dt><dd>{{ cpr.avg }}</dd></div><div><dt>Highest</dt><dd>{{ cpr.max }}</dd></div></dl>
 </li>
 </sc-for>

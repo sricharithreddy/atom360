@@ -369,7 +369,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-line -top"><div class="ad-grow"><strong>Transfer the call live</strong><span>When the customer asks for a person and the telecaller is free.</span></div><button type="button" role="switch" aria-checked="{{ adm.aiLive.press }}" aria-label="Transfer the call live" class="ad-sw" style="background: {{ adm.aiLive.bg }}" onClick="{{ adm.flipAiLive }}"><span style="left: {{ adm.aiLive.knob }}"></span></button></div>
 </section>
 <section class="ad-card" aria-labelledby="aiH5">
-<div class="ad-head"><h2 id="aiH5">Calling hours and tries</h2><span class="ad-sub">The same do-not-call list as telecallers. Never before 9 am or after 9 pm.</span></div>
+<div class="ad-head"><h2 id="aiH5">Calling hours and tries</h2><span class="ad-sub">The same do-not-call list as telecallers. Never before 10 am or after 9 pm (the safe reading of TRAI’s calling hours).</span></div>
 <div class="ad-line"><span>Calls from</span><select class="ad-sel" aria-label="From" onChange="{{ adm.onAiFrom }}"><sc-for list="{{ adm.aiFrom }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span>to</span><select class="ad-sel" aria-label="To" onChange="{{ adm.onAiTo }}"><sc-for list="{{ adm.aiTo }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="ad-chips" role="group" aria-label="Calling days"><sc-for list="{{ adm.aiWeek }}" as="c" hint-placeholder-count="7"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div>
 <div class="ad-line -top"><div class="ad-grow"><strong>Skip public holidays</strong></div><button type="button" role="switch" aria-checked="{{ adm.aiHol.press }}" aria-label="Skip public holidays" class="ad-sw" style="background: {{ adm.aiHol.bg }}" onClick="{{ adm.flipAiHol }}"><span style="left: {{ adm.aiHol.knob }}"></span></button></div>
@@ -823,7 +823,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 </div>
 </div>
-<div class="dk-sendbar" style="margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(154,52,18,0.14)"><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0 2px; font-size: 13px; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #5B6482">SENDING</span><span style="font-weight: 700; color: #0B1A47">{{ send.line }}</span><span style="display: {{ send.warnShow }}; flex: 1 1 100%; font-weight: 600; color: #9A3412">{{ send.warn }}</span></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><div style="pointer-events: {{ ow.pe }}; opacity: {{ ow.op }}; display: flex; align-items: flex-end; gap: 8px; min-width: 0; flex: 1 1 100%"><div style="flex: 0 0 96px; display: flex; flex-direction: column; gap: 2px"><label for="dc12" style="font-size: 12px; font-weight: 600; color: #3A4466; white-space: nowrap">Discount <span style="font-weight: 500; color: #5B6482">{{ send.discMax }}</span></label><input id="dc12" type="text" value="0%" style="width: 100%; height: 38px; border: 1px solid #8A93B3; border-radius: 10px; padding: 0 10px; font-size: 14px; color: #0B1A47; background: #FFFFFF; box-sizing: border-box"></div><div style="position: relative; flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span id="cpl12" style="font-size: 12px; font-weight: 600; color: #3A4466">Coupons with this renewal</span>
+<div class="dk-sendbar" style="margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid rgba(154,52,18,0.14)"><div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 0 2px; font-size: 13px; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: #5B6482">SENDING</span><span style="font-weight: 700; color: #0B1A47">{{ send.line }}</span><span style="display: {{ send.warnShow }}; flex: 1 1 100%; font-weight: 600; color: #9A3412">{{ send.warn }}</span></div><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><div style="pointer-events: {{ ow.pe }}; opacity: {{ ow.op }}; display: flex; align-items: flex-end; gap: 8px; min-width: 0; flex: 1 1 100%"><div style="flex: 0 0 96px; display: flex; flex-direction: column; gap: 2px"><label for="dc12" style="font-size: 12px; font-weight: 600; color: #3A4466; white-space: nowrap">Discount <span style="font-weight: 500; color: #5B6482">{{ send.discMax }}</span></label><input id="dc12" type="text" value="0%" style="width: 100%; height: 38px; border: 1px solid #8A93B3; border-radius: 10px; padding: 0 10px; font-size: 14px; color: #0B1A47; background: #FFFFFF; box-sizing: border-box"></div><div style="position: relative; flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span id="cpl12" style="font-size: 12px; font-weight: 600; color: #3A4466">Service coupons</span>
 <button type="button" aria-haspopup="listbox" aria-expanded="{{ cpOpenStr }}" aria-labelledby="cpl12" onClick="{{ cpToggle }}" style="height: 38px; width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid #8A93B3; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 600; color: #0B1A47; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E2531F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 9h18v4H3z M5 13v8h14v-8 M12 9v12 M12 9c-2-4-6-4-6-1s4 1 6 1c2 0 6 2 6-1s-4-3-6 1"></path></svg><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ cpSummary }}</span><span style="font-size: 13px; font-weight: 700; color: #2A37B8">Choose</span></button>
 <div role="group" aria-label="Choose coupons" style="display: {{ cpOpenShow }}; position: absolute; left: 0; bottom: 40px; z-index: 6; width: 310px; box-sizing: border-box; flex-direction: column; gap: 2px; padding: 8px; border-radius: 16px; background: #FFFFFF; border: 1px solid rgba(11,26,71,0.14); box-shadow: 0 18px 40px rgba(11,26,71,0.22)">
 <label style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 8px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #0B1A47; cursor: pointer"><input type="checkbox" checked="{{ cpNoneOn }}" onChange="{{ cpNonePick }}" style="width: 18px; height: 18px; accent-color: #0B1A47">No coupon</label>
@@ -1131,16 +1131,16 @@ class Component extends DCLogic {
     const W = { bg: '#FFF4EE', fg: '#9A3412' }, I = { bg: '#ECEEFE', fg: '#2A37B8' }, K = { bg: '#FDE7F1', fg: '#A3134F' }, O = { bg: '#EEF8F1', fg: '#166534' }, N = { bg: '#F4F5FA', fg: '#3A4466' };
     const leads = [
       { name: 'Priya Sharma', why: 'Callback promised 1 pm · send the quote', whyLong: 'Callback promised for 1 pm · call now and answer her zero dep question', wc: I, vehicle: 'Venue S(O)', source: 'Service', end: '20 Nov', days: '12 days', daysFg: '#9A3412', ncb: '20→25%', idv: '₹7.00 L', idvLast: 'was ₹8.00 L', prev: 'Bajaj General', prevNote: 'TP till Nov 2027', premium: '₹10,150', off: 'IndusInd General', offAmt: '₹10,640', next: 'Now', bar: C, tags: ['due', 'fu'], say: ['Zero dep pays for parts in full: worth it on a 2-year-old car', 'Own damage only: her TP runs till Nov 2027', 'Serviced with us: cashless claims at our workshop'] },
-      { name: 'Mohammed Irfan', why: 'Agreed · payment link opened, not paid', whyLong: 'Agreed, opened the payment link twice but not paid · call now and help him pay', wc: O, vehicle: 'Verna SX · TG08 JQ 9012', source: 'Sales', end: '25 Nov', days: '17 days', daysFg: '#3A4466', ncb: '0→20%', idv: '₹11.20 L', idvLast: 'was ₹12.40 L', prev: 'SBI General', prevNote: 'Sold with the car', premium: '₹24,600', off: 'SBI General', offAmt: '₹25,100', next: 'Now', bar: G, tags: ['due', 'hot'], say: ['Ask if the link worked; offer QR or bank details', 'Confirm the add-ons before he pays', '₹1,000 service coupon comes with the policy'] },
+      { name: 'Mohammed Irfan', why: 'Agreed · payment link opened, not paid', whyLong: 'Agreed, opened the payment link twice but not paid · call now and help him pay', wc: O, vehicle: 'Verna SX · TG08 JQ 9012', source: 'Sales', end: '25 Nov', days: '17 days', daysFg: '#3A4466', ncb: '0→20%', idv: '₹11.20 L', idvLast: 'was ₹12.40 L', prev: 'SBI General', prevNote: 'Sold with the car', premium: '₹24,600', off: 'SBI General', offAmt: '₹25,100', next: 'Now', bar: G, tags: ['due', 'hot'], say: ['Ask if the link worked; offer QR or bank details', 'Confirm the add-ons before he pays', 'His ₹1,000 service coupon is a workshop benefit, never money off the premium'] },
       { name: 'Sunita Rao', why: 'Expired 4 days · book inspection', whyLong: 'Expired 4 Nov, car uninsured · book the inspection today · NCB safe till 2 Feb', wc: K, vehicle: 'Venue SX · TS10 GA 7781', source: 'Own renewal', end: '4 Nov', days: 'Expired 4d', daysFg: M, ncb: '45→50%', idv: '₹5.45 L', idvLast: 'was ₹6.55 L', prev: 'Tata AIG', prevNote: 'Sold by us', premium: '₹14,800', off: 'Tata AIG', offAmt: '₹15,250', next: 'Now', bar: M, tags: ['due'], say: ['Car is uninsured: book inspection today', 'Inspection is a short phone video', '50% NCB kept if renewed before 2 Feb'] },
-      { name: 'Ramesh Kumar', why: 'Ends in 6 days · answers after 3 pm', whyLong: 'Ends 14 Nov, 3 AI calls missed · call at 3:15 pm, he answers after 3', wc: W, vehicle: 'Creta SX D · TS09 EX 4521', source: 'Own renewal · 5th', end: '14 Nov', days: '6 days', daysFg: '#9A3412', ncb: '45→50%', idv: '₹8.42 L', idvLast: 'was ₹9.10 L', prev: 'ICICI Lombard', prevNote: 'Sold by us', premium: '₹18,450', off: 'ICICI Lombard', offAmt: '₹18,920', next: '3:15 pm', bar: C, tags: [], say: ['NCB goes up to 50%: about ₹830 less own damage than last year', 'Same zero-dep and RSA as last year', 'Renew today: ₹1,000 off next service'] },
+      { name: 'Ramesh Kumar', why: 'Ends in 6 days · answers after 3 pm', whyLong: 'Ends 14 Nov, 3 AI calls missed · call at 3:15 pm, he answers after 3', wc: W, vehicle: 'Creta SX D · TS09 EX 4521', source: 'Own renewal · 5th', end: '14 Nov', days: '6 days', daysFg: '#9A3412', ncb: '45→50%', idv: '₹8.42 L', idvLast: 'was ₹9.10 L', prev: 'ICICI Lombard', prevNote: 'Sold by us', premium: '₹18,450', off: 'ICICI Lombard', offAmt: '₹18,920', next: '3:15 pm', bar: C, tags: [], say: ['NCB goes up to 50%: about ₹830 less own damage than last year', 'Same zero-dep and RSA as last year', 'Service due soon: offer to book it while on the call'] },
       { name: 'Suresh Babu', why: 'Agreed · paying today', whyLong: 'Agreed, said he will pay today · call at 3:30 pm to confirm the payment', wc: O, vehicle: 'Tucson · TS09 SB 1010', source: 'Own renewal', end: '15 Nov', days: '7 days', daysFg: '#9A3412', ncb: '50%', idv: '₹11.50 L', idvLast: 'was ₹12.90 L', prev: 'HDFC ERGO', prevNote: 'Sold by us', premium: '₹31,200', off: 'HDFC ERGO', offAmt: '₹31,900', next: '3:30 pm', bar: G, tags: ['hot'], say: ['Check payment went through', 'Confirm the policy start date', 'Mention the ₹1,000 service coupon'] },
       { name: 'Arjun Reddy', why: 'Lost to online last year at ₹16,900', whyLong: 'Moved to Acko online last year at ₹16,900 · call at 3:40 pm, compare what each covers', wc: N, vehicle: 'i20 Asta · TS07 HK 2210', source: 'Winback', end: '29 Nov', days: '21 days', daysFg: '#3A4466', ncb: '45→50%', idv: '₹5.05 L', idvLast: 'was ₹5.60 L', prev: 'Acko', prevNote: 'Online', premium: '₹17,200', off: 'HDFC ERGO', offAmt: '₹17,640', next: '3:40 pm', bar: B, tags: [], say: ['₹300 more than last year, with zero-dep + RSA', 'Cashless claims at our workshop', 'Ask what this year’s online quote includes'] },
       { name: 'Kavya Nair', why: 'AI reached her · wants to renew · OD only', whyLong: 'AI reached her, she wants to renew · call now with an OD-only quote (TP till 2028)', wc: N, vehicle: 'Exter SX · TG09 FB 3301', source: 'Own renewal · 1st', end: '6 Dec', days: '28 days', daysFg: '#3A4466', ncb: '0→20%', idv: '₹6.90 L', idvLast: 'was ₹7.70 L', prev: 'Cholamandalam', prevNote: 'TP till 2028', premium: '₹9,850', off: 'IndusInd General', offAmt: '₹10,340', next: '4:20 pm', bar: B, tags: [], say: ['Only own damage due: TP paid till 2028', 'First NCB: 20% off own damage', 'Keep it short; quote on this call'] },
-      { name: 'Venkat Swamy', why: 'Comparing quotes · follow up', whyLong: 'Another dealer quoted ₹1,200 less · call at 4:40 pm, match add-ons, then offer the coupon', wc: I, vehicle: 'Creta EX · TG11 MK 4410', source: 'Sales', end: '1 Dec', days: '23 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹9.10 L', idvLast: 'was ₹9.90 L', prev: 'ICICI Lombard', prevNote: 'Sold by us', premium: '₹19,900', off: 'ICICI Lombard', offAmt: '₹20,450', next: '4:40 pm', bar: B, tags: ['fu'], say: ['Ask which quote he is comparing', 'Match add-ons before matching price', 'Offer up to 5% to close today'] },
-      { name: 'Fatima Begum', why: 'Callback asked for 5 pm', whyLong: 'Was driving, asked for a call after 5 pm · WhatsApp the quote, then call at 5 pm', wc: I, vehicle: 'Venue · TG13 FB 5521', source: 'Service', end: '27 Nov', days: '19 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹7.80 L', idvLast: 'was ₹8.60 L', prev: 'New India', prevNote: 'Insured elsewhere', premium: '₹16,300', off: 'IndusInd General', offAmt: '₹16,720', next: '5:00 pm', bar: B, tags: ['fu'], say: ['Serviced with us: cashless claims', 'NCB rises to 25%', 'Free car wash with renewal'] },
+      { name: 'Venkat Swamy', why: 'Comparing quotes · follow up', whyLong: 'Another dealer quoted ₹1,200 less · call at 4:40 pm, match add-ons, then the price', wc: I, vehicle: 'Creta EX · TG11 MK 4410', source: 'Sales', end: '1 Dec', days: '23 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹9.10 L', idvLast: 'was ₹9.90 L', prev: 'ICICI Lombard', prevNote: 'Sold by us', premium: '₹19,900', off: 'ICICI Lombard', offAmt: '₹20,450', next: '4:40 pm', bar: B, tags: ['fu'], say: ['Ask which quote he is comparing', 'Match add-ons before matching price', 'Offer up to 5% to close today'] },
+      { name: 'Fatima Begum', why: 'Callback asked for 5 pm', whyLong: 'Was driving, asked for a call after 5 pm · WhatsApp the quote, then call at 5 pm', wc: I, vehicle: 'Venue · TG13 FB 5521', source: 'Service', end: '27 Nov', days: '19 days', daysFg: '#3A4466', ncb: '20→25%', idv: '₹7.80 L', idvLast: 'was ₹8.60 L', prev: 'New India', prevNote: 'Insured elsewhere', premium: '₹16,300', off: 'IndusInd General', offAmt: '₹16,720', next: '5:00 pm', bar: B, tags: ['fu'], say: ['Serviced with us: cashless claims', 'NCB rises to 25%', 'Book her next service with us: cashless claims at our workshop'] },
       { name: 'Rahul Verma', why: 'Discussing with family', whyLong: 'Heard the quote, his wife wants to see it · WhatsApp it now, call tomorrow 10 am', wc: I, vehicle: 'Creta Electric · TG09 RV 7720', source: 'Own renewal · 1st', end: '22 Nov', days: '14 days', daysFg: '#9A3412', ncb: '0→20%', idv: '₹18.80 L', idvLast: 'was ₹21.00 L', prev: 'Bajaj General', prevNote: 'Sold by us', premium: '₹31,400', off: 'Bajaj General', offAmt: '₹32,050', next: 'Tom 10 am', bar: C, tags: ['fu'], say: ['First NCB: 20% off own damage', 'Only own damage due: TP paid till 2028', 'Offer to send the comparison to the family'] },
-      { name: 'Lakshmi Devi', why: 'Lost last year · welcome-back offer', whyLong: 'Lost to Digit online last year · on DND, no calls · WhatsApp the ₹500 welcome-back offer', wc: N, vehicle: 'Grand i10 Nios · TS12 LD 0921', source: 'Own lost', end: '3 Dec', days: '25 days', daysFg: '#3A4466', ncb: '35→45%', idv: '₹4.40 L', idvLast: 'was ₹5.10 L', prev: 'Digit', prevNote: 'Online', premium: '₹8,700', off: 'HDFC ERGO', offAmt: '₹8,700', next: 'Tom 11 am', bar: B, tags: [], say: ['Welcome back: a ₹500 coupon for her next service', 'Cashless claims at our workshop', 'Ask what made her switch'] },
+      { name: 'Lakshmi Devi', why: 'Lost last year · win her back', whyLong: 'Lost to Digit online last year · on DND, no calls · get a quote, then WhatsApp it', wc: N, vehicle: 'Grand i10 Nios · TS12 LD 0921', source: 'Own lost', end: '3 Dec', days: '25 days', daysFg: '#3A4466', ncb: '35→45%', idv: '₹4.40 L', idvLast: 'was ₹5.10 L', prev: 'Digit', prevNote: 'Online', premium: '₹8,700', off: 'HDFC ERGO', offAmt: '₹8,700', next: 'Tom 11 am', bar: B, tags: [], say: ['Compare the cover side by side: Digit had no zero dep', 'Cashless claims at our workshop', 'Ask what made her switch'] },
       { name: 'Anjali Gupta', why: 'No earlier policy found', whyLong: 'New lead, no policy history · call tomorrow 12 pm, ask her insurer and end date', wc: N, vehicle: 'Aura', source: 'Other data', end: '9 Dec', days: '31 days', daysFg: '#3A4466', ncb: '—', idv: '₹5.90 L', idvLast: 'estimate', prev: 'Unknown', prevNote: 'Ask on call', premium: '₹11,200', off: 'Tata AIG', offAmt: '₹11,200', next: 'Tom 12 pm', bar: B, tags: [], say: ['Ask current insurer and end date', 'Ask about claims for NCB', 'Offer a quick comparison'] }
     ];
     // a next call set outside the call outcome (after a quote is sent) moves the lead in the queue
@@ -1213,23 +1213,27 @@ class Component extends DCLogic {
     const pickAdd = (txt) => { const t = String(txt || '').toLowerCase(); const hit = ADDONS.filter(a => a[0].test(t)); return { names: hit.map(a => a[1]), sum: hit.reduce((n, a) => n + a[2], 0) }; };
     // third party per year (IRDAI): 1,000–1,500 cc ₹3,416; over 1,500 cc (Tucson 2.0) ₹7,897; electric over 65 kW ₹6,712
     const tpOf = (k) => k == null || !leads[k] ? 3416 : isEV(k) ? 6712 : /tucson/i.test(leads[k].vehicle) ? 7897 : 3416;
-    // disc: the dealer's own-damage discount the insurer applied (Approvals → re-price), taken after NCB
-    const comps = (total, idv, ncbStr, addTxt, od, k, disc) => {
-      const net = Math.round(total / 1.18), gst = total - net, tp = od ? 0 : tpOf(k), pa = od ? 0 : 375;
+    // the split of a premium before any dealer discount. PA owner-driver: ₹15 lakh cover, ₹750 a year (IRDAI 2018)
+    const comps = (total, idv, ncbStr, addTxt, od, k) => {
+      const net = Math.round(total / 1.18), gst = total - net, tp = od ? 0 : tpOf(k), pa = od ? 0 : 750;
       let ad = pickAdd(addTxt), basicNet = net - tp - pa - ad.sum;
       if (basicNet < 1500) { ad = { names: [], sum: 0 }; basicNet = net - tp - pa; }
-      const dPct = Number(disc) || 0, preDisc = dPct ? Math.round(basicNet / (1 - dPct / 100)) : basicNet, discAmt = preDisc - basicNet;
-      const pct = Number(String(ncbStr).replace('%', '')) || 0, basic = Math.round(preDisc / (1 - pct / 100)), ncbAmt = basic - preDisc;
-      return { net, gst, tp, pa, ad, pct, basic, ncbAmt, dPct, discAmt };
+      const pct = Number(String(ncbStr).replace('%', '')) || 0, basic = Math.round(basicNet / (1 - pct / 100)), ncbAmt = basic - basicNet;
+      return { net, gst, tp, pa, ad, pct, basic, ncbAmt };
     };
-    const breakup = (total, idv, ncbStr, addTxt, od, k, disc) => {
+    // a discount the insurer applied (Approvals → re-price) is its own line: basic own damage and NCB stay as they were.
+    // base: the premium before the discount. The discount is on own damage after NCB, before GST.
+    const discNetOf = (base, total) => Math.round(base / 1.18) - Math.round(total / 1.18);
+    const estFor = (base, pct, idv, ncbStr, addTxt, od, k) => { const c = comps(base, idv, ncbStr, addTxt, od, k); return Math.round(base - Math.round((c.basic - c.ncbAmt) * pct / 100) * 1.18); };
+    const breakup = (total, idv, ncbStr, addTxt, od, k, disc, base) => {
       if (!total) return { lines: [], total: '—', note: 'Enter the premium to see the split.' };
-      const c = comps(total, idv, ncbStr, addTxt, od, k, disc), ad = c.ad;
+      const dOn = !!disc && base != null && base > total;
+      const c = comps(dOn ? base : total, idv, ncbStr, addTxt, od, k), ad = c.ad, gst = total - Math.round(total / 1.18);
       return { total: fmt(total), note: '', lines: [
         { k: 'Basic own damage · IDV ' + lakh(idv), v: fmt(c.basic) }, { k: 'NCB discount ' + c.pct + '%', v: '− ' + fmt(c.ncbAmt) },
-        ...(c.dPct ? [{ k: 'Own-damage discount ' + c.dPct + '%', v: '− ' + fmt(c.discAmt) }] : []),
+        ...(dOn ? [{ k: 'Own-damage discount ' + disc + '%', v: '− ' + fmt(discNetOf(base, total)) }] : []),
         { k: 'Add-ons' + (ad.names.length ? ' · ' + ad.names.join(', ') : ''), v: ad.sum ? '+ ' + fmt(ad.sum) : 'None' },
-        ...(od ? [] : [{ k: 'Third party', v: fmt(c.tp) }, { k: 'PA owner-driver cover', v: fmt(c.pa) }]), { k: 'GST 18%', v: fmt(c.gst) }] };
+        ...(od ? [] : [{ k: 'Third party', v: fmt(c.tp) }, { k: 'PA owner-driver cover', v: fmt(c.pa) }]), { k: 'GST 18%', v: fmt(gst) }] };
     };
     const NOW = 13 * 60 + 10; // demo clock: 1:10 pm
     const fmtTime = (m) => { const d = Math.floor(m / 1440), r = m % 1440, h = Math.floor(r / 60), mi = r % 60; return (d >= 1 ? 'tomorrow ' : '') + (h % 12 === 0 ? 12 : h % 12) + ':' + String(mi).padStart(2, '0') + ' ' + (h >= 12 ? 'pm' : 'am'); };
@@ -1238,13 +1242,15 @@ class Component extends DCLogic {
     const ncbOf = (t) => { const r = String(t).split('→').pop(); return /^\d+%$/.test(r) ? r : '0%'; };
     const stop = (e) => { if (e && e.stopPropagation) e.stopPropagation(); };
     const thirdPool = ['IndusInd General', 'HDFC ERGO', 'Tata AIG', 'Bajaj General'];
+    // sample payment links on each insurer's own site (the real path comes from the insurer's portal)
+    const PAY_DOM = { 'HDFC ERGO': 'www.hdfcergo.com', 'ICICI Lombard': 'www.icicilombard.com', 'IndusInd General': 'www.indusindgeneral.com', 'Tata AIG': 'www.tataaig.com', 'Bajaj General': 'www.bajajgeneral.com', 'SBI General': 'www.sbigeneral.in' };
     const seedQuotes = (k) => {
       if (k === 10 || k === 11) return [];
       const l = leads[k], idv = idvNum(l.idv), m = k % 3;
       const third = thirdPool.filter(n => n !== l.off)[k % 3];
       const all3 = [
         { ins: 'Cholamandalam', kind: 'live', amt: numOf(l.premium), idv, ncb: ncbOf(l.ncbNew), addons: isEV(k) ? 'Zero dep, RSA, Battery protect' : 'Zero dep, RSA, Engine protect', link: 'auto', exp: null, ...(k === 4 ? { base: 32160, disc: 5, baseLink: 'auto', baseExp: null } : {}) },   // Suresh: Ravi approved 5% and two coupons yesterday; the quote is re-priced
-        { ins: l.off, kind: 'manual', amt: numOf(l.offAmt), idv: Math.round(idv * 0.99 / 1000) * 1000, ncb: ncbOf(l.ncbNew), addons: 'Zero dep, RSA', link: m === 1 ? '' : 'https://pay.' + l.off.split(' ')[0].toLowerCase() + '.in/p/' + (48210 + k * 37), exp: m === 0 ? NOW + 30 : (m === 2 ? NOW - 5 : null) },
+        { ins: l.off, kind: 'manual', amt: numOf(l.offAmt), idv: Math.round(idv * 0.99 / 1000) * 1000, ncb: ncbOf(l.ncbNew), addons: 'Zero dep, RSA', link: m === 1 ? '' : 'https://' + (PAY_DOM[l.off] || 'insurer.example') + '/renew/pay/' + (48210 + k * 37), exp: m === 0 ? NOW + 30 : (m === 2 ? NOW - 5 : null) },
         { ins: third, kind: 'manual', amt: null, idv, ncb: ncbOf(l.ncbNew), addons: '', link: '', exp: null }
       ];
       return k === 9 ? all3.slice(0, 1) : all3;
@@ -1367,12 +1373,12 @@ class Component extends DCLogic {
     let cmp;
     if (dr.bk) cmp = dr.bk;
     else if (numOf(dr.amt) > 0) { const c0 = comps(numOf(dr.amt), dr.idv, dr.ncb, dr.addons, odOnly(sh && sh.k), sh && sh.k); cmp = { od: c0.basic, ncb: c0.ncbAmt, add: c0.ad.sum, tp: c0.tp, pa: c0.pa }; }
-    else cmp = { od: 0, ncb: 0, add: 0, tp: tpOf(sh && sh.k), pa: 375 };
+    else cmp = { od: 0, ncb: 0, add: 0, tp: tpOf(sh && sh.k), pa: 750 };
     const netM = cmp.od - cmp.ncb + cmp.add + cmp.tp + cmp.pa;
     const showTot = !!dr.bk || numOf(dr.amt) > 0;
     const gstM = (!dr.bk && numOf(dr.amt) > 0) ? numOf(dr.amt) - netM : Math.round(netM * 0.18);
     const totM = netM + gstM;
-    const setComp = (key) => (e) => { const next = { ...cmp, [key]: numOf(e.target.value) }; const nn = next.od - next.ncb + next.add + next.tp + next.pa; const tot = nn + Math.round(nn * 0.18); setD({ bk: next, amt: tot > 0 ? tot.toLocaleString('en-IN') : '' }); };
+    const setComp = (key) => (e) => { const next = { ...cmp, [key]: numOf(e.target.value) }; const nn = next.od - next.ncb - (next.disc || 0) + next.add + next.tp + next.pa; const tot = nn + Math.round(nn * 0.18); setD({ bk: next, amt: tot > 0 ? tot.toLocaleString('en-IN') : '' }); };
     const addNames = pickAdd(dr.addons).names;
     const bkRows = [
       { key: 'od', k: 'Basic own damage · IDV ' + lakh(dr.idv || 0), sign: '' },
@@ -1384,7 +1390,7 @@ class Component extends DCLogic {
     const sheetVals = {
       panelQuotes, pref, ncbShown, ncbNote, ncbNoteFg, confirmNote, confirmFg,
       sheetOpen: !!sh, closeSheet: () => this.setState({ sheet: null, draft: null }), sheetQ, isLive, isManual, isNew, closeLabel: isLive ? 'Close' : 'Cancel', saveLabel: isNew ? 'Add quote' : 'Save quote',
-      bu: breakup(useQ ? useQ.amt : numOf(dr.amt), useQ ? useQ.idv : dr.idv, useQ ? useQ.ncb : dr.ncb, useQ ? useQ.addons : dr.addons, odOnly(sh && sh.k), sh && sh.k, useQ ? useQ.disc : 0),
+      bu: breakup(useQ ? useQ.amt : numOf(dr.amt), useQ ? useQ.idv : dr.idv, useQ ? useQ.ncb : dr.ncb, useQ ? useQ.addons : dr.addons, odOnly(sh && sh.k), sh && sh.k, useQ ? useQ.disc : 0, useQ ? useQ.base : null),
       ...pdfVals,
       bkRows, bkGst: fmt(gstM), buTotal: isLive ? breakup(useQ.amt, useQ.idv, useQ.ncb, useQ.addons, odOnly(sh && sh.k), sh && sh.k).total : (showTot ? fmt(totM) : '—'), buNote: isLive ? '' : (showTot ? '' : 'Type the premium above, or fill the amounts here and the total follows.'),
       breakNote: isLive ? 'Straight from Cholamandalam. To change the price, re-quote on the insurer portal.' : 'Edit any amount and the total updates. Changing the premium, IDV, NCB or add-ons on the right re-calculates the split.',
@@ -1416,11 +1422,11 @@ class Component extends DCLogic {
       { model: 'Creta SX Diesel', reg: 'TS09 EX 4521', dn: 6, month: 'Nov 2026', ptype: 'OD+TP', ins: 'ICICI Lombard', src: 'Own renewal', status: 'Not connected', ren: '5th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Today', hist: 'AI no answer ×3 · WhatsApp sent', nextTxt: 'Call today 3:15 pm' },
       { model: 'Tucson', fuel: 'Diesel', reg: 'TS09 SB 1010', dn: 7, month: 'Nov 2026', ptype: 'OD+TP', ins: 'HDFC ERGO', src: 'Own renewal', status: 'Hot', ren: '7th renewal', lang: 'Telugu', kyc: 'Complete', nxt: 'Today', hist: 'Agreed · said he pays today', nextTxt: 'Call 3:30 pm · confirm payment' },
       { model: 'i20 Asta', reg: 'TS07 HK 2210', dn: 21, month: 'Nov 2026', ptype: 'OD+TP', ins: 'Acko', src: 'Winback', status: 'Not connected', ren: '5th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Today', hist: 'Callback due 8 Nov · AI tried today', nextTxt: 'Call today 3:40 pm' },
-      { model: 'Exter SX', reg: 'TG09 FB 3301', dn: 28, month: 'Dec 2026', ptype: 'OD only', ins: 'Cholamandalam', src: 'Own renewal', status: 'Not connected', ren: '1st renewal', lang: 'Malayalam', kyc: 'Incomplete', nxt: 'Today', hist: '4 missed calls · AI reached her 1:02 pm', nextTxt: 'Call today 4:20 pm' },
+      { model: 'Exter SX', reg: 'TG09 FB 3301', dn: 28, month: 'Dec 2026', ptype: 'OD only', ins: 'Cholamandalam', src: 'Own renewal', status: 'Not connected', ren: '1st renewal', lang: 'Malayalam', kyc: 'Incomplete', nxt: 'Today', hist: '3 missed calls · AI reached her 1:02 pm', nextTxt: 'Call today 4:20 pm' },
       { model: 'Creta EX', reg: 'TG11 MK 4410', dn: 23, month: 'Dec 2026', ptype: 'OD only', ins: 'ICICI Lombard', src: 'Renewal from sales', status: 'Follow-up', ren: '2nd renewal', lang: 'Telugu', kyc: 'Complete', nxt: 'Today', hist: 'Heard quote 6 Nov · AI tried today', nextTxt: 'Call today 4:40 pm' },
       { model: 'Venue', reg: 'TG13 FB 5521', dn: 19, month: 'Nov 2026', ptype: 'OD only', ins: 'New India', src: 'Renewal from service', status: 'Callback', ren: '2nd renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Today', hist: 'Asked for a call after 5 pm', nextTxt: 'Call today 5:00 pm' },
       { model: 'Creta Electric', reg: 'TG09 RV 7720', dn: 14, month: 'Nov 2026', ptype: 'OD only', ins: 'Bajaj General', src: 'Own renewal', status: 'Follow-up', ren: '1st renewal', lang: 'Hindi', kyc: 'Complete', nxt: 'Tomorrow', hist: 'Heard quote · discussing with family', nextTxt: 'Call tomorrow 10 am' },
-      { model: 'Grand i10 Nios', fuel: 'CNG', reg: 'TS12 LD 0921', dn: 25, month: 'Dec 2026', ptype: 'OD+TP', ins: 'Digit', src: 'Own lost', status: 'Not contacted', ren: '4th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'No contact yet', nextTxt: 'WhatsApp the welcome-back offer tomorrow 11 am (no calls: DND)' },
+      { model: 'Grand i10 Nios', fuel: 'CNG', reg: 'TS12 LD 0921', dn: 25, month: 'Dec 2026', ptype: 'OD+TP', ins: 'Digit', src: 'Own lost', status: 'Not contacted', ren: '4th renewal', lang: 'Telugu', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'No contact yet', nextTxt: 'Get a quote, then WhatsApp it tomorrow 11 am (no calls: DND)' },
       { model: 'Aura', fuel: 'CNG', reg: '', dn: 31, month: 'Dec 2026', ptype: 'Not known', ins: 'Not known', src: 'Other data', status: 'Not contacted', ren: 'Not known', lang: 'Hindi', kyc: 'Incomplete', nxt: 'Tomorrow', hist: 'New lead · no policy history', nextTxt: 'First call tomorrow 12 pm' }
     ];
     Object.keys(nxtSet).forEach(k => { const o = nxtSet[k]; if (extra[k]) extra[k] = { ...extra[k], nxt: o.nxt, nextTxt: o.txt }; });
@@ -1512,12 +1518,12 @@ class Component extends DCLogic {
     const phones = ['+91 ••••• •1123', '+91 ••••• •9012', '+91 ••••• •7781', '+91 ••••• •4521', '+91 ••••• •1010', '+91 ••••• •2210', '+91 ••••• •3301', '+91 ••••• •4410', '+91 ••••• •5521', '+91 ••••• •7720', '+91 ••••• •0921', '+91 ••••• •3381'];
     const tagOk = { bg: '#E3F4E8', fg: '#166534' }, tagWarn = { bg: '#FFF1E6', fg: '#9A3412' }, tagAi = { bg: '#F1E9FE', fg: '#6A26D0' };
     const isOpen = this.state.open;
-    const attempts = [[0,2],[0,3],[0,2],[3,0],[0,2],[1,1],[2,3],[1,1],[0,1],[0,2],[0,0],[0,0]];
+    const attempts = [[0,2],[0,3],[0,2],[3,0],[0,2],[1,1],[2,2],[1,1],[0,1],[0,2],[0,0],[0,0]];
     const amtNum = (t) => parseInt(String(t).replace(/[^0-9]/g, ''), 10);
-    const aiSummary = ["Missed yesterday's call, picked up today and sounded interested; wants a time that suits her.", "Accepted the quote after asking about add-ons; earlier call this week went unanswered.", "Two calls unanswered since expiry; last renewed with us in 2025 with 45% NCB.", "AI tried three times without an answer; WhatsApp sent yesterday, no reply yet.", "Liked the quote yesterday and asked for a discount; settled on the quote as given.", "Asked for a call on 8 Nov and no one called back; AI tried today, no answer. Moved to an online insurer last year after comparing prices.", "AI spoke to her at 1:02 pm and she wants to renew. Four earlier attempts did not connect.", "Heard the quote on 6 Nov and said another dealer is lower; no call since, so the AI tried this morning.", "Took the call this afternoon but was driving; the full pitch is still pending.", "Liked the cover but wants the family's opinion; an earlier call on 5 Nov went unanswered.", "Renewed with us till 2024, then moved to Digit online last year; not contacted since the data upload.", "Fresh record from uploaded data; no policy or call history to go on."];
+    const aiSummary = ["Missed yesterday's call, picked up today and sounded interested; wants a time that suits her.", "Accepted the quote after asking about add-ons; earlier call this week went unanswered.", "Two calls unanswered since expiry; last renewed with us in 2025 with 45% NCB.", "AI tried three times without an answer; WhatsApp sent yesterday, no reply yet.", "Heard the quote yesterday and wanted more than 5% off; Ravi approved 5% with two coupons, and today he agreed to pay by UPI.", "Asked on 5 Nov for a call on 8 Nov after 3:30 pm; the AI tried this morning, no answer. Moved to an online insurer last year after comparing prices.", "AI spoke to her at 1:02 pm and she wants to renew. Three earlier attempts did not connect.", "Heard the quote on 6 Nov and said another dealer is lower; no call since, so the AI tried this morning.", "Took the call this afternoon but was driving; the full pitch is still pending.", "Liked the cover but wants the family's opinion; an earlier call on 5 Nov went unanswered.", "Renewed with us till 2024, then moved to Digit online last year; not contacted since the data upload.", "Fresh record from uploaded data; no policy or call history to go on."];
     const askQ = ["Any claim this year?", "Did the link open without errors?", "Any damage since the policy expired?", "Any claim this year? Same add-ons?", "Has the payment gone through?", "Any claim this year?", "Any claim in the first year?", "Which dealer, and what does their quote include?", "Any modifications to the car?", "Any claim this year? Same add-ons?", "Is the car still with you?", "Mobile and RC to confirm the car"];
     const objQ = ["“Is zero dep worth it?”", "“The link isn't working”", "“I'll renew online”", "“Online is cheaper”", "“Can you do 5% off?”", "“Online is cheaper”", "“Call me later”", "“The other dealer is cheaper”", "“Call me after 5”", "“Need to ask my family”", "“I switched for price”", "“I'm already insured”"];
-    const objA = ["parts are paid in full, no depreciation cut. Worth it on a 2-year-old car.", "send the QR code or bank details.", "inspection is needed anyway; book it today.", "ours has zero-dep and RSA; online skips both.", "up to your limit, then the service coupon.", "₹300 more, with zero-dep and cashless claims.", "send the quote on WhatsApp, fix a call time.", "match add-ons first, then offer up to 5%.", "confirm 5 pm; send the quote first.", "send the comparison to the family on WhatsApp.", "₹500 welcome-back off, same workshop.", "ask the end date; offer a free comparison."];
+    const objA = ["parts are paid in full, no depreciation cut. Worth it on a 2-year-old car.", "send the QR code or bank details.", "inspection is needed anyway; book it today.", "ours has zero-dep and RSA; online skips both.", "up to your limit, then the service coupon.", "₹300 more, with zero-dep and cashless claims.", "send the quote on WhatsApp, fix a call time.", "match add-ons first, then offer up to 5%.", "confirm 5 pm; send the quote first.", "send the comparison to the family on WhatsApp.", "show the cover side by side: zero dep and cashless claims at our workshop.", "ask the end date; offer a free comparison."];
     const copiedKey = this.state.copied;
     const copyTxt = (key, text) => (e) => {
       stop(e);
@@ -1527,7 +1533,7 @@ class Component extends DCLogic {
     const copyVals = (key, label, text, show) => ({ copy: copyTxt(key, text), copyLabel: 'Copy ' + label + ' ' + text, copyShow: show ? 'inline-flex' : 'none', copyFg: copiedKey === key ? '#166534' : '#5B6482', iconCopy: copiedKey === key ? 'none' : 'inline-flex', iconDone: copiedKey === key ? 'inline-flex' : 'none' });
     const chassisNos = ["MALC381CRRM585498", "MALC381CRSM743002", "MALC381CRMM491445", "MALC381CRMM380110", "MALC381CRKM245269", "MALC381CRMM295187", "MALC381CRSM809512", "MALC381CRRM106747", "", "MALC381CRSM627205", "MALC381CRNM586247", "MALC381CRPM734072"];
     const engineNos = ["G4LAEM184740", "G4FLEM450249", "G4LAEM681194", "D4FEEM746604", "D4HAEM834106", "G4LAEM142882", "G4LAEM863564", "G4FLEM497430", "", "MTM837652E", "G4LAEM573978", "G4LAEM860286"];
-    const callLog = [[{"when": "Today 12:40 pm", "by": "You", "t": "Picked up, asked for a call at 1 pm", "rmk": "Wants the Venue quote on WhatsApp. Likes Chola. Asked if zero dep is worth it. Call after lunch, 1 pm."}, {"when": "Yesterday 11:20 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:55 am", "by": "You", "t": "Agreed to renew \u00b7 payment link sent", "rmk": "Paying by UPI today. Wants the policy PDF on WhatsApp."}, {"when": "Yesterday 3:30 pm", "by": "You", "t": "Heard quote \u00b7 will confirm", "rmk": "Compared with an ICICI quote online. Fine with our price."}, {"when": "5 Nov 10:05 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:30 am", "by": "You", "t": "Not answered"}, {"when": "Yesterday 5:10 pm", "by": "You", "t": "Not answered"}], [{"when": "Today 11:40 am", "by": "AI", "t": "No answer (3rd try)"}, {"when": "Yesterday 3:05 pm", "by": "AI", "t": "No answer \u00b7 WhatsApp sent"}, {"when": "6 Nov 4:15 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 12:20 pm", "by": "You", "t": "Agreed \u00b7 will pay today", "rmk": "Will pay by UPI this afternoon. Call at 3:30 pm to check it went through."}, {"when": "Yesterday 4:00 pm", "by": "You", "t": "Heard quote \u00b7 asked for a discount", "rmk": "Wants more than 5% off. Asking Ravi for 5% with two coupons."}], [{"when": "Today 9:20 am", "by": "AI", "t": "No answer"}, {"when": "7 Nov 11:05 am", "by": "You", "t": "Picked up \u00b7 asked for a call on 8 Nov", "rmk": "Travelling this week. Call on 8 Nov morning."}], [{"when": "Today 1:02 pm", "by": "AI", "t": "Interested \u00b7 wants to renew", "rmk": "Told the AI she wants the same insurer and asked if NCB carries over."}, {"when": "Today 12:10 pm", "by": "You", "t": "Missed call"}, {"when": "Yesterday 3:40 pm", "by": "You", "t": "Missed call \u00b7 WhatsApp sent"}, {"when": "6 Nov 5:55 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 9:40 am", "by": "AI", "t": "No answer"}, {"when": "6 Nov 3:45 pm", "by": "You", "t": "Heard quote \u00b7 comparing with another dealer", "rmk": "Another dealer quoted about \u20b91,200 less. Send our coupon offer."}], [{"when": "Today 12:50 pm", "by": "You", "t": "Picked up \u00b7 asked for a call after 5 pm", "rmk": "Was driving. Call after 5 pm."}], [{"when": "Yesterday 4:10 pm", "by": "You", "t": "Heard quote \u00b7 discussing with family", "rmk": "Wife wants to see it first. Send the quote on WhatsApp first, then call."}, {"when": "5 Nov 3:20 pm", "by": "You", "t": "Not answered"}], [], []];
+    const callLog = [[{"when": "Today 12:40 pm", "by": "You", "t": "Picked up, asked for a call at 1 pm", "rmk": "Wants the Venue quote on WhatsApp. Likes Chola. Asked if zero dep is worth it. Call after lunch, 1 pm."}, {"when": "Yesterday 11:20 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:55 am", "by": "You", "t": "Agreed to renew \u00b7 payment link sent", "rmk": "Paying by UPI today. Wants the policy PDF on WhatsApp."}, {"when": "Yesterday 3:30 pm", "by": "You", "t": "Heard quote \u00b7 will confirm", "rmk": "Compared with an ICICI quote online. Fine with our price."}, {"when": "5 Nov 10:05 am", "by": "You", "t": "Not answered"}], [{"when": "Today 11:30 am", "by": "You", "t": "Not answered"}, {"when": "Yesterday 5:10 pm", "by": "You", "t": "Not answered"}], [{"when": "Today 11:40 am", "by": "AI", "t": "No answer (3rd try)"}, {"when": "Yesterday 3:05 pm", "by": "AI", "t": "No answer \u00b7 WhatsApp sent"}, {"when": "6 Nov 4:15 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 12:20 pm", "by": "You", "t": "Agreed \u00b7 will pay today", "rmk": "Will pay by UPI this afternoon. Call at 3:30 pm to check it went through."}, {"when": "Yesterday 4:00 pm", "by": "You", "t": "Heard quote \u00b7 asked for a discount", "rmk": "Wants more than 5% off. Asking Ravi for 5% with two coupons."}], [{"when": "Today 9:20 am", "by": "AI", "t": "No answer"}, {"when": "5 Nov 11:05 am", "by": "You", "t": "Picked up \u00b7 asked for a call on 8 Nov", "rmk": "Travelling this week. Call on 8 Nov after 3:30 pm."}], [{"when": "Today 1:02 pm", "by": "AI", "t": "Interested \u00b7 wants to renew", "rmk": "Told the AI she wants the same insurer and asked if NCB carries over."}, {"when": "Today 12:10 pm", "by": "You", "t": "Missed call"}, {"when": "Yesterday 3:40 pm", "by": "You", "t": "Missed call \u00b7 WhatsApp sent"}, {"when": "6 Nov 5:55 pm", "by": "AI", "t": "No answer"}], [{"when": "Today 9:40 am", "by": "AI", "t": "No answer"}, {"when": "6 Nov 3:45 pm", "by": "You", "t": "Heard quote \u00b7 comparing with another dealer", "rmk": "Another dealer quoted about \u20b91,200 less. Send our coupon offer."}], [{"when": "Today 12:50 pm", "by": "You", "t": "Picked up \u00b7 asked for a call after 5 pm", "rmk": "Was driving. Call after 5 pm."}], [{"when": "Yesterday 4:10 pm", "by": "You", "t": "Heard quote \u00b7 discussing with family", "rmk": "Wife wants to see it first. Send the quote on WhatsApp first, then call."}, {"when": "5 Nov 3:20 pm", "by": "You", "t": "Not answered"}], [], []];
     const engNo = (k) => engineNos[k]; // for the electric car this is the motor no
     // year the car was sold: the policy year minus the renewal count ("2nd renewal" due Nov 2026 → sold 2024)
     const saleYr = (x) => { const n = parseInt(x.ren, 10), y = parseInt(String(x.month).split(" ")[1], 10); return n && y ? String(y - n) : "Not known"; };
@@ -1574,7 +1580,7 @@ class Component extends DCLogic {
       const bl = blockOf(k), cbk = CB[k] && callsLogged(k) === 0 && !dncS[k] && isOwn(k) ? CB[k] : null, late = cbk ? NOW - cbk.at : -1;
       const liveK = !!(cs && cs.k === k && cs.st === 'live');
       const akK = aiKind(k), aiqK = aiqOf(k);
-      return { aiShow: akK === 'none' ? 'none' : 'inline-flex', aiText: akK === 'q' ? 'AI qualified' : (akK === 'with' ? 'With AI · ' + pdOf(k) + ' days pending' : 'AI calls tomorrow'), aiBg: akK === 'q' ? '#6A26D0' : (akK === 'soon' ? '#FFF4EE' : '#F1E8FE'), aiFg: akK === 'q' ? '#FFFFFF' : (akK === 'soon' ? '#9A3412' : '#6A26D0'),
+      return { aiShow: akK === 'none' ? 'none' : 'inline-flex', aiText: akK === 'q' ? 'AI qualified' : (akK === 'with' ? 'With AI · no call for ' + pdOf(k) + ' days' : 'AI calls tomorrow'), aiBg: akK === 'q' ? '#6A26D0' : (akK === 'soon' ? '#FFF4EE' : '#F1E8FE'), aiFg: akK === 'q' ? '#FFFFFF' : (akK === 'soon' ? '#9A3412' : '#6A26D0'),
         ownShow: isOwn(k) ? 'none' : 'inline-flex', ownText: 'Telecaller ' + ownerOf(k), pendShow: (pendOf(k) || (cs && cs.k === k && cs.st === 'ended')) ? 'inline-flex' : 'none', callLabel: liveK ? 'On call' : (bl ? bl.label : 'Call'), callBg: liveK ? '#166534' : (bl ? '#DDE1EE' : '#3B4CE8'), callFg: bl ? '#3A4466' : '#FFFFFF', callShadow: bl ? 'none' : '0 6px 16px rgba(59,76,232,0.30)', callIcon: bl ? 'none' : 'inline',
         cbShow: cbk ? 'inline-flex' : 'none', cbText: cbk ? 'Promised ' + cbk.label + (late >= 0 ? ' · ' + late + ' min late' : '') : '', cbBg: late >= 0 ? '#FDE7F1' : '#ECEEFE', cbFg: late >= 0 ? '#A3134F' : '#2A37B8',
         dupShow: k === 5 ? 'inline-flex' : 'none',
@@ -1710,7 +1716,7 @@ class Component extends DCLogic {
     const cS = oc.s1 === 'conn' ? selOn : selOff, nS = oc.s1 === 'nc' ? selOn : selOff;
     const toast = this.state.toast || '';
     const linkQ = sQ || (quotesFor(i).find(q => q.link) || null);
-    const linkDerived = linkQ && linkQ.link ? (linkQ.link === 'auto' ? 'https://pay.cholainsurance.com/r/' + xi.reg.replace(/\s/g, '') : linkQ.link) : '';
+    const linkDerived = linkQ && linkQ.link ? (linkQ.link === 'auto' ? 'https://pay.cholainsurance.com/r/' + xi.reg.replace(/\s/g, '') + (linkQ.disc ? '-d' + linkQ.disc : '') : linkQ.link) : '';
     const linkNow = oc.plink != null ? oc.plink : linkDerived;
     const co = {
       state: live ? 'On call' : (ended ? 'Call ended' : (blI ? blI.label : 'Ready to call')), stateDot: live ? '#22C55E' : (ended ? '#F68D4C' : (blI ? '#F472B6' : '#A5B4FF')),
@@ -1774,7 +1780,7 @@ class Component extends DCLogic {
     if (lapsed) {
       const ncbLeft = 90 + xi.dn;
       strips.push({ title: 'POLICY LAPSED', bg: '#FDF2F7', line: '#F3C4DA', fg: '#A3134F',
-        head: 'Expired ' + (-xi.dn) + ' days ago · uninsured · inspection needed first',
+        head: 'Expired ' + (-xi.dn) + ' days ago · uninsured · ' + (inspStep >= 3 ? 'inspection approved: send the payment link' : (inspStep === 2 ? 'video sent, waiting for the insurer' : 'inspection needed first')),
         sub: ['Send the self-inspection link. The customer records a short video of the car.', 'Link sent. Waiting for the customer’s video.', 'Video received. The insurer usually answers in about 2 hours.', 'Approved. Issue the policy within 48 hours, or the video must be recorded again.'][inspStep] + (ncbLeft > 0 ? ' NCB ' + li.ncb + ' is kept for ' + ncbLeft + ' more days.' : ' It has been over 90 days, so NCB goes back to 0%.'),
         steps: mkSteps(['Link sent', 'Video received', 'Insurer approved'], inspStep),
         acts: inspStep === 0 ? [{ label: 'Send self-inspection link', ...btnP, pick: () => logMsg('WhatsApp sent · Self-inspection link', { insp: { ...inspS, [i]: 1 } }) }] : (inspStep === 1 ? [{ label: 'Resend link', ...btnS, pick: () => logMsg('WhatsApp sent · Self-inspection link (resent)'), msg: true }] : []),
@@ -1791,7 +1797,7 @@ class Component extends DCLogic {
         demoShow: payStep === 1 || payStep === 2 ? 'inline-flex' : 'none', demoLabel: payStep === 1 ? 'Demo: payment received' : 'Demo: policy issued', demo: () => this.setState({ pay: { ...payS, [i]: payStep + 1 } }) });
     }
     strips.forEach(sp => { if (!edI) { sp.acts = sp.acts.filter(a => a.msg); sp.demoShow = 'none'; } });
-    const OWNER = ['From a service visit · Naveen', 'From a car sale · Praveen', 'Renewed with us 3 times', 'Renewed with us twice', 'Renewed with us 4 times', 'Lapsed customer', 'First renewal', 'From a car sale · Praveen', 'From a service visit · Naveen', 'First renewal', 'Lost customer', 'From bought data'];
+    const OWNER = ['From a service visit · Naveen', 'From a car sale · Praveen', 'Renewed with us 3 times', 'Renewed with us twice', 'Renewed with us 4 times', 'Moved to Acko last year', 'First renewal', 'From a car sale · Praveen', 'From a service visit · Naveen', 'First renewal', 'Lost customer', 'From bought data'];
     const dupAsk = this.state.dupAsk || {};
     const fN = { bg: 'rgba(255,255,255,0.6)', line: 'rgba(11,26,71,0.17)', fg: '#0B1A47' }, fW = { bg: '#FFF4EE', line: '#F6CDB5', fg: '#9A3412' }, fB = { bg: '#FDE7F1', line: '#F3B6D2', fg: '#A3134F' }, fI = { bg: '#ECEEFE', line: '#C9CFF8', fg: '#2A37B8' };
     const noAct = { subShow: 'inline', actShow: 'none', actLabel: '', act: () => {}, selShow: 'none', selOpts: [], onSel: () => {} };
@@ -1807,7 +1813,7 @@ class Component extends DCLogic {
     flags.push({ label: alText, sub: '', subShow: 'none', ...(al.kind === 'left' && !ownS[i] ? fW : fI), ...noAct });
     if (isTL) { flags[0].selShow = 'inline-flex'; flags[0].selOpts = OWNERS.filter(v => isActive(v) || v === ownI).map(v => ({ val: v, label: v, on: v === ownI })); flags[0].onSel = reassign; }
     if (blI && !blI.own) flags.push({ label: blI.label, sub: blI.why, ...fB, ...noAct });
-    if (i === 3 && !blI) flags.push({ label: 'Prefers calls after 3 pm', sub: 'He told the AI caller. You can still call now.', ...fI, ...noAct });
+    if (i === 3 && !blI) flags.push({ label: 'Prefers calls after 3 pm', sub: 'From his last two renewals: he answers after 3 pm. You can still call now.', ...fI, ...noAct });
     if (i === 7) flags.push({ label: 'Showroom quote ₹19,400', sub: 'Given by Praveen on 6 Nov. Talk to him before you quote lower.', ...fW, ...noAct });
     if (i === 5) flags.push({ label: 'Possible duplicate', sub: dupAsk[i] ? 'Request sent to your supervisor.' : 'Meghana also has this car on her list. She called today at 11:20 am.', ...fW, actShow: dupAsk[i] ? 'none' : 'inline-flex', actLabel: 'Ask to merge', act: () => this.setState({ dupAsk: { ...dupAsk, [i]: true } }) });
     { const dnI = xi.dn, B4 = [[45, 'First reminder', 'wa'], [15, '15-day reminder', 'wa'], [7, '7-day reminder', 'wa'], [3, '3-day reminder', 'sms'], [1, '“Expires tomorrow”', 'wa'], [0, 'Expiry-day reminder', 'sms']], AF = [[1, '“Policy expired”', 'wa'], [30, '“Policy expired”', 'wa'], [85, '“No-claim bonus ending”', 'wa']];
@@ -1848,7 +1854,8 @@ class Component extends DCLogic {
     const nTry = attempts[i][0] + attempts[i][1] + haddCalls.length;
     const remarksAll = logAll.filter(e => e.by !== 'AI' && !e.msg && !e.pending);
     const qn = rowsFor(i).length;
-    const heard = logAll.some(e => /quote|Agreed/.test(e.t));
+    const heard = logAll.some(e => !e.note && !e.msg && /quote|Agreed/.test(e.t));
+    const sentQ = (hadd[i] || []).find(h => h.qs || (h.msg && !h.note && /Quote details|Payment link|link to check the plan/.test(h.t)));
     const pvh = (typeof window !== 'undefined' && window.innerHeight) || 905, pvw = (typeof window !== 'undefined' && window.innerWidth) || 1907;
     // The lead opens at 85% of the screen width, full height. The page may be zoomed (larger desktop text), so work in
     // its own units. Below a 1180 px design width it first widens (up to the full width), and only then scales down.
@@ -1868,8 +1875,8 @@ class Component extends DCLogic {
       quoteSub: qn ? qn + (qn === 1 ? ' quote' : ' quotes') + ' on this lead' : 'Nothing added yet',
       stats: [
         { k: 'Attempts', v: nTry ? String(nTry) : 'None', sub: 'AI ' + attempts[i][0] + ' · ' + youOf(i) + ' ' + (attempts[i][1] + haddCalls.length), fg: '#0B1A47', line: 'none' },
-        { k: 'Last spoke', v: spoke ? spoke.when : 'Never', sub: spoke ? 'with ' + (spoke.by === 'AI' ? 'AI' : (whoOf(spoke) === meR.name ? 'you' : whoOf(spoke))) : 'Not reached yet', fg: '#0B1A47', line: '1px solid rgba(11,26,71,0.17)' },
-        { k: 'Quotes', v: qn ? qn + ' added' : 'None', sub: heard ? 'Customer has heard one' : ((hadd[i] || []).some(h => h.qs) ? 'Sent on ' + ((hadd[i] || []).find(h => h.qs).t.indexOf('Email') >= 0 ? 'email' : 'WhatsApp') : 'Not shared yet'), fg: '#0B1A47', line: '1px solid rgba(11,26,71,0.17)' },
+        { k: 'Last spoke', v: spoke ? spoke.when : 'Not yet', sub: spoke ? 'with ' + (spoke.by === 'AI' ? 'AI' : (whoOf(spoke) === meR.name ? 'you' : whoOf(spoke))) : 'Not reached this renewal', fg: '#0B1A47', line: '1px solid rgba(11,26,71,0.17)' },
+        { k: 'Quotes', v: qn ? qn + ' added' : 'None', sub: heard ? 'Customer has heard one' : (sentQ ? 'Sent on ' + (/^Email/.test(sentQ.t) ? 'email' : (/^SMS/.test(sentQ.t) ? 'SMS' : 'WhatsApp')) : 'Not shared yet'), fg: '#0B1A47', line: '1px solid rgba(11,26,71,0.17)' },
         { k: 'Interest', v: aiqOf(i) ? 'Hot' : moodL[i], sub: aiqOf(i) ? 'Told the AI they want to renew' : moodS[i], fg: moodFg[aiqOf(i) ? 'Hot' : moodL[i]], line: '1px solid rgba(11,26,71,0.17)' }
       ]
     };
@@ -1905,13 +1912,13 @@ class Component extends DCLogic {
     const histRows = logAll.map((h, idx) => {
       const w = whoOf(h);
       const na = /^(Not answered|No answer|Missed|AI no answer|Not connected)/.test(h.t), rcd = !h.msg && h.by !== 'AI' && !na && !h.manual;
-      const meta = h.qs ? 'Outcome · not a call' : h.msg ? 'Message' : (h.manual ? 'Manual entry' : (h.by === 'AI' ? 'AI call' : (na ? 'No talk time' : fmtDur(h.dur != null ? h.dur : 55 + ((idx * 37 + i * 53) % 190)) + ' · recorded')));
-      const kind = h.qs ? 'qs' : h.msg ? 'msg' : h.by === 'AI' ? 'ai' : h.pending ? 'pend' : (na || h.out === 'nc') ? 'nc' : 'c';
-      const CH = { c: ['Connected', '#E3F4E8', '#166534'], nc: ['Not connected', '#FFEBDD', '#9A3412'], ai: [na ? 'AI call · no answer' : 'AI call', '#F1E8FE', '#6A26D0'], msg: ['Message', '#EEF0F6', '#3A4466'], qs: ['Quote sent', '#E0F2F1', '#0F6B63'], pend: ['Outcome not logged', '#FFF4D6', '#8A5A00'] }[kind];
+      const meta = h.note ? 'Internal · not sent to the customer' : h.qs ? 'Outcome · not a call' : h.msg ? 'Message' : (h.manual ? 'Manual entry' : (h.by === 'AI' ? 'AI call' : (na ? 'No talk time' : fmtDur(h.dur != null ? h.dur : 55 + (((logAll.length - idx) * 37 + i * 53) % 190)) + ' · recorded')));
+      const kind = h.note ? 'note' : h.qs ? 'qs' : h.msg ? 'msg' : h.by === 'AI' ? 'ai' : h.pending ? 'pend' : (na || h.out === 'nc') ? 'nc' : 'c';
+      const CH = { c: ['Connected', '#E3F4E8', '#166534'], nc: ['Not connected', '#FFEBDD', '#9A3412'], ai: [na ? 'AI call · no answer' : 'AI call', '#F1E8FE', '#6A26D0'], msg: ['Message', '#EEF0F6', '#3A4466'], note: ['Quote updated', '#EEF0F6', '#3A4466'], qs: ['Quote sent', '#E0F2F1', '#0F6B63'], pend: ['Outcome not logged', '#FFF4D6', '#8A5A00'] }[kind];
       const rmk = h.rmk || '', txt = String(h.t || '');
       const body = rmk && txt.endsWith(' · ' + rmk) ? txt.slice(0, -(rmk.length + 3)) : txt;
       const parts = body.split(' · '), title = parts[0], detail = parts.slice(1).join(' · ');
-      const durN = h.dur != null ? h.dur : 55 + ((idx * 37 + i * 53) % 190);
+      const durN = h.dur != null ? h.dur : 55 + (((logAll.length - idx) * 37 + i * 53) % 190);
       const pl = this.state.hPlay, playing = !!pl && pl.k === i && pl.idx === idx;
       return { when: h.when, by: w === meR.name ? 'You' : w, t: h.t, bg: h.by === 'AI' ? '#F1E8FE' : '#E8EBFF', fg: h.by === 'AI' ? '#6A26D0' : '#2A37B8', meta, playShow: rcd ? 'inline-flex' : 'none',
         kind, chip: CH[0], chipBg: CH[1], chipFg: CH[2], title, detail, detailShow: detail ? 'block' : 'none',
@@ -1921,10 +1928,10 @@ class Component extends DCLogic {
         playIc: playing ? 'none' : 'block', pauseIc: playing ? 'block' : 'none', barW: playing ? '100%' : '0%', barAnim: playing ? 'dk-play ' + durN + 's linear' : 'none',
         play: () => this.setState({ hPlay: playing ? null : { k: i, idx } }),
         dl: () => this.setState({ toast: 'Recording of the ' + h.when + ' call saved to Downloads.' }),
-        metaShow: rcd ? 'none' : 'inline', isCall: kind !== 'msg' && kind !== 'qs' };
+        metaShow: rcd ? 'none' : 'inline', isCall: kind !== 'msg' && kind !== 'qs' && kind !== 'note' };
     });
     const hF = this.state.hFilt || 'all';
-    const hCalls = histRows.filter(h => h.isCall).length, hConn = histRows.filter(h => h.kind === 'c').length, hMsgs = histRows.length - hCalls;
+    const hCalls = histRows.filter(h => h.isCall).length, hConn = histRows.filter(h => h.kind === 'c' || (h.kind === 'ai' && h.chip === 'AI call')).length, hMsgs = histRows.length - hCalls;
     const histShown = histRows.filter(h => hF === 'all' || (hF === 'calls' ? h.isCall : !h.isCall));
     const histSum = hCalls + (hCalls === 1 ? ' call' : ' calls') + ' · ' + hConn + ' connected' + (hMsgs ? ' · ' + hMsgs + (hMsgs === 1 ? ' message' : ' messages') : '');
     const histFilt = [['all', 'All', histRows.length], ['calls', 'Calls', hCalls], ['msgs', 'Messages', hMsgs]].map(([id, label, n]) => ({ label, n: String(n), on: hF === id ? 'true' : 'false', bg: hF === id ? '#0B1A47' : '#FFFFFF', fg: hF === id ? '#FFFFFF' : '#3A4466', show: n ? 'inline-flex' : 'none', pick: () => this.setState({ hFilt: id }) }));
@@ -1988,20 +1995,23 @@ class Component extends DCLogic {
     const insNameI = drI.ins && drI.ins.indexOf('Other') === 0 ? String(drI.insOther || '').trim() : drI.ins;
     const hasAmtI = numOf(drI.amt) > 0;
     let cmpI;
+    // a re-priced quote keeps its split and shows the discount as its own line
+    const qDiscI = aq && aq.base != null && aq.disc && numOf(drI.amt) === aq.amt ? aq.disc : 0;
     if (drI.bk) cmpI = drI.bk;
-    else if (hasAmtI) { const c1 = comps(numOf(drI.amt), drI.idv, drI.ncb, drI.addons, odOnly(i), i); cmpI = { od: c1.basic, ncb: c1.ncbAmt, add: c1.ad.sum, tp: c1.tp, pa: c1.pa }; }
-    else cmpI = { od: 0, ncb: 0, add: 0, tp: tpOf(i), pa: 375 };
-    const netI = cmpI.od - cmpI.ncb + cmpI.add + cmpI.tp + cmpI.pa;
+    else if (hasAmtI) { const c1 = comps(qDiscI ? aq.base : numOf(drI.amt), drI.idv, drI.ncb, drI.addons, odOnly(i), i); cmpI = { od: c1.basic, ncb: c1.ncbAmt, disc: qDiscI ? discNetOf(aq.base, aq.amt) : 0, add: c1.ad.sum, tp: c1.tp, pa: c1.pa }; }
+    else cmpI = { od: 0, ncb: 0, add: 0, tp: tpOf(i), pa: odOnly(i) ? 0 : 750 };
+    const netI = cmpI.od - cmpI.ncb - (cmpI.disc || 0) + cmpI.add + cmpI.tp + cmpI.pa;
     const showTotI = !!drI.bk || hasAmtI;
     const gstI = (!drI.bk && hasAmtI) ? numOf(drI.amt) - netI : Math.round(netI * 0.18);
-    const setCompI = (key) => (e) => { const next = { ...cmpI, [key]: numOf(e.target.value) }; const nn = next.od - next.ncb + next.add + next.tp + next.pa; const tot = nn + Math.round(nn * 0.18); setI({ bk: next, amt: tot > 0 ? tot.toLocaleString('en-IN') : '' }); };
+    const setCompI = (key) => (e) => { const next = { ...cmpI, [key]: numOf(e.target.value) }; const nn = next.od - next.ncb - (next.disc || 0) + next.add + next.tp + next.pa; const tot = nn + Math.round(nn * 0.18); setI({ bk: next, amt: tot > 0 ? tot.toLocaleString('en-IN') : '' }); };
     const addNamesI = pickAdd(drI.addons).names;
     const rowsI = [
       { key: 'od', k: 'Basic own damage', sign: '' }, { key: 'ncb', k: 'NCB discount ' + (drI.ncb || '0%'), sign: '− ' },
+      ...(cmpI.disc ? [{ key: 'disc', k: 'Own-damage discount ' + qDiscI + '%', sign: '− ' }] : []),
       { key: 'add', k: 'Add-ons' + (addNamesI.length ? ' · ' + addNamesI.join(', ') : ''), sign: '+ ' }, { key: 'tp', k: 'Third party', sign: '' }, { key: 'pa', k: 'PA owner-driver', sign: '' }
     ].map(r => ({ id: 'iq-' + r.key, k: r.k, sign: r.sign, val: (!showTotI && r.key !== 'tp' && r.key !== 'pa') ? '' : Number(cmpI[r.key]).toLocaleString('en-IN'), on: setCompI(r.key) }));
-    const liveBuI = isLiveI ? breakup(aq.amt, aq.idv, aq.ncb, aq.addons, odOnly(i), i, aq.disc) : null;
-    const liveUrlI = isLiveI ? 'https://pay.cholainsurance.com/r/' + xi.reg.replace(/\s/g, '') : '';
+    const liveBuI = isLiveI ? breakup(aq.amt, aq.idv, aq.ncb, aq.addons, odOnly(i), i, aq.disc, aq.base) : null;
+    const liveUrlI = isLiveI ? 'https://pay.cholainsurance.com/r/' + xi.reg.replace(/\s/g, '') + (aq.disc ? '-d' + aq.disc : '') : '';
     const trimLink = String(drI.link || '').trim();
     const linkPrevI = trimLink ? (aq && aq.link === trimLink ? (aq.exp == null ? 'No expiry set' : (aq.exp > NOW ? 'Active till ' + fmtTime(aq.exp) : 'Expired at ' + fmtTime(aq.exp))) : 'Active till ' + fmtTime(NOW + Number(drI.dur)) + ' once saved') : 'No link added yet';
     const clampIdv = (n) => Math.min(idvMaxI, Math.max(idvMinI, n));
@@ -2089,7 +2099,7 @@ class Component extends DCLogic {
       aiShow: drI.ai ? 'flex' : 'none', aiChecked: !!drI.checked, onAiChecked: () => setI({ checked: !drI.checked }),
       rows: rowsI, gst: fmt(gstI), total: isLiveI ? liveBuI.total : (showTotI ? Number(numOf(drI.amt)).toLocaleString('en-IN') : ''), onTotal: (e) => setI({ amt: e.target.value, bk: null }),
       splitNote: isLiveI ? 'Straight from Cholamandalam.' : (showTotI ? 'Edit any amount and the total updates. Changing the total, IDV, NCB or add-ons recalculates the split.' : 'Type the premium, or fill the amounts and the total follows.'),
-      liveLines: isLiveI ? liveBuI.lines : [], liveIdv: isLiveI ? lakh(aq.idv) : '', liveNcb: isLiveI ? aq.ncb : '', liveAdd: isLiveI ? (aq.addons || 'None') : '', liveLink: liveUrlI, liveCopy: copyTxt(i + ':qlive', liveUrlI), liveCopyText: copiedKey === i + ':qlive' ? 'Copied' : 'Copy',
+      liveLines: isLiveI ? liveBuI.lines : [], liveIdv: isLiveI ? lakh(aq.idv) : '', liveNcb: isLiveI ? aq.ncb : '', liveAdd: isLiveI ? (aq.addons || 'None') : '', liveLink: lapsed && inspStep < 3 ? 'Given after the insurer approves the inspection' : liveUrlI, liveCopy: lapsed && inspStep < 3 ? () => this.setState({ toast: 'Policy expired: the payment link comes after the insurer approves the inspection.' }) : copyTxt(i + ':qlive', liveUrlI), liveCopyText: lapsed && inspStep < 3 ? 'Not yet' : (copiedKey === i + ':qlive' ? 'Copied' : 'Copy'),
       ncbOpts: ['0%', '20%', '25%', '35%', '45%', '50%'].map(v => ({ label: v, on: drI.ncb === v })), onNcb: (e) => setI({ ncb: e.target.value, bk: null }),
       idvText: drI.idvRaw != null ? drI.idvRaw : Number(drI.idv || 0).toLocaleString('en-IN'), onIdvText: (e) => setI({ idvRaw: e.target.value }),
       onIdvBlur: () => { if (drI.idvRaw == null) return; const n = numOf(drI.idvRaw); setI(n ? { idv: clampIdv(n), idvRaw: null, bk: null } : { idvRaw: null }); },
@@ -2103,13 +2113,16 @@ class Component extends DCLogic {
     };
     // a lapsed policy is a break-in: the insurer gives the payment link only after it approves the inspection
     const sendReason0 = !sQ ? 'Add a quote to send it' : (sQ.amt == null ? 'Fill the premium and save to send this quote' : (dirtyI ? 'Save your changes to send this quote' : (lapsed && inspStep < 3 ? 'Policy expired: the insurer gives the payment link after it approves the inspection' : '')));
+    // the payment link itself: none before the inspection is approved on a lapsed policy, none that is missing or expired
+    const payHoldI = !sQ || sQ.amt == null ? '' : (lapsed && inspStep < 3 ? 'Policy expired: the insurer gives the payment link after it approves the inspection' : (sQ.kind !== 'live' && !sQ.link ? 'There is no payment link on the ' + sQ.ins + ' quote yet' : (sQ.kind !== 'live' && sQ.exp != null && sQ.exp <= NOW ? 'The ' + sQ.ins + ' payment link has expired. Get a new one from the insurer' : '')));
     // discount and coupon approvals (Admin → Approvals): Send waits until what is offered is free or approved
     const sendReason = sendReason0 || (this.aprGate && sQ ? this.aprGate(leads[i].name, sQ) : '');
     const sendLine = sendReason || (sQ.ins + ' · ' + fmt(sQ.amt) + ' · ' + (sQ.kind === 'live' ? 'payment link ready' : (sQ.link ? 'link ' + (sQ.exp != null && sQ.exp <= NOW ? 'expired' : 'active') : 'no payment link yet')));
     const sendWarn = !sendReason && sQ.ai && !sQ.checked ? 'Figures were read from a PDF by AI. Tick "I have checked the figures" on the quote before you send.' : (!sendReason && sQ.kind !== 'live' && !sQ.link ? 'No payment link on this quote. Add one first, or send the quote without it.' : '');
     const dLim = { ...DISC0, ...((this.state.payo || {}).disc || {}) };
-    const send = { ins: sQ ? sQ.ins : '', amt: sQ && sQ.amt != null ? sQ.amt : 0, discMax: 'max ' + (meR.role === 'Admin' ? dLim.ad : (meR.role === 'Manager' ? dLim.tl : dLim.tc)) + '%', line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1,
+    const send = { ins: sQ ? sQ.ins : '', amt: sQ && sQ.amt != null ? sQ.amt : 0, discMax: 'your limit ' + (meR.role === 'Admin' ? dLim.ad : (meR.role === 'Manager' ? dLim.tl : dLim.tc)) + '%', line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1,
       // the discount on the quote itself (Approvals → re-price): the insurer re-prices, so the premium and the payment link change
+      payHold: payHoldI, est: (pct) => sQ && sQ.amt != null ? estFor(sQ.base != null ? sQ.base : sQ.amt, pct, sQ.idv, sQ.ncb, sQ.addons, odOnly(i), i) : 0,
       qi: sQi, kind: sQ ? sQ.kind : '', disc: sQ && sQ.disc ? sQ.disc : 0, base: sQ ? (sQ.base != null ? sQ.base : sQ.amt) : null, link: sQ ? (sQ.link || '') : '', od: odOnly(i),
       applyDisc: (pct, amt, link) => {
         const arr = quotesFor(i).slice(), q = arr[sQi]; if (!q || q.amt == null) return;
@@ -2117,6 +2130,14 @@ class Component extends DCLogic {
         if (!(pct > 0)) { const r = { ...q, amt: base, disc: 0, link: keep.link, exp: keep.exp }; delete r.base; delete r.baseLink; delete r.baseExp; arr[sQi] = r; }
         else arr[sQi] = { ...q, base, baseLink: keep.link, baseExp: keep.exp, disc: pct, amt, link: q.kind === 'live' ? 'auto' : (link || ''), exp: q.kind === 'live' ? null : (link ? NOW + 1440 : null) };
         putQuotes(i, arr);
+      },
+      // Issue policy → Edit cover → Save: the quote itself takes the new cover and price. A discount on it has to be put
+      // on again, and a portal quote needs a new payment link for the new price.
+      setCover: (qi, patch) => {
+        const arr = quotesFor(i).slice(), q = arr[qi]; if (!q) return;
+        const r = { ...q, ...patch, disc: 0 }; delete r.base; delete r.baseLink; delete r.baseExp;
+        if (q.kind !== 'live') { r.link = ''; r.exp = null; }
+        arr[qi] = r; putQuotes(i, arr);
       } };
     // ---- V19 · address, previous policy, remarks, message templates
     const viewHistory = (e) => {
@@ -2134,7 +2155,9 @@ class Component extends DCLogic {
     const ppKnown = policyNos[i] !== 'Not known' && xi.ins !== 'Not known';
     const cvI = coverOf(i);
     const lastIdvI = String(li.idvLast).indexOf('was ') === 0 ? li.idvLast.slice(4) : 'Not on file';
-    const cmpQ = sQ && sQ.amt != null && prevPrem[i] ? sQ.amt - prevPrem[i] : null;
+    const BUNDLED = { 6: true }, bundledI = !!BUNDLED[i];
+    const bundleNote = 'Last year’s ' + fmt(prevPrem[i]) + ' was the new-car policy: 1 year own damage plus 3 years third party, so it is not comparable.';
+    const cmpQ = sQ && sQ.amt != null && prevPrem[i] && !bundledI ? sQ.amt - prevPrem[i] : null;
     const pp = {
       knownShow: ppKnown ? 'flex' : 'none', unknownShow: ppKnown ? 'none' : 'flex',
       ins: xi.ins, typeLine: xi.ptype + ' · ' + xi.ren, polNo: policyNos[i], ...copyVals(i + ':ppn', 'policy number', policyNos[i], ppKnown),
@@ -2146,8 +2169,8 @@ class Component extends DCLogic {
         { k: 'Nominee', v: nominee[i], sub: 'Confirm on the call' }, { k: 'Financed by', v: financier[i], sub: financier[i] === 'None' ? 'No hypothecation' : 'Ask if the loan is closed' },
         { k: 'Renewals with us', v: xi.ren, sub: PREV[i] ? 'Last by ' + PREV[i].by + ', ' + PREV[i].yr + (isActive(PREV[i].by) ? '' : ' (left)') : xi.src }
       ],
-      cmpShow: cmpQ == null ? 'none' : 'flex', cmp: cmpQ == null ? '' : sQ.ins + ' quote ' + fmt(sQ.amt) + ' is ' + (cmpQ === 0 ? 'the same as' : fmt(Math.abs(cmpQ)) + (cmpQ < 0 ? ' lower than' : ' higher than')) + ' last year’s ' + fmt(prevPrem[i]) + '.',
-      cmpBg: cmpQ != null && cmpQ <= 0 ? '#EEF8F1' : '#FFF4EE', cmpFg: cmpQ != null && cmpQ <= 0 ? '#166534' : '#9A3412'
+      cmpShow: cmpQ == null && !bundledI ? 'none' : 'flex', cmp: bundledI ? bundleNote : cmpQ == null ? '' : sQ.ins + ' quote ' + fmt(sQ.amt) + ' is ' + (cmpQ === 0 ? 'the same as' : fmt(Math.abs(cmpQ)) + (cmpQ < 0 ? ' lower than' : ' higher than')) + ' last year’s ' + fmt(prevPrem[i]) + '.',
+      cmpBg: bundledI ? '#EEF0F6' : (cmpQ != null && cmpQ <= 0 ? '#EEF8F1' : '#FFF4EE'), cmpFg: bundledI ? '#3A4466' : (cmpQ != null && cmpQ <= 0 ? '#166534' : '#9A3412')
     };
     const addr0 = [{ line: 'Flat 302, Sai Residency, Road No. 3, Banjara Hills', city: 'Hyderabad', pin: '500034' }, { line: 'H.No. 8-2-120, Tolichowki', city: 'Hyderabad', pin: '500008' }, null, { line: 'Plot 41, Vivekananda Nagar, Kukatpally', city: 'Hyderabad', pin: '500072' }, { line: 'Villa 12, Jubilee Enclave, Madhapur', city: 'Hyderabad', pin: '500081' }, null, null, { line: '12-5-33, Vijayapuri Colony, Tarnaka', city: 'Secunderabad', pin: '500017' }, null, { line: 'Flat 5B, Lake View Towers, Gachibowli', city: 'Hyderabad', pin: '500032' }, null, null];
     const adSaved = (this.state.addr || {})[i];
@@ -2177,7 +2200,7 @@ class Component extends DCLogic {
     const missDocs = allDocs.filter(d => d.st !== 'ok').map(d => d.name);
     const TPL = [
       { id: 'reminder', label: 'Renewal reminder', subj: 'Your ' + modelT + ' insurance ' + endVerb + ' ' + endT, core: 'The insurance on your ' + carT + ' ' + endVerb + ' ' + endT + '. We can renew it today' + (ncbNewT !== '0%' ? ' with your ' + ncbNewT + ' no-claim bonus' : '') + '. Shall I share the quote?' },
-      { id: 'quote', label: 'Quote details', subj: 'Renewal quote for your ' + carT, core: 'Here is the renewal quote for your ' + carT + ':\n\nInsurer: ' + qInsT + '\nPremium: ' + qAmtT + ' incl. GST\nIDV: ' + (hasQ ? lakh(sQ.idv) : '[IDV]') + '\nNCB: ' + (hasQ ? sQ.ncb : '[NCB]') + '\nAdd-ons: ' + (hasQ ? (sQ.addons || 'None') : '[add-ons]') + (cpList.length ? '\nCoupons: ' + cpList.map(n => n + ' (valid till ' + cpTill(n) + ')').join(', ') : '') + '\n\nReply to go ahead and I will send the payment link.' },
+      { id: 'quote', label: 'Quote details', subj: 'Renewal quote for your ' + carT, core: 'Here is the renewal quote for your ' + carT + ':\n\nInsurer: ' + qInsT + '\nPremium: ' + qAmtT + ' incl. GST\nIDV: ' + (hasQ ? lakh(sQ.idv) : '[IDV]') + '\nNCB: ' + (hasQ ? sQ.ncb : '[NCB]') + '\nAdd-ons: ' + (hasQ ? (sQ.addons || 'None') : '[add-ons]') + '\n\nReply to go ahead and I will send the payment link.' },
       { id: 'pay', label: 'Payment link', subj: 'Payment link for your ' + qInsT + ' policy', core: 'Please pay ' + qAmtT + ' for your ' + qInsT + ' policy on ' + carT + ' using this secure link:\n' + (linkDerived || '[payment link]') + '\n\nYour policy copy will be sent to you once the payment is received.' },
       { id: 'docs', label: 'Documents needed', subj: 'Documents needed for your policy', core: 'To issue the policy for your ' + carT + ' we still need: ' + missDocs.join(', ') + '. Please send clear photos.' },
       { id: 'missed', label: 'Missed call follow-up', subj: 'We tried to reach you about your car insurance', core: 'I tried calling about the insurance on your ' + carT + ', which ' + endVerb + ' ' + endT + '. What time suits you for a quick call?' },
@@ -2221,7 +2244,7 @@ class Component extends DCLogic {
     const smsText = smsPlain(smsT.body.replace(/\{\{\s*(\w+)\s*\}\}/g, (m0, key) => smsVars[key] != null ? smsVars[key] : m0));
     const genText = isSms ? smsText : (mCh === 'wa' ? 'Hi ' + firstN + ', this is ' + meR.name + ' from ' + DEALER_NAME + '. ' + tplCur.core + ((this.state.mr || {}).waMode === 'api' ? '' : WA_SIGN) : 'Dear ' + firstN + ',\n\n' + tplCur.core + '\n\nRegards,\n' + meR.name + '\n' + DEALER_NAME);
     const needsQ = tplCur.id === 'quote' || tplCur.id === 'pay';
-    const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && !linkDerived ? 'The selected quote has no payment link yet.' : '')));
+    const mWarn = needsQ && !hasQ ? 'No quote with a premium is selected, so these amounts are samples.' : (needsQ && dirtyI ? 'The selected quote has unsaved changes. This message uses the last saved figures.' : (needsQ && sQ.ai && !sQ.checked ? 'AI read the selected quote. It is not checked yet.' : (tplCur.id === 'pay' && (payHoldI || !linkDerived) ? (payHoldI || 'The selected quote has no payment link yet') + '. It cannot be sent.' : '')));
     const mUni = mLang !== 'English', mParts = smsParts(smsText, mUni), mCost = '₹' + (mParts * SMS_RATE).toFixed(2);
     const setCh = (ch) => { if (mOn && ch !== mCh) this.setState({ msg: { ...mS, ch, text: null, subj: null } }); };
     const CHS = [['wa', 'WhatsApp'], ['sms', 'SMS'], ['mail', 'Email']];
@@ -2242,16 +2265,21 @@ class Component extends DCLogic {
         text: mOn && mS.text != null && !isSms ? mS.text : genText, onText: (e) => { if (!isSms) this.setState({ msg: { ...mS, text: e.target.value } }); },
         subjShow: mCh === 'mail' ? 'flex' : 'none', subj: mOn && mS.subj != null ? mS.subj : tplCur.subj, onSubj: (e) => this.setState({ msg: { ...mS, subj: e.target.value } }),
         warn: mWarn, warnShow: mWarn ? 'block' : 'none', close: closeMsg, sendLabel: mCh === 'wa' ? 'Send on WhatsApp' : (isSms ? 'Send SMS' : 'Send email'),
-        send: () => { const entry = { when: 'Today ' + fmtTime(NOW), by: meR.name, t: chName + ' sent · ' + tplCur.label + (mLang === 'English' ? '' : ' · ' + mLang), msg: true }; this.setState({ msg: null, hadd: { ...hadd, [i]: [entry].concat(hadd[i] || []) }, toast: chName + ' sent to ' + li.name.replace(' +1 vehicle', '') + ' · ' + tplCur.label + '.' }); }
+        send: () => {
+          // the payment link waits for the inspection and needs a live link; while an approval is open, no price or link in free text
+          const aprHoldM = this.aprGate ? this.aprGate(leads[i].name, sQ) : '', txtM = mOn && mS.text != null ? String(mS.text) : '';
+          const whyM = (tplCur.id === 'pay' ? (payHoldI || (!linkDerived ? 'There is no payment link to send yet' : '')) : '') || (aprHoldM && !isSms && /https?:\/\/|₹\s?\d|\brs\.?\s?\d/i.test(txtM) ? aprHoldM + '. Take the price and link out of the message until then' : '');
+          if (whyM) { this.setState({ toast: whyM + '.' }); return; }
+          const entry = { when: 'Today ' + fmtTime(NOW), by: meR.name, t: chName + ' sent · ' + tplCur.label + (mLang === 'English' ? '' : ' · ' + mLang), msg: true }; this.setState({ msg: null, hadd: { ...hadd, [i]: [entry].concat(hadd[i] || []) }, toast: chName + ' sent to ' + li.name.replace(' +1 vehicle', '') + ' · ' + tplCur.label + '.' }); }
       }
     };
     const edAmt = isLiveI ? aq.amt : (hasAmtI ? numOf(drI.amt) : null);
-    const edDiff = edAmt != null && prevPrem[i] ? edAmt - prevPrem[i] : null;
-    ed.cmpShow = edDiff == null ? 'none' : 'flex';
-    ed.cmp = edDiff == null ? '' : ((isNewI ? (insNameI || 'This') : aq.ins) + ' quote ' + fmt(edAmt) + ' is ' + (edDiff === 0 ? 'the same as' : fmt(Math.abs(edDiff)) + (edDiff < 0 ? ' lower than' : ' higher than')) + ' last year’s ' + fmt(prevPrem[i]) + '.');
+    const edDiff = edAmt != null && prevPrem[i] && !bundledI ? edAmt - prevPrem[i] : null;
+    ed.cmpShow = edDiff == null && !(bundledI && edAmt != null) ? 'none' : 'flex';
+    ed.cmp = bundledI ? bundleNote : edDiff == null ? '' : ((isNewI ? (insNameI || 'This') : aq.ins) + ' quote ' + fmt(edAmt) + ' is ' + (edDiff === 0 ? 'the same as' : fmt(Math.abs(edDiff)) + (edDiff < 0 ? ' lower than' : ' higher than')) + ' last year’s ' + fmt(prevPrem[i]) + '.');
     if (!edI) { ed.bigShow = 'none'; ed.smallShow = 'none'; ed.getLiveShow = 'none'; ed.cancelNewShow = 'none'; ed.discardShow = 'none'; }
     ed.saveRowShow = edI ? ed.manualShow : 'none'; if (!edI) ed.ncbActShow = 'none';
-    ed.cmpBg = edDiff != null && edDiff <= 0 ? '#EEF8F1' : '#FFF4EE'; ed.cmpFg = edDiff != null && edDiff <= 0 ? '#166534' : '#9A3412';
+    ed.cmpBg = bundledI ? '#EEF0F6' : (edDiff != null && edDiff <= 0 ? '#EEF8F1' : '#FFF4EE'); ed.cmpFg = bundledI ? '#3A4466' : (edDiff != null && edDiff <= 0 ? '#166534' : '#9A3412');
     const ncbC = edAmt != null ? comps(edAmt, isLiveI ? aq.idv : drI.idv, isLiveI ? aq.ncb : drI.ncb, isLiveI ? aq.addons : drI.addons, odOnly(i), i) : null;
     const ncbSv = ncbC ? Math.round(ncbC.ncbAmt * 1.18) : 0;
     ed.ncbShow = ncbC && ncbC.pct > 0 ? 'flex' : 'none';
@@ -2735,7 +2763,7 @@ class Component extends DCLogic {
       { id: 'w_rem45', ch: 'wa', name: 'Renewal reminder · first', cat: 'Utility', body: 'Hi {{name}}, the insurance on your {{car}} ({{reg}}) ends on {{expiry}}. I am {{caller}} from {{dealer}}. Shall I send this year’s renewal quote?', btns: ['Send quote', 'Call me'] },
       { id: 'w_rem15', ch: 'wa', name: 'Renewal reminder · 15 days', cat: 'Utility', body: 'Hi {{name}}, 15 days are left on your {{car}} insurance (ends {{expiry}}). Renew in time to keep your {{ncb}} no-claim bonus. Reply here or call {{caller_phone}}.', btns: ['Send quote', 'Call me'] },
       { id: 'w_rem7', ch: 'wa', name: 'Renewal reminder · 7 days', cat: 'Utility', body: 'Hi {{name}}, your {{car}} insurance ends in 7 days, on {{expiry}}. I can send the quote and the payment link now. It takes 5 minutes.', btns: ['Send quote', 'Call me'] },
-      { id: 'w_rem1', ch: 'wa', name: 'Expires tomorrow', cat: 'Utility', body: 'Hi {{name}}, your {{car}} insurance ends tomorrow. After that the car is not covered and an inspection is needed. Shall I send the payment link today?', btns: ['Yes, send link', 'Call me'] },
+      { id: 'w_rem1', ch: 'wa', name: 'Expires tomorrow', cat: 'Utility', body: 'Hi {{name}}, your {{car}} insurance ends tomorrow. After that this cover lapses and the insurer needs an inspection to renew it. Shall I send the payment link today?', btns: ['Yes, send link', 'Call me'] },
       { id: 'w_missed', ch: 'wa', name: 'We tried to reach you', cat: 'Utility', body: 'Hi {{name}}, I tried calling about the insurance on your {{car}}, which ends on {{expiry}}. What time suits you for a quick call?', btns: ['Call me now', 'Call in the evening'] },
       { id: 'w_cb', ch: 'wa', name: 'Callback confirmed', cat: 'Utility', body: 'Thanks {{name}}. {{caller}} will call you {{callback_time}} about your {{car}} insurance.', btns: [] },
       { id: 'w_quote', ch: 'wa', name: 'Quote', cat: 'Utility', body: 'Here is the renewal quote for your {{car}}: {{insurer}}, {{premium}} incl. GST, IDV {{idv}}, add-ons: {{addons}}. Reply to go ahead and I will send the payment link.', btns: ['Go ahead', 'Call me'] },
@@ -2745,8 +2773,8 @@ class Component extends DCLogic {
       { id: 'w_payrem', ch: 'wa', name: 'Payment reminder', cat: 'Utility', body: 'The payment link for your {{car}} insurance stops working at {{link_till}}. Need a fresh link or another way to pay? Reply here.', btns: ['Pay now', 'Send a new link'] },
       { id: 'w_paid', ch: 'wa', name: 'Payment received', cat: 'Utility', body: 'We have received {{premium}} for your {{car}} insurance. {{insurer}} is issuing the policy. The copy will reach you here.', btns: [] },
       { id: 'w_policy', ch: 'wa', name: 'Policy copy', cat: 'Utility', body: 'Your {{insurer}} policy {{policy_no}} for your {{car}} is issued and attached. Please keep a copy in the car.', btns: [] },
-      { id: 'w_thanks', ch: 'wa', name: 'Thank you and service coupon', cat: 'Marketing', body: 'Thank you for renewing with {{dealer}}, {{name}}. Your {{coupon}} is ready to use on your next service.', btns: ['Book a service'] },
-      { id: 'w_lapsed', ch: 'wa', name: 'Policy expired', cat: 'Utility', body: 'Hi {{name}}, your {{car}} insurance ended on {{expiry}}, so the car is not covered now. Your {{ncb}} no-claim bonus is safe till {{ncb_till}}. Shall I arrange the inspection video today?', btns: ['Yes, send link', 'Call me'] },
+      { id: 'w_thanks', ch: 'wa', name: 'Thank you and service reminder', cat: 'Marketing', body: 'Thank you, {{name}}. Your policy copy is with you. When your {{car}} is due for service, book it with {{dealer}} for cashless claims at our workshop.', btns: ['Book a service'] },
+      { id: 'w_lapsed', ch: 'wa', name: 'Policy expired', cat: 'Utility', body: 'Hi {{name}}, your {{car}} insurance ended on {{expiry}}, so that cover has lapsed. Your {{ncb}} no-claim bonus is safe till {{ncb_till}}. Shall I arrange the inspection video today?', btns: ['Yes, send link', 'Call me'] },
       { id: 'w_insp', ch: 'wa', name: 'Inspection link', cat: 'Utility', body: 'Please record a short video of your {{car}} with this link: {{insp_link}}. It takes about 5 minutes. Record in daylight and show all four sides and the odometer.', btns: ['Start video'] },
       { id: 'w_insprem', ch: 'wa', name: 'Inspection reminder', cat: 'Utility', body: 'Hi {{name}}, we are waiting for the inspection video of your {{car}}. The policy can start only after it. The link: {{insp_link}}', btns: ['Start video'] },
       { id: 'w_ncb', ch: 'wa', name: 'No-claim bonus ending', cat: 'Utility', body: 'Hi {{name}}, your {{ncb}} no-claim bonus on the {{car}} is lost after {{ncb_till}}. Renewing before that keeps the discount. Shall I call you today?', btns: ['Call me'] },
@@ -2952,7 +2980,8 @@ class Component extends DCLogic {
     const aic = { ...AIC0, ...aicS }, aiT = { ...TRIG0, ...(aicS.trig || {}) }, aiStg = { ...STG0, ...(aicS.stage || {}) }, aiStart = { ...START0, ...(aicS.start || {}) };
     const aiOnAll = rl.aiOn !== false;
     const setAi = (patch, txt) => aSet({ aic: { ...aicS, ...patch }, ...(txt ? logIt(txt) : {}) });
-    const aiNum = (min, max, cur, apply) => (e) => { const raw = String(e.target.value).trim(); if (raw === '' || isNaN(Number(raw))) { e.target.value = String(cur); return; } const v = Math.max(min, Math.min(max, Number(raw))); e.target.value = String(v); if (v !== cur) apply(v); };
+    // whole numbers inside the range; a value that had to change says why
+    const aiNum = (min, max, cur, apply) => (e) => { const raw = String(e.target.value).trim(); if (raw === '' || isNaN(Number(raw))) { e.target.value = String(cur); return; } const v = Math.max(min, Math.min(max, Math.round(Number(raw)))); e.target.value = String(v); if (v !== Number(raw)) this.setState({ toast: 'Set to ' + v + ': it has to be a whole number from ' + min + ' to ' + max + '.' }); if (v !== cur) apply(v); };
     const aiFirstRows = LTYPES.map(t => { const on = !!rl.aiFirst[t], d = aiStart[t];
       return { label: t, aiPress: on ? 'true' : 'false', tcPress: on ? 'false' : 'true', aiBg: on ? '#6A26D0' : 'transparent', aiFg: on ? '#FFFFFF' : '#0B1A47', tcBg: on ? 'transparent' : '#0B1A47', tcFg: on ? '#0B1A47' : '#FFFFFF',
         pickAi: () => { if (!on) setRl({ aiFirst: { ...rl.aiFirst, [t]: true } }, 'AI first call for ' + t + ': on'); }, pickTc: () => { if (on) setRl({ aiFirst: { ...rl.aiFirst, [t]: false } }, 'AI first call for ' + t + ': off'); },
@@ -2988,7 +3017,7 @@ class Component extends DCLogic {
     // ---- V37 · Insurers and payouts, Wallet, Security (desktop admin; the insurance take on the sales CRM's Commissions, Wallet and Security)
     const MON1 = 61;   // 1 Nov in the stats data
     const pyS = this.state.payo || {}, pyIns = { ...PAYINS0, ...(pyS.ins || {}) }, pyDisc = { ...DISC0, ...(pyS.disc || {}) }, pyInc = { ...INC0, ...(pyS.inc || {}) };
-    const pyOver = pyS.over || 'tl', pyCap = pyS.cap !== false;
+    const pyOver = pyS.over || 'tl';
     const setPy = (patch, txt) => aSet({ payo: { ...pyS, ...patch }, ...(txt ? logIt(txt) : {}) });
     const pyKey = JSON.stringify([pyIns, SD.length]);
     this.__py = this.__py || {};
@@ -3025,9 +3054,9 @@ class Component extends DCLogic {
         chase: () => setPy({ chased: { ...pyChased, [n]: true } }, 'Asked the broker to chase ' + n + ' for ₹' + nf(short) + ' of October payout') }; });
     const octShort = Object.keys(OCT).reduce((a, n) => a + OCT[n][0] - OCT[n][1], 0);
     const discOf = (role) => role === 'Admin' ? pyDisc.ad : (role === 'Manager' ? pyDisc.tl : pyDisc.tc);
-    const DLIM = { tc: [0, pyDisc.tl], tl: [pyDisc.tc, pyDisc.ad], ad: [pyDisc.tl, 25] };   // a manager approves above the telecaller limit, so never less
+    const DLIM = { tc: [0, pyDisc.tl - 1], tl: [pyDisc.tc + 1, pyDisc.ad - 1], ad: [pyDisc.tl + 1, 25] };   // each limit is above the one below it, or nobody would ever need to ask
     const discRows = [['tc', 'Telecaller'], ['tl', 'Manager'], ['ad', 'Admin access']].map(r => ({ label: r[1], v: String(pyDisc[r[0]]), min: String(DLIM[r[0]][0]), max: String(DLIM[r[0]][1]),
-      on: aiNum(DLIM[r[0]][0], DLIM[r[0]][1], pyDisc[r[0]], v => setPy({ disc: { ...pyDisc, [r[0]]: v } }, r[1] + 's may give up to ' + v + '% off own damage')) }));
+      on: aiNum(DLIM[r[0]][0], DLIM[r[0]][1], pyDisc[r[0]], v => setPy({ disc: { ...pyDisc, [r[0]]: v } }, ({ tc: 'Telecallers', tl: 'Managers', ad: 'Managers with admin access' })[r[0]] + ' may give up to ' + v + '% off own damage')) }));
     const incAmt = (got, b, tg) => { const paid = Math.max(0, got - Math.ceil(tg * pyInc.from / 100)), wbPaid = Math.min(b, paid); return paid > 0 ? (paid - wbPaid) * pyInc.per + wbPaid * pyInc.wb + (got >= tg ? pyInc.bonus : 0) : 0; };
     const incOwn = TCS.map(nm => { const got = pyD.perOwn[nm] || 0, b = pyD.perOwnB[nm] || 0, tg = tgOf(nm).pol, from = Math.ceil(tg * pyInc.from / 100);
       const amt = incAmt(got, b, tg), gotP = Math.round(got * wdFac), amtP = incAmt(gotP, Math.round(b * wdFac), tg);
@@ -3217,7 +3246,7 @@ class Component extends DCLogic {
       aiHand: String(aic.hand), onAiHand: aiNum(5, 60, aic.hand, v => setAi({ hand: v }, 'After an AI hand-over, a person must call within ' + v + ' minutes')),
       aiHandTo: [['next', 'the next free telecaller calls'], ['tl', 'the manager is told']].map(o => ({ val: o[0], label: o[1], on: o[0] === aic.handTo })), onAiHandTo: (e) => setAi({ handTo: e.target.value }, 'Late hand-over: ' + (e.target.value === 'next' ? 'the next free telecaller calls' : 'the manager is told')),
       aiLive: tog(aic.live), flipAiLive: () => setAi({ live: !aic.live }, 'Live transfer to a person: ' + (aic.live ? 'off' : 'on')),
-      aiFrom: ['9 am', '10 am', '11 am'].map(h => ({ val: h, label: h, on: h === aic.from })), onAiFrom: (e) => setAi({ from: e.target.value }, 'AI calls from ' + e.target.value),
+      aiFrom: ['10 am', '11 am', '12 pm'].map(h => ({ val: h, label: h, on: h === aic.from })), onAiFrom: (e) => setAi({ from: e.target.value }, 'AI calls from ' + e.target.value),
       aiTo: ['5 pm', '6 pm', '7 pm', '8 pm'].map(h => ({ val: h, label: h, on: h === aic.to })), onAiTo: (e) => setAi({ to: e.target.value }, 'AI calls till ' + e.target.value),
       aiWeek: WD.map(d => ({ label: d, press: aic.days.indexOf(d) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(aic.days, d); if (nx.length) setAi({ days: WD.filter(x => nx.indexOf(x) >= 0) }, 'AI calling days: ' + WD.filter(x => nx.indexOf(x) >= 0).join(', ')); } })),
       aiHolShow: aic.hol ? 'block' : 'none', aiHol: tog(aic.hol), flipAiHol: () => setAi({ hol: !aic.hol }, 'AI on public holidays: ' + (aic.hol ? 'calls' : 'no calls')),
@@ -3262,7 +3291,6 @@ class Component extends DCLogic {
       pyKpis: [{ k: 'Policies this month', v: nf(pyD.n), s: 'all branches, so far' }, { k: 'Payout earned', v: rs(pyTot), s: 'at the rates below' }, { k: 'Average per policy', v: '₹' + nf(pyD.n ? pyTot / pyD.n : 0), s: 'before TDS' }, { k: 'Insurers you sell', v: String(pyRows.filter(r => r.press === 'true').length), s: 'of ' + pyRows.length }],
       pyRows, itgRows, octShort: 'October payout still owed: ' + rs(octShort) + ' from ' + Object.keys(OCT).filter(n => OCT[n][0] > OCT[n][1]).length + ' insurers. It usually comes through the broker by the 20th of the next month.',
       discRows, discOver: selV([['tl', 'the manager approves it on the lead'], ['no', 'it is not allowed']], pyOver), onDiscOver: (e) => setPy({ over: e.target.value }, 'Discount above the limit: ' + (e.target.value === 'tl' ? 'manager approves' : 'not allowed')),
-      discCap: tog(pyCap), flipDiscCap: () => setPy({ cap: !pyCap }, 'Discounts above the insurer’s limit are ' + (pyCap ? 'no longer blocked' : 'blocked')),
       incPer: incNum('per', 0, 2000, v => 'Incentive per renewal set to ₹' + nf(v)), incWb: incNum('wb', 0, 3000, v => 'Incentive per Winback or Own lost renewal set to ₹' + nf(v)),
       incBonus: incNum('bonus', 0, 50000, v => 'Bonus for meeting the month’s target set to ₹' + nf(v)), incFrom: incNum('from', 0, 100, v => 'Incentive now starts after ' + v + '% of the target'),
       incOwn, incTot: '₹' + nf(incOwn.reduce((s, r) => s + Number(r.amt.replace(/\D/g, '')), 0)), incTotP: '₹' + nf(incOwn.reduce((s, r) => s + r.amtP, 0)),

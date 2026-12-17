@@ -257,7 +257,9 @@ export default function (v: any, ctx: MobileCtx): any {
     { k: 'GST 18%', v: inr(pr.gst) },
   ].map((r: any) => ({ k: r.k, v: r.v, cls: r.good ? '-good' : '' })) : [];
 
-  const period = nextPeriod(sel.end);
+  // a lapsed policy is a break-in: the new one starts when the insurer accepts it after the inspection and payment,
+  // not the day after expiry, and the days in between are not covered
+  const period = lapsedDays > 0 ? 'From payment after the inspection is approved (8 Nov 2026 at the earliest) · 1 year. Not covered since ' + sel.end : nextPeriod(sel.end);
   const plan = {
     has: !!pr, insurers: insOut, manyIns: insOut.length > 1,
     idv: pick.idv, idvText: lakh(pick.idv), idvMin, idvMax, idvMinT: lakh(idvMin), idvMaxT: lakh(idvMax),
@@ -444,10 +446,13 @@ export default function (v: any, ctx: MobileCtx): any {
       pay: { ...pay, [k]: Math.max(was, stage) }, hadd: { ...hadd, [k]: [{ when: 'Today ' + when, by: meName, t: text, msg: true }].concat(hadd[k] || []) } });
   };
   const insName = opt ? opt.name : '';
-  const payGo = () => onLead(1, (payBy === 'qr' ? 'Payment QR shown' : 'Payment link sent · WhatsApp and SMS') + ' · ' + insName + ' ' + inr(total), '1:24 pm',
-    { step: 'wait', sentAt: '1:24 pm', sent: { ids: pick.ids.slice(), vd: pick.vd, total, email, addr, nom: nomName } });
+  // the same holds as Send: an approval still open, a discount not yet on the quote, or a lapsed policy before its inspection
+  const holdWhy = (): string => (v.send && v.send.cant ? String(v.send.line || '') : '');
+  const payGo = () => { const why = payBy !== 'counter' ? holdWhy() : ''; if (why) { ctx.note(why + '.'); return; } doPay(); };
+  const doPay = () => onLead(1, (payBy === 'qr' ? 'Payment QR shown' : 'Payment link sent · WhatsApp and SMS') + ' · ' + insName + ' ' + inr(total), '1:10 pm',
+    { step: 'wait', sentAt: '1:10 pm', sent: { ids: pick.ids.slice(), vd: pick.vd, total, email, addr, nom: nomName } });
   const paid = () => { const polNo = '3362/' + (24158630 + k * 7919) + '/000/00';
-    onLead(3, 'Paid ' + inr(total) + (payBy === 'counter' ? ' at the counter' : '') + ' · ' + insName + ' policy ' + polNo + ' issued', '1:31 pm', { step: 'done', cust: false, polNo }); };
+    onLead(3, 'Paid ' + inr(total) + (payBy === 'counter' ? ' at the counter' : '') + ' · ' + insName + ' policy ' + polNo + ' issued', '1:10 pm', { step: 'done', cust: false, polNo }); };
   const sent = st.sent;
   const changes: string[] = [];
   if (sent) {
@@ -468,10 +473,16 @@ export default function (v: any, ctx: MobileCtx): any {
     included: addOnsRaw.filter((x) => x.on).map((x) => ({ name: x.short, what: x.brief })),
     email, onEmail: (e: any) => put({ custEmail: val(e) }), addr, onAddr: (e: any) => put({ custAddr: val(e) }),
     nomOn: needNom, nom: nomName, onNom: (e: any) => put({ nomName: val(e) }),
-    changed: changes.length > 0, changes: changes.join(' · '), custTotal, changedAt: '1:31 pm',
+    changed: changes.length > 0, changes: changes.join(' · '), custTotal, changedAt: '1:10 pm',
     pay: paid, payLabel: 'Pay ' + inr(total),
   };
-  const handOff = () => { close(); ctx.note('Sent ' + name.split(' ')[0] + ' a WhatsApp link to check the plan, answer ' + (left.length === 1 ? '1 question' : left.length + ' questions') + ' and pay.'); };
+  const handOff = () => {
+    const why = holdWhy(); if (why) { ctx.note(why + '.'); return; }
+    const hadd = self.state.hadd || {}, t = 'WhatsApp sent · link to check the plan, answer ' + (left.length === 1 ? '1 question' : left.length + ' questions') + ' and pay · ' + insName + ' ' + inr(total);
+    close();
+    ctx.set({ hadd: { ...hadd, [k]: [{ when: 'Today 1:10 pm', by: meName, t, msg: true }].concat(hadd[k] || []) } });
+    ctx.note('Sent ' + name.split(' ')[0] + ' a WhatsApp link to check the plan, answer ' + (left.length === 1 ? '1 question' : left.length + ' questions') + ' and pay.');
+  };
   // a QR-like pattern for the demo (not a payment code)
   const qr = Array.from({ length: 21 * 21 }, (_, i) => {
     const x = i % 21, y = Math.floor(i / 21);
@@ -487,7 +498,12 @@ export default function (v: any, ctx: MobileCtx): any {
     toDetails,
     // opened with Edit on a live quote (desktop): save the cover without going on to issue
     editMode: !!st.edit && step === 'plan',
-    saveCover: () => ctx.set({ mIss: null, mToast: 'Cover saved for ' + (opt ? opt.name : 'this quote') + ' · ' + inr(total) + '. Issue it when the customer agrees.' }),
+    saveCover: () => {
+      // the quote, its split, the message and the card all read the saved quote, so they show the same price
+      const names = addOnsRaw.filter((x: any) => x.on).map((x: any) => x.short).join(', ');
+      if (opt && v.send && typeof v.send.setCover === 'function') v.send.setCover(opt.ti, { amt: total, idv: pick.idv, addons: names || 'None' });
+      ctx.set({ mIss: null, mToast: 'Cover saved: the ' + (opt ? opt.name : '') + ' quote is now ' + inr(total) + '. Send it again so the customer has the new price.' });
+    },
     secs: secsOut, readyN: String(secs.length - left.length), allN: String(secs.length), filled: String(Math.max(9, filled)),
     allReady: left.length === 0, leftText: left.length === 1 ? '1 thing left' : left.length + ' things left', leftList: left.map((x) => x.title).join(', '),
     toPay, handOff, canHand: left.length > 0,

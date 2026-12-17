@@ -18,7 +18,11 @@ describe('discount', () => {
 
 describe('coupons', () => {
   it('lets a telecaller give one coupon worth up to the free amount', () => { expect(judge('Telecaller', 0, [C2], L, R).level).toBe('free'); expect(judge('Telecaller', 0, [C1], L, R).level).toBe('free'); });
-  it('asks the manager for a second coupon', () => { const v = judge('Telecaller', 0, [C1, C2], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Manager'); });
+  it('asks the manager for a second coupon', () => { const v = judge('Telecaller', 0, [C2, C3], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Manager'); });
+  it('does not count the coupon the customer already earned against the free allowance', () => {
+    expect(judge('Telecaller', 0, [C1, C2], L, R).level).toBe('free');
+    expect(judge('Telecaller', 0, [C1, C2, C3, C4], L, R).level).toBe('no');   // it still counts towards the most per renewal
+  });
   it('asks when one coupon is worth more than the free amount', () => { expect(judge('Telecaller', 0, [C2], L, { ...R, cFreeV: 750 }).level).toBe('ask'); });
   it('is not allowed above the most per renewal', () => { expect(judge('Telecaller', 0, [C1, C2, C3, C4], L, R).level).toBe('no'); expect(judge('Manager', 0, [C1, C2, C3, C4], L, R).level).toBe('no'); });
   it('lets a manager give up to the most without asking', () => { expect(judge('Manager', 0, [C1, C2, C3], L, R).level).toBe('free'); });
@@ -26,7 +30,7 @@ describe('coupons', () => {
 });
 
 describe('both together', () => {
-  it('asks the admin when the discount needs the admin and the coupons the manager', () => { const v = judge('Telecaller', 14, [C1, C2], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); expect(v.lines.length).toBe(2); });
+  it('asks the admin when the discount needs the admin and the coupons the manager', () => { const v = judge('Telecaller', 14, [C2, C3], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); expect(v.lines.length).toBe(2); });
   it('refuses when either part is refused', () => { expect(judge('Telecaller', 20, [C1, C2], L, R).level).toBe('no'); });
   it('says nothing when everything is free', () => { const v = judge('Telecaller', 3, [C2], L, R); expect(v.level).toBe('free'); expect(v.lines).toEqual([]); expect(v.to).toBe(''); });
 });
@@ -49,10 +53,10 @@ describe('requests', () => {
   it('knows an ask already waiting', () => { expect(sameAsk(base, 8, [])).toBe(true); expect(sameAsk(base, 11, [])).toBe(false); expect(sameAsk({ ...base, st: 'ok' }, 8, [])).toBe(false); });
   it('words the ask', () => { expect(askLine(12, [])).toBe('12% off'); expect(askLine(0, [C1, C2])).toBe('2 coupons (₹1,500)'); expect(askLine(5, [C2])).toBe('5% off · 1 coupon (₹1,000)'); expect(askLine(0, [])).toBe('Nothing'); });
   it('estimates the rupees a discount takes off own damage', () => {
-    // ₹33,600 is ₹28,475 before GST; less ₹3,416 + ₹375 third party and ₹2,725 add-ons = ₹21,959 own damage
-    expect(discAmount(33600, 9)).toBe(1976); expect(discAmount(33600, 0)).toBe(0);
-    expect(discAmount(33600, 9, 'Creta EX', true)).toBe(2317);   // own damage only: no third party in it
-    expect(discAmount(31900, 9, 'Tucson')).toBe(1443);           // over 1,500 cc pays ₹7,897 third party
+    // ₹33,600 is ₹28,475 before GST; less ₹3,416 third party, ₹750 owner-driver cover and ₹3,567 add-ons = ₹20,742 own damage
+    expect(discAmount(33600, 9)).toBe(1867); expect(discAmount(33600, 0)).toBe(0);
+    expect(discAmount(33600, 9, 'Creta EX', true)).toBe(2242);   // own damage only: no third party in it
+    expect(discAmount(31900, 9, 'Tucson')).toBe(1334);           // over 1,500 cc pays ₹7,897 third party
   });
   it('the sample queue has waiting and decided requests, each addressed to someone', () => {
     expect(SEED.filter((r) => r.st === 'wait').length).toBeGreaterThanOrEqual(3);
@@ -76,7 +80,7 @@ describe('statusFor', () => {
   });
   it('lowering after approval is fine', () => { expect(st('Telecaller', 'Meghana', 'Rahul Verma', 8, []).kind).toBe('ok'); });
   it('a refused ask stays refused until it changes', () => { expect(st('Telecaller', 'Anitha', 'Lakshmi Devi', 10, []).kind).toBe('declined'); expect(st('Telecaller', 'Anitha', 'Lakshmi Devi', 8, []).kind).toBe('need'); });
-  it('only the caller who asked is covered', () => { expect(st('Telecaller', 'Harsha', 'Rahul Verma', 8, []).kind).toBe('need'); });
+  it('a request belongs to the lead: a moved lead or a manager opening it sees the same answer', () => { expect(st('Telecaller', 'Harsha', 'Rahul Verma', 8, []).kind).toBe('ok'); });
   it('is no above the admin limit', () => { expect(st('Telecaller', 'Anitha', 'Priya Sharma', 20, []).kind).toBe('no'); });
 });
 
@@ -124,8 +128,8 @@ describe('who decides and when it was asked', () => {
     expect(minutesOf('Today 12:05 pm')).toBeGreaterThan(minutesOf('Today 11:59 am'));
   });
   it('names only the coupon limit that was crossed', () => {
-    expect(judge('Telecaller', 0, [C1, C2], L, R).lines[0]).toBe('2 coupons worth ₹1,500 is above your 1 coupon and ₹1,000 limit.');
-    expect(judge('Telecaller', 0, [C1, C3], L, { ...R, cFreeV: 2000 }).lines[0]).toBe('2 coupons is above your limit of 1.');
+    expect(judge('Telecaller', 0, [C2, C3], L, R).lines[0]).toBe('2 coupons worth ₹1,750 are above your 1 coupon and ₹1,000 limit.');
+    expect(judge('Telecaller', 0, [C4, C3], L, { ...R, cFreeV: 2000 }).lines[0]).toBe('2 coupons are above your limit of 1.');
     expect(judge('Telecaller', 0, [C2], L, { ...R, cFreeV: 750 }).lines[0]).toBe('Coupons worth ₹1,000 are above your ₹750 limit.');
   });
   it('raises every sample request by the owner of its lead', () => {
@@ -139,8 +143,8 @@ describe('a lead shows what its caller asked for', () => {
   it('fills the discount and coupons from the latest request until the caller changes them', () => {
     expect(wantedOf({ me: 'anitha' }, 'Arjun Reddy')).toBe(8);
     expect(wantedOf({ me: 'anitha', aprW: { 'Arjun Reddy': 0 } }, 'Arjun Reddy')).toBe(0);
-    expect(couponsOf({ me: 'anitha', sel: 2 }, 'Sunita Rao')).toEqual(['₹500 renewal coupon', '₹1,000 service coupon']);
-    expect(couponsOf({ me: 'ravi', sel: 2 }, 'Sunita Rao')).toEqual([]);
+    expect(couponsOf({ me: 'anitha', sel: 2 }, 'Sunita Rao')).toEqual(['₹1,000 service coupon', 'Accessories ₹750']);
+    expect(couponsOf({ me: 'ravi', sel: 2 }, 'Sunita Rao')).toEqual(['₹1,000 service coupon', 'Accessories ₹750']);
     expect(gateReason({ me: 'anitha' }, 'Arjun Reddy')).toBe('Waiting for Ravi to approve');
     expect(gateReason({ me: 'anitha' }, 'Suresh Babu')).toBe('');
   });
@@ -163,11 +167,19 @@ describe('the discount goes on the quote', () => {
   });
   it('takes the discount off own damage before GST', () => {
     // Venue OD only ₹10,150: ₹8,602 before GST, less ₹2,725 add-ons = ₹5,877; 4% = ₹235, ₹277 with GST
-    expect(discountedPremium(10150, 4, 'Venue S(O)', true)).toBe(9873);
+    expect(discountedPremium(10150, 4, 'Venue S(O)', true)).toBe(9913);
     expect(discountedPremium(10150, 0, 'Venue S(O)', true)).toBe(10150);
   });
   it('holds the quote and payment messages too, not the others', () => {
     expect(msgGate({ me: 'anitha', aprW: { 'Priya Sharma': 4 } }, 'Priya Sharma', 'quote', live)).toMatch(/^Put the 4%/);
     expect(msgGate({ me: 'anitha', aprW: { 'Priya Sharma': 4 } }, 'Priya Sharma', 'docs', live)).toBe('');
+  });
+});
+
+describe('who approves', () => {
+  it('asks the caller’s own manager (Admin → Team → Reports to)', () => {
+    expect(approverOf({ me: 'anitha' }, 'Manager')).toBe('Ravi');
+    expect(approverOf({ me: 'anitha', adRep: { Anitha: 'Vikram' } }, 'Manager')).toBe('Vikram');
+    expect(gateReason({ me: 'anitha', adRep: { Anitha: 'Vikram' } }, 'Arjun Reddy')).toBe('Waiting for Vikram to approve');
   });
 });

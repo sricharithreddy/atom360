@@ -17,6 +17,7 @@
 .ap-discrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .ap-num { width: 88px; flex: 0 0 auto; text-align: right; font-variant-numeric: tabular-nums; }
 .ap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-chipk { align-self: center; min-width: 52px; color: var(--m-sub, #5B6482); font-weight: 600; }
 .ap-btns { display: flex; gap: 8px; }
 .ap-open { align-self: flex-start; }
 .ap-done { margin: 0; font-size: 13px; font-weight: 600; }

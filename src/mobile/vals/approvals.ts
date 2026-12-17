@@ -11,8 +11,13 @@ import {
  *  lead, and the Admin → Approvals settings. Rules live in ../approvals.ts. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const tog = (on: boolean) => ({ press: on ? 'true' : 'false', bg: on ? '#166534' : '#C9CEE0', knob: on ? '18px' : '2px' });
-const NOTES = ['Close it today', 'Match add-ons before price', 'Offer a coupon instead', 'Too high for this car'];
+const NOTES_OK = ['Close it today', 'Send it with the cover side by side', 'Match add-ons before price'];
+const NOTES_NO = ['Get a quote on the lead first', 'Try at your own limit first', 'Too high for this car'];
+/** Who a request came from: a manager asking the admin is held to the manager limit. */
+const reqRole = (r: Req) => (r.by === 'Ravi' || r.by === 'Vikram' ? 'Manager' : 'Telecaller');
 const plural = (n: number, a: string, b: string) => n + ' ' + (n === 1 ? a : b);
+/** What the customer saves, including GST: the one money figure everyone sees. */
+const offOf = (prem: number, pct: number, car = '', od = false) => Math.round(discAmount(prem, pct, car, od) * 1.18);
 
 export default function (v: any, ctx: MobileCtx): any {
   const s = ctx.self.state;
@@ -29,21 +34,33 @@ export default function (v: any, ctx: MobileCtx): any {
   const mine = (r: Req) => isAdmin || r.br === REQ_MY_BRANCH;
   const visible = list.filter(mine);
   // most urgent first: expired, then fewest days left, then waiting longest
-  const waiting = visible.filter((r) => r.st === 'wait').sort((a, b) => (a.days - b.days) || (minutesOf(a.at) - minutesOf(b.at)));
+  const waitAll = visible.filter((r) => r.st === 'wait');
+  // limits raised since it was sent: the caller can give it without asking, so it leaves the queue
+  const freed = waitAll.filter((r) => judge(reqRole(r), r.disc, r.cps, lim, rules).level === 'free');
+  const waiting = waitAll.filter((r) => freed.indexOf(r) < 0).sort((a, b) => (a.days - b.days) || (minutesOf(a.at) - minutesOf(b.at)));
   const forMe = waiting.filter((r) => canDecide(role, r, lim));
   const decided = visible.filter((r) => r.st !== 'wait').sort((a, b) => minutesOf(b.dAt || '') - minutesOf(a.dAt || ''));
   const tab: 'wait' | 'done' = s.aprTab === 'done' ? 'done' : 'wait';
   const ed: Record<string, any> = s.aprEd || {};
   const setEd = (id: string, patch: any) => set({ aprEd: { ...ed, [id]: { ...(ed[id] || {}), ...patch } } });
 
-  const decide = (r: Req, ok: boolean) => () => {
+  const decide = (r: Req, okIn: boolean) => () => {
     const e = ed[r.id] || {};
-    const disc = ok ? Math.min(maxFor(role, lim), e.disc != null ? e.disc : r.disc) : 0;
-    const cps: string[] = ok ? (e.cps || r.cps) : [];
+    const disc0 = Math.min(maxFor(role, lim), e.disc != null ? e.disc : r.disc);
+    const cps0: string[] = e.cps || r.cps;
+    // approving nothing at all is a decline
+    const ok = okIn && (disc0 > 0 || cps0.length > 0);
+    const disc = ok ? disc0 : 0;
+    const cps: string[] = ok ? cps0 : [];
     const note = String(e.note || '').trim();
-    if (!ok && !note) { ctx.note('Say why you are declining, so ' + r.by + ' knows what to try next.'); return; }
+    if (!ok && !note) { setEd(r.id, { open: true }); ctx.note((okIn ? 'That approves nothing, so it is a decline. ' : '') + 'Say why you are declining, so ' + r.by + ' knows what to try next.'); return; }
+    const changedAsk = ok && (disc !== r.disc || cps.length !== r.cps.length);
+    if (changedAsk && !note) { setEd(r.id, { open: true }); ctx.note('Say why you changed it, so ' + r.by + ' knows what to tell the customer.'); return; }
+    // the rules may have changed since it was sent (approvals switched off, a lower cap)
+    const nowV = judge(reqRole(r), disc, cps, lim, rules);
+    if (ok && nowV.level === 'no') { ctx.note('This cannot be approved under the current rules: ' + (nowV.lines[0] || 'over the limit')); return; }
     const next = list.map((x) => (x.id === r.id ? { ...x, st: ok ? 'ok' : 'no', dBy: me, dAt: when, dDisc: ok ? disc : undefined, dCps: ok ? cps : undefined, note } as Req : x));
-    const changed = ok && (disc !== r.disc || cps.length !== r.cps.length);
+    const changed = changedAsk;
     const what = (ok ? 'Approved ' : 'Declined ') + askLine(ok ? disc : r.disc, ok ? cps : r.cps).toLowerCase() + ' for ' + r.lead + ' (asked by ' + r.by + ')';
     const rest = { ...ed }; delete rest[r.id];
     log(what, { aprQ: next, aprEd: rest, mToast: ok ? (changed ? 'Approved with changes. ' : 'Approved. ') + r.by + ' can send it now.' : 'Declined. ' + r.by + ' is told.' });
@@ -67,7 +84,7 @@ export default function (v: any, ctx: MobileCtx): any {
     const tier = tierOf(r, lim);
     return {
       id: r.id, lead: r.lead, car: r.car + (r.reg ? ' · ' + r.reg : ''), ins: r.ins, prem: inr(r.prem), days: dayText(r.days), daysBad: r.days < 0 || r.days <= 7,
-      dayCls: r.days < 0 ? '-red' : r.days <= 7 ? '-orange' : '', by: r.by, byLine: isAdmin ? r.by + ', ' + r.br : r.by, at: r.at, ask: askLine(r.disc, r.cps), off: r.disc > 0 ? '≈ ' + inr(discAmount(r.prem, r.disc, r.car, r.od)) + ' off the own-damage premium' : '',
+      dayCls: r.days < 0 ? '-red' : r.days <= 7 ? '-orange' : '', by: r.by, byLine: isAdmin ? r.by + ', ' + r.br : r.by, at: r.at, ask: askLine(r.disc, r.cps), off: r.disc > 0 ? '≈ ' + inr(offOf(r.prem, r.disc, r.car, r.od)) + ' less for the customer, incl. GST' : '',
       // the rules speak to the caller ("your 5% limit"); the approver reads whose limit it is
       why: r.why, over: why.lines.map((t) => ({ t: t.replace(/\byour\b/, r.by + '’s') })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + approverOf(s, tier) : '',
       open: openLead(r),
@@ -76,11 +93,12 @@ export default function (v: any, ctx: MobileCtx): any {
       // approve with changes
       hasDisc: r.disc > 0, disc: String(disc), max, discId: 'apd' + r.id,
       onDisc: (ev: any) => { const n = Math.max(0, Math.min(max, parseInt(ev && ev.target ? ev.target.value : '0', 10) || 0)); setEd(r.id, { disc: n }); },
-      discMax: 'Up to ' + max + '%' + (disc > 0 ? ' · ≈ ' + inr(discAmount(r.prem, disc, r.car, r.od)) + ' off' : ''),
+      discMax: 'Up to ' + max + '%' + (disc > 0 ? ' · ≈ ' + inr(offOf(r.prem, disc, r.car, r.od)) + ' off' : ''),
       hasCps: r.cps.length > 0,
       cps: r.cps.map((c, x) => ({ label: c, val: c.indexOf(inr(COUPON_VALUE[c] || 0)) >= 0 ? '' : inr(COUPON_VALUE[c] || 0), on: cps.indexOf(c) >= 0, id: 'apc' + r.id + x, toggle: () => setEd(r.id, { cps: cps.indexOf(c) >= 0 ? cps.filter((y) => y !== c) : cps.concat([c]) }) })),
       note: String(e.note || ''), noteId: 'apn' + r.id, onNote: (ev: any) => setEd(r.id, { note: ev && ev.target ? ev.target.value : '' }),
-      chips: NOTES.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })),
+      chipsOk: NOTES_OK.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })), chipsNo: NOTES_NO.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })),
+      editOpen: !!e.open || changed, openEdit: () => setEd(r.id, { open: true }), noteNeed: changed ? 'needed when you change it' : 'needed to decline',
       approveLabel: changed ? 'Approve with changes' : 'Approve', approve: decide(r, true), decline: decide(r, false),
       // after the decision
       doneLine: r.st === 'ok' ? 'Approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + ' · ' + r.dBy + ' · ' + r.dAt : 'Declined · ' + r.dBy + ' · ' + r.dAt,
@@ -94,7 +112,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const month = MONTH_APPROVED[isAdmin ? 'all' : 'branch'];
   const okList = decided.filter((r) => r.st === 'ok');
   const monthN = month.n + okList.length;
-  const monthDisc = month.disc + okList.reduce((a, r) => a + discAmount(r.prem, r.dDisc != null ? r.dDisc : r.disc, r.car, r.od), 0);
+  const monthDisc = month.disc + okList.reduce((a, r) => a + offOf(r.prem, r.dDisc != null ? r.dDisc : r.disc, r.car, r.od), 0);
   const monthCps = month.cps + okList.reduce((a, r) => a + couponsValue(r.dCps || r.cps), 0);
   const oldest = forMe.slice().sort((a, b) => minutesOf(a.at) - minutesOf(b.at))[0];
   const tabs = [
@@ -103,6 +121,7 @@ export default function (v: any, ctx: MobileCtx): any {
   ];
   const screen = {
     tabs, isWait: tab === 'wait', cards, none: cards.length === 0,
+    freed: tab === 'wait' && freed.length ? plural(freed.length, 'request no longer needs', 'requests no longer need') + ' approval: the limits now allow ' + (freed.length === 1 ? 'it' : 'them') + ', so the caller can send ' + (freed.length === 1 ? 'it' : 'them') + ' (' + freed.map((r) => r.lead).join(', ') + ').' : '',
     noneText: tab === 'wait' ? 'Nothing is waiting. Callers will ask here when they want to go above their limit.' : 'No decisions yet.',
     kpis: [
       { k: 'Waiting for you', v: String(forMe.length), sub: waiting.length > forMe.length ? waiting.length - forMe.length + ' for ' + approverOf(s, 'Admin') : (oldest ? 'Oldest ' + oldest.at : 'All clear'), cls: forMe.length > 0 ? '-hot' : '' },
@@ -118,7 +137,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const wanted = lead ? wantedOf(s, lead) : 0;
   const cps = couponsOf(s, lead);
   const status = lead ? statusFor(role, me, lead, wanted, cps, lim, rules, list) : null;
-  const to = status && status.verdict.to ? approverOf(s, status.verdict.to) : '';
+  const to = status && status.verdict.to ? approverOf(s, status.verdict.to, status.req ? status.req.by : me) : '';
   const vehicle = String((v.sel && v.sel.vehicle) || '').split(/\s*·\s*/);
   const dm = /Expired\s+(\d+)/.exec(String((v.sel && v.sel.days) || '')) || null, dp = /(\d+)/.exec(String((v.sel && v.sel.days) || ''));
   const days = dm ? -Number(dm[1]) : dp ? Number(dp[1]) : 0;
@@ -128,6 +147,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const why = lead ? whyMap[lead] || '' : '';
   const ask = () => {
     if (!status || status.kind !== 'need') return;
+    if (!(v.send && Number(v.send.amt) > 0)) { ctx.note('Add a quote to the lead first, so ' + to + ' can see the price.'); return; }
     if (rules.reason && !why.trim()) { ctx.note('Say why, so ' + to + ' can decide quickly.'); return; }
     const req: Req = { id: 'r' + (list.length + 1) + String(Date.now()).slice(-4), lead, car: vehicle[0] || '', reg: vehicle[1] || '', ins: (v.send && v.send.ins) || '', prem: amt, days, by: me, br: REQ_MY_BRANCH, at: when, disc: wanted, cps: cps.slice(), why: why.trim(), to: status.verdict.to as 'Manager' | 'Admin', st: 'wait', od };
     const rest = list.filter((r) => !(r.lead === lead && r.by === me && r.st === 'wait'));
@@ -153,13 +173,15 @@ export default function (v: any, ctx: MobileCtx): any {
   const sq = v.send || {};
   const qDisc = Number(sq.disc) || 0, qBase = Number(sq.base) || 0, live = sq.kind === 'live';
   const mayGive = !!status && (kind === 'free' || kind === 'ok');
-  const est = qBase && wanted > 0 ? discountedPremium(qBase, wanted, vehicle[0] || '', !!sq.od) : qBase;
+  // the board works the estimate out from the quote's own split (own damage after NCB); else a rough one
+  const est = qBase && wanted > 0 ? (typeof sq.est === 'function' ? sq.est(wanted) : discountedPremium(qBase, wanted, vehicle[0] || '', !!sq.od)) : qBase;
   const rqKey = lead + '|' + sq.qi;
   const rqAll: Record<string, any> = s.aprRq || {}, rqD = rqAll[rqKey] || {};
   const setRq = (patch: any) => set({ aprRq: { ...rqAll, [rqKey]: { ...rqD, ...patch } } });
   const logH = (t: string) => {
     const k = s.sel, hadd = { ...(s.hadd || {}) };
-    hadd[k] = [{ when, by: me, t }].concat(hadd[k] || []);
+    // an internal note: not a call, and not something the customer has seen
+    hadd[k] = [{ when, by: me, t, msg: true, note: true }].concat(hadd[k] || []);
     return hadd;
   };
   const applyQ = () => {
@@ -180,10 +202,13 @@ export default function (v: any, ctx: MobileCtx): any {
     }
     sq.applyDisc(wanted, amt, link);
     const far = !live && Math.abs(amt - est) > est * 0.05;
+    // inside the caller's own limit now: an open request for more is no longer wanted
+    const stale = kind === 'free' ? list.filter((r) => r.lead === lead && r.st === 'wait') : [];
     set({
+      ...(stale.length ? { aprQ: list.filter((r) => stale.indexOf(r) < 0) } : {}),
       hadd: logH(wanted + '% discount on the ' + sq.ins + ' quote · ' + inr(qBase) + ' → ' + inr(amt) + (live || link ? ' · new payment link' : '')),
       aprRq: { ...rqAll, [rqKey]: {} },
-      mToast: 'Quote re-priced: ' + inr(amt) + '.' + (far ? ' We expected about ' + inr(est) + '; check the insurer’s figure.' : '') + (!live && !link ? ' Add the new payment link before the customer pays.' : ''),
+      mToast: 'Quote re-priced: ' + inr(amt) + '.' + (stale.length ? ' Your open request to ' + approverOf(s, tierOf(stale[0], lim), stale[0].by) + ' is withdrawn.' : '') + (far ? ' We expected about ' + inr(est) + '; check the insurer’s figure.' : '') + (!live && !link ? ' Add the new payment link before the customer pays.' : ''),
     });
   };
   const rq = {
@@ -205,12 +230,12 @@ export default function (v: any, ctx: MobileCtx): any {
   };
 
   const earlierOk = !!(status && status.req && status.req.st === 'ok' && status.kind === 'need');
-  const heads: Record<string, string> = { free: wanted > 0 || cps.length ? 'Inside your limit' : 'No approval needed', no: 'Not allowed', need: earlierOk ? (asked && asked.dBy) + ' approved less than this' : 'Needs ' + to + '’s OK', wait: 'Waiting for ' + to, ok: 'Approved by ' + (asked ? asked.dBy : ''), declined: (asked && asked.dBy ? asked.dBy : 'The approver') + ' declined' };
+  const heads: Record<string, string> = { free: wanted > 0 || cps.length ? 'Inside your limit' : 'No approval needed', no: 'Not allowed', need: earlierOk ? (asked && asked.dBy) + ' approved less than this' : 'Needs ' + to + '’s OK', wait: 'Waiting for ' + to, ok: asked && ((asked.dDisc != null && asked.dDisc < asked.disc) || (asked.dCps && asked.dCps.length < asked.cps.length)) ? asked.dBy + ' approved ' + askLine(asked.dDisc != null ? asked.dDisc : asked.disc, asked.dCps || asked.cps).toLowerCase() + ' (you asked ' + askLine(asked.disc, asked.cps).toLowerCase() + ')' : 'Approved by ' + (asked ? asked.dBy : ''), declined: (asked && asked.dBy ? asked.dBy : 'The approver') + ' declined' };
   const tones: Record<string, string> = { free: 'info', no: 'bad', need: 'warn', wait: 'warn', ok: 'good', declined: 'bad' };
   const leadVals = {
     show: !!lead && ctx.shown(v.sel && v.sel.name),
     disc: wanted ? String(wanted) : '', onDisc: (e: any) => { const n = Math.max(0, Math.min(100, parseInt(e && e.target ? e.target.value : '0', 10) || 0)); set({ aprW: { ...(s.aprW || {}), [lead]: n } }); },
-    hint: free + above, discOff: wanted > 0 && amt ? '≈ ' + inr(discAmount(amt, wanted, vehicle[0] || '', od)) + ' off' : '',
+    hint: free + above, discOff: wanted > 0 && amt ? '≈ ' + inr(qBase && sq.est ? qBase - sq.est(wanted) : offOf(amt, wanted, vehicle[0] || '', od)) + ' off, incl. GST' : '',
     head: heads[kind], tone: tones[kind], kind,
     lines: (status && (kind === 'need' || kind === 'no') ? status.verdict.lines : []).map((t) => ({ t })), cls: '-' + tones[kind],
     meta: asked && kind === 'wait' ? 'Asked ' + asked.at + ' · ' + askLine(asked.disc, asked.cps) : (asked && (kind === 'ok' || kind === 'declined') ? (asked.dAt || '') + (asked.note ? ' · “' + asked.note + '”' : '') : ''),
@@ -222,10 +247,22 @@ export default function (v: any, ctx: MobileCtx): any {
   };
 
   // ---------------------------------------------------------------- settings (Admin → Approvals)
-  const setRule = (patch: any, text: string) => { if (!isAdmin) return; log(text, { aprS: { ...(s.aprS || {}), ...patch }, mToast: 'Saved.' }); };
+  // after a change, say what is still waiting under the new rules (and what no longer needs approval)
+  const setRule = (patch: any, text: string, why = '') => {
+    if (!isAdmin) return;
+    const r2 = { ...rules, ...patch };
+    const still = waitAll.filter((r) => judge(reqRole(r), r.disc, r.cps, lim, r2).level !== 'free').length;
+    log(text, { aprS: { ...(s.aprS || {}), ...patch }, mToast: (why ? why + ' ' : '') + 'Saved.' + (waitAll.length ? ' ' + plural(still, 'request', 'requests') + ' still waiting under the new rules.' : '') });
+  };
   const num = (key: 'cFreeN' | 'cFreeV' | 'cMax', lo: number, hi: number, label: string) => (e: any) => {
-    const n = Math.max(lo, Math.min(hi, parseInt(e && e.target ? e.target.value : '', 10) || 0));
-    setRule({ [key]: n }, label + ': ' + (key === 'cFreeV' ? inr(n) : String(n)));
+    const raw = Number(e && e.target ? e.target.value : '');
+    let n = Math.max(lo, Math.min(hi, Math.round(raw) || 0)), why = n !== raw ? 'Set to ' + n + ': a whole number from ' + lo + ' to ' + hi + '.' : '';
+    const patch: any = { [key]: n };
+    // free coupons can't be more than the most on one renewal
+    if (key === 'cFreeN' && n > rules.cMax) { n = rules.cMax; patch.cFreeN = n; why = 'Set to ' + n + ': free coupons can’t be more than the most on one renewal.'; }
+    if (key === 'cMax' && n < rules.cFreeN) { patch.cFreeN = n; why = 'Free coupons lowered to ' + n + ' as well, to stay within the most.'; }
+    if (e && e.target) e.target.value = String(n);
+    setRule(patch, label + ': ' + (key === 'cFreeV' ? inr(n) : String(n)), why);
   };
   const dOn = rules.dOn;
   const settings = {

@@ -3,7 +3,7 @@ export const INSURERS = ['IndusInd General', 'ICICI Lombard', 'HDFC ERGO', 'Tata
 
 /** One key per company, so "New India" on an old policy matches "New India Assurance" in the list. */
 // old names still on older policies: Future Generali is Generali Central (2025), Bajaj Allianz is Bajaj General (Oct 2025)
-const OLD: Record<string, string> = { future: 'generali' };
+const OLD: Record<string, string> = { future: 'generali', reliance: 'indusind' };
 export const insKey = (name: string) => { const k = String(name || '').trim().split(/\s+/)[0].toLowerCase(); return OLD[k] || k; };
 export const sameIns = (a: string, b: string) => !!a && !!b && insKey(a) === insKey(b);
 
