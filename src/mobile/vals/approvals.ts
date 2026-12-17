@@ -4,7 +4,7 @@ import { leadRows } from '../leadinfo';
 import { NOW_TEXT } from '../pickup';
 import {
   type Req, COUPONS, COUPON_VALUE, MONTH_APPROVED, REQ_MY_BRANCH, tierOf, minutesOf, approverOf, inr, inrShort, couponsValue, couponsOf, wantedOf,
-  askLine, canDecide, discAmount, listOf, maxFor, nameOf, roleOf, settingsOf, statusFor, judge,
+  askLine, canDecide, discAmount, discountedPremium, listOf, maxFor, nameOf, roleOf, settingsOf, statusFor, judge,
 } from '../approvals';
 
 /** Discount and coupon approvals (m.apr.*): the approver's screen (manager and admin), the telecaller's strip on a
@@ -147,6 +147,63 @@ export default function (v: any, ctx: MobileCtx): any {
     ? 'Up to ' + lim.tc + '% and ' + plural(rules.cOn ? rules.cFreeN : rules.cMax, 'coupon', 'coupons') + (rules.cOn ? ' (up to ' + inr(rules.cFreeV) + ')' : '') + ' without asking.'
     : 'Up to ' + (role === 'Admin' ? lim.ad : lim.tl) + '% and ' + plural(rules.cMax, 'coupon', 'coupons') + ' without asking.';
   const above = rules.dOn && role === 'Telecaller' ? ' ' + approverOf(s, 'Manager') + ' approves up to ' + lim.tl + '%, ' + approverOf(s, 'Admin') + ' up to ' + lim.ad + '%.' : (rules.dOn && role === 'Manager' ? ' ' + approverOf(s, 'Admin') + ' approves up to ' + lim.ad + '%.' : (!rules.dOn ? ' Bigger discounts are switched off.' : ''));
+  // ---------------------------------------------------------------- the discount on the quote itself
+  // A discount is the insurer's: once it may be given, the quote is re-priced with it. A live quote re-prices
+  // online; a quote from an insurer portal is re-quoted there and the caller types the new premium and link.
+  const sq = v.send || {};
+  const qDisc = Number(sq.disc) || 0, qBase = Number(sq.base) || 0, live = sq.kind === 'live';
+  const mayGive = !!status && (kind === 'free' || kind === 'ok');
+  const est = qBase && wanted > 0 ? discountedPremium(qBase, wanted, vehicle[0] || '', !!sq.od) : qBase;
+  const rqKey = lead + '|' + sq.qi;
+  const rqAll: Record<string, any> = s.aprRq || {}, rqD = rqAll[rqKey] || {};
+  const setRq = (patch: any) => set({ aprRq: { ...rqAll, [rqKey]: { ...rqD, ...patch } } });
+  const logH = (t: string) => {
+    const k = s.sel, hadd = { ...(s.hadd || {}) };
+    hadd[k] = [{ when, by: me, t }].concat(hadd[k] || []);
+    return hadd;
+  };
+  const applyQ = () => {
+    if (!mayGive || !sq.applyDisc || !qBase) return;
+    if (wanted === 0) {
+      sq.applyDisc(0);
+      set({ hadd: logH('Discount taken off the ' + sq.ins + ' quote · back to ' + inr(qBase)), aprRq: { ...rqAll, [rqKey]: {} }, mToast: 'Discount taken off. The quote is back to ' + inr(qBase) + '.' });
+      return;
+    }
+    let amt = est, link = '';
+    if (!live) {
+      amt = Number(String(rqD.amt || '').replace(/[^\d]/g, '')) || 0;
+      link = String(rqD.link || '').trim();
+      if (!amt) { setRq({ tried: true }); ctx.note('Type the new premium from the ' + sq.ins + ' portal.'); return; }
+      if (amt >= qBase) { setRq({ tried: true }); ctx.note('The new premium should be below ' + inr(qBase) + '. Check the discount was applied on the portal.'); return; }
+      if (amt < qBase * 0.6) { setRq({ tried: true }); ctx.note('That is more than 40% off. Check the figure.'); return; }
+      if (link && !/^https?:\/\/\S+\.\S+/.test(link)) { setRq({ tried: true }); ctx.note('The payment link should start with https://'); return; }
+    }
+    sq.applyDisc(wanted, amt, link);
+    const far = !live && Math.abs(amt - est) > est * 0.05;
+    set({
+      hadd: logH(wanted + '% discount on the ' + sq.ins + ' quote · ' + inr(qBase) + ' → ' + inr(amt) + (live || link ? ' · new payment link' : '')),
+      aprRq: { ...rqAll, [rqKey]: {} },
+      mToast: 'Quote re-priced: ' + inr(amt) + '.' + (far ? ' We expected about ' + inr(est) + '; check the insurer’s figure.' : '') + (!live && !link ? ' Add the new payment link before the customer pays.' : ''),
+    });
+  };
+  const rq = {
+    show: !!lead && qBase > 0 && mayGive && wanted !== qDisc,
+    live, manual: !live && wanted > 0, takeOff: wanted === 0,
+    head: wanted > 0 ? 'Put ' + wanted + '% on the ' + sq.ins + ' quote' : 'Take the ' + qDisc + '% off the ' + sq.ins + ' quote',
+    text: wanted === 0 ? 'The quote goes back to ' + inr(qBase) + ' with its old payment link.'
+      : live ? sq.ins + ' re-prices it online: about ' + inr(est) + ' instead of ' + inr(qBase) + ', with a new payment link.'
+        : 'Re-quote on the ' + sq.ins + ' portal with ' + wanted + '% own-damage discount, then type the new premium and payment link here. Expect about ' + inr(est) + '.',
+    amt: String(rqD.amt || ''), onAmt: (e: any) => setRq({ amt: e && e.target ? e.target.value : '' }),
+    link: String(rqD.link || ''), onLink: (e: any) => setRq({ link: e && e.target ? e.target.value : '' }),
+    amtBad: !!rqD.tried && !(Number(String(rqD.amt || '').replace(/[^\d]/g, '')) > 0),
+    btn: wanted === 0 ? 'Take the discount off' : live ? 'Re-price at ' + wanted + '%' : 'Save the new premium',
+    apply: applyQ,
+    // already on the quote
+    on: !!lead && qDisc > 0 && wanted === qDisc,
+    onLine: qDisc + '% off is on the ' + sq.ins + ' quote: ' + inr(qBase) + ' → ' + inr(Number(sq.amt) || 0) + (live || sq.link ? ' · new payment link' : ' · no payment link yet'),
+    noLink: qDisc > 0 && !live && !sq.link,
+  };
+
   const earlierOk = !!(status && status.req && status.req.st === 'ok' && status.kind === 'need');
   const heads: Record<string, string> = { free: wanted > 0 || cps.length ? 'Inside your limit' : 'No approval needed', no: 'Not allowed', need: earlierOk ? (asked && asked.dBy) + ' approved less than this' : 'Needs ' + to + '’s OK', wait: 'Waiting for ' + to, ok: 'Approved by ' + (asked ? asked.dBy : ''), declined: (asked && asked.dBy ? asked.dBy : 'The approver') + ' declined' };
   const tones: Record<string, string> = { free: 'info', no: 'bad', need: 'warn', wait: 'warn', ok: 'good', declined: 'bad' };
@@ -157,9 +214,10 @@ export default function (v: any, ctx: MobileCtx): any {
     head: heads[kind], tone: tones[kind], kind,
     lines: (status && (kind === 'need' || kind === 'no') ? status.verdict.lines : []).map((t) => ({ t })), cls: '-' + tones[kind],
     meta: asked && kind === 'wait' ? 'Asked ' + asked.at + ' · ' + askLine(asked.disc, asked.cps) : (asked && (kind === 'ok' || kind === 'declined') ? (asked.dAt || '') + (asked.note ? ' · “' + asked.note + '”' : '') : ''),
-    isNeed: kind === 'need', isWait: kind === 'wait', isOk: kind === 'ok', isDeclined: kind === 'declined', isNo: kind === 'no', hasHead: wanted > 0 || cps.length > 0 || kind !== 'free', noHead: !(wanted > 0 || cps.length > 0 || kind !== 'free'),
+    isNeed: kind === 'need', isWait: kind === 'wait', isOk: kind === 'ok', isDeclined: kind === 'declined', isNo: kind === 'no', hasHead: kind !== 'free', noHead: kind === 'free',
     needWhy: kind === 'need' && rules.reason, why, whyId: 'apw', onWhy: (e: any) => set({ aprWhy: { ...whyMap, [lead]: e && e.target ? e.target.value : '' } }),
     askLabel: 'Ask ' + to, ask, withdraw, earlier: !!earlier, useApproved,
+    rq,
     useText: earlier && asked ? asked.dBy + ' approved ' + askLine(asked.dDisc != null ? asked.dDisc : asked.disc, asked.dCps || asked.cps) + '. More than that needs a new ask.' : '',
   };
 

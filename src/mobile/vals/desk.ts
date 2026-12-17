@@ -64,7 +64,7 @@ export default function (v: any, ctx: MobileCtx): any {
     // Send in the board's composer: a quote goes into the share log and becomes an outcome
     sendMsg: () => {
       const st = ctx.self.state, msg = st.msg;
-      const gate = msg ? msgGate(st, plain((v.sel && v.sel.name) || ''), msg.tpl) : '';
+      const gate = msg ? msgGate(st, plain((v.sel && v.sel.name) || ''), msg.tpl, v.send) : '';
       if (gate) { ctx.note(gate + '.'); return; }
       const quote = !!msg && msg.tpl === 'quote', ch = msg && msg.ch === 'mail' ? 'Email' : msg && msg.ch === 'sms' ? 'SMS' : 'WhatsApp';
       if (quote) logShare(ctx, ctx.fresh(), 'Text', ch);

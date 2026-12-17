@@ -16,9 +16,9 @@ export interface ShopCar {
 
 export const SHOP: ShopCar[] = [
   { job: 'JC-24118', inAt: '8:30 am', ready: '12:30 pm', delivered: true, work: 'Periodic service · 40,000 km', adv: 'Prasad', name: 'Ravi Teja', model: 'Alcazar Signature', reg: 'TG08 RT 5050', wait: false, ours: 'Renewed with us on 2 Nov · HDFC ERGO till 1 Nov 2027' },
-  { job: 'JC-24121', inAt: '8:45 am', ready: '6:00 pm', work: 'Accident repair · Bajaj Allianz claim', adv: 'Naresh', name: 'Mahesh Yadav', model: 'Venue N Line', reg: 'TG10 AP 3392', wait: false,
-    iib: { ins: 'Bajaj Allianz', end: '2027-01-02' },
-    scan: { mobile: '98661 20457', insurer: 'Bajaj Allianz', polNo: 'OG-26-1802-1801-00004517', ptype: 'OD+TP', odEnd: '2027-01-02', tpEnd: '2027-01-02', ncb: '25', idv: '880000', chassis: 'MALCU81CLPM311062', engine: 'G3LCPM311062' } },
+  { job: 'JC-24121', inAt: '8:45 am', ready: '6:00 pm', work: 'Accident repair · Bajaj General claim', adv: 'Naresh', name: 'Mahesh Yadav', model: 'Venue N Line', reg: 'TG10 AP 3392', wait: false,
+    iib: { ins: 'Bajaj General', end: '2027-01-02' },
+    scan: { mobile: '98661 20457', insurer: 'Bajaj General', polNo: 'OG-26-1802-1801-00004517', ptype: 'OD+TP', odEnd: '2027-01-02', tpEnd: '2027-01-02', ncb: '25', idv: '880000', chassis: 'MALCU81CLPM311062', engine: 'G3LCPM311062' } },
   { job: 'JC-24124', inAt: '9:10 am', ready: '4:30 pm', work: 'Periodic service · 50,000 km', adv: 'Naresh', name: 'Ramesh Kumar', model: 'Creta SX Diesel', reg: 'TS09 EX 4521', wait: true },
   { job: 'JC-24126', inAt: '9:25 am', ready: '1:30 pm', work: 'First free service · 1,000 km', adv: 'Prasad', name: 'Sai Krishna', model: 'Exter SX', reg: 'TG09 HD 1187', wait: true, ours: 'Insured by us with the car · ICICI Lombard till 14 Oct 2027' },
   { job: 'JC-24129', inAt: '9:50 am', ready: '6:30 pm', work: 'Periodic service · 20,000 km', adv: 'Naresh', name: 'Arjun Reddy', model: 'i20 Asta', reg: 'TS07 HK 2210', wait: false },

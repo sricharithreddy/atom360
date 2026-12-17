@@ -56,6 +56,8 @@
 /* Policy & quotes panel: nothing squeezes (tabs, cards); the panel scrolls and the sending bar stays at the bottom */
 section[aria-labelledby="qo12"] > *, section[aria-labelledby="qo12"] > div > * { flex-shrink: 0; }
 .dk-sendbar { position: sticky; bottom: -8px; z-index: 2; margin-bottom: -8px; padding-bottom: 8px; background: linear-gradient(180deg, rgba(255,244,234,0.97), #FFF2E6); }
+/* with something to do in it (ask, re-price, a refusal) the bar is tall: it sits after the quote instead of over it */
+.dk-sendbar:has(.ap-rq, .ap-askrow, .ap-banner.-bad, .ap-banner.-warn) { position: static; margin-bottom: 0; }
 
 /* ---- Customer column ---- */
 .m-desk.dk-relstrip { margin: 2px 0 0; }

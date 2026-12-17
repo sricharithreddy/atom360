@@ -98,7 +98,7 @@ export default function (v: any, ctx: MobileCtx): any {
     if (empty) { ctx.note('The message is empty. Write something or pick a template.'); return; }
     if (noSubj) { ctx.note('Add a subject before you send the email.'); return; }
     // the quote and the payment link carry the price: they wait for a discount or coupon approval like Send does
-    const gate = msg ? msgGate(s, plain((v.sel && v.sel.name) || ''), msg.tpl) : '';
+    const gate = msg ? msgGate(s, plain((v.sel && v.sel.name) || ''), msg.tpl, v.send) : '';
     if (gate) { ctx.note(gate + '.'); return; }
     // The dock's WhatsApp and Email buttons sit where Send appears, and Send sits where the dock's
     // Call button reappears. Ignore the second tap of a double tap on the way in, and hold the

@@ -35,3 +35,11 @@
 .m-desk .ap-askrow .m-btn { min-height: 38px; }
 .m-desk .ap-strip .ap-banner { padding: 8px 10px; font-size: 13px; }
 .m-desk .ap-strip .ap-banner .m-stack { gap: 4px; }
+
+/* re-price the quote with the discount */
+.ap-rq .m-btn { align-self: flex-start; }
+.ap-rqrow { display: flex; flex-direction: column; gap: 8px; }
+.ap-rqon { color: #166534; font-weight: 600; }
+.m-desk .ap-rqrow { flex-direction: row; flex-wrap: wrap; }
+.m-desk .ap-rqrow .m-field { flex: 1 1 180px; }
+.m-desk .ap-strip .ap-rq { padding: 8px 10px; font-size: 13px; }

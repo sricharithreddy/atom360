@@ -25,7 +25,7 @@ import renewal from './renewal';
 import relationship from './relationship';
 import dialer from './dialer';
 import approvals from './vals/approvals';
-import { roleOf, settingsOf, listOf, canDecide, REQ_MY_BRANCH, gateReason, couponsOf } from './approvals';
+import { roleOf, settingsOf, listOf, canDecide, REQ_MY_BRANCH, gateReason, couponsOf, quoteReason, wantedOf } from './approvals';
 import adminExtra from './vals/admin-extra';
 import manager from './vals/manager';
 import leadHistory from './vals/lead-history';
@@ -192,7 +192,9 @@ export function withMobile(Base: any): any {
     }
 
     /** Why Send is blocked for this lead by the discount and coupon rules, or '' (the board asks while it builds its values). */
-    aprGate(lead: string): string { try { return gateReason((this as any).state, lead); } catch { return ''; } }
+    aprGate(lead: string, q?: any): string {
+      try { const st = (this as any).state; return gateReason(st, lead) || quoteReason(wantedOf(st, lead), q); } catch { return ''; }
+    }
     /** The coupons the caller last asked for on this lead, until they pick coupons themselves. */
     aprCps(lead: string): string[] { try { return couponsOf((this as any).state, lead); } catch { return []; } }
 

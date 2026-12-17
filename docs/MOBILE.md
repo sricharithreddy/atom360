@@ -456,6 +456,23 @@ Callers can no longer give any discount or coupon they like. The rules sit in on
 
 **Insurer lists.** The Admin pickers (Priority insurer, Move leads by insurer) now list every insurer the broker works with (`src/mobile/insurers.ts`), not just those found on sample leads; "New India" on an old policy matches "New India Assurance".
 
+### The discount goes on the quote (Dec 2026)
+
+In India the own-damage discount is the insurer's: the insurer re-prices the policy with it and issues a new payment link. So an approved (or inside-the-limit) discount is not just a number on the lead. Once a discount may be given, the strip under the send bar asks to put it on the quote being sent:
+
+- **Live quote (insurer API, Cholamandalam):** "Re-price at 6%" re-prices it online (sample: our own estimate) with a new payment link.
+- **Quote from an insurer portal:** re-quote on the portal with the discount, then type the new premium and payment link. We check it is below the old premium, not more than 40% off, and warn when it is more than 5% from our estimate.
+
+The quote keeps `base`, `disc`, and the old link (`baseLink`, `baseExp`) so "Take the discount off" restores it. The premium split shows an "Own-damage discount" line after NCB, and the message, quote card and payment link carry the new premium. Send (and the composer's quote and payment templates) wait until the quote carries the discount the caller set (`quoteReason`). Each re-price is written to the lead's history. Suresh's sample quote already carries Ravi's approved 5%.
+
+The ₹ estimate takes the discount off own damage only: premium before GST, less third party (none on an own-damage-only policy), PA cover and the usual ₹2,725 of add-ons, then adds GST back.
+
+**Lapsed policies.** For a break-in, Send waits until the insurer approves the inspection, and the live quote reads "link after the inspection".
+
+**Insurer names.** Bajaj Allianz is Bajaj General Insurance Ltd (from 7 Oct 2025) and Future Generali is Generali Central Insurance Co Ltd (2025); old names on older policies still match (`insKey`). "Renewed with us" offers only the broker's insurers.
+
+**Compliance.** The customer quote card no longer promises a coupon; a reward for buying a policy can be a rebate under section 41 of the Insurance Act. Coupons stay as the workshop's own offer, never money off the premium. The broker's compliance team should sign off the coupon scheme.
+
 ### Admin is access, not a login (Dec 2026)
 
 There is no separate Admin login. Admin is an entitlement added to a manager's own login, as in a sales CRM. Vikram and Ravi are both managers; Vikram has admin access by default. Admin → Team has an "Admin access" switch on each manager's row (only someone with admin access can change it, and at least one person must keep it). State: `state.admAcc`. The board derives the effective role from it (`meR.role` is `Admin` for a manager with the entitlement), so every admin-only screen and the top approval tier follow the switch. The demo picker reads "Vikram · Manager · admin access". The domain model and mock backend follow the same idea: `Role` is `telecaller | manager`, and `User.adminAccess` is the entitlement. "Team lead" is now "Manager" everywhere: it was the same login.

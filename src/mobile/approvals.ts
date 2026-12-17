@@ -118,8 +118,8 @@ export const SEED: Req[] = [
   { id: 'a2', lead: 'Venkat Swamy', od: true, car: 'Creta EX', reg: 'TG11 MK 4410', ins: 'ICICI Lombard', prem: 20450, days: 23, by: 'Harsha', br: 'Kukatpally', at: 'Today 11:05 am', disc: 5, cps: ['₹1,000 service coupon', '₹500 renewal coupon'], why: 'Another dealer quoted about ₹1,200 less. 5% and the two coupons beat it. Calling him at 4:40 pm.', to: 'Manager', st: 'wait' },
   { id: 'a3', lead: 'Fatima Begum', od: true, car: 'Venue', reg: 'TG13 FB 5521', ins: 'IndusInd General', prem: 16720, days: 19, by: 'Anitha', br: 'Kukatpally', at: 'Today 12:58 pm', disc: 11, cps: [], why: 'Insured with New India, not with us. Our quote is about ₹1,800 above what she paid last year. Want this ready for the 5 pm call.', to: 'Admin', st: 'wait' },
   { id: 'a4', lead: 'Sunita Rao', car: 'Venue SX', reg: 'TS10 GA 7781', ins: 'Tata AIG', prem: 15250, days: -4, by: 'Anitha', br: 'Kukatpally', at: 'Today 11:34 am', disc: 0, cps: ['₹500 renewal coupon', '₹1,000 service coupon'], why: 'Expired 4 Nov and not answering. Two coupons in the WhatsApp may get her to book the inspection.', to: 'Manager', st: 'wait' },
-  { id: 'd1', lead: 'Rahul Verma', od: true, car: 'Creta Electric', reg: 'TG09 RV 7720', ins: 'Bajaj Allianz', prem: 32050, days: 14, by: 'Meghana', br: 'Kukatpally', at: 'Yesterday 4:25 pm', disc: 12, cps: [], why: 'His wife found an online quote about ₹3,000 lower. They decide after seeing ours on WhatsApp.', to: 'Admin', st: 'ok', dBy: 'Vikram', dAt: 'Today 10:20 am', dDisc: 10, dCps: [], note: 'Gave 10%. Send it with the cover side by side; the online one has no zero dep.' },
-  { id: 'd2', lead: 'Suresh Babu', car: 'Tucson', reg: 'TS09 SB 1010', ins: 'HDFC ERGO', prem: 31900, days: 7, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 4:05 pm', disc: 5, cps: ['₹1,000 service coupon', 'Accessories ₹750'], why: 'Asked for more than 5%. Two coupons on top of 5% should close it today.', to: 'Manager', st: 'ok', dBy: 'Ravi', dAt: 'Yesterday 4:30 pm', dDisc: 5, dCps: ['₹1,000 service coupon', 'Accessories ₹750'] },
+  { id: 'd1', lead: 'Rahul Verma', od: true, car: 'Creta Electric', reg: 'TG09 RV 7720', ins: 'Bajaj General', prem: 32050, days: 14, by: 'Meghana', br: 'Kukatpally', at: 'Yesterday 4:25 pm', disc: 12, cps: [], why: 'His wife found an online quote about ₹3,000 lower. They decide after seeing ours on WhatsApp.', to: 'Admin', st: 'ok', dBy: 'Vikram', dAt: 'Today 10:20 am', dDisc: 10, dCps: [], note: 'Gave 10%. Send it with the cover side by side; the online one has no zero dep.' },
+  { id: 'd2', lead: 'Suresh Babu', car: 'Tucson', reg: 'TS09 SB 1010', ins: 'Cholamandalam', prem: 32160, days: 7, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 4:05 pm', disc: 5, cps: ['₹1,000 service coupon', 'Accessories ₹750'], why: 'Asked for more than 5%. Two coupons on top of 5% should close it today.', to: 'Manager', st: 'ok', dBy: 'Ravi', dAt: 'Yesterday 4:30 pm', dDisc: 5, dCps: ['₹1,000 service coupon', 'Accessories ₹750'] },
   { id: 'd3', lead: 'Lakshmi Devi', car: 'Grand i10 Nios', reg: 'TS12 LD 0921', ins: 'HDFC ERGO', prem: 8700, days: 25, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 6:10 pm', disc: 10, cps: [], why: 'Lost to Digit online last year. Want to win her back.', to: 'Manager', st: 'no', dBy: 'Ravi', dAt: 'Yesterday 6:40 pm', note: 'She has not replied yet. Send the ₹500 welcome-back coupon first and ask again if she answers.' },
 ];
 
@@ -252,8 +252,22 @@ export const wantedOf = (state: any, lead: string): number => {
   return r ? (r.st === 'ok' && r.dDisc != null ? r.dDisc : r.disc) : 0;
 };
 
+/**
+ * A discount is the insurer's own: the quote has to be re-priced with it (a new premium and a new payment link)
+ * before it goes to the customer. `q` is the quote about to be sent, with the discount already on it (`disc`).
+ */
+export function quoteReason(wanted: number, q: { disc?: number; kind?: string; ins?: string; amt?: number | null } | null | undefined): string {
+  if (!q || q.amt == null || !q.ins) return '';
+  const d = Number(q.disc) || 0;
+  if (wanted === d) return '';
+  if (wanted > 0) return (q.kind === 'live' ? 'Put the ' + wanted + '% discount on the ' + q.ins + ' quote' : 'Get the ' + q.ins + ' quote re-priced at ' + wanted + '% off') + ' first';
+  return 'The ' + q.ins + ' quote still has ' + d + '% off. Take it off, or set the discount back to ' + d + '%';
+}
+/** The new premium once the insurer takes `pct` off own damage (the discount is before GST). */
+export const discountedPremium = (base: number, pct: number, car = '', od = false) => Math.round(base - discAmount(base, pct, car, od) * 1.18);
+
 /** Messages that carry the price or the payment link wait for approval like Send does. */
-export const msgGate = (state: any, lead: string, tpl: string): string => (tpl === 'quote' || tpl === 'pay' ? gateReason(state, lead) : '');
+export const msgGate = (state: any, lead: string, tpl: string, q?: any): string => (tpl === 'quote' || tpl === 'pay' ? gateReason(state, lead) || quoteReason(wantedOf(state, lead), q) : '');
 
 /** Why Send is blocked for this lead, or '' when the discount and coupons can go. */
 export function gateReason(state: any, lead: string): string {

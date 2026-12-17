@@ -39,10 +39,10 @@ export const MODES: PkMode[] = ['Cheque', 'Cash', 'UPI'];
 
 /** The name a premium cheque is written to: the insurance company, as banks need it in full. */
 const PAYEE: Record<string, string> = {
-  'Acko': 'Acko General Insurance Ltd', 'Bajaj Allianz': 'Bajaj Allianz General Insurance Co Ltd', 'Cholamandalam': 'Cholamandalam MS General Insurance Co Ltd',
+  'Acko': 'Acko General Insurance Ltd', 'Bajaj General': 'Bajaj General Insurance Ltd', 'Cholamandalam': 'Cholamandalam MS General Insurance Co Ltd',
   'Digit': 'Go Digit General Insurance Ltd', 'HDFC ERGO': 'HDFC ERGO General Insurance Co Ltd', 'ICICI Lombard': 'ICICI Lombard General Insurance Co Ltd',
   'IFFCO Tokio': 'IFFCO Tokio General Insurance Co Ltd', 'IndusInd General': 'IndusInd General Insurance Co Ltd', 'National Insurance': 'National Insurance Co Ltd',
-  'New India': 'The New India Assurance Co Ltd', 'Oriental Insurance': 'The Oriental Insurance Co Ltd', 'Royal Sundaram': 'Royal Sundaram General Insurance Co Ltd',
+  'New India': 'The New India Assurance Co Ltd', 'New India Assurance': 'The New India Assurance Co Ltd', 'Generali Central': 'Generali Central Insurance Co Ltd', 'Oriental Insurance': 'The Oriental Insurance Co Ltd', 'Royal Sundaram': 'Royal Sundaram General Insurance Co Ltd',
   'SBI General': 'SBI General Insurance Co Ltd', 'Tata AIG': 'Tata AIG General Insurance Co Ltd', 'United India': 'United India Insurance Co Ltd',
 };
 export const payeeOf = (ins: string) => PAYEE[ins] || (ins ? ins + ' (full name as on the quote)' : '');
@@ -75,7 +75,7 @@ const SEED: Pickup[] = [
   { id: 'PU-3107', k: null, name: 'Lakshmi Prasanna', car: 'i20 Asta · TS07 GM 3390', owner: 'Harsha', exec: 'Prakash', day: dayIso(0), slot: '4 pm – 7 pm', place: 'Home', addr: 'Flat 302, Sai Residency, KPHB Phase 3, Kukatpally, Hyderabad 500072', meet: 'Lakshmi Prasanna',
     amt: 14220, ins: 'ICICI Lombard', payee: payeeOf('ICICI Lombard'), mode: 'Cash', docs: ['PAN copy'], note: '', at: 'Today 11:30 am', status: 'new' },
   { id: 'PU-3108', k: null, name: 'Prasad Varma', car: 'Alcazar Platinum · TS09 FQ 8810', owner: 'Meghana', exec: 'Gopi', day: dayIso(1), slot: '10 am – 1 pm', place: 'Office', addr: 'Varma Pharma, Plot 41, IDA Uppal, Hyderabad 500039', meet: 'Accounts, ground floor',
-    amt: 36450, ins: 'Bajaj Allianz', payee: payeeOf('Bajaj Allianz'), mode: 'Cheque', docs: ['Signed proposal form', 'RC copy'], note: '', at: 'Today 12:40 pm', status: 'new' },
+    amt: 36450, ins: 'Bajaj General', payee: payeeOf('Bajaj General'), mode: 'Cheque', docs: ['Signed proposal form', 'RC copy'], note: '', at: 'Today 12:40 pm', status: 'new' },
 ];
 
 /** Every pickup: the sample ones as changed, plus the ones booked in this session (newest first). */

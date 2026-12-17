@@ -16,8 +16,8 @@ const DATA: Ev[][] = [
     s('14 Jun 2026', 'Periodic service · Venue', '24,900 km', 6150, 'Naveen'),
     { d: '11 May 2026', kind: 'sales', t: 'Accessories · Venue', sub: 'Dash cam, seat covers · ' + SHOW, amt: 14200, by: 'Praveen' },
     s('9 Feb 2026', 'Accident repair · Venue', '19,600 km · rear bumper repaint, paid by customer to keep NCB', 9800, 'Naveen'),
-    { d: '20 Nov 2025', kind: 'ins', t: 'Renewed with us · Bajaj Allianz', sub: 'Venue · OD only', amt: 11600, by: 'Anitha', tag: 'us' },
-    { d: '21 Nov 2024', kind: 'ins', t: 'New car policy · Bajaj Allianz', sub: 'Venue · from the selling dealer · 1 year OD + 3 years TP', tag: 'ext' },
+    { d: '20 Nov 2025', kind: 'ins', t: 'Renewed with us · Bajaj General', sub: 'Venue · OD only', amt: 11600, by: 'Anitha', tag: 'us' },
+    { d: '21 Nov 2024', kind: 'ins', t: 'New car policy · Bajaj General', sub: 'Venue · from the selling dealer · 1 year OD + 3 years TP', tag: 'ext' },
   ],
   [ // 1 Mohammed Irfan: bought the Verna here last year
     s('2 Sep 2026', 'Free service (2nd)', '9,400 km', 0, 'Imran'),
@@ -81,7 +81,7 @@ const DATA: Ev[][] = [
   ],
   [ // 9 Rahul Verma: bought the Creta Electric here last year
     s('25 Sep 2026', 'Periodic service', '14,200 km · EV check, software update', 2900, 'Imran'),
-    { d: '23 Nov 2025', kind: 'ins', t: 'New car policy · Bajaj Allianz', sub: 'Sold with the car · 1 year OD + 3 years TP', amt: 62000, by: 'Meghana', tag: 'new' },
+    { d: '23 Nov 2025', kind: 'ins', t: 'New car policy · Bajaj General', sub: 'Sold with the car · 1 year OD + 3 years TP', amt: 62000, by: 'Meghana', tag: 'new' },
     { d: '23 Nov 2025', kind: 'sales', t: 'Bought Creta Electric', sub: SHOW, amt: 2210000, by: 'Sneha' },
   ],
   [ // 10 Lakshmi Devi: lost last year

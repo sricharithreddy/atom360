@@ -148,3 +148,26 @@ describe('a lead shows what its caller asked for', () => {
     expect(gateReason({ me: 'anitha', aprW: { 'Suresh Babu': 8 } }, 'Suresh Babu')).toBe('Ravi approved 5% off · 2 coupons (₹1,750). Use that, or ask again');
   });
 });
+
+import { quoteReason, discountedPremium, msgGate } from './approvals';
+describe('the discount goes on the quote', () => {
+  const live = { ins: 'Cholamandalam', kind: 'live', amt: 10150, disc: 0 };
+  const manual = { ins: 'HDFC ERGO', kind: 'manual', amt: 17640, disc: 0 };
+  it('holds Send until the quote carries the discount', () => {
+    expect(quoteReason(0, live)).toBe('');
+    expect(quoteReason(4, live)).toBe('Put the 4% discount on the Cholamandalam quote first');
+    expect(quoteReason(8, manual)).toBe('Get the HDFC ERGO quote re-priced at 8% off first');
+    expect(quoteReason(4, { ...live, disc: 4 })).toBe('');
+    expect(quoteReason(0, { ...live, disc: 4 })).toMatch(/still has 4% off/);
+    expect(quoteReason(5, { ...manual, amt: null })).toBe('');
+  });
+  it('takes the discount off own damage before GST', () => {
+    // Venue OD only ₹10,150: ₹8,602 before GST, less ₹2,725 add-ons = ₹5,877; 4% = ₹235, ₹277 with GST
+    expect(discountedPremium(10150, 4, 'Venue S(O)', true)).toBe(9873);
+    expect(discountedPremium(10150, 0, 'Venue S(O)', true)).toBe(10150);
+  });
+  it('holds the quote and payment messages too, not the others', () => {
+    expect(msgGate({ me: 'anitha', aprW: { 'Priya Sharma': 4 } }, 'Priya Sharma', 'quote', live)).toMatch(/^Put the 4%/);
+    expect(msgGate({ me: 'anitha', aprW: { 'Priya Sharma': 4 } }, 'Priya Sharma', 'docs', live)).toBe('');
+  });
+});

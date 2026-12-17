@@ -5,8 +5,9 @@ import { afterQuoteSent } from '../quote-sent';
 /** Branded quote card (m.qcard.*): an image of the quote, made on the phone, shared on WhatsApp. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-/** Placeholder dealership branding for the sample. Replace with the dealer's own name, branch and logo. */
-export const DEALER = { name: 'Autoprism Motors', branch: 'Kukatpally', perks: ['Cashless claims at our workshop', '₹1,000 service coupon when you renew', 'Pay safely by UPI link'] };
+/** Placeholder dealership branding for the sample. Replace with the dealer's own name, branch and logo.
+ *  No coupon or gift is promised on the card: a reward for buying a policy can be a rebate (Insurance Act, s.41). */
+export const DEALER = { name: 'Autoprism Motors', branch: 'Kukatpally', perks: ['Cashless claims at our workshop', 'Help with your claim from our insurance desk', 'Pay safely by UPI link'] };
 
 const W = 1080;
 const ink = '#0B1A47', muted = '#5B6482', line = '#E4E7F2', soft = '#F4F5FA';
@@ -136,7 +137,7 @@ async function draw(d: CardData): Promise<string> {
   // footer
   c.fillStyle = soft; c.fillRect(0, H - 120, W, 120);
   c.fillStyle = ink; c.font = F(700, 27); c.fillText(d.caller + ' · ' + DEALER.name, 64, H - 70);
-  c.fillStyle = muted; c.font = F(500, 21); c.fillText('Premium as per the insurer on the quote date. Subject to policy terms. Reply on WhatsApp to renew.', 64, H - 34);
+  c.fillStyle = muted; c.font = F(500, 21); c.fillText('Premium as per the insurer on the quote date. Sold through our insurance broker partner. Subject to policy terms.', 64, H - 34);
   return cv.toDataURL('image/png');
 }
 

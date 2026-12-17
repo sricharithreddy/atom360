@@ -12,4 +12,18 @@
 </div>
 </div>
 </sc-if>
+<sc-if value="{{ m.apr.lead.rq.show }}">
+<div class="m-banner -warn ap-rq" role="status">
+<div class="m-grow m-stack -tight">
+<strong>{{ m.apr.lead.rq.head }}</strong>
+<span class="m-small">{{ m.apr.lead.rq.text }}</span>
+<sc-if value="{{ m.apr.lead.rq.manual }}"><div class="ap-rqrow">
+<div class="m-field"><label for="aprqA">New premium incl. GST (₹)</label><input id="aprqA" class="m-input" type="text" inputmode="numeric" autocomplete="off" value="{{ m.apr.lead.rq.amt }}" onChange="{{ m.apr.lead.rq.onAmt }}" aria-invalid="{{ m.apr.lead.rq.amtBad }}" placeholder="From the insurer portal"></div>
+<div class="m-field"><label for="aprqL">New payment link</label><input id="aprqL" class="m-input" type="url" autocomplete="off" value="{{ m.apr.lead.rq.link }}" onChange="{{ m.apr.lead.rq.onLink }}" placeholder="https://"></div>
+</div></sc-if>
+<button type="button" class="m-btn -primary -sm" onClick="{{ m.apr.lead.rq.apply }}">{{ m.apr.lead.rq.btn }}</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ m.apr.lead.rq.on }}"><p class="m-tiny ap-rqon">{{ m.apr.lead.rq.onLine }}</p></sc-if>
 </div>

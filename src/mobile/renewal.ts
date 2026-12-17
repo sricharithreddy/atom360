@@ -9,12 +9,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MobileCtx } from './logic';
 import { plainName } from './stages';
+import { INSURERS as BROKER_INSURERS } from './insurers';
 import { vehicleOf } from './vals/lead-summary';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const TODAY = '2026-11-08'; // the board's demo date
 const BACK_DAYS = 60;       // back in the queue this many days before the next expiry
-const INSURERS = ['Cholamandalam', 'ICICI Lombard', 'HDFC ERGO', 'Bajaj Allianz', 'Tata AIG', 'IndusInd General', 'SBI General', 'Digit', 'Acko', 'New India', 'United India', 'Royal Sundaram'];
+// renewed with us: only the insurers the dealer sells through its broker
+const INSURERS = BROKER_INSURERS;
 const METHODS = ['UPI', 'Card', 'Net banking', 'Cheque', 'Cash'];
 const READ_MS = 1600;
 // what a failed check means, in plain words (for the manager and the toast)
