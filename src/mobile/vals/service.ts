@@ -184,7 +184,7 @@ export default function (v: any, ctx: MobileCtx): any {
     : kind === 'attach' ? 'Already a renewal lead with ' + lead.owner + '. The policy copy is added to it' + (noCalls ? ', and ' + lead.owner + ' is told the customer does not want renewal calls.' : where !== 'gone' ? ' and ' + lead.owner + ' is told the customer is here.' : '.')
       : kind === 'nocall' ? 'Saved for the service record only. No calls or messages.'
         : kind === 'held' ? 'Policy ends ' + fmtDate(f.odEnd) + '. The lead goes to a caller on ' + fmtDate(holdIso) + ', ' + allotD + ' days before (Lead rules).'
-          : !owner ? 'No telecaller is active. The lead waits for the team lead to assign it.'
+          : !owner ? 'No telecaller is active. The lead waits for the manager to assign it.'
             : expired + (again ? 'Updates the lead with ' + owner + ' (scanned at ' + old!.at + ')' : 'New lead for ' + owner) + (where === 'wait' ? ', who is asked to call now while the customer is here.' : where === 'pickup' ? ', who calls before the customer collects the car' + (ready ? ' at ' + ready : '') + '.' : '.');
   const saveLabel = kind === 'attach' ? 'Add to ' + lead.owner + '’s lead' : kind === 'nocall' ? 'Save without calls' : kind === 'held' ? (again ? 'Update' : 'Save for later') : again ? 'Update the lead' : owner ? 'Create lead for ' + owner : 'Create lead';
   // the form, or anything typed before going back to the first step

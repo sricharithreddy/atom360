@@ -3,9 +3,11 @@
 import type { AiState, Customer, Dealer, Lead, LeadPermissions, Policy, User } from '../domain/types';
 import { dateIn, daysBetween, hourIn } from './time';
 
-export const isManager = (u: Pick<User, 'role'>) => u.role === 'team_lead' || u.role === 'admin';
+export const isManager = (u: Pick<User, 'role'>) => u.role === 'manager';
+/** Admin is access on a manager's login, not a role of its own. */
+export const hasAdmin = (u: Pick<User, 'role' | 'adminAccess'>) => u.role === 'manager' && !!u.adminAccess;
 
-/** Only the owner, a team lead or an admin can change a lead or log an outcome on it. */
+/** Only the owner or a manager can change a lead or log an outcome on it. */
 export function canEditLead(user: Pick<User, 'id' | 'role'>, lead: Pick<Lead, 'ownerId'>): boolean {
   return isManager(user) || lead.ownerId === user.id;
 }
@@ -14,7 +16,7 @@ export function canEditLead(user: Pick<User, 'id' | 'role'>, lead: Pick<Lead, 'o
 export function callBlock(user: Pick<User, 'id' | 'role'>, lead: Pick<Lead, 'ownerId'>, customer: Pick<Customer, 'doNotCall' | 'wrongNumber'>, dealer: Dealer, ownerName: string, now: Date): LeadPermissions['callBlock'] {
   if (customer.wrongNumber) return { code: 'wrong_number', label: 'Wrong number', reason: 'This number is wrong. Calls and messages stop until you add the correct number.' };
   if (customer.doNotCall) return { code: 'do_not_call', label: 'Do not call', reason: 'The customer asked not to be called.' };
-  if (!canEditLead(user, lead)) return { code: 'not_owner', label: 'Not your lead', reason: `This lead belongs to ${ownerName}. Only ${ownerName} or a team lead can call it. You can send a WhatsApp message.` };
+  if (!canEditLead(user, lead)) return { code: 'not_owner', label: 'Not your lead', reason: `This lead belongs to ${ownerName}. Only ${ownerName} or a manager can call it. You can send a WhatsApp message.` };
   const h = hourIn(dealer.timezone, now);
   if (h < dealer.callStartHour || h >= dealer.callEndHour) return { code: 'outside_hours', label: 'Calling closed', reason: `You can call between ${hourLabel(dealer.callStartHour)} and ${hourLabel(dealer.callEndHour)}.` };
   return null;

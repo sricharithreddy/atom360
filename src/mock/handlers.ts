@@ -60,7 +60,7 @@ function detailOf(db: Db, lead: Lead, me: MockUser, now: Date): LeadDetail {
     lead, card: cardOf(db, lead, me, now),
     customer: { name: customer.name, language: customer.language, address: customer.address, mobileMasked: mask(customer.mobile), emailMasked: customer.email ? maskEmail(customer.email) : null, doNotCall: customer.doNotCall },
     vehicle, prevPolicy: prev,
-    renewedBefore: lead.allottedWhy === 'moved' ? `Moved to ${owner.name} by a team lead or admin.` : renewedBeforeSentence(prev, !!prev && !prev.isRenewal, db.users, me, owner.name),
+    renewedBefore: lead.allottedWhy === 'moved' ? `Moved to ${owner.name} by a manager.` : renewedBeforeSentence(prev, !!prev && !prev.isRenewal, db.users, me, owner.name),
     quotes: db.quotes.filter((q) => q.leadId === lead.id).sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     history, openCall,
   };
@@ -175,7 +175,7 @@ export const handlers = [
     if (!me) return fail(401, 'Please sign in again.');
     const db = getDb(), now = new Date(), lead = db.leads.find((l) => l.id === params.id);
     if (!lead) return fail(404, 'This lead no longer exists.');
-    if (!canEditLead(me, lead)) return fail(403, 'Only the owner or a team lead can log an outcome on this lead.');
+    if (!canEditLead(me, lead)) return fail(403, 'Only the owner or a manager can log an outcome on this lead.');
     const input = (await request.json()) as OutcomeInput;
     const needsWhen = input.outcome !== 'closed';
     if (needsWhen && !input.nextCallAt) return fail(422, 'Pick when the next call should happen.');
@@ -206,7 +206,7 @@ export const handlers = [
     if (!me) return fail(401, 'Please sign in again.');
     const db = getDb(), now = new Date(), lead = db.leads.find((l) => l.id === params.id);
     if (!lead) return fail(404, 'This lead no longer exists.');
-    if (!canEditLead(me, lead)) return fail(403, 'Only the owner or a team lead can add a quote to this lead.');
+    if (!canEditLead(me, lead)) return fail(403, 'Only the owner or a manager can add a quote to this lead.');
     const input = (await request.json()) as QuoteInput & { id?: string };
     if (!input.insurer?.trim()) return fail(422, 'Add the insurance company.');
     if (input.paymentLink && !/^https?:\/\/\S+$/.test(input.paymentLink)) return fail(422, 'The payment link should start with http:// or https://');

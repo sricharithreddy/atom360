@@ -7,7 +7,7 @@ import {
   askLine, canDecide, discAmount, listOf, maxFor, nameOf, roleOf, settingsOf, statusFor, judge,
 } from '../approvals';
 
-/** Discount and coupon approvals (m.apr.*): the approver's screen (team lead and admin), the telecaller's strip on a
+/** Discount and coupon approvals (m.apr.*): the approver's screen (manager and admin), the telecaller's strip on a
  *  lead, and the Admin → Approvals settings. Rules live in ../approvals.ts. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const tog = (on: boolean) => ({ press: on ? 'true' : 'false', bg: on ? '#166534' : '#C9CEE0', knob: on ? '18px' : '2px' });
@@ -67,7 +67,7 @@ export default function (v: any, ctx: MobileCtx): any {
       why: r.why, over: why.lines.map((t) => ({ t })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + approverOf(s, r.to) : '',
       open: openLead(r),
       st: r.st, isWait: r.st === 'wait', isOk: r.st === 'ok', isNo: r.st === 'no', can,
-      toTag: r.to === 'Admin' ? 'Needs the admin' : 'Team lead',
+      toTag: r.to === 'Admin' ? 'Needs admin access' : 'Manager',
       // approve with changes
       hasDisc: r.disc > 0, disc: String(disc), max, discMax: 'Up to ' + max + '%', discId: 'apd' + r.id,
       onDisc: (ev: any) => { const n = Math.max(0, Math.min(max, parseInt(ev && ev.target ? ev.target.value : '0', 10) || 0)); setEd(r.id, { disc: n }); },
@@ -95,12 +95,12 @@ export default function (v: any, ctx: MobileCtx): any {
     tabs, isWait: tab === 'wait', cards, none: cards.length === 0,
     noneText: tab === 'wait' ? 'Nothing is waiting. Callers will ask here when they want to go above their limit.' : 'No decisions yet.',
     kpis: [
-      { k: 'Waiting for you', v: String(forMe.length), sub: waiting.length > forMe.length ? waiting.length - forMe.length + ' for ' + (isAdmin ? '' : 'the admin') : (forMe.length ? 'Oldest ' + (waiting.filter((r) => canDecide(role, r, lim))[0] || ({} as any)).at : 'All clear'), cls: forMe.length > 0 ? '-hot' : '' },
+      { k: 'Waiting for you', v: String(forMe.length), sub: waiting.length > forMe.length ? waiting.length - forMe.length + ' for ' + approverOf(s, 'Admin') : (forMe.length ? 'Oldest ' + (waiting.filter((r) => canDecide(role, r, lim))[0] || ({} as any)).at : 'All clear'), cls: forMe.length > 0 ? '-hot' : '' },
       { k: 'Decided today', v: String(todayDone), sub: 'Approved or declined', cls: '' },
       { k: 'Given this month', v: inrShort(MONTH_GIVEN.disc + liveGiven + MONTH_GIVEN.cps + liveCps), sub: 'Discounts ' + inrShort(MONTH_GIVEN.disc + liveGiven) + ' · coupons ' + inrShort(MONTH_GIVEN.cps + liveCps), cls: '' },
     ],
     head: role === 'Admin' ? 'Requests from every outlet' : 'Requests from ' + REQ_MY_BRANCH,
-    rule: role === 'Admin' ? 'You decide anything up to ' + lim.ad + '%.' : 'You decide up to ' + lim.tl + '%. Bigger ones go to the admin.',
+    rule: role === 'Admin' ? 'You decide anything up to ' + lim.ad + '%.' : 'You decide up to ' + lim.tl + '%. Bigger ones go to ' + approverOf(s, 'Admin') + '.',
   };
 
   // ---------------------------------------------------------------- the telecaller's strip on a lead
@@ -118,7 +118,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const ask = () => {
     if (!status || status.kind !== 'need') return;
     if (rules.reason && !why.trim()) { ctx.note('Say why, so ' + to + ' can decide quickly.'); return; }
-    const req: Req = { id: 'r' + (list.length + 1) + String(Date.now()).slice(-4), lead, car: vehicle[0] || '', reg: vehicle[1] || '', ins: (v.send && v.send.ins) || '', prem: amt, days, by: me, br: REQ_MY_BRANCH, at: when, disc: wanted, cps: cps.slice(), why: why.trim(), to: status.verdict.to as 'Team lead' | 'Admin', st: 'wait' };
+    const req: Req = { id: 'r' + (list.length + 1) + String(Date.now()).slice(-4), lead, car: vehicle[0] || '', reg: vehicle[1] || '', ins: (v.send && v.send.ins) || '', prem: amt, days, by: me, br: REQ_MY_BRANCH, at: when, disc: wanted, cps: cps.slice(), why: why.trim(), to: status.verdict.to as 'Manager' | 'Admin', st: 'wait' };
     const rest = list.filter((r) => !(r.lead === lead && r.by === me && r.st === 'wait'));
     set({ aprQ: [req].concat(rest), mToast: 'Sent to ' + to + '. You can send the quote when it is approved.' });
   };
@@ -135,7 +135,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const free = role === 'Telecaller'
     ? 'Up to ' + lim.tc + '% and ' + plural(rules.cOn ? rules.cFreeN : rules.cMax, 'coupon', 'coupons') + (rules.cOn ? ' (up to ' + inr(rules.cFreeV) + ')' : '') + ' without asking.'
     : 'Up to ' + (role === 'Admin' ? lim.ad : lim.tl) + '% and ' + plural(rules.cMax, 'coupon', 'coupons') + ' without asking.';
-  const above = rules.dOn && role === 'Telecaller' ? ' ' + approverOf(s, 'Team lead') + ' approves up to ' + lim.tl + '%, ' + approverOf(s, 'Admin') + ' up to ' + lim.ad + '%.' : (rules.dOn && role === 'Team lead' ? ' ' + approverOf(s, 'Admin') + ' approves up to ' + lim.ad + '%.' : (!rules.dOn ? ' Bigger discounts are switched off.' : ''));
+  const above = rules.dOn && role === 'Telecaller' ? ' ' + approverOf(s, 'Manager') + ' approves up to ' + lim.tl + '%, ' + approverOf(s, 'Admin') + ' up to ' + lim.ad + '%.' : (rules.dOn && role === 'Manager' ? ' ' + approverOf(s, 'Admin') + ' approves up to ' + lim.ad + '%.' : (!rules.dOn ? ' Bigger discounts are switched off.' : ''));
   const heads: Record<string, string> = { free: wanted > 0 || cps.length ? 'Inside your limit' : 'No approval needed', no: 'Not allowed', need: 'Needs ' + to + '’s OK', wait: 'Waiting for ' + to, ok: 'Approved by ' + (asked ? asked.dBy : ''), declined: (asked && asked.dBy ? asked.dBy : 'The approver') + ' declined' };
   const tones: Record<string, string> = { free: 'info', no: 'bad', need: 'warn', wait: 'warn', ok: 'good', declined: 'bad' };
   const leadVals = {
@@ -168,8 +168,8 @@ export default function (v: any, ctx: MobileCtx): any {
     dOnly: dOn, cOnly: rules.cOn,
     example: [
       'A telecaller can give ' + lim.tc + '% and ' + plural(rules.cOn ? rules.cFreeN : rules.cMax, 'coupon', 'coupons') + (rules.cOn ? ' (up to ' + inr(rules.cFreeV) + ')' : '') + ' without asking.',
-      dOn ? 'Above that, up to ' + lim.tl + '%, the team lead decides. Up to ' + lim.ad + '%, the admin decides.' : 'Above ' + lim.tc + '% is not allowed.',
-      rules.cOn ? 'More than ' + plural(rules.cFreeN, 'coupon', 'coupons') + ', or coupons worth more than ' + inr(rules.cFreeV) + ', needs the team lead.' : 'Telecallers choose coupons freely.',
+      dOn ? 'Above that, up to ' + lim.tl + '%, their manager decides. Up to ' + lim.ad + '%, a manager with admin access decides (' + approverOf(s, 'Admin') + ').' : 'Above ' + lim.tc + '% is not allowed.',
+      rules.cOn ? 'More than ' + plural(rules.cFreeN, 'coupon', 'coupons') + ', or coupons worth more than ' + inr(rules.cFreeV) + ', needs their manager.' : 'Telecallers choose coupons freely.',
       'Nobody can give more than ' + plural(rules.cMax, 'coupon', 'coupons') + ' or ' + lim.ad + '%.',
     ].map((t) => ({ t })),
     waitN: waiting.length,

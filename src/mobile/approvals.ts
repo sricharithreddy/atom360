@@ -3,22 +3,22 @@
 //
 // How it works
 //  - A telecaller may give a discount up to their own limit, and coupons up to a free amount, without asking.
-//  - Above that, if approvals are on, the team lead decides. Above the team lead's limit the admin decides.
+//  - Above that, if approvals are on, the manager decides. Above the manager's limit the admin decides.
 //  - Above the admin's limit, or more coupons than the hard cap, it is not allowed at all.
 //  - If approvals are off, there is nobody to ask: a discount above the telecaller's limit is not allowed,
 //    and a telecaller may give coupons up to the hard cap.
-//  - A team lead giving a discount is held to the team lead's limit, and above it asks the admin.
+//  - A manager giving a discount is held to the manager's limit, and above it asks the admin.
 // The limits come from Admin → Approvals (state.payo.disc and state.aprS).
 
-export type Role = 'Telecaller' | 'Team lead' | 'Admin';
+export type Role = 'Telecaller' | 'Manager' | 'Admin';
 export type Level = 'free' | 'ask' | 'no';
 
 /** The most each role may give or approve, in percent off the own-damage premium. */
 export interface Limits { tc: number; tl: number; ad: number }
 export interface Rules {
-  /** Bigger discounts go to the team lead (and the admin above that). Off: above the telecaller's limit is not allowed. */
+  /** Bigger discounts go to the manager (and the admin above that). Off: above the telecaller's limit is not allowed. */
   dOn: boolean;
-  /** Extra coupons go to the team lead. Off: telecallers may give up to the most per renewal. */
+  /** Extra coupons go to the manager. Off: telecallers may give up to the most per renewal. */
   cOn: boolean;
   /** Coupons a telecaller may give without asking, and what they may be worth in all. */
   cFreeN: number; cFreeV: number;
@@ -44,14 +44,14 @@ const plural = (n: number, one: string, many: string) => n + ' ' + (n === 1 ? on
 export interface Verdict {
   level: Level;
   /** Who has to say yes, when level is 'ask'. */
-  to: '' | 'Team lead' | 'Admin';
+  to: '' | 'Manager' | 'Admin';
   /** Why, in plain words: one line per thing that is over. */
   lines: string[];
   /** For the telecaller: the discount alone and the coupons alone. */
   disc: Level; cps: Level;
 }
 
-const own = (role: Role, l: Limits) => (role === 'Admin' ? l.ad : role === 'Team lead' ? l.tl : l.tc);
+const own = (role: Role, l: Limits) => (role === 'Admin' ? l.ad : role === 'Manager' ? l.tl : l.tc);
 
 /**
  * Where a discount of `pct` and a set of coupons stand for someone in `role`.
@@ -61,16 +61,16 @@ export function judge(role: Role, pctIn: number, cps: string[], lim: Limits, r: 
   const pct = Math.max(0, Number(pctIn) || 0);
   const lines: string[] = [];
   let disc: Level = 'free', cpl: Level = 'free';
-  let to: '' | 'Team lead' | 'Admin' = '';
-  const raise = (who: 'Team lead' | 'Admin') => { if (to !== 'Admin') to = who; };
+  let to: '' | 'Manager' | 'Admin' = '';
+  const raise = (who: 'Manager' | 'Admin') => { if (to !== 'Admin') to = who; };
 
   // ---- discount
   const mine = own(role, lim);
   if (pct > mine) {
     const word = role === 'Telecaller' ? 'your' : 'the';
     if (!r.dOn) { disc = 'no'; lines.push(pct + '% is above ' + word + ' ' + mine + '% limit. Approvals are off, so it cannot be given.'); }
-    else if (role === 'Telecaller' && pct <= lim.tl) { disc = 'ask'; raise('Team lead'); lines.push(pct + '% is above your ' + mine + '% limit.'); }
-    else if (role !== 'Admin' && pct <= lim.ad) { disc = 'ask'; raise('Admin'); lines.push(pct + '% is above ' + (role === 'Telecaller' ? 'what a team lead may approve (' + lim.tl + '%)' : 'the team lead limit of ' + mine + '%') + '.'); }
+    else if (role === 'Telecaller' && pct <= lim.tl) { disc = 'ask'; raise('Manager'); lines.push(pct + '% is above your ' + mine + '% limit.'); }
+    else if (role !== 'Admin' && pct <= lim.ad) { disc = 'ask'; raise('Admin'); lines.push(pct + '% is above ' + (role === 'Telecaller' ? 'what a manager may approve (' + lim.tl + '%)' : 'the manager limit of ' + mine + '%') + '.'); }
     else { disc = 'no'; lines.push(pct + '% is more than the most that can be approved (' + lim.ad + '%).'); }
   }
 
@@ -80,9 +80,9 @@ export function judge(role: Role, pctIn: number, cps: string[], lim: Limits, r: 
   else if (role === 'Telecaller') {
     // with approvals off there is nobody to ask: a telecaller gives up to the hard cap
     const over = r.cOn && (n > r.cFreeN || val > r.cFreeV);
-    if (over) { cpl = 'ask'; raise('Team lead'); lines.push(plural(n, 'coupon', 'coupons') + ' worth ' + inr(val) + ' is above ' + plural(r.cFreeN, 'coupon', 'coupons') + ' or ' + inr(r.cFreeV) + '.'); }
+    if (over) { cpl = 'ask'; raise('Manager'); lines.push(plural(n, 'coupon', 'coupons') + ' worth ' + inr(val) + ' is above ' + plural(r.cFreeN, 'coupon', 'coupons') + ' or ' + inr(r.cFreeV) + '.'); }
   }
-  // (a team lead or the admin gives coupons up to the hard cap without asking)
+  // (a manager or the admin gives coupons up to the hard cap without asking)
 
   const level: Level = disc === 'no' || cpl === 'no' ? 'no' : disc === 'ask' || cpl === 'ask' ? 'ask' : 'free';
   return { level, to: level === 'ask' ? to : '', lines, disc, cps: cpl };
@@ -98,7 +98,7 @@ export interface Req {
   /** The telecaller and their outlet. */
   by: string; br: string; at: string;
   disc: number; cps: string[]; why: string;
-  to: 'Team lead' | 'Admin';
+  to: 'Manager' | 'Admin';
   st: ReqStatus;
   /** What the approver decided. */
   dBy?: string; dAt?: string; dDisc?: number; dCps?: string[]; note?: string;
@@ -106,13 +106,13 @@ export interface Req {
 
 /** The sample queue: what Ravi and Vikram see on a normal working day. */
 export const SEED: Req[] = [
-  { id: 'a1', lead: 'Suresh Babu', car: 'Tucson', reg: 'TS09 SB 1010', ins: 'HDFC ERGO', prem: 31900, days: 7, by: 'Anitha', br: 'Kukatpally', at: 'Today 12:48 pm', disc: 9, cps: [], why: 'Another dealer quoted ₹2,000 less. He will pay today if we match it.', to: 'Team lead', st: 'wait' },
-  { id: 'a2', lead: 'Venkat Swamy', car: 'Creta EX', reg: 'TG11 MK 4410', ins: 'ICICI Lombard', prem: 20450, days: 23, by: 'Harsha', br: 'Kukatpally', at: 'Today 12:21 pm', disc: 5, cps: ['₹1,000 service coupon', 'Accessories ₹750'], why: 'Third renewal with us. Asked for something extra for staying.', to: 'Team lead', st: 'wait' },
+  { id: 'a1', lead: 'Suresh Babu', car: 'Tucson', reg: 'TS09 SB 1010', ins: 'HDFC ERGO', prem: 31900, days: 7, by: 'Anitha', br: 'Kukatpally', at: 'Today 12:48 pm', disc: 9, cps: [], why: 'Another dealer quoted ₹2,000 less. He will pay today if we match it.', to: 'Manager', st: 'wait' },
+  { id: 'a2', lead: 'Venkat Swamy', car: 'Creta EX', reg: 'TG11 MK 4410', ins: 'ICICI Lombard', prem: 20450, days: 23, by: 'Harsha', br: 'Kukatpally', at: 'Today 12:21 pm', disc: 5, cps: ['₹1,000 service coupon', 'Accessories ₹750'], why: 'Third renewal with us. Asked for something extra for staying.', to: 'Manager', st: 'wait' },
   { id: 'a3', lead: 'Mohammed Irfan', car: 'Verna SX', reg: 'TG08 JQ 9012', ins: 'SBI General', prem: 25100, days: 17, by: 'Anitha', br: 'Kukatpally', at: 'Today 11:40 am', disc: 14, cps: [], why: 'Says the online price is ₹2,900 lower. Agreed to renew on a call at 3:30 pm if matched.', to: 'Admin', st: 'wait' },
-  { id: 'a4', lead: 'Sunita Rao', car: 'Venue SX', reg: 'TS10 GA 7781', ins: 'Tata AIG', prem: 15250, days: -4, by: 'Meghana', br: 'Kukatpally', at: 'Yesterday 5:05 pm', disc: 0, cps: ['₹500 renewal coupon', '₹1,000 service coupon'], why: 'Policy expired 4 days ago. A coupon may bring her back before the inspection.', to: 'Team lead', st: 'wait' },
-  { id: 'd1', lead: 'Rahul Verma', car: 'Creta Electric', reg: 'TG09 RV 7720', ins: 'Bajaj Allianz', prem: 32050, days: 14, by: 'Anitha', br: 'Kukatpally', at: 'Today 10:12 am', disc: 8, cps: [], why: 'Compared with another dealer’s quote.', to: 'Team lead', st: 'ok', dBy: 'Ravi', dAt: 'Today 10:31 am', dDisc: 8, dCps: [] },
-  { id: 'd2', lead: 'Priya Sharma', car: 'Venue S(O)', reg: 'TG08 GH 1123', ins: 'IndusInd General', prem: 10640, days: 12, by: 'Harsha', br: 'Kukatpally', at: 'Yesterday 4:50 pm', disc: 9, cps: ['Free interior cleaning'], why: 'Wants the same price as last year.', to: 'Team lead', st: 'ok', dBy: 'Ravi', dAt: 'Yesterday 5:20 pm', dDisc: 6, dCps: ['Free interior cleaning'], note: 'Gave 6%, not 9%. The cleaning stays.' },
-  { id: 'd3', lead: 'Kavya Nair', car: 'Exter SX', reg: 'TG09 FB 3301', ins: 'Cholamandalam', prem: 9850, days: 28, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 2:15 pm', disc: 7, cps: [], why: 'First renewal. Asked for a discount.', to: 'Team lead', st: 'no', dBy: 'Ravi', dAt: 'Yesterday 2:40 pm', note: 'Premium is already low and she has 28 days. Offer the ₹500 coupon instead.' },
+  { id: 'a4', lead: 'Sunita Rao', car: 'Venue SX', reg: 'TS10 GA 7781', ins: 'Tata AIG', prem: 15250, days: -4, by: 'Meghana', br: 'Kukatpally', at: 'Yesterday 5:05 pm', disc: 0, cps: ['₹500 renewal coupon', '₹1,000 service coupon'], why: 'Policy expired 4 days ago. A coupon may bring her back before the inspection.', to: 'Manager', st: 'wait' },
+  { id: 'd1', lead: 'Rahul Verma', car: 'Creta Electric', reg: 'TG09 RV 7720', ins: 'Bajaj Allianz', prem: 32050, days: 14, by: 'Anitha', br: 'Kukatpally', at: 'Today 10:12 am', disc: 8, cps: [], why: 'Compared with another dealer’s quote.', to: 'Manager', st: 'ok', dBy: 'Ravi', dAt: 'Today 10:31 am', dDisc: 8, dCps: [] },
+  { id: 'd2', lead: 'Priya Sharma', car: 'Venue S(O)', reg: 'TG08 GH 1123', ins: 'IndusInd General', prem: 10640, days: 12, by: 'Harsha', br: 'Kukatpally', at: 'Yesterday 4:50 pm', disc: 9, cps: ['Free interior cleaning'], why: 'Wants the same price as last year.', to: 'Manager', st: 'ok', dBy: 'Ravi', dAt: 'Yesterday 5:20 pm', dDisc: 6, dCps: ['Free interior cleaning'], note: 'Gave 6%, not 9%. The cleaning stays.' },
+  { id: 'd3', lead: 'Kavya Nair', car: 'Exter SX', reg: 'TG09 FB 3301', ins: 'Cholamandalam', prem: 9850, days: 28, by: 'Anitha', br: 'Kukatpally', at: 'Yesterday 2:15 pm', disc: 7, cps: [], why: 'First renewal. Asked for a discount.', to: 'Manager', st: 'no', dBy: 'Ravi', dAt: 'Yesterday 2:40 pm', note: 'Premium is already low and she has 28 days. Offer the ₹500 coupon instead.' },
   { id: 'd4', lead: 'Ramesh Kumar', car: 'Creta SX D', reg: 'TS09 EX 4521', ins: 'ICICI Lombard', prem: 18920, days: 6, by: 'Harsha', br: 'Kukatpally', at: '6 Nov 6:02 pm', disc: 13, cps: [], why: 'Five renewals with us. Threatens to move.', to: 'Admin', st: 'ok', dBy: 'Vikram', dAt: '6 Nov 6:30 pm', dDisc: 13, dCps: [] },
 ];
 
@@ -123,14 +123,14 @@ export const MONTH_GIVEN = { disc: 186400, cps: 52600, approved: 41, declined: 7
 
 export function listOf(state: any): Req[] { return Array.isArray(state && state.aprQ) ? state.aprQ : SEED; }
 
-/** What the approver may decide: the team lead those sent to the team lead, the admin everything. */
+/** What the approver may decide: the manager those sent to the manager, the admin everything. */
 export function canDecide(role: Role, r: Req, lim: Limits): boolean {
   if (r.st !== 'wait') return false;
   if (role === 'Admin') return true;
-  return role === 'Team lead' && r.to === 'Team lead' && r.disc <= lim.tl;
+  return role === 'Manager' && r.to === 'Manager' && r.disc <= lim.tl;
 }
 
-/** The most the approver may give for this request (a team lead is held to the team lead limit). */
+/** The most the approver may give for this request (a manager is held to the manager limit). */
 export const maxFor = (role: Role, lim: Limits) => (role === 'Admin' ? lim.ad : lim.tl);
 
 /**
@@ -190,11 +190,11 @@ export const adminAccess = (state: any): Record<string, boolean> => ({ vikram: t
 export const roleOf = (state: any): Role => {
   const me = state && state.me;
   if (me !== 'ravi' && me !== 'vikram') return 'Telecaller';
-  return adminAccess(state)[me] ? 'Admin' : 'Team lead';
+  return adminAccess(state)[me] ? 'Admin' : 'Manager';
 };
-/** Team lead and admin names, for "Ask Ravi". The admin is the first manager who has admin access. */
-export const approverOf = (state: any, tier: 'Team lead' | 'Admin'): string => {
-  if (tier === 'Team lead') return 'Ravi';
+/** Manager and admin names, for "Ask Ravi". The admin is the first manager who has admin access. */
+export const approverOf = (state: any, tier: 'Manager' | 'Admin'): string => {
+  if (tier === 'Manager') return 'Ravi';
   const a = adminAccess(state);
   return a.vikram ? 'Vikram' : a.ravi ? 'Ravi' : 'Vikram';
 };

@@ -177,7 +177,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <thead><tr><th scope="col" style="text-align: left; padding: 6px 8px 6px 10px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17); width: 56px">Rank</th><th scope="col" style="text-align: left; padding: 6px 8px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Caller</th><th scope="col" style="text-align: right; padding: 6px 8px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17); width: 64px">Change</th><sc-for list="{{ st.lbCols }}" as="col" hint-placeholder-count="5"><th scope="col" style="text-align: right; padding: 6px 8px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">{{ col.t }}</th></sc-for></tr></thead>
 <tbody><sc-for list="{{ st.lbRows }}" as="r" hint-placeholder-count="8"><tr style="background: {{ r.bg }}"><td style="padding: 7px 8px 7px 10px; border-bottom: 1px solid rgba(11,26,71,0.12)"><span style="display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: {{ r.medalBg }}; color: {{ r.medalFg }}; font-weight: 700">{{ r.rank }}</span></td><th scope="row" style="text-align: left; padding: 7px 8px; border-bottom: 1px solid rgba(11,26,71,0.12)"><span style="display: block; font-size: 14px; font-weight: {{ r.fw }}">{{ r.name }}</span><span style="font-size: 12px; font-weight: 500; color: #5B6482">{{ r.br }}</span></th><td style="text-align: right; padding: 7px 8px; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap; font-size: 12px; font-weight: 700; color: {{ r.moveFg }}">{{ r.move }}</td><sc-for list="{{ r.cells }}" as="ce" hint-placeholder-count="5"><td style="text-align: right; padding: 7px 8px; border-bottom: 1px solid rgba(11,26,71,0.12); white-space: nowrap; font-size: 14px; font-weight: {{ ce.fw }}">{{ ce.v }}</td></sc-for></tr></sc-for></tbody>
 </table></div>
-<span style="font-size: 12px; color: #5B6482">Everyone sees totals only. Lead details stay with the telecaller and the team lead.</span>
+<span style="font-size: 12px; color: #5B6482">Everyone sees totals only. Lead details stay with the telecaller and the manager.</span>
 </div>
 </div>
 </section>
@@ -268,7 +268,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </table>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
-<h2 style="margin: 0; font-size: 15px; font-weight: 700">Alerts for the team lead</h2>
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">Alerts for the manager</h2>
 <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px">A lead expires in <input type="number" min="1" max="30" value="{{ adm.escDays }}" onChange="{{ adm.onEscDays }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"> days and nobody has spoken to the customer</label>
 <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(11,26,71,0.12); font-size: 13px">A promised callback is <input type="number" min="5" max="240" value="{{ adm.cbMin }}" onChange="{{ adm.onCbMin }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"> minutes late</label>
 </div>
@@ -494,7 +494,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-head"><h2 id="scH1">Downloads</h2><span class="ad-sub">Every download is noted in Activity.</span></div>
 <div class="ad-line"><span>Who can download Stats and lead lists</span><select class="ad-sel" aria-label="Who can download Stats and lead lists" onChange="{{ adm.onScExp }}"><sc-for list="{{ adm.scExp }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="ad-dim -top" role="group" aria-label="Hide in downloads"><span class="ad-lab">Hide in downloads</span><div class="ad-chips"><sc-for list="{{ adm.scMask }}" as="c" hint-placeholder-count="6"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div><span class="ad-sm">Hidden numbers show as 98480 ••• 120.</span></div>
-<div class="ad-guard"><strong>Never in a download, whatever the settings</strong><ul><li>Aadhaar, PAN and bank details. Screens show only their last 4 digits.</li><li>Payouts and discount limits, for anyone but the admin.</li><li>Call recordings and KYC documents.</li></ul></div>
+<div class="ad-guard"><strong>Never in a download, whatever the settings</strong><ul><li>Aadhaar, PAN and bank details. Screens show only their last 4 digits.</li><li>Payouts and discount limits, for anyone without admin access.</li><li>Call recordings and KYC documents.</li></ul></div>
 </section>
 </div>
 <div class="ad-col">
@@ -516,8 +516,8 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </section>
 <section class="ad-card" aria-labelledby="scH5">
 <div class="ad-head"><h2 id="scH5">Sign-in</h2></div>
-<div class="ad-line"><div class="ad-grow"><strong>OTP for the admin and team leads</strong></div><button type="button" role="switch" aria-checked="{{ adm.scOtp.press }}" aria-label="OTP for the admin and team leads" class="ad-sw" style="background: {{ adm.scOtp.bg }}" onClick="{{ adm.flipScOtp }}"><span style="left: {{ adm.scOtp.knob }}"></span></button></div>
-<div class="ad-line -top"><div class="ad-grow"><strong>Telecallers sign in from the office only</strong><span>The branch Wi-Fi. The phone app works anywhere for the admin and team leads.</span></div><button type="button" role="switch" aria-checked="{{ adm.scOffice.press }}" aria-label="Telecallers sign in from the office only" class="ad-sw" style="background: {{ adm.scOffice.bg }}" onClick="{{ adm.flipScOffice }}"><span style="left: {{ adm.scOffice.knob }}"></span></button></div>
+<div class="ad-line"><div class="ad-grow"><strong>OTP for managers</strong></div><button type="button" role="switch" aria-checked="{{ adm.scOtp.press }}" aria-label="OTP for managers" class="ad-sw" style="background: {{ adm.scOtp.bg }}" onClick="{{ adm.flipScOtp }}"><span style="left: {{ adm.scOtp.knob }}"></span></button></div>
+<div class="ad-line -top"><div class="ad-grow"><strong>Telecallers sign in from the office only</strong><span>The branch Wi-Fi. The phone app works anywhere for managers.</span></div><button type="button" role="switch" aria-checked="{{ adm.scOffice.press }}" aria-label="Telecallers sign in from the office only" class="ad-sw" style="background: {{ adm.scOffice.bg }}" onClick="{{ adm.flipScOffice }}"><span style="left: {{ adm.scOffice.knob }}"></span></button></div>
 <div class="ad-line -top"><span>Sign out after</span><select class="ad-sel" aria-label="Sign out after" onChange="{{ adm.onScIdle }}"><sc-for list="{{ adm.scIdle }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span>with no activity</span></div>
 <span class="ad-lab ad-sess-h">Where the admin is signed in</span>
 <table class="ad-tbl"><tbody><sc-for list="{{ adm.scSess }}" as="s" hint-placeholder-count="3"><tr><th scope="row">{{ s.dev }}<small class="ad-tie">{{ s.where }}</small></th><td class="ad-muted">{{ s.when }}</td><td class="-r"><button type="button" class="ad-ib" style="display: {{ s.outShow }}" onClick="{{ s.out }}">Sign out</button></td></tr></sc-for></tbody></table>
@@ -530,7 +530,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
 <div role="group" aria-label="Messages views" style="display: flex; gap: 2px; padding: 3px; border-radius: 10px; border: 1px solid #8A93B3; background: #FFFFFF"><sc-for list="{{ adm.msTabs }}" as="m" hint-placeholder-count="4"><button type="button" aria-pressed="{{ m.press }}" onClick="{{ m.pick }}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: {{ m.bg }}; color: {{ m.fg }}; font-size: 13px; font-weight: 600; white-space: nowrap">{{ m.label }}</button></sc-for></div>
 <span style="padding: 5px 10px; border-radius: 8px; background: {{ adm.waBannerBg }}; font-size: 12px; font-weight: 600; color: {{ adm.waBannerFg }}">{{ adm.waBanner }}</span>
-<span style="display: {{ adm.lockNote }}; font-size: 12px; font-weight: 600; color: #9A3412">Read only for team leads.</span>
+<span style="display: {{ adm.lockNote }}; font-size: 12px; font-weight: 600; color: #9A3412">Read only for managers.</span>
 </div>
 
 <div style="display: {{ adm.jShow }}; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
@@ -1150,9 +1150,9 @@ class Component extends DCLogic {
     const DESK_PHONE = '040 4455 8120'; // the renewal desk's line: the one number customers call back, in every SMS
     const DEALER_NAME = 'Autoprism Motors'; // the same sample dealership as the quote card (src/mobile/vals/quote-card.ts)
     const WA_SIGN = '\n\n' + DEALER_NAME + ' renewal desk: ' + DESK_PHONE;   // closes every WhatsApp sent from a telecaller's own number, so the customer also holds the dealership's line
-    const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Team lead' }, vikram: { name: 'Vikram', role: 'Team lead' }, naresh: { name: 'Naresh', role: 'Service advisor' }, prakash: { name: 'Prakash', role: 'Field executive' } };
+    const ROLES = { anitha: { name: 'Anitha', role: 'Telecaller' }, harsha: { name: 'Harsha', role: 'Telecaller' }, ravi: { name: 'Ravi', role: 'Manager' }, vikram: { name: 'Vikram', role: 'Manager' }, naresh: { name: 'Naresh', role: 'Service advisor' }, prakash: { name: 'Prakash', role: 'Field executive' } };
     const meK = ROLES[this.state.me] ? this.state.me : 'anitha', admAcc = { vikram: true, ...(this.state.admAcc || {}) },   // Admin is an entitlement on a manager's login, not a login of its own
-      meR = { ...ROLES[meK], role: ROLES[meK].role === 'Team lead' && admAcc[meK] ? 'Admin' : ROLES[meK].role }, isTL = meR.role === 'Team lead' || meR.role === 'Admin';
+      meR = { ...ROLES[meK], role: ROLES[meK].role === 'Manager' && admAcc[meK] ? 'Admin' : ROLES[meK].role }, isTL = meR.role === 'Manager' || meR.role === 'Admin';
     // who renewed this customer with us before, and who gets the lead if that person is gone (round robin)
     const PREV = { 0: { by: 'Anitha', yr: 2025 }, 6: { by: 'Anitha', yr: 2025, issued: true }, 2: { by: 'Anitha', yr: 2025 }, 3: { by: 'Anitha', yr: 2025 }, 4: { by: 'Anitha', yr: 2025 }, 5: { by: 'Kiran', yr: 2024 }, 7: { by: 'Harsha', yr: 2025 }, 9: { by: 'Meghana', yr: 2025, issued: true }, 10: { by: 'Kiran', yr: 2024 } };
     const RR = ['Anitha', 'Anitha', 'Anitha', 'Anitha', 'Anitha', 'Anitha', 'Anitha', 'Harsha', 'Anitha', 'Harsha', 'Anitha', 'Harsha'];
@@ -1551,7 +1551,7 @@ class Component extends DCLogic {
       if (dncS[k] === 'num') return { call: true, wa: true, label: 'Wrong number', why: 'This number is wrong. Calls and messages stop until you add the correct number.' };
       if (dncS[k]) return { call: true, wa: dncS[k] === 'all', label: 'Do not call', why: 'Customer asked not to be called.' + (dncS[k] === 'all' ? ' WhatsApp and email are off too.' : ' You can still send WhatsApp and email.') };
       if (k === 10) return { call: true, wa: false, label: 'Do not call', why: 'She is on the Do Not Disturb list and is not a customer now. You can send WhatsApp and email: she agreed to messages on 14 Aug 2024.' };
-      if (!canEdit(k)) return { call: true, wa: false, own: true, label: 'Not your lead', why: 'This lead belongs to ' + ownerOf(k) + '. Only ' + ownerOf(k) + ' or a team lead can call it. You can send WhatsApp or email.' };
+      if (!canEdit(k)) return { call: true, wa: false, own: true, label: 'Not your lead', why: 'This lead belongs to ' + ownerOf(k) + '. Only ' + ownerOf(k) + ' or a manager can call it. You can send WhatsApp or email.' };
       if (NOW < DAY_S || NOW >= DAY_E) return { call: true, wa: false, label: 'Calling closed', why: 'You can call between 8 am and 6 pm.' };
       return null;
     };
@@ -1797,7 +1797,7 @@ class Component extends DCLogic {
     else if (akI === 'with') flags.push({ label: 'With AI', sub: 'No call for ' + pdOf(i) + ' days, so the AI is calling too. ' + (isOwn(i) ? 'You can still call.' : ''), ...fA, ...noAct });
     else if (akI === 'soon') flags.push({ label: 'AI calls tomorrow', sub: 'No call for ' + AI_D + ' days. ' + (isOwn(i) ? 'Call today, or the AI picks it up.' : 'The telecaller should call today.'), ...fW, ...noAct });
     const al = alloc(i);
-    const alText = ownS[i] ? 'Moved to ' + ownS[i] + ' by the team lead or admin.' : al.text;
+    const alText = ownS[i] ? 'Moved to ' + ownS[i] + ' by a manager.' : al.text;
     flags.push({ label: alText, sub: '', subShow: 'none', ...(al.kind === 'left' && !ownS[i] ? fW : fI), ...noAct });
     if (isTL) { flags[0].selShow = 'inline-flex'; flags[0].selOpts = OWNERS.filter(v => isActive(v) || v === ownI).map(v => ({ val: v, label: v, on: v === ownI })); flags[0].onSel = reassign; }
     if (blI && !blI.own) flags.push({ label: blI.label, sub: blI.why, ...fB, ...noAct });
@@ -2101,7 +2101,7 @@ class Component extends DCLogic {
     const sendLine = sendReason || (sQ.ins + ' · ' + fmt(sQ.amt) + ' · ' + (sQ.kind === 'live' ? 'payment link ready' : (sQ.link ? 'link ' + (sQ.exp != null && sQ.exp <= NOW ? 'expired' : 'active') : 'no payment link yet')));
     const sendWarn = !sendReason && sQ.ai && !sQ.checked ? 'Figures were read from a PDF by AI. Tick "I have checked the figures" on the quote before you send.' : (!sendReason && sQ.kind !== 'live' && !sQ.link ? 'No payment link on this quote. Add one first, or send the quote without it.' : '');
     const dLim = { ...DISC0, ...((this.state.payo || {}).disc || {}) };
-    const send = { ins: sQ ? sQ.ins : '', amt: sQ && sQ.amt != null ? sQ.amt : 0, discMax: 'max ' + (meR.role === 'Admin' ? dLim.ad : (meR.role === 'Team lead' ? dLim.tl : dLim.tc)) + '%', line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1 };
+    const send = { ins: sQ ? sQ.ins : '', amt: sQ && sQ.amt != null ? sQ.amt : 0, discMax: 'max ' + (meR.role === 'Admin' ? dLim.ad : (meR.role === 'Manager' ? dLim.tl : dLim.tc)) + '%', line: sendLine, warn: sendWarn, warnShow: sendWarn ? 'block' : 'none', label: sQ ? 'Send ' + sQ.ins + ' quote on WhatsApp' : 'Send quote on WhatsApp', cant: !!sendReason, op: sendReason ? 0.45 : 1 };
     // ---- V19 · address, previous policy, remarks, message templates
     const viewHistory = (e) => {
       const root = e && e.currentTarget && e.currentTarget.closest ? e.currentTarget.closest('aside') : null;
@@ -2288,15 +2288,15 @@ class Component extends DCLogic {
         open: () => go(k, { q: '', sel: k, open: true, s1: null, out: null, exposed: null, unm: { m: false, e: false }, msg: null, qview: null }) }))
     };
     const demoAi = () => { const cand = qIdx.find(k => !aiOff(k) && !aiqOf(k)); if (cand == null) return; this.setState({ aiq: { ...(this.state.aiq || {}), [cand]: { at: fmtTime(NOW) } }, aiDone: { ...aiDoneS, [cand]: false }, hadd: { ...hadd, [cand]: [{ when: 'Today ' + fmtTime(NOW), by: 'AI', t: 'Interested · wants to renew' }].concat(hadd[cand] || []) } }); };
-    const meVals = { demoAi, initial: meR.name[0], label: 'Signed in as ' + meR.name + ', ' + (meR.role === 'Admin' ? 'Team lead with admin access' : meR.role),
-      opts: Object.keys(ROLES).map(k => ({ val: k, label: ROLES[k].name + ' · ' + ROLES[k].role + (ROLES[k].role === 'Team lead' && admAcc[k] ? ' · admin access' : ''), on: k === meK })),
+    const meVals = { demoAi, initial: meR.name[0], label: 'Signed in as ' + meR.name + ', ' + (meR.role === 'Admin' ? 'Manager with admin access' : meR.role),
+      opts: Object.keys(ROLES).map(k => ({ val: k, label: ROLES[k].name + ' · ' + ROLES[k].role + (ROLES[k].role === 'Manager' && admAcc[k] ? ' · admin access' : ''), on: k === meK })),
       empOpts: ['Active', 'Left in Nov 2026'].map(v => ({ val: v, label: 'Meghana: ' + (v === 'Active' ? 'active' : 'left the company'), on: v === empS.Meghana })), empPick: (e) => this.setState({ emp: { Meghana: e.target.value } }),
       // the edit drafts are locked keys: cleared on their own, so a switch from someone who cannot edit the selected lead still goes through
       pick: (e) => { const dr = this.state.addrEdit != null || this.state.altEdit != null; this.setState({ ...(cs ? park() : {}), me: e.target.value, open: false, q: '', msg: null, exposed: null, tab: 'all' }); if (dr) this.setState({ addrEdit: null, altEdit: null }); } };
     const calling = live;
     // ---- V32 · Stats (overview, leads, calling, leaderboard), Learn, live numbers on the Today strip
     const view0 = ['stats', 'learn', 'admin'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || isTL) ? this.state.view : 'today';
-    // the team lead and the admin start on Approvals, not on a call queue; opening a lead (search, Open lead) shows the lead as usual
+    // the manager and the admin start on Approvals, not on a call queue; opening a lead (search, Open lead) shows the lead as usual
     const view = view0 === 'today' && isTL && !isOpen ? 'appr' : view0;
     let stVals, navVals, lnVals, hsVals, adVals, svcVals;
     {
@@ -2426,7 +2426,7 @@ class Component extends DCLogic {
       { k: 'Premium collected', v: rs(CB0.prem), of: '', w: '0%', barShow: 'none', s: CB0.iss ? 'Avg ' + rs(CB0.prem / CB0.iss) + ' a policy' : 'No policy in this period', sFg: '#3A4466' },
       { k: 'Renewal rate', v: pc(dueRen, due.length), of: '', w: '0%', barShow: 'none', s: nf(dueRen) + ' of ' + nf(due.length) + ' policies that fell due were renewed', sFg: '#3A4466' }
     ];
-    // ---- coupons given with the policies issued in the period (team lead view)
+    // ---- coupons given with the policies issued in the period (manager view)
     const CP_VAL = { '₹500 renewal coupon': 500, '₹1,000 service coupon': 1000, 'Accessories ₹750': 750, 'Free interior cleaning': 600 };
     // issued and used are counted on their own dates: a coupon issued in October can be used in November
     const cpIn = B.filter(l => inR(l.issD) && l.cp), cpN = cpIn.length, cpSum = cpIn.reduce((s, l) => s + CP_VAL[l.cp], 0);
@@ -2675,14 +2675,14 @@ class Component extends DCLogic {
     const nowLog = logS.concat(LOG0).map(l => ({ when: l.when, by: l.by === meR.name ? 'You' : l.by, t: l.t }));
 
     // team
-    const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Team lead', rep: 'Vikram' }, { n: 'Vikram', role: 'Team lead', rep: '' }, { n: 'Naresh', role: 'Service advisor', rep: '' }, { n: 'Prakash', role: 'Field executive', rep: 'Ravi' }, { n: 'Gopi', role: 'Field executive', rep: 'Ravi' }];
+    const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Manager', rep: 'Vikram' }, { n: 'Vikram', role: 'Manager', rep: '' }, { n: 'Naresh', role: 'Service advisor', rep: '' }, { n: 'Prakash', role: 'Field executive', rep: 'Ravi' }, { n: 'Gopi', role: 'Field executive', rep: 'Ravi' }];
     // payment pickups: who can be sent to collect a payment (only the people who use the service desk / field app)
     const pkS = this.state.pkOn || {}, pkApp = (p) => p.role === 'Service advisor' || p.role === 'Field executive', pkOf = (p) => pkApp(p) && (pkS[p.n] != null ? !!pkS[p.n] : p.role === 'Field executive');
     const repS = this.state.adRep || {}, openOf = (n) => leads.map((_, k) => k).filter(k => ownerOf(k) === n).length + (this.state.svcMade || []).filter(r => r.kind === 'lead' && !r.removed && r.owner === n).length;   // with the service desk's leads
     const stOf = (n) => { const s = empS[n] || 'Active'; return s.indexOf('Left') === 0 ? 'Left' : s; };
-    const admOf = (p) => p.role === 'Team lead' && !!admAcc[p.n.toLowerCase()], admCount = PEOPLE.filter(admOf).length;
+    const admOf = (p) => p.role === 'Manager' && !!admAcc[p.n.toLowerCase()], admCount = PEOPLE.filter(admOf).length;
     const people = PEOPLE.map(p => { const st = stOf(p.n), tc = p.role === 'Telecaller', admOn = admOf(p); return {
-      admShow: p.role === 'Team lead' ? 'inline-flex' : 'none', admPlain: p.role === 'Team lead' ? 'none' : 'inline', admPress: admOn ? 'true' : 'false', admText: admOn ? 'On' : 'Off', admBg: admOn ? '#166534' : '#C9CEE0', admKnob: admOn ? '18px' : '2px',
+      admShow: p.role === 'Manager' ? 'inline-flex' : 'none', admPlain: p.role === 'Manager' ? 'none' : 'inline', admPress: admOn ? 'true' : 'false', admText: admOn ? 'On' : 'Off', admBg: admOn ? '#166534' : '#C9CEE0', admKnob: admOn ? '18px' : '2px',
       admFlip: () => { if (!isAdmin) return; if (admOn && admCount <= 1) { this.setState({ mToast: 'Keep at least one person with admin access.' }); return; } this.setState({ admAcc: { ...admAcc, [p.n.toLowerCase()]: !admOn }, ...logIt((admOn ? 'Removed admin access from ' : 'Gave admin access to ') + p.n) }); },
       name: p.n + (p.n === meR.name ? ' (you)' : ''), role: p.role, branch: 'Kukatpally', open: tc ? String(openOf(p.n)) : '—',
       stShow: tc ? 'inline-block' : 'none', stPlain: tc ? 'none' : 'inline', stOpts: ['Active', 'On leave', 'Left'].map(v => ({ val: v, label: v, on: v === st })), stFg: st === 'Active' ? '#166534' : (st === 'Left' ? '#A3134F' : '#9A3412'),
@@ -2840,7 +2840,7 @@ class Component extends DCLogic {
     // the whole decision for one lead, with the reason at each step
     const lrPlace = (L, load, got) => {
       const steps = [], base = TCS.filter(n => TC_BR[n] === L.br && newOk(n));
-      if (!base.length) return { owner: null, win: null, kind: 'none', steps: ['No active telecaller at ' + L.br + '. The lead waits for the team lead to assign it.'] };
+      if (!base.length) return { owner: null, win: null, kind: 'none', steps: ['No active telecaller at ' + L.br + '. The lead waits for the manager to assign it.'] };
       const ex = lrS.filter(r => r.mode === 'exclusive' && r.br === L.br);
       const held = (n) => ex.some(r => r.users.indexOf(n) >= 0) && !ex.some(r => r.users.indexOf(n) >= 0 && lrMatch(r, L));
       const hits = lrS.filter(r => lrMatch(r, L)).sort((a, b) => lrSpec(b) - lrSpec(a) || b.id - a.id), win = hits[0] || null;
@@ -2945,7 +2945,7 @@ class Component extends DCLogic {
       { id: 'pend', pre: 'A scheduled call is still not made after', num: rl.aiDays, unit: rl.aiDays === 1 ? 'day' : 'days', min: 1, max: 15, set: (v) => setRl({ aiDays: v }, 'AI now picks up calls pending more than ' + v + ' days'), does: 'AI makes the call. The lead shows “With AI” in the queue, and the telecaller can still call.', stat: '212 calls · 24% connected · 38 handed back' },
       { id: 'noAns', nk: 'noAnsN', pre: 'The customer has not answered', post: 'from the telecaller', min: 2, max: 6, unit: 'calls', does: 'AI tries at another time of day, like early evening or Saturday morning.', stat: '318 calls · 21% connected · 49 handed back' },
       { id: 'near', nk: 'nearD', pre: 'The policy ends in', post: 'and no one has spoken to the customer yet', min: 1, max: 10, unit: 'days', does: 'AI calls at once, even if a call is booked for later.', stat: '74 calls · 31% connected · 19 handed back' },
-      { id: 'cb', nk: 'cbMin', pre: 'A promised callback is', post: 'late', min: 10, max: 120, unit: 'minutes', does: 'AI calls to say sorry and books a new time. The team lead is told too.', stat: 'Off · not used yet' },
+      { id: 'cb', nk: 'cbMin', pre: 'A promised callback is', post: 'late', min: 10, max: 120, unit: 'minutes', does: 'AI calls to say sorry and books a new time. The manager is told too.', stat: 'Off · not used yet' },
       { id: 'pay', nk: 'payH', pre: 'The customer agreed but has not paid', post: 'after the link was sent', min: 1, max: 48, unit: 'hours', does: 'AI reminds them and offers to send the link again. It never asks for card, UPI or OTP.', stat: '96 calls · 63% reached · 41 paid' },
       { id: 'insp', nk: 'inspH', pre: 'No inspection video', post: 'after the link was sent', min: 4, max: 72, unit: 'hours', does: 'AI explains how to record it and sends the link again.', stat: '18 calls · 72% reached · 11 videos' },
       { id: 'leave', pre: 'The telecaller is on leave', does: 'AI makes their reminder calls for the day. Quotes and payments wait for a person.', stat: '44 calls · 45% reached' },
@@ -3008,9 +3008,9 @@ class Component extends DCLogic {
         due: rs(o[0]), got: short ? (o[1] ? rs(o[1]) : 'Not paid') : 'Paid in full', gotFg: short ? '#A3134F' : '#166534', short: short ? 'Short ' + rs(short) : '', chaseShow: short && !pyChased[n] ? 'inline-flex' : 'none', chasedShow: short && pyChased[n] ? 'inline' : 'none',
         chase: () => setPy({ chased: { ...pyChased, [n]: true } }, 'Asked the broker to chase ' + n + ' for ₹' + nf(short) + ' of October payout') }; });
     const octShort = Object.keys(OCT).reduce((a, n) => a + OCT[n][0] - OCT[n][1], 0);
-    const discOf = (role) => role === 'Admin' ? pyDisc.ad : (role === 'Team lead' ? pyDisc.tl : pyDisc.tc);
-    const DLIM = { tc: [0, pyDisc.tl], tl: [pyDisc.tc, pyDisc.ad], ad: [pyDisc.tl, 25] };   // a team lead approves above the telecaller limit, so never less
-    const discRows = [['tc', 'Telecaller'], ['tl', 'Team lead'], ['ad', 'Admin access']].map(r => ({ label: r[1], v: String(pyDisc[r[0]]), min: String(DLIM[r[0]][0]), max: String(DLIM[r[0]][1]),
+    const discOf = (role) => role === 'Admin' ? pyDisc.ad : (role === 'Manager' ? pyDisc.tl : pyDisc.tc);
+    const DLIM = { tc: [0, pyDisc.tl], tl: [pyDisc.tc, pyDisc.ad], ad: [pyDisc.tl, 25] };   // a manager approves above the telecaller limit, so never less
+    const discRows = [['tc', 'Telecaller'], ['tl', 'Manager'], ['ad', 'Admin access']].map(r => ({ label: r[1], v: String(pyDisc[r[0]]), min: String(DLIM[r[0]][0]), max: String(DLIM[r[0]][1]),
       on: aiNum(DLIM[r[0]][0], DLIM[r[0]][1], pyDisc[r[0]], v => setPy({ disc: { ...pyDisc, [r[0]]: v } }, r[1] + 's may give up to ' + v + '% off own damage')) }));
     const incAmt = (got, b, tg) => { const paid = Math.max(0, got - Math.ceil(tg * pyInc.from / 100)), wbPaid = Math.min(b, paid); return paid > 0 ? (paid - wbPaid) * pyInc.per + wbPaid * pyInc.wb + (got >= tg ? pyInc.bonus : 0) : 0; };
     const incOwn = TCS.map(nm => { const got = pyD.perOwn[nm] || 0, b = pyD.perOwnB[nm] || 0, tg = tgOf(nm).pol, from = Math.ceil(tg * pyInc.from / 100);
@@ -3152,7 +3152,7 @@ class Component extends DCLogic {
       note: 'The other Stats tabs show the ' + MYBR + ' outlet in detail.'
     };
     // ---- Download what is on the Stats screen as a spreadsheet file. Who may: Admin → Security → Downloads.
-    const dlCan = isAdmin ? sc.exp !== 'none' : (meR.role === 'Team lead' && sc.exp === 'tl');
+    const dlCan = isAdmin ? sc.exp !== 'none' : (meR.role === 'Manager' && sc.exp === 'tl');
     const dlRows = () => { const c = this.__stCore, cell = (x) => x == null ? '' : (x.n != null ? x.n + (x.p ? ' (' + x.p + ')' : '') : (x.v != null ? x.v : x));
       if (stTab === 'own') return [['Outlet'].concat(owVals.cols.map(x => x.t))].concat(owVals.rows.concat([owVals.total]).map(r => [r.name].concat(r.cells.map(cell))));
       if (stTab === 'leads') return [[c.byLabel].concat(c.cols.map(x => x.t))].concat(c.rows.concat([c.total]).map(r => [r.label].concat(r.cells.map(cell))));
@@ -3169,7 +3169,7 @@ class Component extends DCLogic {
     const SC_REC = [['1y', '1 year'], ['3y', '3 years'], ['5y', '5 years']], SC_KYC = [['1y', '1 year after the policy ends'], ['3y', '3 years after the policy ends']];
     const SC_DEL = [['2y', '2 years'], ['3y', '3 years'], ['5y', '5 years']], SC_IDLE = [['15', '15 minutes'], ['30', '30 minutes'], ['60', '1 hour']];
     adVals = {
-      show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'Changes here apply to the whole team.' : 'Team leads can change status and move leads. Only the admin changes targets, rules and messages, and only the admin sees payouts, the wallet and security.',
+      show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'Changes here apply to the whole team.' : 'Managers can change status and move leads. Only the admin changes targets, rules and messages, and only the admin sees payouts, the wallet and security.',
       tabs: adTabs0.map(t => ({ label: t.label, selected: t.id === adTab ? 'true' : 'false', bg: t.id === adTab ? '#FFFFFF' : 'transparent', fw: t.id === adTab ? 700 : 500, shadow: t.id === adTab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       // desktop: lead rules and AI calling get their own tabs (the phone keeps its four)
       tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'apr', label: 'Approvals' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
@@ -3189,7 +3189,7 @@ class Component extends DCLogic {
       allot: String(allotD), onAllot: numIn('allot', 15, 90, v => 'Leads are now allotted ' + v + ' days before the policy ends'),
       allotNote: 'Policies ending ' + dAdd(allotD) + ' to ' + dAdd(allotD + 6) + ' are allotted this week.',
       lrWeek: BATCH.length + ' leads this week · policies ending ' + dAdd(allotD) + ' to ' + dAdd(allotD + 6), lrPeople,
-      lrNoneShow: lrNone ? 'flex' : 'none', lrNoneT: (lrNone === 1 ? '1 lead is' : lrNone + ' leads are') + ' from Miyapur, the new outlet where no telecaller works yet. ' + (lrNone === 1 ? 'It waits' : 'They wait') + ' for the team lead to assign ' + (lrNone === 1 ? 'it.' : 'them.'),
+      lrNoneShow: lrNone ? 'flex' : 'none', lrNoneT: (lrNone === 1 ? '1 lead is' : lrNone + ' leads are') + ' from Miyapur, the new outlet where no telecaller works yet. ' + (lrNone === 1 ? 'It waits' : 'They wait') + ' for the manager to assign ' + (lrNone === 1 ? 'it.' : 'them.'),
       lrCapNote: 'This week the most anyone gets in a day is ' + Math.max(1, ...TCS.map(n => Math.ceil((lrGot[n] || 0) / 6))) + '.',
       tBr: tSel('br', BRS), tSrc: tSel('src', LTYPES), tPt: tSel('ptype', DIMS[1].opts), tModel: tSel('model', MODELS), tExp: tSel('exp', DIMS[3].opts), tLang: tSel('lang', DIMS[6].opts), tPrevBy: tSel('prev', ['none'].concat(TCS, ['Kiran (left)'])),
       tOwner: tRes.owner ? 'Goes to ' + tRes.owner : 'Not assigned', tOwnerFg: tRes.owner ? '#166534' : '#A3134F', tSteps: tRes.steps.map((t, n) => ({ n: String(n + 1), t })),
@@ -3199,7 +3199,7 @@ class Component extends DCLogic {
       aiKpis: [{ k: 'AI calls', v: nf(aiK.n), s: 'last 30 days, all outlets' }, { k: 'Connected', v: pc(aiK.conn, aiK.n), s: nf(aiK.conn) + ' calls the customer picked up' }, { k: 'Handed to telecallers', v: nf(aiK.hand), s: 'wanted a quote or a person' }, { k: 'Renewed after an AI call', v: nf(aiK.ren), s: rs(aiK.prem) + ' premium' }, { k: 'Cost this month', v: '₹' + nf(Math.round(this.__aiMin[SD.length] * 4.5)), s: 'of ₹' + nf(aic.budget) + ' budget · ₹4.50 a minute' }],
       aiFirstRows, aiTrigs: TRIGS, aiStages,
       aiHand: String(aic.hand), onAiHand: aiNum(5, 60, aic.hand, v => setAi({ hand: v }, 'After an AI hand-over, a person must call within ' + v + ' minutes')),
-      aiHandTo: [['next', 'the next free telecaller calls'], ['tl', 'the team lead is told']].map(o => ({ val: o[0], label: o[1], on: o[0] === aic.handTo })), onAiHandTo: (e) => setAi({ handTo: e.target.value }, 'Late hand-over: ' + (e.target.value === 'next' ? 'the next free telecaller calls' : 'the team lead is told')),
+      aiHandTo: [['next', 'the next free telecaller calls'], ['tl', 'the manager is told']].map(o => ({ val: o[0], label: o[1], on: o[0] === aic.handTo })), onAiHandTo: (e) => setAi({ handTo: e.target.value }, 'Late hand-over: ' + (e.target.value === 'next' ? 'the next free telecaller calls' : 'the manager is told')),
       aiLive: tog(aic.live), flipAiLive: () => setAi({ live: !aic.live }, 'Live transfer to a person: ' + (aic.live ? 'off' : 'on')),
       aiFrom: ['9 am', '10 am', '11 am'].map(h => ({ val: h, label: h, on: h === aic.from })), onAiFrom: (e) => setAi({ from: e.target.value }, 'AI calls from ' + e.target.value),
       aiTo: ['5 pm', '6 pm', '7 pm', '8 pm'].map(h => ({ val: h, label: h, on: h === aic.to })), onAiTo: (e) => setAi({ to: e.target.value }, 'AI calls till ' + e.target.value),
@@ -3245,7 +3245,7 @@ class Component extends DCLogic {
       payShow: adTabD === 'pay' ? 'flex' : 'none', walShow: adTabD === 'wal' ? 'flex' : 'none', secShow: adTabD === 'sec' ? 'flex' : 'none',
       pyKpis: [{ k: 'Policies this month', v: nf(pyD.n), s: 'all branches, so far' }, { k: 'Payout earned', v: rs(pyTot), s: 'at the rates below' }, { k: 'Average per policy', v: '₹' + nf(pyD.n ? pyTot / pyD.n : 0), s: 'before TDS' }, { k: 'Insurers you sell', v: String(pyRows.filter(r => r.press === 'true').length), s: 'of ' + pyRows.length }],
       pyRows, itgRows, octShort: 'October payout still owed: ' + rs(octShort) + ' from ' + Object.keys(OCT).filter(n => OCT[n][0] > OCT[n][1]).length + ' insurers. It usually comes through the broker by the 20th of the next month.',
-      discRows, discOver: selV([['tl', 'the team lead approves it on the lead'], ['no', 'it is not allowed']], pyOver), onDiscOver: (e) => setPy({ over: e.target.value }, 'Discount above the limit: ' + (e.target.value === 'tl' ? 'team lead approves' : 'not allowed')),
+      discRows, discOver: selV([['tl', 'the manager approves it on the lead'], ['no', 'it is not allowed']], pyOver), onDiscOver: (e) => setPy({ over: e.target.value }, 'Discount above the limit: ' + (e.target.value === 'tl' ? 'manager approves' : 'not allowed')),
       discCap: tog(pyCap), flipDiscCap: () => setPy({ cap: !pyCap }, 'Discounts above the insurer’s limit are ' + (pyCap ? 'no longer blocked' : 'blocked')),
       incPer: incNum('per', 0, 2000, v => 'Incentive per renewal set to ₹' + nf(v)), incWb: incNum('wb', 0, 3000, v => 'Incentive per Winback or Own lost renewal set to ₹' + nf(v)),
       incBonus: incNum('bonus', 0, 50000, v => 'Bonus for meeting the month’s target set to ₹' + nf(v)), incFrom: incNum('from', 0, 100, v => 'Incentive now starts after ' + v + '% of the target'),
@@ -3264,7 +3264,7 @@ class Component extends DCLogic {
       wlGst: wlAmtOk ? 'You pay ₹' + nf(wl.amt * 1.18) + ' (₹' + nf(wl.amt) + ' + 18% GST). The tax invoice comes by email.' : 'Enter ₹500 to ₹10,00,000.', wlGstFg: wlAmtOk ? '#5B6482' : '#A3134F',
       wlPayOff: !wlAmtOk, wlPay: () => { if (wlAmtOk) setWl({ bal: wl.bal + wl.amt, tx: [{ when: 'Today', what: 'Recharge by ' + meR.name + ' · UPI', amt: wl.amt }].concat(wl.tx || []) }, 'Recharged the wallet with ₹' + nf(wl.amt)); },
       wlTx, wlStmt: () => aSet({ ...logIt('Downloaded the wallet statement for November'), mToast: 'Wallet statement for November saved to Downloads.' }),
-      scExp: selV([['admin', 'Only the admin'], ['tl', 'The admin and team leads'], ['none', 'Nobody']], sc.exp), onScExp: (e) => setSc({ exp: e.target.value }, 'Lead downloads: ' + { admin: 'only the admin', tl: 'the admin and team leads', none: 'nobody' }[e.target.value]),
+      scExp: selV([['admin', 'Only managers with admin access'], ['tl', 'All managers'], ['none', 'Nobody']], sc.exp), onScExp: (e) => setSc({ exp: e.target.value }, 'Lead downloads: ' + { admin: 'only managers with admin access', tl: 'all managers', none: 'nobody' }[e.target.value]),
       scMask: MASKS.map(m => ({ label: m, press: sc.mask.indexOf(m) >= 0 ? 'true' : 'false', pick: () => { const nx = flipIn(sc.mask, m); setSc({ mask: MASKS.filter(x => nx.indexOf(x) >= 0) }, (nx.indexOf(m) >= 0 ? 'Hidden' : 'Shown') + ' in downloads: ' + m.toLowerCase()); } })),
       scDnc: dncL.map(d => ({ who: d.who, ph: d.ph, what: d.what === 'all' ? 'Calls and messages' : 'Calls only', why: d.why, by: d.when + ' · ' + d.by,
         dropLabel: sc.dncDel === d.id ? 'Yes, remove' : 'Remove', dropFg: sc.dncDel === d.id ? '#A3134F' : '#2A37B8',
@@ -3283,7 +3283,7 @@ class Component extends DCLogic {
       scDel: selV(SC_DEL, sc.del), onScDel: (e) => setSc({ del: e.target.value }, 'Inactive lead data deleted after ' + labOf(SC_DEL, e.target.value)),
       scIdle: selV(SC_IDLE, String(sc.idle)), onScIdle: (e) => setSc({ idle: Number(e.target.value) }, 'Signed out after ' + labOf(SC_IDLE, e.target.value) + ' idle'),
       scOfficer: sc.officer, onScOfficer: (e) => setSc({ officer: e.target.value }), onScOfficerB: () => { const v = sc.officer.trim(), was = sc.offLog || 'Vikram Reddy'; if (!v) setSc({ officer: was }); else if (v !== was) setSc({ officer: v, offLog: v }, 'Grievance officer set to ' + v); },
-      scOtp: tog(sc.otp), flipScOtp: () => setSc({ otp: !sc.otp }, 'OTP at sign-in for the admin and team leads: ' + (sc.otp ? 'off' : 'on')),
+      scOtp: tog(sc.otp), flipScOtp: () => setSc({ otp: !sc.otp }, 'OTP at sign-in for managers: ' + (sc.otp ? 'off' : 'on')),
       scOffice: tog(sc.office), flipScOffice: () => setSc({ office: !sc.office }, 'Telecallers sign in from the office network only: ' + (sc.office ? 'off' : 'on')),
       scSess: sessL.map(s => ({ dev: s.dev, where: s.where, when: s.when, outShow: s.me ? 'none' : 'inline-flex', meShow: s.me ? 'inline' : 'none', out: () => setSc({ out: (sc.out || []).concat([s.id]) }, 'Signed out ' + s.dev + ' (' + s.where + ')') })),
       teamShow: adTabD === 'team' ? 'flex' : 'none', rulesShow: adTabD === 'rules' ? 'flex' : 'none', msgShow: adTabD === 'msg' ? 'flex' : 'none', logShow: adTabD === 'log' ? 'flex' : 'none',
@@ -3296,7 +3296,7 @@ class Component extends DCLogic {
       tgRows, tgTotPol: nf(sumT(TCS, 'pol')), tgTotCalls: nf(sumT(TCS, 'calls')),
       allocRules, cap: String(rl.cap), onCap: numIn('cap', 1, 500, v => 'Daily cap set to ' + v + ' new leads a caller'),
       aiDays: String(rl.aiDays), onAiDays: numIn('aiDays', 1, 15, v => 'AI now picks up calls pending more than ' + v + ' days'), aiFirst,
-      escDays: String(rl.escDays), onEscDays: numIn('escDays', 1, 30, v => 'Team lead is told when a lead expires in ' + v + ' days with no contact'), cbMin: String(rl.cbMin), onCbMin: numIn('cbMin', 5, 240, v => 'Team lead is told when a promised callback is ' + v + ' minutes late'),
+      escDays: String(rl.escDays), onEscDays: numIn('escDays', 1, 30, v => 'Manager is told when a lead expires in ' + v + ' days with no contact'), cbMin: String(rl.cbMin), onCbMin: numIn('cbMin', 5, 240, v => 'Manager is told when a promised callback is ' + v + ' minutes late'),
       msTabs: [['journey', 'Journey'], ['tpl', 'Templates'], ['sent', 'Sent log'], ['rules', 'Sending rules']].map(t => ({ label: t[1], press: t[0] === msTab ? 'true' : 'false', bg: t[0] === msTab ? '#0B1A47' : 'transparent', fg: t[0] === msTab ? '#FFFFFF' : '#0B1A47', pick: () => this.setState({ msTab: t[0] }) })),
       jShow: msTab === 'journey' ? 'flex' : 'none', tShow: msTab === 'tpl' ? 'grid' : 'none', sShow: msTab === 'sent' ? 'flex' : 'none', rShow: msTab === 'rules' ? 'grid' : 'none',
       jGs: selO([['All', 'All stages']].concat(Object.keys(GCOL).map(g => [g, g])), jG), onJG: (e) => this.setState({ jG: e.target.value }), steps,

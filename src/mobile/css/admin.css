@@ -62,7 +62,7 @@
 .m-admin-check { clear: both; }
 .m-admin-check input[type="checkbox"] { accent-color: var(--purple); }
 
-/* read-only values for the team lead */
+/* read-only values for the manager */
 .m-admin-kvs { display: flex; flex-direction: column; border-top: 1px solid var(--line-soft); }
 .m-admin-card > h2 + .m-admin-kvs { border-top: 0; }
 .m-admin-kvs > .m-kv > dt { max-width: 62%; }

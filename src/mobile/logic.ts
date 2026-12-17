@@ -122,7 +122,7 @@ function shellVals(v: any, ctx: MobileCtx) {
     filterAria: Number(v.fCount) + (s.mStage || []).length > 0 ? 'Filters, ' + (Number(v.fCount) + (s.mStage || []).length) + ' on' : 'Filters',
     // Stats, Learn and Admin live in the menu (no bottom tabs: the queue gets the whole screen)
     menuNav: [
-      // the team lead and the admin start on Approvals; the call queue is for the callers
+      // the manager and the admin start on Approvals; the call queue is for the callers
       shown(v.adm && v.adm.navShow)
         ? { id: 'appr', label: 'Approvals', sub: 'Discounts and coupons callers ask for', go: () => { set({ mSheet: null }); nav(v.nav.appr)(); }, cur: view === 'appr' ? 'page' : 'false', dot: waitN ? waitN + ' waiting' : '' }
         : { id: 'today', label: 'Today', sub: 'Your lead queue', go: () => { set({ mSheet: null }); nav(v.nav.today)(); }, cur: view === 'today' ? 'page' : 'false', dot: '' },

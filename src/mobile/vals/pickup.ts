@@ -9,7 +9,7 @@ import {
 /** Payment pickups on the caller's side (m.pk.*):
  *  - form: the fields under "Agreed to renew → Collect from customer" in the call outcome (phone and desktop)
  *  - lead: where the pickup is, on the lead (with the cheque photo once collected)
- *  - team: all pickups for the team lead's Stats */
+ *  - team: all pickups for the manager's Stats */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 interface Draft { k: number; exec?: string; day?: string; slot?: string; place?: 'Home' | 'Office'; addr?: string; meet?: string; amt?: string; mode?: PkMode; docs?: string[]; note?: string; tried?: boolean }
@@ -22,7 +22,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const s = self.state;
   const meLabel = String((v.me && v.me.label) || '');
   const me = (/Signed in as ([^,]+)/.exec(meLabel) || [])[1] || 'You';
-  const isTL = /Team lead|Admin/.test(meLabel);
+  const isTL = /Manager|Admin/.test(meLabel);
   const all = pickupsOf(ctx);
   const execs = execsOf(v);
   const openOn = (n: string, day: string) => all.filter((p) => p.exec === n && p.status === 'new' && p.day === day).length;
@@ -133,7 +133,7 @@ export default function (v: any, ctx: MobileCtx): any {
     canCancel: !!p && pp.status === 'new', cancel, canRecord: !!p && pp.status === 'collected' && !(s.renSet || {})[k], record,
   };
 
-  // ---------------- team lead: every pickup
+  // ---------------- manager: every pickup
   const vis = all.filter((x) => x.status !== 'cancelled');
   const today = vis.filter((x) => x.status === 'new' || x.day === DEMO_TODAY || (x.status === 'collected' && !x.recd));
   const got = vis.filter((x) => x.status === 'collected');

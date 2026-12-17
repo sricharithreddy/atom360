@@ -9,8 +9,8 @@ This document says who the phone version is for, what it does first, what it lea
 | --- | --- | --- |
 | Telecaller (Anitha, Harsha) | Find the next lead, understand it in a few seconds, call, record the outcome, send a quote or payment link on WhatsApp, move to the next lead | Excellent. This is most of the phone time. |
 | Telecaller | Find a customer who calls back (search), check history, reveal the number, look up what to say (playbook) | Good |
-| Team lead (Ravi) | Check today's numbers and the leaderboard, see who is behind, move a lead to another caller, mark someone on leave | Good |
-| Telecaller, team lead | Edit or add a quote, documents, coupons, lessons, the detailed stats tables | Acceptable: complete and clear, not optimised |
+| Manager (Ravi) | Check today's numbers and the leaderboard, see who is behind, move a lead to another caller, mark someone on leave | Good |
+| Telecaller, manager | Edit or add a quote, documents, coupons, lessons, the detailed stats tables | Acceptable: complete and clear, not optimised |
 | Admin (Vikram) | Targets, rules, message journey, templates, sent log | Reachable and readable. These are desk jobs. |
 
 The phone is a calling tool first and a dashboard second.
@@ -27,7 +27,7 @@ The phone is a calling tool first and a dashboard second.
 ## How the phone app is organised
 
 - **Top bar on Today:** a search bar with the **filters** and **add a policy** buttons inside it on the right, the **alerts** bell, and the signed-in person's initial.
-- **No bottom tabs.** The queue gets the whole screen. Stats, Learn and Admin (team lead and admin only) open from the menu behind the initial; on those screens the top bar has a back arrow to Today.
+- **No bottom tabs.** The queue gets the whole screen. Stats, Learn and Admin (manager and admin only) open from the menu behind the initial; on those screens the top bar has a back arrow to Today.
 - **Alerts** (the bell, with a count) hold the promised callback that is due (Call now, Snooze), calls made without an outcome, customers who told the AI they want to renew, and callbacks later today. They used to sit on the Today screen.
 - **Lead cards** on Today have a thin coloured streak on the left for interest: red Hot, orange Warm, blue Cold, grey when calling is blocked or interest is not known. Small **priority stars** (1 to 5) sit next to the name. The app sets them, callers cannot: a weighted score of days to expiry (or lapsed), interest, a due or late promised callback, NCB at risk, quote value, lead type and stage (payment link sent ranks highest; paid or issued drops to 1). Leads that cannot be called get 1 star. The scoring is in `src/mobile/vals/today.ts` (`priorityOf`) until a real prioritisation service replaces it.
 - **Under the name on each Today card**: the renewal type as a small badge (**OD + TP** blue, **OD only** orange, **TP only** purple, "Type not known" grey) and the lead type as on the desktop card (Own renewal, From service, From sales, Winback, Own lost, Other data, with the renewal count).
@@ -63,7 +63,7 @@ The phone is a calling tool first and a dashboard second.
 4. **Silent taps now explain themselves.** Where the desktop ignores a tap (calling a blocked lead, a fifth key filter), the phone says why.
 5. **Things that cannot be undone ask first:** closing a lead, "do not call", "wrong number", moving leads in bulk, marking a person as left.
 6. **Double taps are harmless.** When the buttons under the thumb change (a call starts, a sheet closes), taps are ignored for a moment, so a double tap cannot pick an outcome or start a call on the next lead. Calling a second customer while a call is live asks first.
-7. **View-only means no edit controls.** On someone else's lead a telecaller sees a clear "View only" note and no edit buttons, instead of dimmed controls that do nothing. A team lead sees admin settings as plain text.
+7. **View-only means no edit controls.** On someone else's lead a telecaller sees a clear "View only" note and no edit buttons, instead of dimmed controls that do nothing. A manager sees admin settings as plain text.
 8. **Readable outdoors.** Solid white cards, larger text than desktop (15 px, inputs 16 px), status always written as text as well as colour.
 
 ## Added from dealer feedback (Rishi, 22 Nov 2026)
@@ -76,9 +76,9 @@ The phone is a calling tool first and a dashboard second.
 | Renewal year filter up to the 7th year | Sample data now has exact years (1st to 7th); the Filters list them in order |
 | Average time per call | Stats → Leads → Calls and contacts: **Avg time per call** next to avg attempts and contacts (also in Calling → Talk time) |
 | Breakdown by policy year | Stats → Leads → Breakdown → **Renewal year** |
-| Coupons and extra discount by caller | Stats → Overview (team lead and admin): coupons issued, average and highest discount, quotes over the 5% limit |
+| Coupons and extra discount by caller | Stats → Overview (manager and admin): coupons issued, average and highest discount, quotes over the 5% limit |
 | Move leads by insurer and renewal year | Admin → Team → **Move by insurer or renewal year** (from, to, insurer, year, including 5th to 7th) with a confirm |
-| Month-wise data check to stop lead mismatches | Menu → **Data check** (team lead and admin): per month, last year vs uploaded vs given to a caller, by category; *Ask operations to check* |
+| Month-wise data check to stop lead mismatches | Menu → **Data check** (manager and admin): per month, last year vs uploaded vs given to a caller, by category; *Ask operations to check* |
 | How a quote was shared | Quotes tab → **Shared with the customer**: quote card or text; WhatsApp, SMS or email; insurer and price, time and caller; quotes told on a call too |
 
 Sample figures: the coupons, data check and profile details are examples until the backend provides them. The manager tools (priority insurer, moves, breakdowns, coupons, data check) are desk work too, so they also belong in the desktop design.
@@ -98,8 +98,8 @@ Features that started on the phone are on the desktop board too, using the same 
 | Customer profile (sold by us, DOB, profession, edit mobile/email) | Customer column, **Profile** |
 | Service history | Records → **Service** tab |
 | Move by insurer or renewal year | Admin → Team |
-| Coupons and discounts by caller | Stats → Overview (team lead and admin) |
-| Data check | **Data** on the left rail (team lead and admin) |
+| Coupons and discounts by caller | Stats → Overview (manager and admin) |
+| Data check | **Data** on the left rail (manager and admin) |
 
 Phone-only on purpose (space-saving choices for a small screen): the lean cards and summary box, the one-line quick views, the alerts bell, and hiding the owner tag and the duplicate flag.
 
@@ -255,7 +255,7 @@ A car counts as electric when its model name says so (Electric, EV, Ioniq, Kona,
 ### Dec 2026: IndusInd, fuel filter, coupons summary
 - Reliance General Insurance is now IndusInd General Insurance (renamed Sep 2025 after IndusInd International Holdings bought Reliance Capital). Demo data says "IndusInd General".
 - Filters: new "Fuel type" category after Model, always listing Petrol, Diesel, EV, CNG (board `listCats` and phone `IDS`; filter state key `fuel`). Demo: fuel from the model name; Grand i10 and Aura are CNG. The car's Fuel shows on Overview and feeds Issue policy.
-- Stats › Overview, team lead only: "Coupons" card. Issued and used are counted separately, each on its own date (a coupon issued in October and used in November counts as used in November). Figures: Issued in the period (count, value, share of policies issued), Used in the period whenever issued (count, value), Still open right now (not used and not past its own expiry: each coupon carries the expiry set when it was given, 30 days to a year). Per coupon type: an issued bar and a used bar. It follows the period, filters and caller picked. "Coupons and discounts by caller" takes its issued counts and value from the same data, so callers add up to the team; discount figures there are still samples.
+- Stats › Overview, manager only: "Coupons" card. Issued and used are counted separately, each on its own date (a coupon issued in October and used in November counts as used in November). Figures: Issued in the period (count, value, share of policies issued), Used in the period whenever issued (count, value), Still open right now (not used and not past its own expiry: each coupon carries the expiry set when it was given, 30 days to a year). Per coupon type: an issued bar and a used bar. It follows the period, filters and caller picked. "Coupons and discounts by caller" takes its issued counts and value from the same data, so callers add up to the team; discount figures there are still samples.
 
 ### Edit vehicle details (Dec 2026)
 - One sheet (`tpl/veh-edit.html`, values `m.ved.*` from `src/mobile/vehicle-edit.ts`): model and variant, fuel (Petrol / Diesel / EV / CNG), reg no, chassis no (VIN), engine no (motor no for EV).
@@ -291,7 +291,7 @@ the phone composer (`vals/message.ts`) and the desktop composer (`m.dk.sendMsg`)
 - Call outcome: "Lead lost" (was "Close this lead"); "Wrong number" is a Not connected reason (asks first, stops calls and messages to the number).
 - Call outcome: "Any claim on last year's policy?" is a must-ask for Agreed to renew and Still deciding; Save stays off until it is answered. The answer is shared with the Claims tab and the NCB note on quotes.
 - Extended warranty (Hyundai): basic warranty 3 years from delivery; EW can only be bought while it runs (6th and 7th year: petrol only). Overview shows "No EW · pitch it" only when the car can still get EW; the Vehicle card shows year of sale and EW status. Filters have an Extended warranty category.
-- Stats (team lead): Coupons card shows coupon impact: renewals and premium with a coupon against those without.
+- Stats (manager): Coupons card shows coupon impact: renewals and premium with a coupon against those without.
 - Lead ownership is shown as Telecaller (Owner means the vehicle owner in automotive).
 
 ## Renewed with us
@@ -304,7 +304,7 @@ Opens from Call outcome › Connected › "Renewed with us", from "Mark as renew
   policy no, no break in cover (starts by the day after the old policy ends), and premium = amount paid.
 - All match → "Close as converted": the lead leaves the queue, the renewal is credited to the caller and counted in
   Stats (policies issued, premium), the next expiry comes from the policy, and it comes back ~60 days before.
-- Anything off → "Send to team lead": the lead shows "Renewed with us · needs a check", and the team lead gets it under
+- Anything off → "Send to manager": the lead shows "Renewed with us · needs a check", and the manager gets it under
   Alerts › Renewals to check, with "Approve as converted" or "Send back" on the lead.
 - During a call it is that call's outcome; otherwise History marks it "Outcome · not a call".
 
@@ -364,7 +364,7 @@ The desktop admin has six tabs: Team, **Lead rules**, **AI calling**, Targets an
   - the customer calls back after hours.
 - **What AI may do at each stage**: a full call then hand-over, a reminder only, or not allowed. Do-not-call and DND are never called.
 - AI always says it is automated and that the call is recorded. It never offers a discount, never asks for payment details, and stops when asked.
-- **Hand-over**: the lead goes to the top of its telecaller's Call now list. If no one calls within N minutes, the next free telecaller calls or the team lead is told. Live transfer is optional.
+- **Hand-over**: the lead goes to the top of its telecaller's Call now list. If no one calls within N minutes, the next free telecaller calls or the manager is told. Live transfer is optional.
 - **Calling limits**: hours and days, public holidays, the languages AI speaks, tries per customer and the gap between them, and a monthly budget.
 
 
@@ -393,7 +393,7 @@ A separate login, **Naresh · Service advisor** in "View the app as". It opens t
 | Your numbers | Scanned today, leads this month, renewed this month (month figures are sample). |
 
 Telecaller side (the only additions to the existing screens; they show only when the desk has done something):
-- Today gets a **From the service desk** group (phone and desktop) with the desk's leads for that caller; team lead and admin see all of them. "Waiting here" leads get 5 stars and an *At workshop now* tag.
+- Today gets a **From the service desk** group (phone and desktop) with the desk's leads for that caller; manager and admin see all of them. "Waiting here" leads get 5 stars and an *At workshop now* tag.
 - A lead whose customer the desk says is at the workshop moves to a **Customer at the workshop** group at the top of Today, with an *At workshop now* tag (or *In for service* when the customer collects the car later), a line in its History, and an alert.
 - A telecaller can remove a desk lead from Today; the desk keeps its record and shows *Removed by Anitha*.
 - Admin → Team lists Naresh as a service advisor.
@@ -416,13 +416,13 @@ A customer who agrees to renew but wants to pay by cheque or cash at home or off
 - An optional note.
 Save checks slot, place, address and amount. The lead is marked Hot and the history line reads "pickup booked · Prakash · today 4 pm – 7 pm · ₹31,200".
 
-**Field app.** The Pickups tab lists To collect today, Coming up and Done today, plus a "With you" banner with a Hand over button for cheques and cash not yet given to accounts. After hand-over the payment still shows in the executive's name until a team lead or admin confirms that accounts has it. Each card shows the amount, mode, slot, address, who to meet, the documents and the note. There is a Call button (through the dealer line, so no number is shown), Maps, and **Collect payment**. The collect sheet asks:
+**Field app.** The Pickups tab lists To collect today, Coming up and Done today, plus a "With you" banner with a Hand over button for cheques and cash not yet given to accounts. After hand-over the payment still shows in the executive's name until a manager confirms that accounts has it. Each card shows the amount, mode, slot, address, who to meet, the documents and the note. There is a Call button (through the dealer line, so no number is shown), Maps, and **Collect payment**. The collect sheet asks:
 - **Collected.** For a cheque, take a photo. The AI reads the cheque number, bank, date, payee, drawer and signature, then checks that the amount matches, the payee is the insurer, the date is not post-dated or older than 90 days, and that the cheque is signed. For cash, enter the receipt number; for UPI, the 12-digit reference. Then tick the documents received.
 - **Couldn't collect.** Choose a reason: not at home or office, asked for another day (choose a new day and slot, and the pickup stays open), will pay online, not renewing, or address not found.
 
 **Where it shows.**
 - Telecaller: a tag on the queue card ("Pickup today", "Cheque collected", "Pickup failed"), a pickup panel on the lead with the cheque photo and details, Cancel, and *Record the renewal*, which opens Renewed with us prefilled with insurer, amount, mode, cheque number and date. Collected and failed pickups also appear in Alerts.
-- Team lead: Stats → Payment pickups shows To collect, Collected and Not yet with accounts, plus every pickup with its executive and caller. A collected payment has an **Accounts has it** button; only that confirmation moves it to "With accounts".
+- Manager: Stats → Payment pickups shows To collect, Collected and Not yet with accounts, plus every pickup with its executive and caller. A collected payment has an **Accounts has it** button; only that confirmation moves it to "With accounts".
 
 **Scan, upload or type in a customer.** Every service-desk and field login starts with "Add a customer", which offers Scan policy (camera), Upload copy (photo or PDF) and Type it in.
 
@@ -432,7 +432,7 @@ Save checks slot, place, address and amount. The lead is marked Hot and the hist
 
 **Download.** Every Stats tab has a Download button that saves what is on screen as a spreadsheet file (CSV). Who may use it is Admin → Security → Downloads ("Who can download Stats and lead lists"); each download is written to Activity.
 
-**Team leads** no longer see Admin → Insurers, Wallet or Security: payouts, the wallet and security settings are the Admin's alone.
+**Managers** no longer see Admin → Insurers, Wallet or Security: payouts, the wallet and security settings are the Admin's alone.
 
 **Saved.** Every change in Admin shows a short "Saved." note and is written to Activity.
 
@@ -444,13 +444,13 @@ Save checks slot, place, address and amount. The lead is marked Hot and the hist
 
 Callers can no longer give any discount or coupon they like. The rules sit in one place, `src/mobile/approvals.ts` (pure, with tests), and the settings are on **Admin → Approvals**.
 
-**Rules.** A caller gives up to their own discount limit (5% by default) and up to a free amount of coupons (1, worth up to ₹1,000) without asking. Above that the team lead decides, up to their limit (10%); above that the admin decides, up to the admin's limit (15%). More than the cap (3 coupons, 15%) is not allowed at all. A team lead giving a discount above their own limit asks the admin. Two switches turn each kind of approval off: with discount approval off nobody can go above their own limit; with coupon approval off telecallers choose freely up to the cap. "Callers must say why" adds a reason to every request.
+**Rules.** A caller gives up to their own discount limit (5% by default) and up to a free amount of coupons (1, worth up to ₹1,000) without asking. Above that the manager decides, up to their limit (10%); above that the admin decides, up to the admin's limit (15%). More than the cap (3 coupons, 15%) is not allowed at all. A manager giving a discount above their own limit asks the admin. Two switches turn each kind of approval off: with discount approval off nobody can go above their own limit; with coupon approval off telecallers choose freely up to the cap. "Callers must say why" adds a reason to every request.
 
-**Where the settings live.** Discount limits and the discount switch are the board's existing `state.payo` (`disc`, `over`, `cap`), moved from Insurers to the new Approvals tab. Coupon rules and the reason switch are `state.aprS`. Only the admin can change them; the team lead sees them read-only. Every change is written to Activity. The phone has no settings screen for this (like the other desktop-only Admin tabs).
+**Where the settings live.** Discount limits and the discount switch are the board's existing `state.payo` (`disc`, `over`, `cap`), moved from Insurers to the new Approvals tab. Coupon rules and the reason switch are `state.aprS`. Only the admin can change them; the manager sees them read-only. Every change is written to Activity. The phone has no settings screen for this (like the other desktop-only Admin tabs).
 
 **Caller flow.** The Discount field in the send bar is real now (phone: Quotes tab, above Coupons). A strip under it says where things stand: inside the limit, needs Ravi's OK (with the reason field and "Ask Ravi"), waiting, approved, declined or not allowed. Send waits until the discount and coupons are free or approved: the board's `sendReason` calls `aprGate` (in `logic.ts`), so every send path (WhatsApp, quote card, SMS) is held. An approval covers what was approved and anything lower; asking for more needs a new request. A newer request for the same lead replaces an older waiting one; "Withdraw" cancels. The bell tells the caller when a request was decided.
 
-**Approver flow.** Team lead and admin no longer start on the renewal call queue. Their home is **Approvals** (rail on the desktop, first entry of the menu on the phone, with a count): three tiles (waiting for you, decided today, given this month), Waiting and Decided tabs, and a card per request with the customer, car, insurer, premium, days left, who asked, what it is worth, why it is over the limit, and the reason. The approver can lower the discount or drop coupons ("Approve with changes"), add a note (quick chips), approve, or decline. A team lead sees the requests of their outlet; those above their limit show "Waiting for Vikram". The admin sees every outlet. "Open lead" opens the lead; search still reaches every lead.
+**Approver flow.** Manager and admin no longer start on the renewal call queue. Their home is **Approvals** (rail on the desktop, first entry of the menu on the phone, with a count): three tiles (waiting for you, decided today, given this month), Waiting and Decided tabs, and a card per request with the customer, car, insurer, premium, days left, who asked, what it is worth, why it is over the limit, and the reason. The approver can lower the discount or drop coupons ("Approve with changes"), add a note (quick chips), approve, or decline. A manager sees the requests of their outlet; those above their limit show "Waiting for Vikram". The admin sees every outlet. "Open lead" opens the lead; search still reaches every lead.
 
 **State.** `aprQ` requests (the sample queue until the first change), `aprS` coupon rules, `aprEd` approver drafts, `aprW` the discount each caller typed per lead, `aprWhy` reasons, `aprTab`. The sample requests match the sample leads, so the demo works as Anitha, Harsha, Ravi and Vikram.
 
@@ -458,4 +458,4 @@ Callers can no longer give any discount or coupon they like. The rules sit in on
 
 ### Admin is access, not a login (Dec 2026)
 
-There is no separate Admin login. Admin is an entitlement added to a manager's own login, as in a sales CRM. Vikram and Ravi are both team leads; Vikram has admin access by default. Admin → Team has an "Admin access" switch on each manager's row (only someone with admin access can change it, and at least one person must keep it). State: `state.admAcc`. The board derives the effective role from it (`meR.role` is `Admin` for a manager with the entitlement), so every admin-only screen and the top approval tier follow the switch. The demo picker reads "Vikram · Team lead · admin access". The mock backend in `src/mock/seed.ts` still has a separate `admin` role and needs the same change when it is connected.
+There is no separate Admin login. Admin is an entitlement added to a manager's own login, as in a sales CRM. Vikram and Ravi are both managers; Vikram has admin access by default. Admin → Team has an "Admin access" switch on each manager's row (only someone with admin access can change it, and at least one person must keep it). State: `state.admAcc`. The board derives the effective role from it (`meR.role` is `Admin` for a manager with the entitlement), so every admin-only screen and the top approval tier follow the switch. The demo picker reads "Vikram · Manager · admin access". The mock backend in `src/mock/seed.ts` still has a separate `admin` role and needs the same change when it is connected.

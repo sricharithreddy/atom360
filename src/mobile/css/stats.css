@@ -155,7 +155,7 @@
 .m-app .m-expwin input.m-expwin-range { height: 28px; margin: -4px 0 0; accent-color: #E8772E; }
 .m-expwin-ends { display: flex; justify-content: space-between; margin-top: -6px; padding: 0 4px; }
 
-/* Coupons issued (team lead): three figures, then by coupon type */
+/* Coupons issued (manager): three figures, then by coupon type */
 .m-stats-cp { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .m-stats-cp > li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; padding: 10px 14px; border-radius: 12px; background: #FFF7EB; border: 1px solid #F6DDB4; }
 .m-stats-cp-k { font-size: calc(13px * var(--fs)); font-weight: 600; color: #8A5A14; }

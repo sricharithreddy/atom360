@@ -42,7 +42,7 @@ A review of the whole product, not only the code: what each screen is for, wheth
 
 **Product manager:** One related fault we found ourselves: issuing a policy from the phone-style sheet did not change the lead at all. That one is fixed, so the lead now shows link sent, paid, policy issued and copy sent, with history.
 
-**Decision:** Download on every Stats tab, done. Accounts confirmation by a team lead or admin, done. Issue policy writes to the lead, done. The full money trail is next, and needs an accounts login.
+**Decision:** Download on every Stats tab, done. Accounts confirmation by a manager, done. Issue policy writes to the lead, done. The full money trail is next, and needs an accounts login.
 
 ### "Would this pass an IRDAI audit?"
 
@@ -53,9 +53,9 @@ A review of the whole product, not only the code: what each screen is for, wheth
 - "Sponsored insurer" suggests an insurer pays for the calling. What the dealer actually does is put one insurer's renewals first because of a monthly commitment. It is now "Priority insurer", and it says the customer still chooses.
 - The first pass assumed a corporate agent (at most 9 general insurers). The owner has since said the dealer sells as a MISP under an insurance broker, so that limit is gone. See section 4.
 
-**Insurance manager:** "Why does my team lead see payout slabs?" And AI is making the first call to outside lists with no do-not-disturb check.
+**Insurance manager:** "Why does my manager see payout slabs?" And AI is making the first call to outside lists with no do-not-disturb check.
 
-**Decision:** done for wording, the 9-insurer limit, team leads no longer seeing Insurers, Wallet or Security, AI first call off by default for outside lists, a do-not-disturb row in the upload check, and no download of call recordings. Still for a compliance officer: see section 4.
+**Decision:** done for wording, the 9-insurer limit, managers no longer seeing Insurers, Wallet or Security, AI first call off by default for outside lists, a do-not-disturb row in the upload check, and no download of call recordings. Still for a compliance officer: see section 4.
 
 ### "Simplify the wording?"
 
@@ -102,8 +102,8 @@ A review of the whole product, not only the code: what each screen is for, wheth
 **Owner and manager**
 - Stats → All outlets (Admin only): eight numbers and an outlet-by-outlet table. Same lines in the daily report.
 - Download on every Stats tab, controlled by Security → Downloads, logged in Activity.
-- Payment pickups: a collected payment stays in the executive's name until a team lead or admin confirms that accounts has it.
-- Team leads no longer see Insurers, Wallet or Security.
+- Payment pickups: a collected payment stays in the executive's name until a manager confirms that accounts has it.
+- Managers no longer see Insurers, Wallet or Security.
 - Every Admin change says "Saved."
 
 **Insurance wording**
@@ -126,7 +126,7 @@ A review of the whole product, not only the code: what each screen is for, wheth
 - Business promised to insurers, and payouts owed → Insurer targets and unpaid payouts
 - Recharge on its own → Auto-recharge
 - Keep ₹1,000 for customers who are paying → Keep ₹1,000 for payment messages
-- Tell the team lead when → Alerts for the team lead
+- Tell the manager when → Alerts for the manager
 - Recent activity (Wallet) → Wallet statement
 - When AI steps in → When AI calls for the telecaller
 - Add a detail that fills itself in → Add name, car or date
@@ -145,7 +145,7 @@ A review of the whole product, not only the code: what each screen is for, wheth
 ## 3. Next (in order)
 
 1. Money trail after "agreed": collected → received by accounts → remitted to the insurer (UTR) → policy issued, with ageing, and an accounts login.
-2. Team lead desk on Today: approvals, renewals to check, untouched leads per telecaller.
+2. Manager desk on Today: approvals, renewals to check, untouched leads per telecaller.
 3. Expiry table by telecaller (45, 30, 15, 7 days, expired, inspection due, bonus lost after 90 days), each cell opening the leads. "Needs attention" and "Why we lost" rows opening their leads.
 4. Add a person and add an outlet in Admin. "Left" should move the person's leads. One Move leads tool, with a confirmation.
 5. Calling hours set by the Admin, default 9 am to 7 pm (the sample still allows 8 am).

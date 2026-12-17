@@ -70,8 +70,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const later = cards.filter((c) => on(c.cbShow) && String(c.name || '').indexOf(dueName) !== 0)
     .map((c) => item(c, c.cbText, '-blue'));
 
-  // team lead: renewals recorded with "Renewed with us" whose AI check did not match
-  const isTL = /Team lead|Admin/.test(String((v.me && v.me.label) || ''));
+  // manager: renewals recorded with "Renewed with us" whose AI check did not match
+  const isTL = /Manager|Admin/.test(String((v.me && v.me.label) || ''));
   const recs: Record<string, any> = self.state.renSet || {};
   const checks = !isTL ? [] : Object.keys(recs).filter((k) => recs[k].status === 'check').map((k) => {
     const c = cards.filter((x) => String(x.name || '').replace(/ \(\+1 car\)$/, '') === recs[k].name)[0];

@@ -62,8 +62,8 @@ export function buildSeed(now: Date): Omit<Db, 'version'> {
     mkUser('u-harsha', 'Harsha', '9000000002', '2222', 'telecaller', 'active', 'u-ravi'),
     mkUser('u-meghana', 'Meghana', '9000000003', '3333', 'telecaller', 'active', 'u-ravi'),
     mkUser('u-kiran', 'Kiran', '9000000009', '9999', 'telecaller', 'left', 'u-ravi'),
-    mkUser('u-ravi', 'Ravi', '9000000004', '4444', 'team_lead', 'active', 'u-vikram'),
-    mkUser('u-vikram', 'Vikram', '9000000005', '5555', 'admin', 'active', null),
+    mkUser('u-ravi', 'Ravi', '9000000004', '4444', 'manager', 'active', 'u-vikram'),
+    { ...mkUser('u-vikram', 'Vikram', '9000000005', '5555', 'manager', 'active', null), adminAccess: true },
   ];
   const uid = (name: string) => users.find((u) => u.name === name)!.id;
   const db: Omit<Db, 'version'> = { dealer, users, customers: [], vehicles: [], policies: [], leads: [], quotes: [], calls: [], messages: [], reveals: [], targets: {}, rrCursor: 0, settings: { ignoreCallingHours: false } };

@@ -4,7 +4,7 @@
 // starts without a gap, and that the premium is what was paid.
 // - Everything matches: the lead closes as Converted, credited to the caller and counted in Stats. The next
 //   expiry comes from the policy, and the lead comes back to the queue about 60 days before it.
-// - Something does not match: the record goes to the team lead to check ("Needs check") instead.
+// - Something does not match: the record goes to the manager to check ("Needs check") instead.
 // Opens from Call outcome › Connected › Renewed with us, and from "Mark as renewed" on the lead.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MobileCtx } from './logic';
@@ -17,7 +17,7 @@ const BACK_DAYS = 60;       // back in the queue this many days before the next 
 const INSURERS = ['Cholamandalam', 'ICICI Lombard', 'HDFC ERGO', 'Bajaj Allianz', 'Tata AIG', 'IndusInd General', 'SBI General', 'Digit', 'Acko', 'New India', 'United India', 'Royal Sundaram'];
 const METHODS = ['UPI', 'Card', 'Net banking', 'Cheque', 'Cash'];
 const READ_MS = 1600;
-// what a failed check means, in plain words (for the team lead and the toast)
+// what a failed check means, in plain words (for the manager and the toast)
 const ISSUE: Record<string, string> = {
   'Customer': 'the policy is in another name', 'Car': 'the car on the policy is different', 'Insurer and policy no': 'the insurer is not the one picked',
   'No break in cover': 'there is a gap in cover', 'Premium = payment': 'the premium differs from the payment',
@@ -52,11 +52,11 @@ export default function (v: any, ctx: MobileCtx): any {
   const name = plainName(sel.name);
   const meLabel = String((v.me && v.me.label) || '');
   const me = (/Signed in as ([^,]+)/.exec(meLabel) || [])[1] || 'You';
-  const isTL = /Team lead|Admin/.test(meLabel);
+  const isTL = /Manager|Admin/.test(meLabel);
   const recs: Record<string, RenRec> = s.renSet || {};
   const rec: RenRec | null = recs[s.sel] || null;
 
-  // ---- on the lead: what was recorded, and the team lead's check
+  // ---- on the lead: what was recorded, and the manager's check
   const decide = (ok: boolean) => () => {
     const cur = (self.state.renSet || {})[s.sel]; if (!cur) return;
     const all = { ...(self.state.renSet || {}) };
@@ -70,8 +70,8 @@ export default function (v: any, ctx: MobileCtx): any {
     on: true, ok: rec.status === 'converted', check: rec.status === 'check', cls: rec.status === 'converted' ? '-ok' : '-check',
     title: rec.status === 'converted' ? 'Renewed with us · converted' : 'Renewed with us · needs a check',
     line: rec.ins + ' · ' + inr(rec.prem) + ' · policy ' + rec.polNo + ' · paid by ' + rec.method + (rec.utr ? ' ' + rec.utr : '') + ' on ' + rec.paidOn,
-    short: rec.status === 'converted' ? rec.ins + ' ' + inr(rec.prem) + ' · credited to ' + rec.own + ' · next expiry ' + rec.next + ' · back in the queue ' + rec.back : 'Waiting for the team lead: ' + rec.issues.join('; '),
-    sub: rec.status === 'converted' ? 'Credited to ' + rec.own + '. Next expiry ' + rec.next + '; back in the queue ' + rec.back + '.' : 'Waiting for the team lead: ' + rec.issues.join('; ') + '.',
+    short: rec.status === 'converted' ? rec.ins + ' ' + inr(rec.prem) + ' · credited to ' + rec.own + ' · next expiry ' + rec.next + ' · back in the queue ' + rec.back : 'Waiting for the manager: ' + rec.issues.join('; '),
+    sub: rec.status === 'converted' ? 'Credited to ' + rec.own + '. Next expiry ' + rec.next + '; back in the queue ' + rec.back + '.' : 'Waiting for the manager: ' + rec.issues.join('; ') + '.',
     canDecide: rec.status === 'check' && isTL, approve: decide(true), reject: decide(false),
   } : { on: false, cls: '', short: '' };
 
@@ -150,12 +150,12 @@ export default function (v: any, ctx: MobileCtx): any {
     // during a call, or with a call not logged yet, this is that call's outcome
     const cs = st.cs && st.cs.k === k ? st.cs : null;
     const dur = cs ? (cs.st === 'ended' ? cs.dur : Math.max(1, Math.round((Date.now() - cs.t0) / 1000))) : null;
-    const t = 'Renewed with us · ' + r.ins + ' ' + inr(rr.prem) + ' · ' + f.method + (rr.utr ? ' ' + rr.utr : '') + ' · ' + (bad.length ? 'sent to the team lead to check' : 'policy checked by AI · converted');
+    const t = 'Renewed with us · ' + r.ins + ' ' + inr(rr.prem) + ' · ' + f.method + (rr.utr ? ' ' + rr.utr : '') + ' · ' + (bad.length ? 'sent to the manager to check' : 'policy checked by AI · converted');
     hadd[k] = [cs ? { when: 'Today 1:10 pm', by: me, t, dur } : { when: 'Today 1:10 pm', by: me, t, msg: true, qs: true }].concat(hadd[k] || []);
     ctx.set({
       renSet: { ...(st.renSet || {}), [k]: rr }, hadd, mRen: null,
       ...(cs ? { cs: null, calling: false } : {}), ...(st.oc && st.oc.k === k ? { oc: null } : {}), ...(st.mSheet === 'outcome' ? { mSheet: null } : {}),
-      mToast: bad.length ? 'Sent to the team lead to check: ' + bad.map((c) => c.issue).join('; ') + '.' : name + ' closed as converted. Next expiry ' + rr.next + '; back in your queue ' + rr.back + '.',
+      mToast: bad.length ? 'Sent to the manager to check: ' + bad.map((c) => c.issue).join('; ') + '.' : name + ' closed as converted. Next expiry ' + rr.next + '; back in your queue ' + rr.back + '.',
     });
   };
 
@@ -170,9 +170,9 @@ export default function (v: any, ctx: MobileCtx): any {
     paidOn: f.paidOn, today: TODAY, onPaidOn: (e: any) => put({ paidOn: val(e) || TODAY }),
     upload, file: f.file, hasFile: !!f.file, noFile: !f.file, reading: d.reading,
     hasRead: !!r, checks, allOk: !!r && !bad.length, someBad: !!r && bad.length > 0,
-    verdict: !r ? '' : bad.length ? bad.length + (bad.length === 1 ? ' thing does' : ' things do') + ' not match. Saving sends it to the team lead to check.' : 'Everything matches. Saving closes the lead as converted.',
+    verdict: !r ? '' : bad.length ? bad.length + (bad.length === 1 ? ' thing does' : ' things do') + ' not match. Saving sends it to the manager to check.' : 'Everything matches. Saving closes the lead as converted.',
     verdictCls: r && bad.length ? '-bad' : '-ok',
-    saveLabel: r && bad.length ? 'Send to team lead' : 'Close as converted',
+    saveLabel: r && bad.length ? 'Send to manager' : 'Close as converted',
     err, hasErr: !!err,
   };
 }

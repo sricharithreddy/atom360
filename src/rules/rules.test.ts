@@ -8,7 +8,7 @@ const dealer: Dealer = { id: 'd', name: 'Demo', timezone: 'Asia/Kolkata', callSt
 const anitha = { id: 'u1', role: 'telecaller' as const, status: 'active' as const, name: 'Anitha' };
 const harsha = { id: 'u2', role: 'telecaller' as const, status: 'active' as const, name: 'Harsha' };
 const kiran = { id: 'u3', role: 'telecaller' as const, status: 'left' as const, name: 'Kiran' };
-const ravi = { id: 'u4', role: 'team_lead' as const, status: 'active' as const, name: 'Ravi' };
+const ravi = { id: 'u4', role: 'manager' as const, status: 'active' as const, name: 'Ravi' };
 const noon = new Date('2026-11-12T06:30:00Z'); // 12:00 in India
 const ok = { doNotCall: false, wrongNumber: false };
 

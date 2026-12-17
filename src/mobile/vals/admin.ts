@@ -23,7 +23,7 @@ const showPicked = (strip: string, picked: string) => {
 export default function (v: any, ctx: MobileCtx): any {
   const adm = v.adm || {};
   const s = ctx.self.state || {};
-  /** The board locks Targets and rules for a team lead with CSS only; its handlers do not check the role. */
+  /** The board locks Targets and rules for a manager with CSS only; its handlers do not check the role. */
   const isAdmin = adm.lockPe === 'auto';
   const freshAdm = () => (ctx.fresh().adm || {});
   const lastLog = () => { const top = list(freshAdm().log)[0]; return top ? String(top.t) : ''; };

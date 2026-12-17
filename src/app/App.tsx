@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Route, Routes, useNavigate } from 'react-router-dom';
 import { searchLeads } from '../api/endpoints';
-import { ROLE_LABEL } from '../domain/types';
+import { roleLabel } from '../domain/types';
 import { SignIn } from '../features/auth/SignIn';
 import { TodayPage } from '../features/today/TodayPage';
 import { useAuth } from './auth';
@@ -35,7 +35,7 @@ function Header() {
       <Search />
       <div className="header-right">
         {IS_MOCK && <span className="pill pill-warn" title="Data is stored in this browser only">Sample data</span>}
-        <span className="who"><strong>{user.name}</strong> · {ROLE_LABEL[user.role]} · {session!.dealer.name}</span>
+        <span className="who"><strong>{user.name}</strong> · {roleLabel(user)} · {session!.dealer.name}</span>
         <button type="button" className="btn btn-quiet" onClick={signOut}>Sign out</button>
       </div>
     </header>

@@ -3,7 +3,7 @@ import { ApiError } from '../../api/client';
 import { getMockSettings, resetMock, setMockSettings, type MockSettings } from '../../api/endpoints';
 import { useAuth } from '../../app/auth';
 import { IS_MOCK } from '../../app/env';
-import { ROLE_LABEL, type Role } from '../../domain/types';
+import { roleLabel, type Role } from '../../domain/types';
 
 export function SignIn() {
   const { signIn } = useAuth();
@@ -44,7 +44,7 @@ export function SignIn() {
           <div className="sample-users">
             {mock.users.map((u) => (
               <button key={u.mobile} type="button" className="btn" onClick={() => { setMobile(u.mobile); setPin(u.pin); setError(''); }}>
-                <strong>{u.name}</strong> <small>{ROLE_LABEL[u.role as Role]} · {u.mobile} · PIN {u.pin}</small>
+                <strong>{u.name}</strong> <small>{roleLabel(u as { role: Role; adminAccess?: boolean })} · {u.mobile} · PIN {u.pin}</small>
               </button>
             ))}
           </div>

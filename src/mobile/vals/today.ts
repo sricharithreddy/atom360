@@ -219,7 +219,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const added = addedCards(ctx).filter((c: any) => (quickId === 'all' || (quickId === 'due7' && c.daysNum != null && c.daysNum <= 7))
     && (!stagePicked.length || stagePicked.indexOf('new') >= 0) && !v.hasChips);
   if (added.length) groups.unshift({ title: 'Added by you', fg: '#0B1A47', count: added.length === 1 ? '1 lead' : added.length + ' leads', caption: '', cards: added });
-  // Leads the service desk made from a policy scan, for their caller (team lead and admin: all)
+  // Leads the service desk made from a policy scan, for their caller (manager and admin: all)
   const fromDesk = svcCards(ctx, v).filter((c: any) => (quickId === 'all' || (quickId === 'due7' && c.daysNum != null && c.daysNum <= 7))
     && (!stagePicked.length || stagePicked.indexOf('new') >= 0) && !v.hasChips);
   if (fromDesk.length) groups.unshift({ title: 'From the service desk', fg: '#0B1A47', count: fromDesk.length === 1 ? '1 lead' : fromDesk.length + ' leads', caption: '', cards: fromDesk });

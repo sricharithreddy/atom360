@@ -78,10 +78,10 @@ export function whereLine(where: Where, ready: string, delivered?: boolean): str
   return 'Not at the workshop';
 }
 
-/** Leads from the service desk as Today cards, for their caller (a team lead and the admin see all). */
+/** Leads from the service desk as Today cards, for their caller (a manager and the admin see all). */
 export function svcCards(ctx: MobileCtx, v: any): any[] {
   const me = whoAmI(v);
-  const all = me.role === 'Team lead' || me.role === 'Admin';
+  const all = me.role === 'Manager' || me.role === 'Admin';
   const W: Record<string, number> = { wait: 0, pickup: 1, gone: 2 };
   return recsOf(ctx).filter((r) => r.kind === 'lead' && !r.removed && (all || r.owner === me.name)).sort((a, b) => W[a.where] - W[b.where]).map((r) => {
     const c = policyCard(ctx, r.f);

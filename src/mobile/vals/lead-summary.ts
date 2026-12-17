@@ -97,7 +97,7 @@ export default function (v: any, ctx: MobileCtx): any {
 
   // ---- one banner: view only, or calling blocked
   const banner = viewOnly
-    ? { show: true, cls: '-info', stop: false, title: owner ? 'View only · ' + owner + '’s lead' : 'View only', text: 'You can WhatsApp or email this customer. Calling and changes are for ' + (owner || 'the owner') + ' or a team lead.' }
+    ? { show: true, cls: '-info', stop: false, title: owner ? 'View only · ' + owner + '’s lead' : 'View only', text: 'You can WhatsApp or email this customer. Calling and changes are for ' + (owner || 'the owner') + ' or a manager.' }
     : blocked
       ? { show: true, cls: '-bad', stop: true, title: (v.callBg === '#8A93B3' && v.callLabel) || 'You cannot call this lead', text: String(co.blockWhy || '').split(/(?<=\.)\s/)[0] }
       : { show: false, cls: '', stop: false, title: '', text: '' };

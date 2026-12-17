@@ -97,7 +97,7 @@
 .dk-pick { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #F0E8FE; color: #6A26D0; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 .dk-pick.-green { background: #E3F4E8; color: #166534; }
 .dk-pick.-magenta { background: #FBE4EE; color: #A3134F; }
-/* team lead's Stats */
+/* manager's Stats */
 .pk-team-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .pk-team-list > li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
 .pk-team-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

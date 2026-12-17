@@ -1,4 +1,4 @@
-<!-- Admin: team, targets and rules, messages (own part), activity. Only the team lead and the admin get here. -->
+<!-- Admin: team, targets and rules, messages (own part), activity. Only the manager and the admin get here. -->
 <div class="m-seg -scroll m-admin-tabs" role="tablist" aria-label="Admin views">
 <sc-for list="{{ m.admin.tabs }}" as="tb"><button type="button" role="tab" aria-selected="{{ tb.selected }}" onClick="{{ tb.pick }}">{{ tb.label }}</button></sc-for>
 </div>
@@ -49,7 +49,7 @@
 <sc-if value="{{ adm.rulesShow }}" eq="flex">
 <!--@admin-sponsor-->
 
-<!-- Team lead: values as plain text. The board locks these with CSS only, so no input is rendered at all. -->
+<!-- Manager: values as plain text. The board locks these with CSS only, so no input is rendered at all. -->
 <sc-if value="{{ m.admin.isLead }}">
 <div class="m-banner -warn" role="note"><svg class="m-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span><strong>View only.</strong> Only the admin can change these.</span></div>
 
@@ -80,7 +80,7 @@
 </section>
 
 <section class="m-card m-admin-card" aria-labelledby="madEscH">
-<h2 class="m-h2" id="madEscH">Alerts for the team lead</h2>
+<h2 class="m-h2" id="madEscH">Alerts for the manager</h2>
 <dl class="m-admin-kvs">
 <div class="m-kv"><dt>A lead expires soon and nobody has spoken to the customer</dt><dd>{{ m.admin.escDaysText }} before expiry</dd></div>
 <div class="m-kv"><dt>A promised callback is late</dt><dd>{{ m.admin.cbMinText }} late</dd></div>
@@ -123,7 +123,7 @@
 </section>
 
 <section class="m-card m-admin-card" aria-labelledby="madEscH">
-<h2 class="m-h2" id="madEscH">Alerts for the team lead</h2>
+<h2 class="m-h2" id="madEscH">Alerts for the manager</h2>
 <div class="m-admin-num -first"><label class="m-grow" for="madEsc">A lead expires within this many days and nobody has spoken to the customer</label><input id="madEsc" class="m-input m-admin-ctl m-admin-numin" type="number" inputmode="numeric" min="1" max="30" value="{{ m.admin.escDaysN.val }}" onChange="{{ m.admin.escDaysN.on }}" onBlur="{{ m.admin.escDaysN.blur }}" onKeyDown="{{ m.admin.escDaysN.key }}" enterkeyhint="done" onFocus="{{ m.admin.selAll }}"><span class="m-admin-unit">days</span></div>
 <div class="m-admin-num"><label class="m-grow" for="madCb">A promised callback is late by</label><input id="madCb" class="m-input m-admin-ctl m-admin-numin" type="number" inputmode="numeric" min="5" max="240" value="{{ m.admin.cbMinN.val }}" onChange="{{ m.admin.cbMinN.on }}" onBlur="{{ m.admin.cbMinN.blur }}" onKeyDown="{{ m.admin.cbMinN.key }}" enterkeyhint="done" onFocus="{{ m.admin.selAll }}"><span class="m-admin-unit">minutes</span></div>
 </section>

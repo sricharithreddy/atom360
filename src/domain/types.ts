@@ -1,7 +1,8 @@
 // Domain types. Each interface mirrors a table in db/schema.sql (snake_case there, camelCase here).
 // Dates are ISO strings: 'YYYY-MM-DD' for dates, full ISO for timestamps.
 
-export type Role = 'telecaller' | 'team_lead' | 'admin';
+/** A login is a telecaller or a manager. Admin is not a login: it is access added to a manager (`adminAccess`). */
+export type Role = 'telecaller' | 'manager';
 export type UserStatus = 'active' | 'on_leave' | 'left';
 export type LeadSource = 'own_renewal' | 'renewal_from_service' | 'renewal_from_sales' | 'winback' | 'own_lost' | 'other_data';
 export type LeadStatus = 'not_contacted' | 'not_connected' | 'callback' | 'follow_up' | 'hot' | 'renewed' | 'lost';
@@ -24,6 +25,8 @@ export interface User {
   name: string;
   mobile: string;
   role: Role;
+  /** Admin access on a manager's own login: settings, targets, payouts, the top approval tier. */
+  adminAccess?: boolean;
   status: UserStatus;
   reportsTo: string | null;
 }
@@ -244,4 +247,6 @@ export const SOURCE_LABEL: Record<LeadSource, string> = {
   other_data: 'Other data',
 };
 
-export const ROLE_LABEL: Record<Role, string> = { telecaller: 'Telecaller', team_lead: 'Team lead', admin: 'Admin' };
+/** "Manager · admin access" for a manager with the entitlement. */
+export const roleLabel = (u: Pick<User, 'role' | 'adminAccess'>) => ROLE_LABEL[u.role] + (u.role === 'manager' && u.adminAccess ? ' · admin access' : '');
+export const ROLE_LABEL: Record<Role, string> = { telecaller: 'Telecaller', manager: 'Manager' };

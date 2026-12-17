@@ -1,5 +1,5 @@
 // One row per board lead with the facts admin tools filter on: previous insurer, renewal year,
-// source and current owner. Read on the side as the team lead (who sees every lead); cached until
+// source and current owner. Read on the side as the manager (who sees every lead); cached until
 // ownership or staffing changes.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MobileCtx } from './logic';

@@ -1,6 +1,6 @@
 // Payment pickups: a telecaller books one from the call outcome ("Agreed to renew" → "Collect from customer"),
 // a field executive collects it at the customer's home or office in the service desk app (cheque photo, cash
-// receipt or UPI reference), and the caller and the team lead see each step. Who can be sent is an Admin setting
+// receipt or UPI reference), and the caller and the manager see each step. Who can be sent is an Admin setting
 // (Team → Payment pickups). Sample version: pickups live in state until a backend exists.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { MobileCtx } from './logic';
@@ -25,7 +25,7 @@ export interface Pickup {
   last?: { why: string; at: string; note?: string; from?: string };
   /** the executive says it was given to accounts (a time) */
   handed?: string;
-  /** accounts has it: confirmed by the team lead or admin, never by the executive who carried it */
+  /** accounts has it: confirmed by a manager, never by the executive who carried it */
   recd?: { by: string; at: string };
   cancelled?: { by: string; at: string };
 }

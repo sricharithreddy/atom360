@@ -6,36 +6,36 @@ const C1 = '₹500 renewal coupon', C2 = '₹1,000 service coupon', C3 = 'Access
 
 describe('discount', () => {
   it('is free up to the telecaller limit', () => { expect(judge('Telecaller', 5, [], L, R).level).toBe('free'); expect(judge('Telecaller', 0, [], L, R).level).toBe('free'); });
-  it('goes to the team lead above it, up to the team lead limit', () => { const v = judge('Telecaller', 8, [], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Team lead'); expect(judge('Telecaller', 10, [], L, R).to).toBe('Team lead'); });
-  it('goes to the admin above the team lead limit', () => { const v = judge('Telecaller', 12, [], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); });
+  it('goes to the manager above it, up to the manager limit', () => { const v = judge('Telecaller', 8, [], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Manager'); expect(judge('Telecaller', 10, [], L, R).to).toBe('Manager'); });
+  it('goes to the admin above the manager limit', () => { const v = judge('Telecaller', 12, [], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); });
   it('is not allowed above the admin limit', () => { expect(judge('Telecaller', 16, [], L, R).level).toBe('no'); expect(judge('Admin', 16, [], L, R).level).toBe('no'); });
   it('is not allowed above the telecaller limit when approvals are off', () => { const v = judge('Telecaller', 8, [], L, { ...R, dOn: false }); expect(v.level).toBe('no'); expect(v.lines[0]).toMatch(/Approvals are off/); });
-  it('holds a team lead to the team lead limit and sends more to the admin', () => { expect(judge('Team lead', 10, [], L, R).level).toBe('free'); const v = judge('Team lead', 12, [], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); });
+  it('holds a manager to the manager limit and sends more to the admin', () => { expect(judge('Manager', 10, [], L, R).level).toBe('free'); const v = judge('Manager', 12, [], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); });
   it('lets the admin give up to the admin limit', () => { expect(judge('Admin', 15, [], L, R).level).toBe('free'); });
   it('treats a negative or empty discount as none', () => { expect(judge('Telecaller', -3, [], L, R).level).toBe('free'); expect(judge('Telecaller', NaN, [], L, R).level).toBe('free'); });
-  it('follows limits the admin changed', () => { expect(judge('Telecaller', 18, [], { tc: 20, tl: 25, ad: 25 }, R).level).toBe('free'); expect(judge('Telecaller', 21, [], { tc: 20, tl: 25, ad: 25 }, R).to).toBe('Team lead'); });
+  it('follows limits the admin changed', () => { expect(judge('Telecaller', 18, [], { tc: 20, tl: 25, ad: 25 }, R).level).toBe('free'); expect(judge('Telecaller', 21, [], { tc: 20, tl: 25, ad: 25 }, R).to).toBe('Manager'); });
 });
 
 describe('coupons', () => {
   it('lets a telecaller give one coupon worth up to the free amount', () => { expect(judge('Telecaller', 0, [C2], L, R).level).toBe('free'); expect(judge('Telecaller', 0, [C1], L, R).level).toBe('free'); });
-  it('asks the team lead for a second coupon', () => { const v = judge('Telecaller', 0, [C1, C2], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Team lead'); });
+  it('asks the manager for a second coupon', () => { const v = judge('Telecaller', 0, [C1, C2], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Manager'); });
   it('asks when one coupon is worth more than the free amount', () => { expect(judge('Telecaller', 0, [C2], L, { ...R, cFreeV: 750 }).level).toBe('ask'); });
-  it('is not allowed above the most per renewal', () => { expect(judge('Telecaller', 0, [C1, C2, C3, C4], L, R).level).toBe('no'); expect(judge('Team lead', 0, [C1, C2, C3, C4], L, R).level).toBe('no'); });
-  it('lets a team lead give up to the most without asking', () => { expect(judge('Team lead', 0, [C1, C2, C3], L, R).level).toBe('free'); });
+  it('is not allowed above the most per renewal', () => { expect(judge('Telecaller', 0, [C1, C2, C3, C4], L, R).level).toBe('no'); expect(judge('Manager', 0, [C1, C2, C3, C4], L, R).level).toBe('no'); });
+  it('lets a manager give up to the most without asking', () => { expect(judge('Manager', 0, [C1, C2, C3], L, R).level).toBe('free'); });
   it('lets a telecaller give up to the most when approvals are off', () => { expect(judge('Telecaller', 0, [C1, C2, C3], L, { ...R, cOn: false }).level).toBe('free'); expect(judge('Telecaller', 0, [C1, C2, C3, C4], L, { ...R, cOn: false }).level).toBe('no'); });
 });
 
 describe('both together', () => {
-  it('asks the admin when the discount needs the admin and the coupons the team lead', () => { const v = judge('Telecaller', 14, [C1, C2], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); expect(v.lines.length).toBe(2); });
+  it('asks the admin when the discount needs the admin and the coupons the manager', () => { const v = judge('Telecaller', 14, [C1, C2], L, R); expect(v.level).toBe('ask'); expect(v.to).toBe('Admin'); expect(v.lines.length).toBe(2); });
   it('refuses when either part is refused', () => { expect(judge('Telecaller', 20, [C1, C2], L, R).level).toBe('no'); });
   it('says nothing when everything is free', () => { const v = judge('Telecaller', 3, [C2], L, R); expect(v.level).toBe('free'); expect(v.lines).toEqual([]); expect(v.to).toBe(''); });
 });
 
 describe('requests', () => {
   const base = SEED.filter((r) => r.id === 'a1')[0];
-  it('a team lead decides what was sent to the team lead, the admin decides all', () => {
-    expect(canDecide('Team lead', base, L)).toBe(true);
-    expect(canDecide('Team lead', SEED.filter((r) => r.id === 'a3')[0], L)).toBe(false);
+  it('a manager decides what was sent to the manager, the admin decides all', () => {
+    expect(canDecide('Manager', base, L)).toBe(true);
+    expect(canDecide('Manager', SEED.filter((r) => r.id === 'a3')[0], L)).toBe(false);
     expect(canDecide('Admin', SEED.filter((r) => r.id === 'a3')[0], L)).toBe(true);
     expect(canDecide('Telecaller', base, L)).toBe(false);
   });
@@ -78,13 +78,13 @@ describe('gateReason and settings', () => {
   const st = (me: string, lead: string, pct: number, cps: string[] = [], extra: any = {}) => ({ me, sel: 3, aprW: { [lead]: pct }, cps: { k: 3, list: cps }, ...extra });
   it('lets a free ask go', () => { expect(gateReason(st('anitha', 'Priya Sharma', 3), 'Priya Sharma')).toBe(''); });
   it('blocks and names the approver', () => { expect(gateReason(st('anitha', 'Ramesh Kumar', 8), 'Ramesh Kumar')).toBe('Ask Ravi to approve the discount first'); });
-  it('names the admin above the team lead limit', () => { expect(gateReason(st('anitha', 'Ramesh Kumar', 12), 'Ramesh Kumar')).toBe('Ask Vikram to approve the discount first'); });
+  it('names the admin above the manager limit', () => { expect(gateReason(st('anitha', 'Ramesh Kumar', 12), 'Ramesh Kumar')).toBe('Ask Vikram to approve the discount first'); });
   it('waits for a pending ask', () => { expect(gateReason(st('anitha', 'Suresh Babu', 9), 'Suresh Babu')).toBe('Waiting for Ravi to approve'); });
   it('lets an approved ask go', () => { expect(gateReason(st('anitha', 'Rahul Verma', 8), 'Rahul Verma')).toBe(''); });
   it('is off when the switch is off', () => { expect(gateReason(st('anitha', 'Ramesh Kumar', 8, [], { payo: { over: 'no' } }), 'Ramesh Kumar')).toMatch(/^Not allowed/); });
   it('reads the limits from the insurer settings', () => {
     expect(settingsOf({ payo: { disc: { tc: 7 }, over: 'tl' }, aprS: { cMax: 2 } })).toEqual({ lim: { tc: 7, tl: 10, ad: 15 }, rules: { dOn: true, cOn: true, cFreeN: 1, cFreeV: 1000, cMax: 2, reason: true } });
-    expect(roleOf({ me: 'ravi' })).toBe('Team lead');
+    expect(roleOf({ me: 'ravi' })).toBe('Manager');
   });
 });
 
@@ -93,10 +93,10 @@ describe('inrShort', () => { it('writes lakhs and thousands', () => { expect(inr
 
 import { adminAccess, approverOf } from './approvals';
 describe('admin access is an entitlement on a manager login', () => {
-  it('Vikram has it by default; Ravi does not', () => { expect(roleOf({ me: 'vikram' })).toBe('Admin'); expect(roleOf({ me: 'ravi' })).toBe('Team lead'); });
+  it('Vikram has it by default; Ravi does not', () => { expect(roleOf({ me: 'vikram' })).toBe('Admin'); expect(roleOf({ me: 'ravi' })).toBe('Manager'); });
   it('can be given to Ravi and taken from Vikram', () => {
     const st = { admAcc: { ravi: true, vikram: false } };
-    expect(roleOf({ me: 'ravi', ...st })).toBe('Admin'); expect(roleOf({ me: 'vikram', ...st })).toBe('Team lead');
+    expect(roleOf({ me: 'ravi', ...st })).toBe('Admin'); expect(roleOf({ me: 'vikram', ...st })).toBe('Manager');
     expect(approverOf(st, 'Admin')).toBe('Ravi'); expect(adminAccess(st).vikram).toBe(false);
   });
   it('a caller never has it', () => { expect(roleOf({ me: 'anitha', admAcc: { anitha: true } })).toBe('Telecaller'); });
