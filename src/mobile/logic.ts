@@ -28,6 +28,7 @@ import approvals from './vals/approvals';
 import coupons from './vals/coupons';
 import { roleOf, settingsOf, listOf, canDecide, nameOf, REQ_MY_BRANCH, gateReason, couponsOf, quoteReason, wantedOf } from './approvals';
 import adminExtra from './vals/admin-extra';
+import * as LOC from './locations';
 import { walletOf, unusedOf, stageOf, heldNames, issuePatch } from './coupons';
 import { plain } from './profile';
 import manager from './vals/manager';
@@ -214,6 +215,8 @@ export function withMobile(Base: any): any {
         return c && c.st === 'unused' ? 'The customer holds this coupon. Use it from the Coupons tab: they get an OTP to confirm.' : c && c.st === 'held' ? '' : (c ? 'This coupon is ' + (c.st === 'redeemed' ? 'already used' : c.st) + '.' : '');
       } catch { return ''; }
     }
+    /** Locations and who works where (src/mobile/locations.ts), for the board's Team, Locations and Lead rules. */
+    loc(): typeof LOC { return LOC; }
     /** The state to merge when the board marks a policy issued: the quote's coupons are issued with it. */
     cpIssue(k: number, lead: string, stage: number): { cpIss?: any; line: string } { try { return issuePatch((this as any).state, k, plain(lead), stage); } catch { return { line: '' }; } }
 

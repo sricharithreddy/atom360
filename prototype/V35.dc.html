@@ -236,11 +236,22 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 
 <div style="display: {{ adm.teamShow }}; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">People</h2><span style="font-size: 12px; color: #5B6482">Status decides who gets new leads.</span></div>
-<div style="overflow-x: auto"><table style="width: 100%; min-width: 880px; border-collapse: collapse; font-size: 13px">
-<thead><tr><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Name</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Role</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)" title="Lets a manager change settings, targets and payouts, and decide the biggest discounts. It is added to their own login.">Admin access</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Branch</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Reports to</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Status</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)" title="Can be sent to collect a payment from a customer">Payment pickups</th><th scope="col" style="text-align: right; padding: 6px 8px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Open leads</th></tr></thead>
-<tbody><sc-for list="{{ adm.people }}" as="p" hint-placeholder-count="5"><tr><th scope="row" style="text-align: left; padding: 8px 8px 8px 0; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.name }}<span style="display: {{ p.hintShow }}; font-size: 12px; font-weight: 500; color: #9A3412">{{ p.hint }}</span></th><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.role }}</td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><button type="button" role="switch" aria-checked="{{ p.admPress }}" aria-label="Admin access for {{ p.name }}" class="ad-sw" style="display: {{ p.admShow }}; background: {{ p.admBg }}" onClick="{{ p.admFlip }}"><span style="left: {{ p.admKnob }}"></span></button><span style="display: {{ p.admPlain }}">—</span></td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.branch }}</td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><select aria-label="Who {{ p.name }} reports to" onChange="{{ p.onRep }}" style="display: {{ p.repShow }}; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF; height: 30px"><sc-for list="{{ p.repOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span style="display: {{ p.repPlain }}">{{ p.repText }}</span></td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><select aria-label="Status of {{ p.name }}" onChange="{{ p.onSt }}" style="display: {{ p.stShow }}; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF; height: 30px; font-weight: 700; color: {{ p.stFg }}"><sc-for list="{{ p.stOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span style="display: {{ p.stPlain }}; color: #166534; font-weight: 700">Active</span></td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><button type="button" role="switch" aria-checked="{{ p.pkPress }}" aria-label="Payment pickups for {{ p.name }}" onClick="{{ p.pkFlip }}" style="display: {{ p.pkShow }}; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font-size: 13px; font-weight: 600; color: #0B1A47; cursor: pointer"><span style="position: relative; width: 38px; height: 22px; border-radius: 999px; background: {{ p.pkBg }}"><span style="position: absolute; top: 2px; left: {{ p.pkKnob }}; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF"></span></span>{{ p.pkText }}</button><span style="display: {{ p.pkPlain }}; color: #5B6482">—</span></td><td style="text-align: right; padding: 8px; font-size: 14px; font-weight: 700; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.open }}</td></tr></sc-for></tbody>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">People</h2><span style="font-size: 12px; color: #5B6482">Status decides who gets new leads. Modules decide what each person uses; locations decide where they work.</span><button type="button" class="ad-btn -primary" style="display: {{ adm.pAddShow }}; align-items: center; margin-left: auto" onClick="{{ adm.pAdd }}">+ Add a person</button></div>
+<div class="ad-bulk" style="display: {{ adm.pb.show }}" role="group" aria-label="Change the selected people"><strong>{{ adm.pb.count }}</strong><select class="ad-sel" aria-label="What to change" onChange="{{ adm.pb.onAct }}"><sc-for list="{{ adm.pb.acts }}" as="o" hint-placeholder-count="5"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><select class="ad-sel" aria-label="Change to" onChange="{{ adm.pb.onVal }}"><sc-for list="{{ adm.pb.vals }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><button type="button" class="ad-btn -primary" onClick="{{ adm.pb.apply }}">{{ adm.pb.applyLabel }}</button><button type="button" class="ad-link" onClick="{{ adm.pb.clear }}">Clear</button></div>
+<p class="ad-note -warn" role="status" style="display: {{ adm.pb.msgShow }}">{{ adm.pb.msg }}</p>
+<p class="ad-note" style="display: {{ adm.pb.hintShow }}">{{ adm.pb.hint }}</p>
+<div style="overflow-x: auto"><table style="width: 100%; min-width: 1100px; border-collapse: collapse; font-size: 13px">
+<thead><tr><th scope="col" style="width: 24px; padding: 6px 8px 6px 0; border-bottom: 1px solid rgba(11,26,71,0.17)"><input type="checkbox" aria-label="Select everyone" checked="{{ adm.pb.all }}" onChange="{{ adm.pb.flipAll }}" style="margin: 0; width: 16px; height: 16px; accent-color: #3B4CE8"></th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Name</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Role</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)" title="Lets a manager change settings, targets and payouts, and decide the biggest discounts. It is added to their own login.">Admin access</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Modules</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Locations</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Reports to</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Status</th><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)" title="Can be sent to collect a payment from a customer">Payment pickups</th><th scope="col" style="text-align: right; padding: 6px 8px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Open leads</th><th scope="col" aria-label="Edit" style="border-bottom: 1px solid rgba(11,26,71,0.17)"></th></tr></thead>
+<tbody><sc-for list="{{ adm.people }}" as="p" hint-placeholder-count="5"><tr><td style="padding: 8px 8px 8px 0; border-bottom: 1px solid rgba(11,26,71,0.12)"><input type="checkbox" aria-label="Select {{ p.name }}" checked="{{ p.sel }}" onChange="{{ p.selFlip }}" style="margin: 0; width: 16px; height: 16px; accent-color: #3B4CE8"></td><th scope="row" style="text-align: left; padding: 8px 8px 8px 0; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.name }}<span style="display: {{ p.hintShow }}; font-size: 12px; font-weight: 500; color: #9A3412">{{ p.hint }}</span></th><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.role }}</td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><button type="button" role="switch" aria-checked="{{ p.admPress }}" aria-label="Admin access for {{ p.name }}" class="ad-sw" style="display: {{ p.admShow }}; background: {{ p.admBg }}" onClick="{{ p.admFlip }}"><span style="left: {{ p.admKnob }}"></span></button><span style="display: {{ p.admPlain }}">—</span></td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.mods }}</td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; max-width: 220px; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.locs }}</td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><select aria-label="Who {{ p.name }} reports to" onChange="{{ p.onRep }}" style="display: {{ p.repShow }}; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF; height: 30px"><sc-for list="{{ p.repOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span style="display: {{ p.repPlain }}">{{ p.repText }}</span></td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><select aria-label="Status of {{ p.name }}" onChange="{{ p.onSt }}" style="display: {{ p.stShow }}; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF; height: 30px; font-weight: 700; color: {{ p.stFg }}"><sc-for list="{{ p.stOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span style="display: {{ p.stPlain }}; color: #166534; font-weight: 700">Active</span></td><td style="text-align: left; padding: 8px 8px 8px 0; font-size: 13px; border-bottom: 1px solid rgba(11,26,71,0.12)"><button type="button" role="switch" aria-checked="{{ p.pkPress }}" aria-label="Payment pickups for {{ p.name }}" onClick="{{ p.pkFlip }}" style="display: {{ p.pkShow }}; align-items: center; gap: 6px; border: 0; background: transparent; padding: 0; font-size: 13px; font-weight: 600; color: #0B1A47; cursor: pointer"><span style="position: relative; width: 38px; height: 22px; border-radius: 999px; background: {{ p.pkBg }}"><span style="position: absolute; top: 2px; left: {{ p.pkKnob }}; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF"></span></span>{{ p.pkText }}</button><span style="display: {{ p.pkPlain }}; color: #5B6482">—</span></td><td style="text-align: right; padding: 8px; font-size: 14px; font-weight: 700; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ p.open }}</td><td style="text-align: right; padding: 8px 0; border-bottom: 1px solid rgba(11,26,71,0.12)"><button type="button" class="ad-ib" style="display: {{ p.edShow }}; align-items: center" aria-label="Edit {{ p.name }}" onClick="{{ p.edit }}">Edit</button></td></tr></sc-for></tbody>
 </table></div>
+<div class="ad-ed" style="display: {{ adm.pe.show }}" role="group" aria-label="{{ adm.pe.title }}">
+<div class="ad-edh"><h3>{{ adm.pe.title }}</h3><span class="ad-fits">{{ adm.pe.sum }}</span></div>
+<div class="ad-tgrid" style="display: {{ adm.pe.newShow }}"><label><span class="ad-lab">Name</span><input class="ad-txtin" autocomplete="off" value="{{ adm.pe.n }}" onChange="{{ adm.pe.onN }}"></label><label><span class="ad-lab">Mobile (they sign in with it)</span><input class="ad-txtin" type="tel" inputmode="numeric" autocomplete="off" value="{{ adm.pe.mob }}" onChange="{{ adm.pe.onMob }}"></label><label><span class="ad-lab">Role</span><select class="ad-sel" onChange="{{ adm.pe.onRole }}"><sc-for list="{{ adm.pe.roles }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label><label style="display: {{ adm.pe.repShow }}"><span class="ad-lab">Reports to</span><select class="ad-sel" onChange="{{ adm.pe.onRep }}"><sc-for list="{{ adm.pe.reps }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label></div>
+<div class="ad-dim" role="group" aria-label="Modules"><div class="ad-dimh"><span class="ad-lab">Modules</span><span class="ad-dims">One login. Switch on what they use.</span></div><div class="ad-chips"><sc-for list="{{ adm.pe.mods }}" as="c" hint-placeholder-count="3"><button type="button" class="ad-chip -person" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}<small>{{ c.sub }}</small></button></sc-for></div></div>
+<sc-for list="{{ adm.pe.groups }}" as="g" hint-placeholder-count="3"><div class="ad-dim" role="group" aria-label="{{ g.label }}"><div class="ad-dimh"><span class="ad-lab">{{ g.label }}</span><span class="ad-dims">{{ g.sum }}</span></div><div class="ad-chips"><sc-for list="{{ g.chips }}" as="c" hint-placeholder-count="3"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div></div></sc-for>
+<p class="ad-warn" role="alert" style="display: {{ adm.pe.errShow }}">{{ adm.pe.err }}</p>
+<div class="ad-acts"><button type="button" class="ad-btn" onClick="{{ adm.pe.cancel }}">Cancel</button><button type="button" class="ad-btn -primary" onClick="{{ adm.pe.save }}">{{ adm.pe.saveLabel }}</button></div>
+</div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 style="margin: 0; font-size: 15px; font-weight: 700">Move leads</h2><span style="font-size: 12px; color: #5B6482">Use when someone is on leave or has left. Later sales count for the new telecaller.</span></div>
@@ -264,6 +275,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <table style="width: 100%; border-collapse: collapse; font-size: 13px">
 <thead><tr><th scope="col" style="text-align: left; padding: 6px 8px 6px 0; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Telecaller</th><th scope="col" style="text-align: right; padding: 6px 8px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Policies a month</th><th scope="col" style="text-align: right; padding: 6px 8px; font-size: 12px; color: #5B6482; border-bottom: 1px solid rgba(11,26,71,0.17)">Calls a day</th></tr></thead>
 <tbody><sc-for list="{{ adm.tgRows }}" as="r" hint-placeholder-count="3"><tr><th scope="row" style="text-align: left; padding: 7px 8px 7px 0; font-size: 14px; font-weight: 600; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ r.name }}</th><td style="text-align: right; padding: 7px 8px; border-bottom: 1px solid rgba(11,26,71,0.12)"><input type="number" min="0" max="999" aria-label="Policies a month for {{ r.name }}" value="{{ r.pol }}" onChange="{{ r.onPol }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"></td><td style="text-align: right; padding: 7px 0 7px 8px; border-bottom: 1px solid rgba(11,26,71,0.12)"><input type="number" min="0" max="999" aria-label="Calls a day for {{ r.name }}" value="{{ r.calls }}" onChange="{{ r.onCalls }}" style="width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF"></td></tr></sc-for>
+<tr><th scope="row" style="text-align: left; padding: 7px 8px 7px 0; font-size: 13px; font-weight: 600; color: #3A4466">Same for everyone <button type="button" class="ad-ib" onClick="{{ adm.tgAllApply }}">Apply to all</button></th><td style="text-align: right; padding: 7px 8px"><input type="number" min="0" max="999" aria-label="Policies a month for everyone" value="{{ adm.tgAllPol }}" onChange="{{ adm.onTgAllPol }}" class="ad-tgin"></td><td style="text-align: right; padding: 7px 0 7px 8px"><input type="number" min="0" max="999" aria-label="Calls a day for everyone" value="{{ adm.tgAllCalls }}" onChange="{{ adm.onTgAllCalls }}" class="ad-tgin"></td></tr>
 <tr style="background: #F1F3FA"><th scope="row" style="text-align: left; padding: 8px 8px 8px 10px; font-weight: 700">Team</th><td style="text-align: right; padding: 8px 20px 8px 8px; font-size: 14px; font-weight: 700">{{ adm.tgTotPol }}</td><td style="text-align: right; padding: 8px 12px 8px 8px; font-size: 14px; font-weight: 700">{{ adm.tgTotCalls }}</td></tr></tbody>
 </table>
 </div>
@@ -285,6 +297,34 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 </section>
 </div>
+<div class="ad-sec" style="display: {{ adm.locShow }}">
+<span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
+<p class="ad-note -warn" style="display: {{ adm.lc.warnShow }}">{{ adm.lc.warn }}</p>
+<div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="lcH1">
+<div class="ad-head -row"><div class="ad-grow"><h2 id="lcH1">Locations</h2><span class="ad-sub">Showrooms and workshops make renewal leads. Each sends them to one insurance location, and the telecallers there call them.</span></div><button type="button" class="ad-btn" onClick="{{ adm.lc.addOpen }}">+ Add a location</button></div>
+<div class="ad-bulk" style="display: {{ adm.lc.bShow }}" role="group" aria-label="Change the selected locations"><strong>{{ adm.lc.bCount }}</strong><span>send their leads to</span><select class="ad-sel" aria-label="Send leads to" onChange="{{ adm.lc.onBTo }}"><sc-for list="{{ adm.lc.bTo }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><button type="button" class="ad-btn -primary" onClick="{{ adm.lc.bApply }}">Apply</button><button type="button" class="ad-link" onClick="{{ adm.lc.bClear }}">Clear</button></div>
+<p class="ad-note" style="display: {{ adm.lc.bHintShow }}">Tick showrooms and workshops to send all their leads to one insurance location at once.</p>
+<div style="overflow-x: auto"><table class="ad-tbl ad-loc"><thead><tr><th scope="col" aria-label="Select" style="width: 24px"></th><th scope="col">Location</th><th scope="col">Type</th><th scope="col">Leads go to</th><th scope="col">People</th></tr></thead>
+<tbody><sc-for list="{{ adm.lc.rows }}" as="l" hint-placeholder-count="10"><tr><td><input type="checkbox" aria-label="Select {{ l.name }}" checked="{{ l.sel }}" onChange="{{ l.selFlip }}" style="display: {{ l.selShow }}; margin: 0; width: 16px; height: 16px; accent-color: #3B4CE8"></td><th scope="row">{{ l.name }}<span class="ad-tie">{{ l.sub }}</span></th><td><select class="ad-sel" aria-label="Type of {{ l.name }}" onChange="{{ l.onType }}"><sc-for list="{{ l.types }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td><td><select class="ad-sel" aria-label="Where {{ l.name }} sends its leads" style="display: {{ l.toShow }}; color: {{ l.toFg }}" onChange="{{ l.onTo }}"><sc-for list="{{ l.tos }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><span class="ad-muted" style="display: {{ l.fromShow }}">{{ l.from }}</span></td><td class="-sm">{{ l.people }}</td></tr></sc-for></tbody></table></div>
+<div class="ad-ed" style="display: {{ adm.lc.addShow }}" role="group" aria-label="Add a location">
+<div class="ad-edh"><h3>Add a location</h3></div>
+<div class="ad-tgrid"><label><span class="ad-lab">Name</span><input class="ad-txtin" autocomplete="off" placeholder="Miyapur showroom" value="{{ adm.lc.aName }}" onChange="{{ adm.lc.onAName }}"></label><label><span class="ad-lab">Type</span><select class="ad-sel" onChange="{{ adm.lc.onAType }}"><sc-for list="{{ adm.lc.aTypes }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label><label><span class="ad-lab">Area</span><input class="ad-txtin" autocomplete="off" placeholder="Miyapur" value="{{ adm.lc.aArea }}" onChange="{{ adm.lc.onAArea }}"></label><label style="display: {{ adm.lc.aToShow }}"><span class="ad-lab">Leads go to</span><select class="ad-sel" onChange="{{ adm.lc.onATo }}"><sc-for list="{{ adm.lc.aTos }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label></div>
+<p class="ad-warn" role="alert" style="display: {{ adm.lc.aErrShow }}">{{ adm.lc.aErr }}</p>
+<div class="ad-acts"><button type="button" class="ad-btn" onClick="{{ adm.lc.aCancel }}">Cancel</button><button type="button" class="ad-btn -primary" onClick="{{ adm.lc.aSave }}">Add location</button></div>
+</div>
+</section>
+</div>
+<div class="ad-col">
+<section class="ad-card" aria-labelledby="lcH2">
+<div class="ad-head"><h2 id="lcH2">Where leads go</h2><span class="ad-sub">Then the lead rules decide which telecaller at the insurance location gets each lead. Leads already given out stay where they are.</span></div>
+<ul class="ad-rules" aria-label="Insurance locations"><sc-for list="{{ adm.lc.flow }}" as="f" hint-placeholder-count="3"><li class="ad-rule"><div class="ad-grow"><strong>{{ f.name }}</strong><span>From {{ f.from }}</span><span>Called by {{ f.by }}</span></div><span class="ad-tag">{{ f.n }}</span></li></sc-for></ul>
+<p class="ad-note -warn" style="display: {{ adm.lc.unShow }}">{{ adm.lc.un }}</p>
+</section>
+</div>
+</div>
+</div>
 <div class="ad-sec" style="display: {{ adm.allocShow }}">
 <span class="ad-lock" style="display: {{ adm.lockNote }}">You can read these. Changing them needs admin access.</span>
 <div class="ad-grid ad-g-lr" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
@@ -296,7 +336,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <button type="button" class="ad-add" style="display: {{ adm.lrAddShow }}" onClick="{{ adm.lrAdd }}">+ Add a rule</button>
 <div class="ad-ed" style="display: {{ adm.edShow }}">
 <div class="ad-edh"><h3>{{ adm.edTitle }}</h3><span class="ad-fits">{{ adm.edFits }}</span></div>
-<label class="ad-dim ad-dim-row"><span class="ad-lab">Branch</span><select class="ad-sel" onChange="{{ adm.onEdBr }}"><sc-for list="{{ adm.edBrs }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label class="ad-dim ad-dim-row"><span class="ad-lab">Insurance location</span><select class="ad-sel" onChange="{{ adm.onEdBr }}"><sc-for list="{{ adm.edBrs }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
 <sc-for list="{{ adm.edDims }}" as="d" hint-placeholder-count="3"><div class="ad-dim" role="group" aria-label="{{ d.label }}"><div class="ad-dimh"><span class="ad-lab">{{ d.label }}</span><span class="ad-dims">{{ d.sum }}</span></div><div class="ad-chips"><sc-for list="{{ d.chips }}" as="c" hint-placeholder-count="4"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div></div></sc-for>
 <button type="button" class="ad-link" style="display: {{ adm.edMoreShow }}" onClick="{{ adm.edMore }}">+ More conditions: policy status, renewal number, fuel, language, premium</button>
 <div class="ad-dim" role="group" aria-label="Telecallers"><div class="ad-dimh"><span class="ad-lab">Telecallers</span><span class="ad-dims">Pick at least one</span></div><div class="ad-chips"><sc-for list="{{ adm.edPeople }}" as="c" hint-placeholder-count="3"><button type="button" class="ad-chip -person" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}"><strong>{{ c.label }}</strong><small>{{ c.sub }}</small></button></sc-for></div><p class="ad-warn" style="display: {{ adm.edPeopleNone }}">{{ adm.edPeopleNoneT }}</p></div>
@@ -318,7 +358,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-head"><h2 id="lrH2">How a new lead is placed</h2><span class="ad-sub">Checked in this order for every new lead.</span></div>
 <ol class="ad-steps">
 <li><span class="ad-num">1</span><div class="ad-grow"><strong>Allot the lead</strong><span>{{ adm.allotNote }}</span></div><label class="ad-numin"><input type="number" min="15" max="90" value="{{ adm.allot }}" onChange="{{ adm.onAllot }}" aria-label="Days before the policy ends">days before expiry</label></li>
-<li><span class="ad-num">2</span><div class="ad-grow"><strong>Rules</strong><span>The most specific rule that fits decides who may get it. No rule fits: every active telecaller at the branch.</span></div><span class="ad-always">Always on</span></li>
+<li><span class="ad-num">2</span><div class="ad-grow"><strong>Rules</strong><span>The most specific rule that fits decides who may get it. No rule fits: every active telecaller at the insurance location.</span></div><span class="ad-always">Always on</span></li>
 <li><span class="ad-num">3</span><div class="ad-grow"><strong>Same telecaller as last year</strong><span>If the telecaller who renewed this customer last year is allowed, they get it.</span></div><button type="button" role="switch" aria-checked="{{ adm.lrRenewer.press }}" aria-label="Same telecaller as last year" class="ad-sw" style="background: {{ adm.lrRenewer.bg }}" onClick="{{ adm.flipRenewer }}"><span style="left: {{ adm.lrRenewer.knob }}"></span></button></li>
 <li><span class="ad-num">4</span><div class="ad-grow"><strong>Match the customer’s language</strong><span>Of the telecallers allowed, prefer one who speaks the customer’s language.</span></div><button type="button" role="switch" aria-checked="{{ adm.lrLang.press }}" aria-label="Match the customer’s language" class="ad-sw" style="background: {{ adm.lrLang.bg }}" onClick="{{ adm.flipLang }}"><span style="left: {{ adm.lrLang.knob }}"></span></button></li>
 <li class="-col"><div class="ad-stepline"><span class="ad-num">5</span><div class="ad-grow"><strong>Share the rest</strong><span>When more than one telecaller is allowed.</span></div></div><div class="ad-modes" role="radiogroup" aria-label="How to share"><sc-for list="{{ adm.lrMethods }}" as="m" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ m.press }}" class="ad-mode" style="border-color: {{ m.bd }}; background: {{ m.bg }}" onClick="{{ m.pick }}"><strong>{{ m.label }}</strong><span>{{ m.d }}</span></button></sc-for></div></li>
@@ -328,7 +368,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <section class="ad-card" aria-labelledby="lrH4">
 <div class="ad-head"><h2 id="lrH4">Try a lead</h2><span class="ad-sub">Pick a lead’s details to see who gets it, and why.</span></div>
 <div class="ad-tgrid">
-<label><span class="ad-lab">Branch</span><select class="ad-sel" onChange="{{ adm.tBr.on }}"><sc-for list="{{ adm.tBr.opts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span class="ad-lab">Area</span><select class="ad-sel" onChange="{{ adm.tBr.on }}"><sc-for list="{{ adm.tBr.opts }}" as="o" hint-placeholder-count="2"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
 <label><span class="ad-lab">Lead type</span><select class="ad-sel" onChange="{{ adm.tSrc.on }}"><sc-for list="{{ adm.tSrc.opts }}" as="o" hint-placeholder-count="6"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
 <label><span class="ad-lab">Renewal type</span><select class="ad-sel" onChange="{{ adm.tPt.on }}"><sc-for list="{{ adm.tPt.opts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
 <label><span class="ad-lab">Model</span><select class="ad-sel" onChange="{{ adm.tModel.on }}"><sc-for list="{{ adm.tModel.opts }}" as="o" hint-placeholder-count="6"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
@@ -2714,7 +2754,7 @@ class Component extends DCLogic {
     const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
     const AD_ONLY = { pay: 1, wal: 1, sec: 1 };   // payouts, the wallet and security: admin access only
-    const adTabD = ['team', 'alloc', 'apr', 'ai', 'rules', 'pay', 'up', 'msg', 'wal', 'sec', 'log'].indexOf(this.state.adTab) >= 0 && (isAdmin || !AD_ONLY[this.state.adTab]) ? this.state.adTab : 'team';
+    const adTabD = ['team', 'loc', 'alloc', 'apr', 'ai', 'rules', 'pay', 'up', 'msg', 'wal', 'sec', 'log'].indexOf(this.state.adTab) >= 0 && (isAdmin || !AD_ONLY[this.state.adTab]) ? this.state.adTab : 'team';
     // the lock is not only for the mouse: settings change only for a manager with admin access (keyboard included)
     const aSet = (o) => { if (isAdmin) this.setState(o); };
     const lock = { pe: isAdmin ? 'auto' : 'none', op: isAdmin ? 1 : 0.6, noteShow: isAdmin ? 'none' : 'inline' };
@@ -2729,7 +2769,86 @@ class Component extends DCLogic {
     const nowLog = logS.concat(LOG0).map(l => ({ when: l.when, by: l.by === meR.name ? 'You' : l.by, t: l.t }));
 
     // team
-    const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Manager', rep: 'Vikram' }, { n: 'Vikram', role: 'Manager', rep: '' }, { n: 'Naresh', role: 'Service advisor', rep: '' }, { n: 'Prakash', role: 'Field executive', rep: 'Ravi' }, { n: 'Gopi', role: 'Field executive', rep: 'Ravi' }];
+    const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Manager', rep: 'Vikram' }, { n: 'Vikram', role: 'Manager', rep: '' }, { n: 'Naresh', role: 'Service advisor', rep: '' }, { n: 'Prakash', role: 'Field executive', rep: 'Ravi' }, { n: 'Gopi', role: 'Field executive', rep: 'Ravi' }].concat((this.state.pAdd || []).map(x => ({ ...x })));   // plus people an admin added
+    // ---- Locations and modules (src/mobile/locations.ts): showrooms, workshops and insurance desks, who works where, and in which modules
+    const LX = this.loc(), LOCS = LX.locsOf(this.state), PNAMES = PEOPLE.map(p => p.n), PROLE = {};
+    PEOPLE.forEach(p => { PROLE[p.n] = p.role; });
+    const plocs = (n) => LX.personLocs(this.state, n), pmods = (n) => LX.personMods(this.state, n), lname = (id) => LX.locName(LOCS, id);
+    const locsText = (ids) => { if (ids.length <= 3) return ids.map(lname).join(', '); const by = LX.LOC_TYPES.map(ty => { const c = ids.filter(id => (LX.locById(LOCS, id) || {}).type === ty).length; return c ? c + ' ' + (ty === 'Insurance' ? (c === 1 ? 'insurance desk' : 'insurance desks') : ty.toLowerCase() + (c === 1 ? '' : 's')) : ''; }).filter(Boolean); return (ids.length === LOCS.length ? 'All: ' : '') + by.join(', '); };
+    const flipA = (arr, v) => arr.indexOf(v) >= 0 ? arr.filter(x => x !== v) : arr.concat([v]);
+    // add or edit a person: modules and locations (and, for someone new, name, mobile, role, manager). Admin access only.
+    const pEd = isAdmin ? (this.state.pEd || null) : null, pD = pEd ? pEd.d : { n: '', mob: '', role: 'Telecaller', rep: 'Ravi', mods: [], locs: [] };
+    const openPEd = (n) => { if (!isAdmin) return; const p = PEOPLE.find(x => x.n === n); this.setState({ pSel: [], pBulkMsg: '', pEd: p ? { who: p.n, d: { n: p.n, mob: '', role: p.role, rep: p.rep, mods: pmods(p.n), locs: plocs(p.n) } } : { who: null, d: { n: '', mob: '', role: 'Telecaller', rep: 'Ravi', mods: ['Insurance'], locs: [] } } }); };
+    const setPEd = (patch) => this.setState({ pEd: { ...pEd, d: { ...pD, ...patch }, err: '' } });
+    const savePEd = () => {
+      if (!isAdmin || !pEd) return;
+      const isNew = !pEd.who, err = (isNew ? LX.newPersonProblem(PNAMES, PEOPLE.map(p => p.mob).filter(Boolean), pD.n, pD.mob) : '') || LX.personProblem(LOCS, pD.role, pD.mods, pD.locs);
+      if (err) { this.setState({ pEd: { ...pEd, err } }); return; }
+      const n = isNew ? pD.n.trim().replace(/\s+/g, ' ') : pEd.who, mods = LX.MODULES.map(m => m.id).filter(m => pD.mods.indexOf(m) >= 0), locs = LOCS.map(l => l.id).filter(id => pD.locs.indexOf(id) >= 0);
+      const patch = { pMod: { ...(this.state.pMod || {}), [n]: mods }, pLoc: { ...(this.state.pLoc || {}), [n]: locs }, pEd: null };
+      if (isNew) patch.pAdd = (this.state.pAdd || []).concat([{ n, role: pD.role, rep: pD.role === 'Telecaller' || pD.role === 'Field executive' ? pD.rep : (pD.role === 'Manager' ? 'Vikram' : ''), mob: pD.mob.replace(/\D/g, ''), on: '8 Nov' }]);
+      this.setState({ ...patch, ...logIt(isNew ? 'Added ' + n + ' as ' + pD.role.toLowerCase() + ': ' + mods.join(', ') + ' · ' + locsText(locs) + '. They sign in with their mobile number' : 'Changed ' + n + '’s modules and locations: ' + mods.join(', ') + ' · ' + locsText(locs)) });
+    };
+    const pEdV = {
+      show: pEd ? 'flex' : 'none', title: pEd && pEd.who ? 'Modules and locations for ' + pEd.who : 'Add a person', newShow: pEd && !pEd.who ? 'grid' : 'none',
+      sum: pD.role + ' · ' + (pD.mods.length ? pD.mods.length + (pD.mods.length === 1 ? ' module' : ' modules') : 'no module') + ' · ' + (pD.locs.length ? pD.locs.length + (pD.locs.length === 1 ? ' location' : ' locations') : 'no location'),
+      n: pD.n, mob: pD.mob, onN: (e) => setPEd({ n: e.target.value }), onMob: (e) => setPEd({ mob: e.target.value }),
+      roles: ['Telecaller', 'Manager', 'Service advisor', 'Field executive'].map(r => ({ val: r, label: r, on: r === pD.role })), onRole: (e) => setPEd({ role: e.target.value, mods: LX.ROLE_MODS[e.target.value] || [] }),
+      repShow: pD.role === 'Telecaller' || pD.role === 'Field executive' ? 'flex' : 'none', reps: ['Ravi', 'Vikram'].map(v => ({ val: v, label: v, on: v === pD.rep })), onRep: (e) => setPEd({ rep: e.target.value }),
+      mods: LX.MODULES.map(m => ({ label: m.id, sub: m.sub, press: pD.mods.indexOf(m.id) >= 0 ? 'true' : 'false', pick: () => setPEd({ mods: flipA(pD.mods, m.id) }) })),
+      groups: LX.LOC_TYPES.map(ty => { const ls = LOCS.filter(l => l.type === ty), on = ls.filter(l => pD.locs.indexOf(l.id) >= 0).length; return { label: ty === 'Insurance' ? 'Insurance locations' : ty + 's', sum: on ? on + ' picked' : 'None',
+        chips: ls.map(l => ({ label: l.name, press: pD.locs.indexOf(l.id) >= 0 ? 'true' : 'false', pick: () => setPEd({ locs: flipA(pD.locs, l.id) }) })) }; }),
+      err: (pEd && pEd.err) || '', errShow: pEd && pEd.err ? 'block' : 'none', save: savePEd, saveLabel: pEd && pEd.who ? 'Save' : 'Add person', cancel: () => this.setState({ pEd: null })
+    };
+    // bulk: tick people, then change one thing for all of them; anyone it does not suit is skipped, with the reason
+    const pSel = (this.state.pSel || []).filter(n => PNAMES.indexOf(n) >= 0), pB = { act: isAdmin ? 'addLoc' : 'st', val: '', ...(this.state.pBulk || {}) };
+    const PB_ACTS = [['addLoc', 'Add a location', 1], ['rmLoc', 'Remove a location', 1], ['addMod', 'Add a module', 1], ['rmMod', 'Remove a module', 1], ['st', 'Set status', 0], ['rep', 'Set who they report to', 0], ['pk', 'Payment pickups', 0]].filter(a => isAdmin || !a[2]);
+    const pbAct = PB_ACTS.some(a => a[0] === pB.act) ? pB.act : PB_ACTS[0][0];
+    const pbValsOf = (act) => act === 'addLoc' || act === 'rmLoc' ? LOCS.map(l => [l.id, l.name]) : (act === 'addMod' || act === 'rmMod' ? LX.MODULES.map(m => [m.id, m.id]) : (act === 'st' ? [['Active', 'Active'], ['On leave', 'On leave']] : (act === 'rep' ? [['Ravi', 'Ravi'], ['Vikram', 'Vikram']] : [['on', 'On'], ['off', 'Off']])));
+    const pbVals = pbValsOf(pbAct), pbVal = pbVals.some(v => v[0] === pB.val) ? pB.val : pbVals[0][0];
+    const applyBulk = () => {
+      if (!pSel.length) return;
+      const ok = [], skip = [], pMod2 = { ...(this.state.pMod || {}) }, pLoc2 = { ...(this.state.pLoc || {}) }, emp2 = { ...(this.state.emp || {}) }, rep2 = { ...(this.state.adRep || {}) }, pk2 = { ...(this.state.pkOn || {}) };
+      pSel.forEach(n => {
+        const p = PEOPLE.find(x => x.n === n), tc = p.role === 'Telecaller';
+        if (pbAct === 'addLoc' || pbAct === 'rmLoc' || pbAct === 'addMod' || pbAct === 'rmMod') {
+          if (!isAdmin) return;
+          let mods = pmods(n), locs = plocs(n);
+          if (pbAct === 'addLoc') { if (locs.indexOf(pbVal) >= 0) { skip.push(n + ' already works there'); return; } locs = locs.concat([pbVal]); }
+          if (pbAct === 'rmLoc') { if (locs.indexOf(pbVal) < 0) { skip.push(n + ' does not work there'); return; } locs = locs.filter(x => x !== pbVal); }
+          if (pbAct === 'addMod') { if (mods.indexOf(pbVal) >= 0) { skip.push(n + ' already has it'); return; } mods = mods.concat([pbVal]); }
+          if (pbAct === 'rmMod') { if (mods.indexOf(pbVal) < 0) { skip.push(n + ' does not have it'); return; } mods = mods.filter(x => x !== pbVal); }
+          const why = LX.personProblem(LOCS, p.role, mods, locs);
+          if (why) { skip.push(n + ': ' + why.charAt(0).toLowerCase() + why.slice(1).replace(/\.$/, '')); return; }
+          pMod2[n] = mods; pLoc2[n] = locs; ok.push(n);
+        } else if (pbAct === 'st') {
+          if (!tc) { skip.push(n + ': status is for telecallers'); return; }
+          if (stOf(n) === 'Left') { skip.push(n + ' has left'); return; }
+          emp2[n] = pbVal; ok.push(n);
+        } else if (pbAct === 'rep') {
+          if (!tc && p.role !== 'Field executive') { skip.push(n + ': only telecallers and field executives report to a manager here'); return; }
+          rep2[n] = pbVal; ok.push(n);
+        } else {
+          if (!pkApp(p)) { skip.push(n + ': payment pickups are for the service desk and field app'); return; }
+          pk2[n] = pbVal === 'on'; ok.push(n);
+        }
+      });
+      const vName = (pbVals.find(v => v[0] === pbVal) || ['', ''])[1], who = ok.join(', ');
+      const line = { addLoc: who + (ok.length === 1 ? ' now also works' : ' now also work') + ' at ' + vName, rmLoc: who + (ok.length === 1 ? ' no longer works' : ' no longer work') + ' at ' + vName, addMod: 'Gave the ' + vName + ' module to ' + who, rmMod: 'Took the ' + vName + ' module from ' + who,
+        st: 'Marked ' + who + ' as ' + vName.toLowerCase(), rep: who + ' now report' + (ok.length === 1 ? 's' : '') + ' to ' + vName, pk: 'Turned payment pickups ' + vName.toLowerCase() + ' for ' + who }[pbAct];
+      const msg = skip.length ? 'Not changed: ' + skip.join(' · ') + '.' : '';
+      if (!ok.length) { this.setState({ pBulkMsg: msg || 'Nothing to change.' }); return; }
+      this.setState({ pMod: pMod2, pLoc: pLoc2, emp: emp2, adRep: rep2, pkOn: pk2, pSel: [], pBulkMsg: msg, ...logIt(line) });
+    };
+    const pbV = {
+      show: pSel.length ? 'flex' : 'none', count: pSel.length + ' selected', n: pSel.length, all: pSel.length === PNAMES.length,
+      flipAll: () => this.setState({ pSel: pSel.length === PNAMES.length ? [] : PNAMES.slice(), pBulkMsg: '', pEd: null }),
+      acts: PB_ACTS.map(a => ({ val: a[0], label: a[1], on: a[0] === pbAct })), onAct: (e) => this.setState({ pBulk: { act: e.target.value, val: '' } }),
+      vals: pbVals.map(v => ({ val: v[0], label: v[1], on: v[0] === pbVal })), onVal: (e) => this.setState({ pBulk: { act: pbAct, val: e.target.value } }),
+      apply: applyBulk, applyLabel: 'Apply to ' + pSel.length, clear: () => this.setState({ pSel: [], pBulkMsg: '' }),
+      msg: this.state.pBulkMsg || '', msgShow: this.state.pBulkMsg ? 'block' : 'none',
+      hint: isAdmin ? 'Tick people to change several at once: add or remove a location or module, status, who they report to, payment pickups.' : 'Tick people to change status, who they report to or payment pickups for several at once.', hintShow: pSel.length || this.state.pBulkMsg ? 'none' : 'block'
+    };
     // payment pickups: who can be sent to collect a payment (only the people who use the service desk / field app)
     const pkS = this.state.pkOn || {}, pkApp = (p) => p.role === 'Service advisor' || p.role === 'Field executive', pkOf = (p) => pkApp(p) && (pkS[p.n] != null ? !!pkS[p.n] : p.role === 'Field executive');
     const repS = this.state.adRep || {}, openOf = (n) => leads.map((_, k) => k).filter(k => ownerOf(k) === n).length + (this.state.svcMade || []).filter(r => r.kind === 'lead' && !r.removed && r.owner === n).length;   // with the service desk's leads
@@ -2738,7 +2857,8 @@ class Component extends DCLogic {
     const people = PEOPLE.map(p => { const st = stOf(p.n), tc = p.role === 'Telecaller', admOn = admOf(p); return {
       admShow: p.role === 'Manager' ? 'inline-flex' : 'none', admPlain: p.role === 'Manager' ? 'none' : 'inline', admPress: admOn ? 'true' : 'false', admText: admOn ? 'On' : 'Off', admBg: admOn ? '#166534' : '#C9CEE0', admKnob: admOn ? '18px' : '2px',
       admFlip: () => { if (!isAdmin) return; if (admOn && admCount <= 1) { this.setState({ mToast: 'Keep at least one person with admin access.' }); return; } this.setState({ admAcc: { ...admAcc, [p.n.toLowerCase()]: !admOn }, ...logIt((admOn ? 'Removed admin access from ' : 'Gave admin access to ') + p.n) }); },
-      name: p.n + (p.n === meR.name ? ' (you)' : ''), role: p.role, branch: 'Kukatpally', open: tc ? String(openOf(p.n)) : '—',
+      name: p.n + (p.n === meR.name ? ' (you)' : ''), role: p.role, mods: pmods(p.n).join(', ') || '—', locs: locsText(plocs(p.n)) || '—', locLine: [pmods(p.n).join(', '), locsText(plocs(p.n))].filter(Boolean).join(' · '),
+      sel: pSel.indexOf(p.n) >= 0, selFlip: () => this.setState({ pSel: flipA(pSel, p.n), pBulkMsg: '', pEd: null }), edShow: isAdmin ? 'inline-flex' : 'none', edit: () => openPEd(p.n), open: tc ? String(openOf(p.n)) : '—',
       stShow: tc ? 'inline-block' : 'none', stPlain: tc ? 'none' : 'inline', stOpts: ['Active', 'On leave', 'Left'].map(v => ({ val: v, label: v, on: v === st })), stFg: st === 'Active' ? '#166534' : (st === 'Left' ? '#A3134F' : '#9A3412'),
       onSt: (e) => { const v = e.target.value; if (v === st) return; this.setState({ emp: { ...(this.state.emp || {}), [p.n]: v === 'Left' ? 'Left in Nov 2026' : v }, ...logIt('Marked ' + p.n + ' as ' + v.toLowerCase() + (v === 'Left' ? '. Open leads follow the allocation rules' : '')) }); },
       repShow: tc ? 'inline-block' : 'none', repPlain: tc ? 'none' : 'inline', repText: p.rep || '—', repOpts: ['Ravi', 'Vikram'].map(v => ({ val: v, label: v, on: v === (repS[p.n] || p.rep) })),
@@ -2746,7 +2866,7 @@ class Component extends DCLogic {
       pkShow: pkApp(p) ? 'inline-flex' : 'none', pkPlain: pkApp(p) ? 'none' : 'inline', pkPress: pkOf(p) ? 'true' : 'false', pkText: pkOf(p) ? 'On' : 'Off', pkBg: pkOf(p) ? '#166534' : '#C9CEE0', pkKnob: pkOf(p) ? '18px' : '2px',
       pkFlip: () => { const on = !pkOf(p); this.setState({ pkOn: { ...pkS, [p.n]: on }, ...logIt((on ? 'Turned on payment pickups for ' : 'Turned off payment pickups for ') + p.n) }); },
       hint: st === 'On leave' && tc ? 'Leads stay with ' + p.n + '. Use Move leads for the ones due now.' : (st === 'Left' && tc ? 'New leads skip ' + p.n + '. Earlier customers are shared among the others. WhatsApp chats stay on ' + p.n + '’s phone, so call those customers from the desk number.' : ''), hintShow: (st !== 'Active' && tc) ? 'block' : 'none' }; });
-    const TCS = ['Anitha', 'Harsha', 'Meghana'];
+    const TCS = PEOPLE.filter(p => p.role === 'Telecaller' && pmods(p.n).indexOf('Insurance') >= 0).map(p => p.n);   // telecallers with the Insurance module
     const mv = { from: 'Anitha', src: 'all', exp: 'any', to: 'rr', ...(this.state.adMv || {}) };
     const mvHits = leads.map((_, k) => k).filter(k => ownerOf(k) === mv.from && (mv.src === 'all' || extra[k].src === mv.src) && (mv.exp === 'any' || (mv.exp === 'expired' ? extra[k].dn < 0 : (extra[k].dn >= 0 && extra[k].dn <= Number(mv.exp)))));
     const mvPool = TCS.filter(n => n !== mv.from && stOf(n) === 'Active'), mvTo = mv.to !== 'rr' && mv.to !== mv.from ? mv.to : 'rr';
@@ -2879,9 +2999,10 @@ class Component extends DCLogic {
 
     // ---- V36 · Lead rules: who first gets a new lead. Same model as the sales CRM's Lead Rules:
     // a base rule (every active telecaller at the branch) plus exceptions; the most specific rule wins.
-    const TC_BR = { Anitha: 'Kukatpally', Harsha: 'Kukatpally', Meghana: 'Kukatpally' };
-    const TC_LANG = { Anitha: ['Telugu', 'Hindi', 'English'], Harsha: ['Telugu', 'English', 'Kannada'], Meghana: ['Hindi', 'English', 'Malayalam', 'Tamil'] };
-    const BRS = ['Kukatpally', 'Miyapur'];
+    const TC_LANG0 = { Anitha: ['Telugu', 'Hindi', 'English'], Harsha: ['Telugu', 'English', 'Kannada'], Meghana: ['Hindi', 'English', 'Malayalam', 'Tamil'] }, TC_LANG = {};
+    TCS.forEach(n => { TC_LANG[n] = TC_LANG0[n] || ['Telugu', 'English']; });   // someone new: the two languages everyone here speaks
+    const BRS = ['Kukatpally', 'Miyapur'].concat(LOCS.map(l => l.area).filter((a, ix, all) => all.indexOf(a) === ix && ['Kukatpally', 'Miyapur', 'Gachibowli', 'Secunderabad'].indexOf(a) < 0));   // areas whose leads this team can get
+    const leadDesk = (L) => LX.deskOf(LOCS, LX.fromOf(LOCS, L.br, L.src));   // the insurance location that calls a lead
     const LTYPES = ['Own renewal', 'Renewal from sales', 'Renewal from service', 'Winback', 'Own lost', 'Other data'];
     const MODELS = ['Grand i10 Nios', 'i20', 'Aura', 'Exter', 'Venue', 'Verna', 'Creta', 'Creta Electric', 'Alcazar', 'Tucson', 'Ioniq 5'];
     const DIMS = [
@@ -2897,17 +3018,17 @@ class Component extends DCLogic {
     const LRM = [
       { id: 'exclusive', short: 'Only', label: 'Only to this group', d: 'They get these leads, and no other leads.', fg: '#A3134F', bg: '#FDE7F1' },
       { id: 'guaranteed', short: 'Guaranteed', label: 'These leads + all other leads', d: 'These leads always go to this group. They still get general leads too.', fg: '#166534', bg: '#E3F4E8' },
-      { id: 'exclude', short: 'Not allotted', label: 'Do not allot these leads', d: 'These leads go to everyone else at the branch, never to this group.', fg: '#3A4466', bg: '#EEF0F6' }
+      { id: 'exclude', short: 'Not allotted', label: 'Do not allot these leads', d: 'These leads go to everyone else at the insurance location, never to this group.', fg: '#3A4466', bg: '#EEF0F6' }
     ];
     const LR0 = [
-      { id: 1, br: 'Kukatpally', mode: 'guaranteed', src: ['Winback', 'Own lost'], users: ['Meghana'], by: 'Vikram', on: '2 Sep' },
-      { id: 2, br: 'Kukatpally', mode: 'guaranteed', exp: ['Expired'], users: ['Harsha'], by: 'Vikram', on: '2 Sep' },
-      { id: 3, br: 'Kukatpally', mode: 'guaranteed', model: ['Creta Electric', 'Ioniq 5'], users: ['Anitha'], by: 'Vikram', on: '14 Oct' },
-      { id: 4, br: 'Kukatpally', mode: 'exclude', src: ['Other data'], users: ['Anitha'], by: 'Ravi', on: '20 Oct' }
+      { id: 1, br: 'kkp-ins', mode: 'guaranteed', src: ['Winback', 'Own lost'], users: ['Meghana'], by: 'Vikram', on: '2 Sep' },
+      { id: 2, br: 'kkp-ins', mode: 'guaranteed', exp: ['Expired'], users: ['Harsha'], by: 'Vikram', on: '2 Sep' },
+      { id: 3, br: 'kkp-ins', mode: 'guaranteed', model: ['Creta Electric', 'Ioniq 5'], users: ['Anitha'], by: 'Vikram', on: '14 Oct' },
+      { id: 4, br: 'kkp-ins', mode: 'exclude', src: ['Other data'], users: ['Anitha'], by: 'Ravi', on: '20 Oct' }
     ];
     const lrS = this.state.lrules || LR0;
     const dimOf = (r, k) => r[k] || [];
-    const lrMatch = (r, L) => r.br === L.br && DIMS.every(d => !dimOf(r, d.k).length || dimOf(r, d.k).indexOf(L[d.k]) >= 0);
+    const lrMatch = (r, L) => r.br === leadDesk(L) && DIMS.every(d => !dimOf(r, d.k).length || dimOf(r, d.k).indexOf(L[d.k]) >= 0);
     const lrSpec = (r) => DIMS.filter(d => dimOf(r, d.k).length).length;
     const lrScope = (r) => DIMS.filter(d => dimOf(r, d.k).length).map(d => (d.main ? '' : d.label + ': ') + dimOf(r, d.k).join(', ')).join(' · ') || 'All leads';
     const lrNo = (r) => lrS.indexOf(r) + 1;
@@ -2915,9 +3036,11 @@ class Component extends DCLogic {
     const lrMethod = rl.method === 'equal' ? 'equal' : 'load', allotD = Math.max(15, Math.min(90, Number(rl.allot) || 45));
     // the whole decision for one lead, with the reason at each step
     const lrPlace = (L, load, got) => {
-      const steps = [], base = TCS.filter(n => TC_BR[n] === L.br && newOk(n));
-      if (!base.length) return { owner: null, win: null, kind: 'none', steps: ['No active telecaller at ' + L.br + '. The lead waits for the manager to assign it.'] };
-      const ex = lrS.filter(r => r.mode === 'exclusive' && r.br === L.br);
+      const from = LX.fromOf(LOCS, L.br, L.src), desk = LX.deskOf(LOCS, from), steps = from && desk && from !== desk ? ['It comes from ' + lname(from) + ', which sends its leads to ' + lname(desk) + '.'] : [];
+      if (!desk) return { owner: null, win: null, kind: 'none', steps: ['It comes from ' + (lname(from) || L.br) + ', which does not send its leads to an insurance location yet. It waits until an admin picks one in Locations.'] };
+      const base = TCS.filter(n => plocs(n).indexOf(desk) >= 0 && newOk(n));
+      if (!base.length) return { owner: null, win: null, kind: 'none', steps: steps.concat(['No active telecaller at ' + lname(desk) + '. The lead waits for the manager to assign it.']) };
+      const ex = lrS.filter(r => r.mode === 'exclusive' && r.br === desk);
       const held = (n) => ex.some(r => r.users.indexOf(n) >= 0) && !ex.some(r => r.users.indexOf(n) >= 0 && lrMatch(r, L));
       const hits = lrS.filter(r => lrMatch(r, L)).sort((a, b) => lrSpec(b) - lrSpec(a) || b.id - a.id), win = hits[0] || null;
       let pool, kind = 'base';
@@ -2925,10 +3048,10 @@ class Component extends DCLogic {
         kind = 'rule';
         pool = win.mode === 'exclude' ? base.filter(n => win.users.indexOf(n) < 0 && !held(n)) : win.users.filter(n => base.indexOf(n) >= 0);
         steps.push('Rule ' + lrNo(win) + ' fits (' + lrScope(win) + '): ' + (win.mode === 'exclude' ? 'not to ' + win.users.join(', ') : 'to ' + win.users.join(', ')) + (hits.length > 1 ? '. It is the most specific of the ' + hits.length + ' rules that fit.' : '.'));
-        if (!pool.length) { pool = base.filter(n => !held(n)); if (!pool.length) pool = base; kind = 'base'; steps.push('No one in that group can take new leads now, so the whole branch can.'); }
+        if (!pool.length) { pool = base.filter(n => !held(n)); if (!pool.length) pool = base; kind = 'base'; steps.push('No one in that group can take new leads now, so everyone at ' + lname(desk) + ' can.'); }
       } else {
         pool = base.filter(n => !held(n)); if (!pool.length) pool = base;
-        steps.push('No rule fits, so the base rule applies: every active telecaller at ' + L.br + '.');
+        steps.push('No rule fits, so the base rule applies: every active telecaller at ' + lname(desk) + '.');
       }
       if (rl.renewer && L.prev) {
         if (pool.indexOf(L.prev) >= 0) { steps.push(L.prev + ' renewed this customer last year, so it goes to ' + L.prev + '.'); return { owner: L.prev, win, kind: 'renewer', steps }; }
@@ -2966,19 +3089,20 @@ class Component extends DCLogic {
     const LOAD0 = { Anitha: 158, Harsha: 151, Meghana: 147 };   // open leads due in the next 45 days
     const lrGot = {}, lrWhy = {}, lrHits = {};
     const lrPlaced = BATCH.map(L => { const p = lrPlace(L, LOAD0, lrGot); if (p.owner) { lrGot[p.owner] = (lrGot[p.owner] || 0) + 1; lrWhy[p.owner + p.kind] = (lrWhy[p.owner + p.kind] || 0) + 1; } if (p.win) lrHits[p.win.id] = (lrHits[p.win.id] || 0) + 1; return p; });
-    const lrNone = lrPlaced.filter(p => !p.owner).length;
+    const lrNone = lrPlaced.filter(p => !p.owner).length, lrWaitBy = {};
+    lrPlaced.forEach((p, ix) => { if (p.owner) return; const f = LX.fromOf(LOCS, BATCH[ix].br, BATCH[ix].src), d = LX.deskOf(LOCS, f), k = d ? 'No active telecaller at ' + lname(d) : (lname(f) || BATCH[ix].br) + ' does not send its leads anywhere yet'; lrWaitBy[k] = (lrWaitBy[k] || 0) + 1; });
     const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const dAdd = (n) => { const d = new Date(Date.UTC(2026, 10, 8 + n)); return d.getUTCDate() + ' ' + MON3[d.getUTCMonth()]; };
     // rule editor
     const lrEd = this.state.lrEd || null, lrDel = this.state.lrDel || null;
-    const blank = { br: 'Kukatpally', mode: 'guaranteed', users: [] };
+    const blank = { br: 'kkp-ins', mode: 'guaranteed', users: [] };
     const dr0 = lrEd ? lrEd.d : blank;
     const setEd = (patch) => aSet({ lrEd: { ...lrEd, d: { ...dr0, ...patch } } });
     const flipIn = (arr, v) => arr.indexOf(v) >= 0 ? arr.filter(x => x !== v) : arr.concat([v]);
     const moreOn = !!(lrEd && (lrEd.more || DIMS.some(d => !d.main && dimOf(dr0, d.k).length)));
     const edDims = DIMS.filter(d => d.main || moreOn).map(d => ({ label: d.label, sum: dimOf(dr0, d.k).length ? dimOf(dr0, d.k).length + ' picked' : d.all,
       chips: d.opts.map(o => ({ label: o, press: dimOf(dr0, d.k).indexOf(o) >= 0 ? 'true' : 'false', pick: () => setEd({ [d.k]: flipIn(dimOf(dr0, d.k), o) }) })) }));
-    const brTcs = TCS.filter(n => TC_BR[n] === dr0.br);
+    const brTcs = TCS.filter(n => plocs(n).indexOf(dr0.br) >= 0);
     const edPeople = brTcs.map(n => ({ label: n, sub: stOf(n) === 'Active' ? TC_LANG[n].join(', ') : stOf(n), press: dr0.users.indexOf(n) >= 0 ? 'true' : 'false', pick: () => setEd({ users: flipIn(dr0.users, n) }) }));
     const edFits = BATCH.filter(L => lrMatch(dr0, L)).length;
     const same = lrS.find(r => r.id !== (lrEd && lrEd.id) && r.br === dr0.br && DIMS.every(d => dimOf(r, d.k).slice().sort().join('|') === dimOf(dr0, d.k).slice().sort().join('|')));
@@ -2988,14 +3112,14 @@ class Component extends DCLogic {
       const r = { ...dr0, id, by: meR.name, on: '8 Nov' };
       const list = isNew ? lrS.concat([r]) : lrS.map(x => x.id === id ? r : x);
       const m = LRM.find(x => x.id === r.mode);
-      aSet({ lrules: list, lrEd: null, ...logIt((isNew ? 'Added a lead rule: ' : 'Changed lead rule ' + lrNo(lrS.find(x => x.id === id)) + ': ') + lrScope(r) + ' in ' + r.br + ' · ' + m.short + ' · ' + r.users.join(', ')) });
+      aSet({ lrules: list, lrEd: null, ...logIt((isNew ? 'Added a lead rule: ' : 'Changed lead rule ' + lrNo(lrS.find(x => x.id === id)) + ': ') + lrScope(r) + ' at ' + (lname(r.br) || r.br) + ' · ' + m.short + ' · ' + r.users.join(', ')) });
     };
-    const lrRows = lrS.map((r, ix) => { const m = LRM.find(x => x.id === r.mode); return { n: String(ix + 1), scope: lrScope(r), br: r.br, mode: m.short, modeFg: m.fg, modeBg: m.bg,
+    const lrRows = lrS.map((r, ix) => { const m = LRM.find(x => x.id === r.mode); return { n: String(ix + 1), scope: lrScope(r), br: lname(r.br) || r.br, mode: m.short, modeFg: m.fg, modeBg: m.bg,
       who: (r.mode === 'exclude' ? 'Never to ' : 'To ') + r.users.join(', '), meta: 'Added by ' + (r.by === meR.name ? 'you' : r.by) + ' on ' + r.on, hits: (lrHits[r.id] || 0) + ' this week',
       edit: () => aSet({ lrEd: { id: r.id, d: { ...r } }, lrDel: null }), del: () => aSet({ lrDel: r.id }),
       delShow: lrDel === r.id ? 'flex' : 'none', cur: lrEd && lrEd.id === r.id ? '#ECEEFE' : 'transparent',
       delYes: () => aSet({ lrules: lrS.filter(x => x.id !== r.id), lrDel: null, lrEd: null, ...logIt('Deleted lead rule ' + (ix + 1) + ': ' + lrScope(r) + '. New leads like these go to all telecallers') }), delNo: () => aSet({ lrDel: null }) }; });
-    const lrPeople = TCS.map(n => ({ name: n, st: stOf(n), stFg: stOf(n) === 'Active' ? '#166534' : (stOf(n) === 'Left' ? '#A3134F' : '#9A3412'), langs: TC_LANG[n].join(', '), open: nf(LOAD0[n]),
+    const lrPeople = TCS.map(n => ({ name: n, st: stOf(n), stFg: stOf(n) === 'Active' ? '#166534' : (stOf(n) === 'Left' ? '#A3134F' : '#9A3412'), langs: TC_LANG[n].join(', '), open: nf(LOAD0[n] || 0),
       gets: String(lrGot[n] || 0), how: [['renewer', 'renewed before'], ['rule', 'by a rule'], ['base', 'shared']].map(w => (lrWhy[n + w[0]] ? lrWhy[n + w[0]] + ' ' + w[1] : '')).filter(Boolean).join(' · ') || (newOk(n) ? 'None this week' : 'Gets no new leads while ' + stOf(n).toLowerCase()) }));
     // try a lead
     const T0 = { br: 'Kukatpally', src: 'Winback', ptype: 'OD + TP', model: 'Creta', exp: 'Before expiry', ren: '2nd to 4th', fuel: 'Petrol', lang: 'Telugu', prem: '₹12,000 to ₹25,000', prev: 'none' };
@@ -3178,7 +3302,7 @@ class Component extends DCLogic {
       { when: '15 Oct', file: 'Hyundai_lapsed_customers_FY26.xlsx', by: 'Vikram', rows: 498, add: 402, dup: 61 },
       { when: '1 Oct', file: 'DMS_insurance_due_Oct2026.xlsx', by: 'Vikram', rows: 418, add: 330, dup: 66 }
     ];
-    const upGotT = TCS.reduce((a, n) => a + (lrGot[n] || 0), 0) || 1, upSplit = up.br === 'Miyapur' ? 'none yet. Miyapur has no telecaller, so they wait in its queue' : TCS.map(n => n + ' ' + Math.round(upNew * (lrGot[n] || 0) / upGotT)).join(', ');
+    const upGotT = TCS.reduce((a, n) => a + (lrGot[n] || 0), 0) || 1, upFrom = up.br === 'pin' ? '' : LX.fromOf(LOCS, up.br, up.type), upSplit = upFrom && !LX.deskOf(LOCS, upFrom) ? 'none yet. ' + lname(upFrom) + ' does not send its leads to an insurance location, so they wait in its queue' : TCS.map(n => n + ' ' + Math.round(upNew * (lrGot[n] || 0) / upGotT)).join(', ');
     // ---- V37 · Daily report for the dealer principal, built from the same numbers as Stats
     const rpS = this.state.rpt || {}, rp = { on: true, to: ['Vikram', 'Dealer principal'], at: '7 pm', ch: 'wa', ...rpS };
     const setRp = (patch, txt) => aSet({ rpt: { ...rpS, ...patch }, ...(txt ? logIt(txt) : {}) });
@@ -3245,16 +3369,46 @@ class Component extends DCLogic {
     const labOf = (opts, v) => (opts.find(o => o[0] === v) || ['', ''])[1];
     const SC_REC = [['1y', '1 year'], ['3y', '3 years'], ['5y', '5 years']], SC_KYC = [['1y', '1 year after the policy ends'], ['3y', '3 years after the policy ends']];
     const SC_DEL = [['2y', '2 years'], ['3y', '3 years'], ['5y', '5 years']], SC_IDLE = [['15', '15 minutes'], ['30', '30 minutes'], ['60', '1 hour']];
+    const lcS = this.state.lcAdd || null, lcSel = (this.state.lcSel || []).filter(id => LOCS.some(l => l.id === id && l.type !== 'Insurance'));
+    const INS = LOCS.filter(l => l.type === 'Insurance'), toOpts = (cur) => INS.map(l => ({ val: l.id, label: l.name, on: l.id === cur })).concat([{ val: '', label: 'Not mapped: leads wait', on: !cur }]);
+    const batchFrom = BATCH.map(L => LX.fromOf(LOCS, L.br, L.src));
+    const setTo = (ids, to) => { const m = { ...(this.state.locTo || {}) }; ids.forEach(id => { m[id] = to; }); aSet({ locTo: m, lcSel: [], ...logIt((ids.length === 1 ? lname(ids[0]) + ' now sends' : ids.map(lname).join(', ') + ' now send') + ' ' + (ids.length === 1 ? 'its' : 'their') + ' leads to ' + (lname(to) || 'no insurance location (they wait)') + '. Leads already given out stay where they are') }); };
+    const unmapped = LOCS.filter(l => l.type !== 'Insurance' && !LX.deskOf(LOCS, l.id)), unN = (id) => batchFrom.filter(f => f === id).length;
+    const lcA = { name: '', type: 'Workshop', area: '', to: INS.length ? INS[0].id : '', err: '', ...(lcS || {}) }, setA = (patch) => aSet({ lcAdd: { ...lcA, ...patch, err: '' } });
+    const lcV = {
+      rows: LOCS.map(l => { const desk = l.type === 'Insurance', feeds = LOCS.filter(x => x.type !== 'Insurance' && LX.deskOf(LOCS, x.id) === l.id), ppl = PNAMES.filter(n => plocs(n).indexOf(l.id) >= 0); return {
+        name: l.name, sub: l.area + (l.since ? ' · opened ' + l.since : ''), sel: lcSel.indexOf(l.id) >= 0, selShow: desk ? 'none' : 'inline-block', selFlip: () => aSet({ lcSel: flipA(lcSel, l.id) }),
+        types: LX.LOC_TYPES.map(ty => ({ val: ty, label: ty, on: ty === l.type })),
+        onType: (e) => { const ty = e.target.value, why = LX.typeProblem(this.state, l.id, ty, PNAMES, PROLE); if (why) { this.setState({ mToast: why }); return; } aSet({ locType: { ...(this.state.locType || {}), [l.id]: ty }, ...logIt('Changed ' + l.name + ' to ' + (ty === 'Insurance' ? 'an insurance location' : 'a ' + ty.toLowerCase())) }); },
+        toShow: desk ? 'none' : 'inline-block', toFg: !desk && !LX.deskOf(LOCS, l.id) ? '#A3134F' : '#0B1A47', tos: toOpts(LX.deskOf(LOCS, l.id)), onTo: (e) => setTo([l.id], e.target.value),
+        fromShow: desk ? 'inline' : 'none', from: desk ? (feeds.length ? 'Calls leads from ' + feeds.length + (feeds.length === 1 ? ' place' : ' places') : 'Its own leads only') : '',
+        people: ppl.length ? ppl.join(', ') : 'No one yet' }; }),
+      bShow: lcSel.length ? 'flex' : 'none', bCount: lcSel.length + ' selected', bHintShow: lcSel.length ? 'none' : 'block',
+      bTo: toOpts(this.state.lcBTo != null ? this.state.lcBTo : (INS.length ? INS[0].id : '')), onBTo: (e) => aSet({ lcBTo: e.target.value }),
+      bApply: () => { if (lcSel.length) setTo(lcSel, this.state.lcBTo != null ? this.state.lcBTo : (INS.length ? INS[0].id : '')); }, bClear: () => aSet({ lcSel: [] }),
+      flow: INS.map(l => { const feeds = LOCS.filter(x => x.id !== l.id && LX.deskOf(LOCS, x.id) === l.id).map(x => x.name), by = TCS.filter(n => plocs(n).indexOf(l.id) >= 0).concat(TEAM.filter(x => x.br === l.area && PNAMES.indexOf(x.n) < 0).map(x => x.n)), wk = BATCH.filter(L => leadDesk(L) === l.id).length; return {
+        name: l.name, from: [l.name.replace(/ insurance desk$/, '') + ' customers (own renewals, winbacks)'].concat(feeds).join(', '), by: by.length ? by.join(', ') : 'no telecaller yet', n: wk ? wk + ' this week' : '—' }; }),
+      un: unmapped.length ? unmapped.map(l => l.name + (unN(l.id) ? ' (' + unN(l.id) + (unN(l.id) === 1 ? ' lead' : ' leads') + ' this week)' : '')).join(', ') + (unmapped.length === 1 ? ' does' : ' do') + ' not send leads anywhere. They wait until you pick an insurance location.' : '', unShow: unmapped.length ? 'block' : 'none',
+      warn: unmapped.length ? unmapped.map(l => l.name).join(', ') + ' ' + (unmapped.length === 1 ? 'is' : 'are') + ' not mapped to an insurance location, so ' + (unmapped.length === 1 ? 'its' : 'their') + ' renewal leads wait. Pick one under “Leads go to”.' : '', warnShow: unmapped.length ? 'block' : 'none',
+      addOpen: () => aSet({ lcAdd: { ...lcA, open: true } }), addShow: lcS && lcS.open ? 'flex' : 'none',
+      aName: lcA.name, onAName: (e) => setA({ name: e.target.value }), aArea: lcA.area, onAArea: (e) => setA({ area: e.target.value }),
+      aTypes: LX.LOC_TYPES.map(ty => ({ val: ty, label: ty, on: ty === lcA.type })), onAType: (e) => setA({ type: e.target.value }),
+      aToShow: lcA.type === 'Insurance' ? 'none' : 'flex', aTos: toOpts(lcA.to), onATo: (e) => setA({ to: e.target.value }),
+      aErr: lcA.err, aErrShow: lcA.err ? 'block' : 'none', aCancel: () => aSet({ lcAdd: null }),
+      aSave: () => { const err = LX.addProblem(LOCS, lcA.name, lcA.area); if (err) { aSet({ lcAdd: { ...lcA, err } }); return; } const nm = lcA.name.trim().replace(/\s+/g, ' '), ar = lcA.area.trim().replace(/\s+/g, ' '), l = { id: LX.newLocId(LOCS, ar, lcA.type), name: nm, type: lcA.type, area: ar, to: lcA.type === 'Insurance' ? '' : lcA.to, since: 'Nov 2026' };
+        aSet({ locAdd: (this.state.locAdd || []).concat([l]), lcAdd: null, ...logIt('Added ' + nm + ' (' + lcA.type.toLowerCase() + ', ' + ar + ')' + (l.to ? '. Its leads go to ' + lname(l.to) : '') + '. Add people to it in Team') }); }
+    };
+    const tgA = { pol: 112, calls: 120, ...(this.state.tgAll || {}) };
     adVals = {
       show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'Changes here apply to the whole team.' : 'You can change status and move leads. Targets, rules, messages, payouts, the wallet and security need admin access' + (Object.keys(admAcc).filter((k) => admAcc[k] && ROLES[k]).length ? ' (' + Object.keys(admAcc).filter((k) => admAcc[k] && ROLES[k]).map((k) => ROLES[k].name).join(', ') + ' has it).' : '.'),
       tabs: adTabs0.map(t => ({ label: t.label, selected: t.id === adTab ? 'true' : 'false', bg: t.id === adTab ? '#FFFFFF' : 'transparent', fw: t.id === adTab ? 700 : 500, shadow: t.id === adTab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       // desktop: lead rules and AI calling get their own tabs (the phone keeps its four)
-      tabsD: [{ id: 'team', label: 'Team' }, { id: 'alloc', label: 'Lead rules' }, { id: 'apr', label: 'Approvals' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
+      tabsD: [{ id: 'team', label: 'Team' }, { id: 'loc', label: 'Locations' }, { id: 'alloc', label: 'Lead rules' }, { id: 'apr', label: 'Approvals' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label, selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       allocShow: adTabD === 'alloc' ? 'flex' : 'none', aprShow: adTabD === 'apr' ? 'flex' : 'none', aiShow: adTabD === 'ai' ? 'flex' : 'none',
-      lrRows, lrNone: lrRows.length ? 'none' : 'block', lrBase: 'Every active telecaller at the branch · ' + (lrMethod === 'load' ? 'fewest open leads first' : 'equal turns'),
+      lrRows, lrNone: lrRows.length ? 'none' : 'block', lrBase: 'Every active telecaller at the insurance location · ' + (lrMethod === 'load' ? 'fewest open leads first' : 'equal turns'),
       lrAddShow: lrEd ? 'none' : 'flex', lrAdd: () => aSet({ lrEd: { id: null, d: { ...blank } }, lrDel: null }),
       edShow: lrEd ? 'flex' : 'none', edTitle: lrEd && lrEd.id != null ? 'Change rule ' + lrNo(lrS.find(r => r.id === lrEd.id)) : 'New rule',
-      edBrs: BRS.map(b => ({ val: b, label: b, on: b === dr0.br })), onEdBr: (e) => setEd({ br: e.target.value, users: [] }),
+      edBrs: LOCS.filter(l => l.type === 'Insurance' && (l.id === dr0.br || TCS.some(n => plocs(n).indexOf(l.id) >= 0))).map(l => ({ val: l.id, label: l.name, on: l.id === dr0.br })), onEdBr: (e) => setEd({ br: e.target.value, users: [] }),
       edDims, edMoreShow: moreOn ? 'none' : 'inline-flex', edMore: () => aSet({ lrEd: { ...lrEd, more: true } }),
       edPeople, edPeopleNone: brTcs.length ? 'none' : 'block', edPeopleNoneT: 'No telecaller works at ' + dr0.br + ' yet. Add one in Team first.',
       edModes: LRM.map(m => ({ label: m.label, d: m.d, press: m.id === dr0.mode ? 'true' : 'false', bd: m.id === dr0.mode ? '#3B4CE8' : 'rgba(11,26,71,0.18)', bg: m.id === dr0.mode ? '#F3F4FF' : '#FFFFFF', pick: () => setEd({ mode: m.id }) })),
@@ -3266,7 +3420,7 @@ class Component extends DCLogic {
       allot: String(allotD), onAllot: numIn('allot', 15, 90, v => 'Leads are now allotted ' + v + ' days before the policy ends'),
       allotNote: 'Policies ending ' + dAdd(allotD) + ' to ' + dAdd(allotD + 6) + ' are allotted this week.',
       lrWeek: BATCH.length + ' leads this week · policies ending ' + dAdd(allotD) + ' to ' + dAdd(allotD + 6), lrPeople,
-      lrNoneShow: lrNone ? 'flex' : 'none', lrNoneT: (lrNone === 1 ? '1 lead is' : lrNone + ' leads are') + ' from Miyapur, the new outlet where no telecaller works yet. ' + (lrNone === 1 ? 'It waits' : 'They wait') + ' for the manager to assign ' + (lrNone === 1 ? 'it.' : 'them.'),
+      lrNoneShow: lrNone ? 'flex' : 'none', lrNoneT: (lrNone === 1 ? '1 lead waits' : lrNone + ' leads wait') + ' this week. ' + Object.keys(lrWaitBy).map(k => k + ' (' + lrWaitBy[k] + ')').join('. ') + '. An admin can fix this in Locations, or the manager can assign ' + (lrNone === 1 ? 'it.' : 'them.'),
       lrCapNote: 'This week the most anyone gets in a day is ' + Math.max(1, ...TCS.map(n => Math.ceil((lrGot[n] || 0) / 6))) + '.',
       tBr: tSel('br', BRS), tSrc: tSel('src', LTYPES), tPt: tSel('ptype', DIMS[1].opts), tModel: tSel('model', MODELS), tExp: tSel('exp', DIMS[3].opts), tLang: tSel('lang', DIMS[6].opts), tPrevBy: tSel('prev', ['none'].concat(TCS, ['Kiran (left)'])),
       tOwner: tRes.owner ? 'Goes to ' + tRes.owner : 'Not assigned', tOwnerFg: tRes.owner ? '#166534' : '#A3134F', tSteps: tRes.steps.map((t, n) => ({ n: String(n + 1), t })),
@@ -3363,7 +3517,11 @@ class Component extends DCLogic {
       scOffice: tog(sc.office), flipScOffice: () => setSc({ office: !sc.office }, 'Telecallers sign in from the office network only: ' + (sc.office ? 'off' : 'on')),
       scSess: sessL.map(s => ({ dev: s.dev, where: s.where, when: s.when, outShow: s.me ? 'none' : 'inline-flex', meShow: s.me ? 'inline' : 'none', out: () => setSc({ out: (sc.out || []).concat([s.id]) }, 'Signed out ' + s.dev + ' (' + s.where + ')') })),
       teamShow: adTabD === 'team' ? 'flex' : 'none', rulesShow: adTabD === 'rules' ? 'flex' : 'none', msgShow: adTabD === 'msg' ? 'flex' : 'none', logShow: adTabD === 'log' ? 'flex' : 'none',
-      people,
+      people, pe: pEdV, pb: pbV, pAddShow: isAdmin ? 'inline-flex' : 'none', pAdd: () => openPEd(null),
+      locShow: adTabD === 'loc' ? 'flex' : 'none', lc: lcV,
+      tgAllPol: String(tgA.pol), tgAllCalls: String(tgA.calls),
+      onTgAllPol: (e) => aSet({ tgAll: { ...tgA, pol: Math.max(0, Math.min(999, Number(e.target.value) || 0)) } }), onTgAllCalls: (e) => aSet({ tgAll: { ...tgA, calls: Math.max(0, Math.min(999, Number(e.target.value) || 0)) } }),
+      tgAllApply: () => { const tg2 = { ...tgS }; TCS.forEach(n => { tg2[n] = { pol: tgA.pol, calls: tgA.calls }; }); aSet({ tg: tg2, ...logIt('Set every telecaller’s targets to ' + tgA.pol + ' policies a month and ' + tgA.calls + ' calls a day') }); },
       mvFrom: selO(TCS.map(n => [n, 'From ' + n]), mv.from), onMvFrom: setMv('from'),
       mvSrc: selO([['all', 'Any lead type']].concat(uniq('src').map(s => [s, s])), mv.src), onMvSrc: setMv('src'),
       mvExp: selO([['any', 'Any expiry date'], ['expired', 'Already expired'], ['7', 'Expiring in 7 days'], ['15', 'Expiring in 15 days'], ['30', 'Expiring in 30 days']], mv.exp), onMvExp: setMv('exp'),

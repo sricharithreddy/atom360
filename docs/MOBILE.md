@@ -558,3 +558,57 @@ name (Coupon OTP, Coupon used, Coupon issued, Coupon withdrawn, Coupon reminder)
 
 Not done yet: real SMS sending and OTP expiry (the backend), automatic sending of the dated reminders (the journey
 shows them; the backend schedules them), and the service desk's redeem button on a car card.
+
+## Locations, modules and bulk changes (Dec 2026)
+
+Rules live in `src/mobile/locations.ts` (tested in `locations.test.ts`). The board reads them via `this.loc()`.
+
+**Locations** (Admin → Locations, desktop). Every location has a **type**: Showroom, Workshop or Insurance. The sample has a showroom, a workshop and an insurance desk in each of Kukatpally, Gachibowli and Secunderabad. Miyapur workshop opened in Oct 2026.
+- A showroom or workshop makes renewal leads (cars sold, cars serviced). It **sends them to one insurance location** ("Leads go to"). The telecallers mapped to that insurance location then call them, by the lead rules.
+- Miyapur workshop starts unmapped, so its leads wait. The page warns about this, and Lead rules and Data upload say why the leads are waiting.
+- Where a lead comes from: service leads come from the area's workshop, sales leads from its showroom, and the rest (own renewals, winbacks) from its insurance desk. An area without that kind of location uses the one it has.
+- The lead rules are now set per insurance location (they were per branch). The base rule is "every active telecaller at the insurance location".
+- Guards:
+  - An insurance location cannot change type while showrooms or workshops send leads to it, or while it is the only insurance location for some telecaller.
+  - A workshop cannot change type while it is the only workshop for some service advisor.
+  - A new location needs a name that is not already used, and an area.
+- Changing where leads go affects new leads only. Leads already given out stay where they are. Every change is logged in Activity.
+- Managers without admin access can read this page but cannot change it.
+
+**Modules**. One login per person, with modules switched on per person: **Sales** (showroom enquiries and bookings), **Insurance** (renewals, quotes, payments) and **Service** (service desk, job cards, coupons).
+- Each module needs a location of its kind: Sales needs a showroom, Insurance needs an insurance location, Service needs a workshop.
+- A telecaller needs Insurance, and a service advisor needs Service.
+- Only telecallers with the Insurance module get leads.
+- Defaults:
+  - Telecallers, Ravi and the field executives: Insurance.
+  - Naresh: Service.
+  - Vikram (general manager): all three modules, at every location.
+- In this prototype a module is recorded and checked, but it does not yet hide screens. That needs real sign-in.
+
+**People** (Admin → Team). The Branch column is replaced by Modules and Locations. A person can work at several locations; Gopi, for example, collects payments in Kukatpally and Miyapur. More than three locations show as counts, such as "3 showrooms, 4 workshops, 3 insurance desks".
+- **+ Add a person**: name, mobile (they sign in with it; 10 digits, not already used), role, reports to, modules and locations.
+- **Edit** on any row changes that person's modules and locations.
+- A new telecaller is added to the lead rules, targets and Move leads straight away. Their languages default to Telugu and English.
+- The phone's team list shows each person's modules and locations under their role.
+
+**Bulk changes.** Tick rows, pick one change, then Apply. Anyone the change does not suit is skipped, and the skip message says why, for example "Naresh: pick at least one location". The rest are changed and logged in one line. What is built now:
+
+| Section | Bulk change |
+|---|---|
+| Team | Add or remove a location, add or remove a module, set status (Active / On leave), set who they report to, payment pickups on or off |
+| Locations | Send the leads of several showrooms or workshops to one insurance location |
+| Targets and alerts | "Same for everyone": one policy target and call target, applied to every telecaller |
+
+Proposed for the other sections, not built yet:
+
+| Section | Proposed bulk change |
+|---|---|
+| Team | Import people from a CSV file (name, mobile, role, modules, locations), checked row by row like Data upload |
+| Lead rules | Replace one telecaller with another in every rule (when someone leaves); pause or resume several rules |
+| Approvals | Approve several discount requests at once, all within the limits. Coupon removals stay one at a time because each needs a note |
+| AI calling | One start day for every lead type |
+| Targets | Raise or lower every target by a percentage |
+| Insurers | Tick insurers to turn them on or off, or set one payout % for several |
+| Messages | Tick journey steps to turn them on or off, or move them from WhatsApp to SMS |
+| Security | Sign one person out of every device, or sign everyone out |
+| Activity | Download the log as a CSV file |

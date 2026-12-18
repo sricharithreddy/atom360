@@ -404,3 +404,11 @@ section[aria-labelledby="qo12"] > :first-child, section[aria-labelledby="cu35"] 
 .m-desk .m-seg { max-width: 320px; }
 .m-app.m-desk.ap-sendstrip { flex: 1 1 100%; margin: 0; }
 .m-desk.ap-sendstrip .ap-banner { padding: 8px 12px; }
+/* Admin: bulk bars, text inputs and the Locations table */
+.ad-bulk { flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: #ECEEFE; font-size: 13px; color: #0B1A47; }
+.ad-bulk > strong { font-size: 13px; color: #2A37B8; }
+.ad-txtin { height: 32px; box-sizing: border-box; width: 100%; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 8px; font-size: 13px; font-weight: 600; color: #0B1A47; background: #FFFFFF; }
+.ad-tgin { width: 64px; height: 30px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 14px; font-weight: 700; text-align: right; color: #0B1A47; background: #FFFFFF; }
+.ad-loc { min-width: 640px; }
+.ad-loc tbody th { min-width: 170px; }
+.ad-loc .ad-sel { max-width: 220px; }

@@ -12,7 +12,7 @@
 <sc-for list="{{ m.admin.people }}" as="per">
 <li class="m-card m-admin-person">
 <div class="m-inline -top">
-<div class="m-grow m-admin-who"><h3 class="m-h3 m-inline"><span class="m-clip">{{ per.nm }}</span><sc-if value="{{ per.you }}"><span class="m-tag -blue m-fixed">You</span></sc-if></h3><p class="m-small">{{ per.role }} · {{ per.branch }}</p></div>
+<div class="m-grow m-admin-who"><h3 class="m-h3 m-inline"><span class="m-clip">{{ per.nm }}</span><sc-if value="{{ per.you }}"><span class="m-tag -blue m-fixed">You</span></sc-if></h3><p class="m-small">{{ per.role }} · {{ per.locLine }}</p></div>
 <sc-if value="{{ per.canEdit }}"><span class="m-fixed m-admin-open"><strong class="m-num">{{ per.open }}</strong><span class="m-tiny">{{ per.openLabel }}</span></span></sc-if>
 <sc-if value="{{ per.canEdit }}" not><span class="m-tag -green m-fixed">Active</span></sc-if>
 </div>
