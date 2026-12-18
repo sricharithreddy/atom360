@@ -585,9 +585,28 @@ Rules live in `src/mobile/locations.ts` (tested in `locations.test.ts`). The boa
   - Vikram (general manager): all three modules, at every location.
 - In this prototype a module is recorded and checked, but it does not yet hide screens. That needs real sign-in.
 
-**People** (Admin → Team). The Branch column is replaced by Modules and Locations. A person can work at several locations; Gopi, for example, collects payments in Kukatpally and Miyapur. More than three locations show as counts, such as "3 showrooms, 4 workshops, 3 insurance desks".
-- **+ Add a person**: name, mobile (they sign in with it; 10 digits, not already used), role, reports to, modules and locations.
-- **Edit** on any row changes that person's modules and locations.
+**Location details** (modelled on the sales CRM). Each location has an address (required), a Google Maps link (must start with https), contact numbers 1 and 2, WhatsApp numbers 1 and 2, and an email ID. Phone numbers are 10 digits, with an optional +91 or 0 in front. **Edit** on a row, or **+ Add a location**, opens a full form in place of the list, with "← Back to locations". The list can be filtered by type (All, Showrooms, Workshops, Insurance).
+
+**People** (Admin → Team). The Branch column is replaced by Modules and Locations. A person can work at several locations; Gopi, for example, collects payments in Kukatpally and Miyapur. More than three locations show as counts, such as "All: 3 showrooms, 4 workshops, 3 insurance desks".
+- Filters: search by name or mobile, role, location and module, with a count ("2 of 8 people").
+- **+ Add a person** and **Edit** open a full form in place of the list:
+  - name, role and reports to (new people only)
+  - mobile (they sign in with it; 10 digits, not already used) and email ID
+  - privileges, modules, and locations grouped by type
+- **Deactivate / Reactivate** is in the form. A deactivated person cannot sign in and shows as Inactive. You cannot deactivate yourself or the last person with admin access.
+
+**Privileges.** On top of the role, a person can have:
+
+| Privilege | What it allows | Who can have it |
+|---|---|---|
+| Admin | The Admin menu: team, locations, lead rules, targets, messages, payouts, wallet and security | Managers only |
+| Uploader | Data upload: add renewal lists. Without it the Data upload tab is view only | Anyone |
+| Reports | Download Stats and lead lists as spreadsheets | Anyone |
+
+- Sample: Vikram has all three; Ravi has Uploader and Reports.
+- The Team table has Uploader and Reports chips that an admin can switch on and off; Admin keeps its switch.
+- Security → Downloads is now "People with the Reports privilege" or "Nobody".
+- There is always at least one person with admin access. Every change is logged in Activity.
 - A new telecaller is added to the lead rules, targets and Move leads straight away. Their languages default to Telugu and English.
 - The phone's team list shows each person's modules and locations under their role.
 
@@ -595,7 +614,7 @@ Rules live in `src/mobile/locations.ts` (tested in `locations.test.ts`). The boa
 
 | Section | Bulk change |
 |---|---|
-| Team | Add or remove a location, add or remove a module, set status (Active / On leave), set who they report to, payment pickups on or off |
+| Team | Add or remove a location, add or remove a module, give or take away a privilege, set status (Active / On leave), set who they report to, payment pickups on or off |
 | Locations | Send the leads of several showrooms or workshops to one insurance location |
 | Targets and alerts | "Same for everyone": one policy target and call target, applied to every telecaller |
 

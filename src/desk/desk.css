@@ -412,3 +412,8 @@ section[aria-labelledby="qo12"] > :first-child, section[aria-labelledby="cu35"] 
 .ad-loc { min-width: 640px; }
 .ad-loc tbody th { min-width: 170px; }
 .ad-loc .ad-sel { max-width: 220px; }
+.ad-form { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.ad-form .ad-wide { grid-column: 1 / -1; }
+.ad-tie.ad-contact { color: #3A4466; }
+.ad-ed > .ad-link, .ad-card .ad-link { align-self: flex-start; }
+.ad-chip.-sm { min-height: 24px; padding: 0 9px; font-size: 12px; }

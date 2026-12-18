@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { personMods, personProblem, newPersonProblem, locsOf, deskOf, fromOf, personLocs, peopleAt, personLocsProblem, typeProblem, addProblem, newLocId, locName } from './locations';
+import { personPrivs, detailProblem, personInfo, personMods, personProblem, newPersonProblem, locsOf, deskOf, fromOf, personLocs, peopleAt, personLocsProblem, typeProblem, addProblem, newLocId, locName } from './locations';
 
 const NAMES = ['Anitha', 'Harsha', 'Meghana', 'Ravi', 'Vikram', 'Naresh', 'Prakash', 'Gopi'];
 const ROLES: Record<string, string> = { Anitha: 'Telecaller', Harsha: 'Telecaller', Meghana: 'Telecaller', Ravi: 'Manager', Vikram: 'Manager', Naresh: 'Service advisor', Prakash: 'Field executive', Gopi: 'Field executive' };
@@ -78,5 +78,28 @@ describe('modules', () => {
     expect(newPersonProblem(['Anitha'], [], 'Kiran R', '12345')).toMatch(/10-digit/);
     expect(newPersonProblem(['Anitha'], ['9876543210'], 'Kiran R', '98765 43210')).toMatch(/already used/);
     expect(newPersonProblem(['Anitha'], [], 'Kiran R', '98765 43210')).toBe('');
+  });
+});
+
+describe('contact details', () => {
+  it('keeps the sales CRM fields and checks them', () => {
+    const L = locsOf({ locDet: { 'myp-ws': { maps: 'https://maps.google.com/?q=Miyapur' } } });
+    expect(L.filter((l) => l.id === 'kkp-ins')[0].c1).toBe('040 4455 8120');
+    expect(L.filter((l) => l.id === 'myp-ws')[0].maps).toMatch(/Miyapur/);
+    expect(detailProblem({ address: '' })).toMatch(/address/);
+    expect(detailProblem({ address: 'x', c1: '12345' })).toMatch(/Contact no. 1/);
+    expect(detailProblem({ address: 'x', c1: '040 4455 8120', w1: '+91 90300 41120' })).toBe('');
+    expect(detailProblem({ address: 'x', email: 'a@b' })).toMatch(/email/);
+    expect(detailProblem({ address: 'x', maps: 'maps.google.com' })).toMatch(/https/);
+    expect(personInfo({}, 'Anitha').mob).toBe('9848012301');
+    expect(personInfo({ pInfo: { Anitha: { email: 'a@x.in' } } }, 'Anitha')).toEqual({ mob: '9848012301', email: 'a@x.in' });
+  });
+});
+
+describe('privileges', () => {
+  it('gives Uploader and Reports per person', () => {
+    expect(personPrivs({}, 'Ravi')).toEqual(['upload', 'reports']);
+    expect(personPrivs({}, 'Anitha')).toEqual([]);
+    expect(personPrivs({ pPriv: { Anitha: ['reports'] } }, 'Anitha')).toEqual(['reports']);
   });
 });
