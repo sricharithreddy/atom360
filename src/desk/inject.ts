@@ -88,8 +88,6 @@ const RULES: Rule[] = [
   { name: 'admin: move by insurer or year', anchor: '{{ adm.rulesShow }}', at: 'beforeLine', html: '<sc-if value="{{ adm.teamShow }}" eq="flex">' + wrap('dk-inline dk-admin', adminMove) + '</sc-if>\n' },
   // which insurer's leads go first is a lead rule, so it sits on Lead rules (desktop tab) above Try a lead
   { name: 'admin: sponsored insurer', anchor: '<section class="ad-card" aria-labelledby="lrH4">', at: 'before', html: wrap('dk-inline dk-admin', adminSponsor) + '\n' },
-  // Shruthi: the rail's "Leads" went nowhere (the queue is Today; the funnel is Stats → Lead funnel)
-  { name: 'rail: remove dead Leads link', anchor: /<a href="#" style="[^"]*"><svg[^>]*><path d="M4 6h16M4 12h16M4 18h10"><\/path><\/svg>Leads<\/a>\n?/, at: 'replace', html: '' },
   // Shruthi: the group caption ("promised callbacks first, then AI qualified, ...") read as noise; the order speaks for itself
   { name: 'queue: drop group caption', anchor: '{{ g.count }} · {{ g.caption }}', at: 'replace', html: '{{ g.count }}' },
   { name: 'lead header: vehicle, editable', anchor: '{{ sel.vehicle }} · speaks {{ sel.lang }} · {{ sel.source }}</span>', at: 'replace', html: '{{ m.sum.vehicle.head }} · speaks {{ sel.lang }} · {{ sel.source }}</span><sc-if value="{{ m.sum.vehicle.canEdit }}"><button type="button" class="dk-vedit" onClick="{{ m.sum.vehicle.edit }}">Edit vehicle</button></sc-if>' },

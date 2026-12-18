@@ -631,3 +631,37 @@ Proposed for the other sections, not built yet:
 | Messages | Tick journey steps to turn them on or off, or move them from WhatsApp to SMS |
 | Security | Sign one person out of every device, or sign everyone out |
 | Activity | Download the log as a CSV file |
+
+## Left menu and your account (Dec 2026)
+
+Modelled on the sales CRM's Leads menu (All Leads, Call Queue, Follow-Ups, Recent Activity) and its My Account menu (Profile, Password, Language, Email ID, Logout). Today is our call queue and follow-ups, so the rail adds the other two.
+
+**Rail (desktop):** Today (Approvals for managers), **All leads**, **Recent calls**, Stats, Learn, Admin. The dead "Leads" link is gone.
+
+**All leads.** Every lead a person can see: a telecaller sees their own, a manager sees the team's. Renewed leads are included.
+- Status chips with counts: All, Hot, Callback, Follow-up, Not connected, Not contacted, Renewed.
+- Search by name, model, reg no, mobile or policy no.
+- Filters: telecaller (managers only), when the policy ends (already expired, in 15 days, in 16 to 30 days, after 30 days), and sort (policy end, status, name).
+- Columns: customer and car, policy end and days left, insurer and policy type, source and renewal number, status, telecaller (managers), last call, next step.
+- Open (or the name) opens the lead in Today.
+- Download is there only with the Reports privilege.
+
+**Recent calls.** Every call on those leads, by people and by the AI, newest first. Messages are left out.
+- Outcome chips: Spoke, Not reached, Not logged.
+- Search by customer or remark; filter by who called and by day (today, yesterday, earlier).
+- Each row shows the time, duration when known, customer, outcome, remark, and who called. A row opens the lead.
+
+**Account menu.** Clicking the avatar (the initial at top right) opens a menu:
+- your name, role, location, mobile and email
+- My profile, Password (with when it last changed), Language
+- Log out
+
+**My account** has four parts:
+- **Profile:** mobile (you sign in with it), email ID (you can change it; it is checked), reports to, modules, locations and privileges. Everything except the email ID is set by an admin in Admin → Team.
+- **Password:** current, new and again. It needs 8 or more characters with a letter and a number. Changing it signs out your other devices.
+- **Language:** English, Telugu or Hindi for menus and buttons. Customer messages still follow the customer's language. In this sample version the screens stay in English.
+- **Signed in on:** this computer and the phone app, with "Sign out of other devices". It also shows the idle sign-out time and the office-only rule from Admin → Security.
+
+**Log out** shows the sign-in screen. Sign-in uses mobile and password. A manager also enters an OTP when Admin → Security has "OTP for managers" on. Signing in with another team member's mobile signs in as that person. An unknown mobile or a deactivated login is refused with a reason.
+
+The phone keeps its own Menu sheet; the account menu, All leads and Recent calls are desktop only for now.

@@ -28,7 +28,8 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <svg width="28" height="25" viewBox="0 0 34 30" role="img" aria-label="Autoprism"><defs><linearGradient id="pg8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4154F9"></stop><stop offset="0.5" stop-color="#7B2FF0"></stop><stop offset="0.8" stop-color="#DE1885"></stop><stop offset="1" stop-color="#F68D4C"></stop></linearGradient></defs><path d="M17 3 L31 27 H3 Z" fill="none" stroke="url(#pg8)" stroke-width="4.5" stroke-linejoin="round"></path></svg>
 <div style="height: 14px"></div>
 <a href="#" onClick="{{ nav.today }}" aria-current="{{ nav.todayCur }}" style="width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.todayBg }}; color: {{ nav.todayFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.todayFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Today</a>
-<a href="#" style="width: 52px; padding: 8px 0; border-radius: 10px; color: #AEB6D6; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Leads</a>
+<a href="#" onClick="{{ nav.leads }}" aria-current="{{ nav.leadsCur }}" style="width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.leadsBg }}; color: {{ nav.leadsFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; line-height: 1.15; text-align: center; font-weight: {{ nav.leadsFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"></path><circle cx="4" cy="6" r="1"></circle><circle cx="4" cy="12" r="1"></circle><circle cx="4" cy="18" r="1"></circle></svg>All leads</a>
+<a href="#" onClick="{{ nav.calls }}" aria-current="{{ nav.callsCur }}" style="width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.callsBg }}; color: {{ nav.callsFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; line-height: 1.15; text-align: center; font-weight: {{ nav.callsFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3.5l2 5-2.3 1.4a11 11 0 0 0 5.4 5.4L15 13.5l5 2V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path><path d="M15 3.5a6 6 0 0 1 5.5 5.5M15 7a2.5 2.5 0 0 1 2 2"></path></svg>Recent calls</a>
 <a href="#" onClick="{{ nav.stats }}" aria-current="{{ nav.statsCur }}" style="width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.statsBg }}; color: {{ nav.statsFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.statsFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Stats</a>
 <a href="#" onClick="{{ nav.learn }}" aria-current="{{ nav.learnCur }}" style="position: relative; width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.learnBg }}; color: {{ nav.learnFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.learnFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"></path><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"></path></svg>Learn<span aria-hidden="true" style="display: {{ nav.learnDot }}; position: absolute; top: 6px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #F472B6"></span></a>
 <a href="#" onClick="{{ nav.admin }}" aria-current="{{ nav.adminCur }}" style="display: {{ adm.navShow }}; width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.adminBg }}; color: {{ nav.adminFg }}; text-decoration: none; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.adminFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Admin</a>
@@ -50,7 +51,15 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <button type="button" style="height: 36px; padding: 0 12px; border: 1px solid #8A93B3; border-radius: 8px; background: #FFFFFF; color: #0B1A47; font-size: 13px; font-weight: 600">+ New enquiry</button>
 <div style="margin-left: auto; display: flex; align-items: center; gap: 20px">
 <button type="button" onClick="{{ me.demoAi }}" style="height: 34px; padding: 0 10px; border: 1px dashed #8A93B3; border-radius: 8px; background: #FFFFFF; color: #0B1A47; font-size: 13px">AI call: customer says yes</button><label for="me25" style="font-size: 12px; color: #5B6482">view as</label><select id="me25" onChange="{{ me.pick }}" style="height: 34px; border: 1px dashed #8A93B3; border-radius: 8px; padding: 0 8px; font-size: 13px; color: #0B1A47; background: #FFFFFF"><sc-for list="{{ me.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select>
-<div role="img" aria-label="{{ me.label }}" style="width: 32px; height: 32px; border-radius: 50%; background: #0B1A47; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">{{ me.initial }}</div>
+<div style="position: relative">
+<button type="button" aria-haspopup="menu" aria-expanded="{{ acct.open }}" aria-label="{{ me.label }}. Open your account menu" onClick="{{ acct.flip }}" style="width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0; background: #0B1A47; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: {{ acct.ring }}">{{ me.initial }}</button>
+<button type="button" tabindex="-1" aria-label="Close your account menu" onClick="{{ acct.close }}" style="display: {{ acct.menuShow }}; position: fixed; inset: 0; z-index: 9; border: 0; background: transparent; cursor: default"></button>
+<div role="menu" aria-label="Your account" style="display: {{ acct.menuShow }}; position: absolute; top: 42px; right: 0; z-index: 10; width: 280px; flex-direction: column; padding: 6px; box-sizing: border-box; border-radius: 16px; background: #FFFFFF; border: 1px solid #C9CEE0; box-shadow: 0 18px 44px rgba(11,26,71,0.22)">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 10px 12px; border-bottom: 1px solid rgba(11,26,71,0.12)"><span aria-hidden="true" style="flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; background: #0B1A47; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px">{{ me.initial }}</span><span style="min-width: 0; display: flex; flex-direction: column; gap: 1px"><strong style="font-size: 14px; color: #0B1A47">{{ acct.name }}</strong><span style="font-size: 12px; color: #5B6482">{{ acct.roleLine }}</span><span style="font-size: 12px; color: #5B6482; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ acct.contact }}</span></span></div>
+<sc-for list="{{ acct.items }}" as="it" hint-placeholder-count="3"><button type="button" role="menuitem" onClick="{{ it.go }}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 10px; border: 0; border-radius: 10px; background: transparent; font-size: 13px; font-weight: 600; color: #0B1A47; text-align: left; cursor: pointer">{{ it.label }}<span style="font-size: 12px; font-weight: 500; color: #5B6482">{{ it.sub }}</span></button></sc-for>
+<button type="button" role="menuitem" onClick="{{ acct.logout }}" style="display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 4px; padding: 10px; border: 0; border-top: 1px solid rgba(11,26,71,0.12); border-radius: 0 0 10px 10px; background: transparent; font-size: 13px; font-weight: 700; color: #B42318; text-align: left; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Log out</button>
+</div>
+</div>
 </div>
 </header>
 <section aria-label="Stats" style="display: {{ st.show }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px">
@@ -650,6 +659,92 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 
 <div style="display: {{ adm.logShow }}; flex-direction: column; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14); padding-top: 6px; padding-bottom: 6px">
 <sc-for list="{{ adm.log }}" as="lg" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 150px 80px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(11,26,71,0.12); font-size: 13px"><span style="color: #5B6482; white-space: nowrap">{{ lg.when }}</span><strong>{{ lg.by }}</strong><span style="line-height: 1.4">{{ lg.t }}</span></div></sc-for>
+</div>
+</section>
+<section aria-label="My account" style="display: {{ acct.show }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px; max-width: 980px">
+<div class="ad-card">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px"><span aria-hidden="true" style="flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; background: #0B1A47; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px">{{ me.initial }}</span><div class="ad-head" style="flex: 1; min-width: 200px"><h2 style="font-size: 18px">{{ acct.name }}</h2><span class="ad-sub">{{ acct.roleLine }}</span></div><span style="padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #E7F6EC; color: #166534">{{ acct.status }}</span></div>
+<table class="ad-tbl -top"><tbody>
+<tr><th scope="row" style="width: 200px">Mobile<small style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">You sign in with it</small></th><td>{{ acct.mob }}</td></tr>
+<tr><th scope="row">Email ID<small style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">For reports and alerts</small></th><td><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><input type="email" class="ad-txtin" aria-label="Email ID" value="{{ acct.email }}" onChange="{{ acct.onEmail }}" style="flex: 0 1 300px; width: auto"><button type="button" class="ad-btn" disabled="{{ acct.emailOff }}" onClick="{{ acct.saveEmail }}">Save</button><span style="font-size: 12px; font-weight: 600; color: {{ acct.emailFg }}">{{ acct.emailMsg }}</span></div></td></tr>
+<tr><th scope="row">Reports to</th><td>{{ acct.rep }}</td></tr>
+<tr><th scope="row">Modules</th><td>{{ acct.mods }}</td></tr>
+<tr><th scope="row">Locations</th><td>{{ acct.locs }}</td></tr>
+<tr><th scope="row">Privileges</th><td>{{ acct.privs }}</td></tr>
+</tbody></table>
+<p class="ad-sub" style="margin: 0">{{ acct.adminNote }}</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start">
+<div class="ad-card">
+<div class="ad-head"><h2>Password</h2><span class="ad-sub">{{ acct.pwNote }}</span></div>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482">Current password<input type="password" class="ad-txtin" autocomplete="current-password" value="{{ acct.pw.cur }}" onChange="{{ acct.pw.onCur }}"></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482">New password<input type="password" class="ad-txtin" autocomplete="new-password" value="{{ acct.pw.nw }}" onChange="{{ acct.pw.onNw }}"><span style="font-weight: 500">At least 8 characters, with a letter and a number</span></label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482">New password again<input type="password" class="ad-txtin" autocomplete="new-password" value="{{ acct.pw.again }}" onChange="{{ acct.pw.onAgain }}"></label>
+<span role="status" style="font-size: 12px; font-weight: 600; color: {{ acct.pw.fg }}">{{ acct.pw.msg }}</span>
+<div><button type="button" class="ad-btn -primary" onClick="{{ acct.pw.save }}">Change password</button></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="ad-card">
+<div class="ad-head"><h2>Language</h2><span class="ad-sub">For the menus and buttons. Messages to customers still go in the customer’s language.</span></div>
+<div class="ad-chips" role="group" aria-label="App language"><sc-for list="{{ acct.langs }}" as="lg" hint-placeholder-count="3"><button type="button" class="ad-chip" aria-pressed="{{ lg.press }}" onClick="{{ lg.pick }}">{{ lg.label }}</button></sc-for></div>
+<span class="ad-sub">{{ acct.langNote }}</span>
+</div>
+<div class="ad-card">
+<div class="ad-head -row"><div class="ad-head"><h2>Signed in on</h2><span class="ad-sub">{{ acct.idleNote }}</span></div><button type="button" class="ad-btn" style="display: {{ acct.otherShow }}" onClick="{{ acct.signOutOthers }}">Sign out of other devices</button></div>
+<sc-for list="{{ acct.devices }}" as="dv" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px"><strong style="font-weight: 600">{{ dv.what }}</strong><span style="color: #5B6482">{{ dv.when }}</span></div></sc-for>
+<div><button type="button" class="ad-btn" style="color: #B42318; border-color: rgba(180,35,24,0.4)" onClick="{{ acct.logout }}">Log out</button></div>
+</div>
+</div>
+</div>
+</section>
+<div role="dialog" aria-modal="true" aria-labelledby="signInH" style="display: {{ acct.outShow }}; position: fixed; inset: 0; z-index: 60; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(1100px 600px at 8% -10%, #DCE1FF 0%, rgba(220,225,255,0) 60%), radial-gradient(900px 520px at 100% 0%, #F9DDEB 0%, rgba(249,221,235,0) 55%), #EEF0F8">
+<div class="ad-card" style="width: 100%; max-width: 380px; padding: 24px; gap: 12px; box-shadow: 0 18px 44px rgba(11,26,71,0.16)">
+<svg width="34" height="30" viewBox="0 0 34 30" role="img" aria-label="Autoprism"><defs><linearGradient id="pgSi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4154F9"></stop><stop offset="0.5" stop-color="#7B2FF0"></stop><stop offset="0.8" stop-color="#DE1885"></stop><stop offset="1" stop-color="#F68D4C"></stop></linearGradient></defs><path d="M17 3 L31 27 H3 Z" fill="none" stroke="url(#pgSi)" stroke-width="4" stroke-linejoin="round"></path></svg>
+<div class="ad-head"><h2 id="signInH" style="font-size: 18px">{{ acct.si.title }}</h2><span class="ad-sub">{{ acct.si.sub }}</span></div>
+<label style="display: {{ acct.si.step1 }}; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482">Mobile<input type="tel" class="ad-txtin" autocomplete="username" value="{{ acct.si.mob }}" onChange="{{ acct.si.onMob }}"></label>
+<label style="display: {{ acct.si.step1 }}; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482">Password<input type="password" class="ad-txtin" autocomplete="current-password" value="{{ acct.si.pw }}" onChange="{{ acct.si.onPw }}"></label>
+<label style="display: {{ acct.si.step2 }}; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482">OTP<input type="text" inputmode="numeric" autocomplete="one-time-code" class="ad-txtin" value="{{ acct.si.otp }}" onChange="{{ acct.si.onOtp }}"></label>
+<span role="alert" style="font-size: 12px; font-weight: 600; color: #B42318">{{ acct.si.err }}</span>
+<button type="button" class="ad-btn -primary" style="height: 40px" onClick="{{ acct.si.go }}">{{ acct.si.btn }}</button>
+<button type="button" style="display: {{ acct.si.step2 }}; border: 0; background: none; font-size: 12px; font-weight: 700; color: #3B4CE8; cursor: pointer" onClick="{{ acct.si.back }}">Use another number</button>
+<p class="ad-sub" style="margin: 0">{{ acct.si.demo }}</p>
+</div>
+</div>
+<section aria-label="All leads" style="display: {{ allL.show }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px">
+<div class="ad-card">
+<div class="ad-head -row"><div class="ad-head"><h2>All leads <span style="color: #3B4CE8">({{ allL.count }})</span></h2><span class="ad-sub">{{ allL.blurb }}</span></div><button type="button" class="ad-btn" style="display: {{ allL.dlShow }}" onClick="{{ allL.dl }}" title="Saves this list as a spreadsheet file">Download</button></div>
+<div class="ad-chips" role="group" aria-label="Status"><sc-for list="{{ allL.tabs }}" as="s" hint-placeholder-count="6"><button type="button" class="ad-chip" aria-pressed="{{ s.press }}" onClick="{{ s.pick }}">{{ s.label }} · {{ s.n }}</button></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">
+<input type="search" class="ad-txtin" aria-label="Search leads" placeholder="Name, model, reg no, mobile or policy no" value="{{ allL.q }}" onChange="{{ allL.onQ }}" style="flex: 0 1 320px; width: auto">
+<select class="ad-sel" aria-label="Telecaller" onChange="{{ allL.onOwn }}" style="display: {{ allL.ownShow }}"><sc-for list="{{ allL.ownOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select>
+<select class="ad-sel" aria-label="Policy ends" onChange="{{ allL.onExp }}"><sc-for list="{{ allL.expOpts }}" as="o" hint-placeholder-count="5"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select>
+<select class="ad-sel" aria-label="Sort by" onChange="{{ allL.onSort }}"><sc-for list="{{ allL.sortOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select>
+<button type="button" class="ad-link" style="display: {{ allL.clearShow }}; border: 0; background: none; padding: 0 4px; font-size: 12px; font-weight: 700; color: #3B4CE8; cursor: pointer" onClick="{{ allL.clear }}">Clear filters</button>
+</div>
+<div style="overflow-x: auto"><table class="ad-tbl" style="min-width: 980px"><thead><tr><th scope="col">Customer</th><th scope="col">Policy ends</th><th scope="col">Insurer</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col" style="display: {{ allL.ownCol }}">Telecaller</th><th scope="col">Last call</th><th scope="col">Next</th><th scope="col" aria-label="Open"></th></tr></thead>
+<tbody><sc-for list="{{ allL.rows }}" as="r" hint-placeholder-count="8"><tr><th scope="row"><button type="button" onClick="{{ r.open }}" style="border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #0B1A47; cursor: pointer; text-align: left">{{ r.name }}</button><small style="display: block; font-size: 12px; font-weight: 500; color: #5B6482">{{ r.car }}</small></th><td>{{ r.end }}<small style="display: block; font-size: 12px; font-weight: 600; color: {{ r.daysFg }}">{{ r.days }}</small></td><td>{{ r.ins }}<small style="display: block; font-size: 12px; color: #5B6482">{{ r.ptype }}</small></td><td>{{ r.src }}<small style="display: block; font-size: 12px; color: #5B6482">{{ r.ren }}</small></td><td><span style="display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; background: {{ r.stBg }}; color: {{ r.stFg }}">{{ r.status }}</span></td><td style="display: {{ allL.ownCol }}">{{ r.owner }}</td><td style="max-width: 220px">{{ r.last }}<small style="display: block; font-size: 12px; color: #5B6482">{{ r.lastWhen }}</small></td><td style="max-width: 200px; color: {{ r.nextFg }}">{{ r.next }}</td><td class="-r"><button type="button" class="ad-ib" aria-label="Open {{ r.name }}" onClick="{{ r.open }}">Open</button></td></tr></sc-for></tbody></table></div>
+<p class="ad-sub" style="display: {{ allL.noneShow }}; margin: 0; padding: 12px 0">No lead matches these filters.</p>
+</div>
+</section>
+<section aria-label="Recent calls" style="display: {{ recC.show }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px">
+<div class="ad-card">
+<div class="ad-head"><h2>Recent calls <span style="color: #3B4CE8">({{ recC.count }})</span></h2><span class="ad-sub">{{ recC.blurb }}</span></div>
+<div class="ad-chips" role="group" aria-label="Outcome"><sc-for list="{{ recC.outs }}" as="s" hint-placeholder-count="3"><button type="button" class="ad-chip" aria-pressed="{{ s.press }}" onClick="{{ s.pick }}">{{ s.label }} · {{ s.n }}</button></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px">
+<input type="search" class="ad-txtin" aria-label="Search calls" placeholder="Customer or remark" value="{{ recC.q }}" onChange="{{ recC.onQ }}" style="flex: 0 1 280px; width: auto">
+<select class="ad-sel" aria-label="Called by" onChange="{{ recC.onWho }}"><sc-for list="{{ recC.whoOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select>
+<select class="ad-sel" aria-label="When" onChange="{{ recC.onDay }}"><sc-for list="{{ recC.dayOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select>
+<button type="button" style="display: {{ recC.clearShow }}; border: 0; background: none; padding: 0 4px; font-size: 12px; font-weight: 700; color: #3B4CE8; cursor: pointer" onClick="{{ recC.clear }}">Clear filters</button>
+</div>
+<div role="list" aria-label="Calls, newest first" style="display: flex; flex-direction: column">
+<sc-for list="{{ recC.rows }}" as="c" hint-placeholder-count="8"><div role="listitem" style="display: grid; grid-template-columns: 130px minmax(0, 220px) minmax(0, 1fr) auto; gap: 6px 16px; align-items: start; padding: 10px 0; border-bottom: 1px solid rgba(11,26,71,0.1); font-size: 13px">
+<span style="color: #5B6482">{{ c.when }}<small style="display: block; font-size: 12px">{{ c.dur }}</small></span>
+<span><button type="button" onClick="{{ c.open }}" style="border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: #0B1A47; cursor: pointer; text-align: left">{{ c.name }}</button><small style="display: block; font-size: 12px; color: #5B6482">{{ c.car }}</small></span>
+<span><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><span style="padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: {{ c.bg }}; color: {{ c.fg }}">{{ c.kind }}</span><strong style="font-weight: 600">{{ c.t }}</strong></span><small style="display: {{ c.rmkShow }}; margin-top: 3px; font-size: 12px; line-height: 1.45; color: #3A4466">{{ c.rmk }}</small></span>
+<span style="font-size: 12px; font-weight: 700; color: {{ c.byFg }}; white-space: nowrap">{{ c.by }}</span>
+</div></sc-for>
+</div>
+<p class="ad-sub" style="display: {{ recC.noneShow }}; margin: 0; padding: 12px 0">No call matches these filters.</p>
 </div>
 </section>
 <div style="display: {{ homeShow }}; padding: 14px 20px 0"><div aria-label="Today at a glance" style="display: flex; flex-wrap: wrap; align-items: center; padding: 10px 4px; border-radius: 22px; background: linear-gradient(160deg, rgba(255,255,255,0.82), rgba(255,255,255,0.6)); -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 10px 30px rgba(11,26,71,0.08);"><div style="flex: 1 1 120px; padding: 4px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(11,26,71,0.17)"><span style="font-size: 11px; font-weight: 600; color: #5B6482">Calls today</span><strong style="font-size: 18px">{{ hs.calls }} <span style="font-size: 12px; font-weight: 500; color: #5B6482">/ {{ hs.callsT }}</span></strong></div><div style="flex: 1 1 120px; padding: 4px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(11,26,71,0.17)"><span style="font-size: 11px; font-weight: 600; color: #5B6482">Connected</span><strong style="font-size: 18px">{{ hs.conn }} <span style="font-size: 12px; font-weight: 500; color: #5B6482">· {{ hs.connP }}</span></strong></div><div style="flex: 1 1 120px; padding: 4px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(11,26,71,0.17)"><span style="font-size: 11px; font-weight: 600; color: #5B6482">Awaiting payment</span><strong style="font-size: 18px">2</strong></div><div style="flex: 1 1 120px; padding: 4px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(11,26,71,0.17)"><span style="font-size: 11px; font-weight: 600; color: #5B6482">Renewed today</span><strong style="font-size: 18px"><span style="color: #166534">{{ hs.ren }}</span></strong></div><div style="flex: 1 1 120px; padding: 4px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid rgba(11,26,71,0.17)"><span style="font-size: 11px; font-weight: 600; color: #5B6482">Lost today</span><strong style="font-size: 18px"><span style="color: #A3134F">{{ hs.lost }}</span></strong></div><div style="flex: 1.6 1 200px; padding: 4px 18px; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; color: #5B6482"><span>Month target</span><span><strong style="color: #0B1A47; font-size: 13px">{{ hs.mon }}</strong> / {{ hs.monT }}</span></span><span style="height: 6px; border-radius: 3px; background: rgba(11,26,71,0.08); overflow: hidden"><span style="display: block; width: {{ hs.monW }}; height: 6px; border-radius: 3px; background: linear-gradient(90deg,#4154F9,#7B2FF0,#DE1885,#F68D4C)"></span></span></div></div></div>
@@ -2399,10 +2494,10 @@ class Component extends DCLogic {
       pick: (e) => { const dr = this.state.addrEdit != null || this.state.altEdit != null; this.setState({ ...(cs ? park() : {}), me: e.target.value, open: false, q: '', msg: null, exposed: null, tab: 'all' }); if (dr) this.setState({ addrEdit: null, altEdit: null }); } };
     const calling = live;
     // ---- V32 · Stats (overview, leads, calling, leaderboard), Learn, live numbers on the Today strip
-    const view0 = ['stats', 'learn', 'admin'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || isTL) ? this.state.view : 'today';
+    const view0 = ['stats', 'learn', 'admin', 'leads', 'calls', 'me'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || isTL) ? this.state.view : 'today';
     // the manager and the admin start on Approvals, not on a call queue; opening a lead (search, Open lead) shows the lead as usual
     const view = view0 === 'today' && isTL && !isOpen ? 'appr' : view0;
-    let stVals, navVals, lnVals, hsVals, adVals, svcVals;
+    let stVals, navVals, lnVals, hsVals, adVals, svcVals, alVals, rcVals, acctVals;
     {
     const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const SD0 = Date.UTC(2026, 8, 1), DAYMS = 86400000, TODAY_I = 68;        // data runs 1 Sep to 8 Nov 2026, the same "today" as the leads, the wallet and the pickups
@@ -3633,7 +3728,131 @@ class Component extends DCLogic {
     };
     const goView = (v) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ view: v, open: false, fOpen: false, msg: null }); };
     const nv = (v) => ({ cur: view === v ? 'page' : 'false', bg: view === v ? 'rgba(255,255,255,0.14)' : 'transparent', fg: view === v ? '#FFFFFF' : '#AEB6D6', fw: view === v ? 600 : 500 });
-    navVals = { appr: goView('appr'), apprCur: nv('appr').cur, apprBg: nv('appr').bg, apprFg: nv('appr').fg, apprFw: nv('appr').fw, today: goView('today'), stats: goView('stats'), learn: goView('learn'), admin: goView('admin'), adminCur: nv('admin').cur, adminBg: nv('admin').bg, adminFg: nv('admin').fg, adminFw: nv('admin').fw, todayCur: nv('today').cur, todayBg: nv('today').bg, todayFg: nv('today').fg, todayFw: nv('today').fw, statsCur: nv('stats').cur, statsBg: nv('stats').bg, statsFg: nv('stats').fg, statsFw: nv('stats').fw, learnCur: nv('learn').cur, learnBg: nv('learn').bg, learnFg: nv('learn').fg, learnFw: nv('learn').fw, learnDot: (unread || mustLeft) ? 'block' : 'none' };
+    navVals = { leads: goView('leads'), leadsCur: nv('leads').cur, leadsBg: nv('leads').bg, leadsFg: nv('leads').fg, leadsFw: nv('leads').fw, calls: goView('calls'), callsCur: nv('calls').cur, callsBg: nv('calls').bg, callsFg: nv('calls').fg, callsFw: nv('calls').fw, appr: goView('appr'), apprCur: nv('appr').cur, apprBg: nv('appr').bg, apprFg: nv('appr').fg, apprFw: nv('appr').fw, today: goView('today'), stats: goView('stats'), learn: goView('learn'), admin: goView('admin'), adminCur: nv('admin').cur, adminBg: nv('admin').bg, adminFg: nv('admin').fg, adminFw: nv('admin').fw, todayCur: nv('today').cur, todayBg: nv('today').bg, todayFg: nv('today').fg, todayFw: nv('today').fw, statsCur: nv('stats').cur, statsBg: nv('stats').bg, statsFg: nv('stats').fg, statsFw: nv('stats').fw, learnCur: nv('learn').cur, learnBg: nv('learn').bg, learnFg: nv('learn').fg, learnFw: nv('learn').fw, learnDot: (unread || mustLeft) ? 'block' : 'none' };
+    // ---- Dec 2026 · the avatar: account menu, My account (profile, password, language, devices) and log out, as in the sales CRM
+    {
+      const myName = meR.name, myP = PEOPLE.find(x => x.n === myName) || { n: myName, role: meR.role, rep: '' };
+      const inf = pinfo(myName), roleTxt = meR.role === 'Admin' ? 'Manager · admin access' : meR.role;
+      const myLocs = plocs(myName), myMods = pmods(myName), myPrivs = LX.PRIVS.filter(x => hasPriv(myName, x.id)).map(x => x.label);
+      const ac = { menu: false, ...(this.state.acct || {}) }, setAc = (p) => this.setState({ acct: { ...ac, ...p } });
+      const emD = this.state.myEm && this.state.myEm.who === myName ? this.state.myEm : { who: myName, v: inf.email, msg: '', ok: true };
+      const emErr = (v) => !v.trim() ? 'Enter an email ID' : (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v.trim()) ? '' : 'This does not look like an email ID');
+      const pwS = this.state.myPw && this.state.myPw.who === myName ? this.state.myPw : { who: myName, cur: '', nw: '', again: '', msg: '', ok: false };
+      const setPw = (p) => this.setState({ myPw: { ...pwS, msg: '', ...p } });
+      const pwWhen = (this.state.pwAt || {})[myName] || '2 Oct 2026';
+      const LANGS = [['en', 'English'], ['te', 'తెలుగు · Telugu'], ['hi', 'हिन्दी · Hindi']], myLang = (this.state.uiLang || {})[myName] || 'en';
+      const others = !((this.state.devOut || {})[myName]);
+      const otpOn = sc.otp && (myP.role === 'Manager');
+      const goMe = () => this.setState({ view: 'me', acct: { menu: false }, open: false });
+      const logout = () => this.setState({ ...(cs ? park() : {}), acct: { menu: false }, signOut: { step: 1, mob: '', pw: '', otp: '', err: '' }, open: false, msg: null, exposed: null });
+      // signing in: mobile + password; managers also enter an OTP when Admin → Security asks for it
+      const so = this.state.signOut, setSo = (p) => this.setState({ signOut: { ...so, err: '', ...p } });
+      const whoByMob = (m) => Object.keys(ROLES).find(k => pinfo(ROLES[k].name).mob === String(m || '').replace(/\D/g, '').slice(-10));
+      const siGo = () => {
+        if (!so) return;
+        const k = whoByMob(so.mob);
+        if (so.step === 1) {
+          if (String(so.mob).replace(/\D/g, '').length < 10) return setSo({ err: 'Enter your 10-digit mobile number' });
+          if (!k) return setSo({ err: 'This mobile is not registered. Ask your admin to add you.' });
+          if (stOf(ROLES[k].name) === 'Left') return setSo({ err: 'This login is deactivated. Ask your admin.' });
+          if (!so.pw) return setSo({ err: 'Enter your password' });
+          const p = PEOPLE.find(x => x.n === ROLES[k].name);
+          if (sc.otp && p && p.role === 'Manager') return setSo({ step: 2, otp: '' });
+        } else if (String(so.otp).replace(/\D/g, '').length !== 6) return setSo({ err: 'Enter the 6-digit OTP' });
+        this.setState({ signOut: null, me: k, view: 'today', open: false, q: '', msg: null, exposed: null, tab: 'all', acct: { menu: false } });
+      };
+      const siMob = so ? whoByMob(so.mob) : null;
+      acctVals = { show: view === 'me' ? 'flex' : 'none', open: ac.menu ? 'true' : 'false', menuShow: ac.menu ? 'flex' : 'none', ring: ac.menu || view === 'me' ? '0 0 0 3px rgba(59,76,232,0.45)' : 'none',
+        flip: () => setAc({ menu: !ac.menu }), close: () => setAc({ menu: false }),
+        name: myName, roleLine: roleTxt + ' · ' + (locsText(myLocs) || 'no location'), contact: [fmtMob(inf.mob), inf.email].filter(Boolean).join(' · '),
+        items: [{ label: 'My profile', sub: '', go: goMe }, { label: 'Password', sub: 'Changed ' + pwWhen, go: goMe }, { label: 'Language', sub: (LANGS.find(l => l[0] === myLang) || LANGS[0])[1].split(' · ').pop(), go: goMe }],
+        logout,
+        status: stOf(myName) === 'On leave' ? 'On leave' : 'Active',
+        mob: fmtMob(inf.mob) || '—', rep: (repS[myName] || myP.rep) || 'Nobody: you are at the top', mods: myMods.join(', ') || '—',
+        locs: myLocs.map(id => { const l = LX.locById(LOCS, id); return l ? l.name : id; }).join(', ') || '—', privs: myPrivs.length ? myPrivs.join(', ') : 'None',
+        adminNote: 'Your name, mobile, role, modules, locations and privileges are set by an admin in Admin → Team' + (isAdmin ? ', which you can open.' : '.'),
+        email: emD.v, onEmail: (e) => this.setState({ myEm: { who: myName, v: e.target.value, msg: '', ok: true } }), emailOff: emD.v.trim() === inf.email,
+        saveEmail: () => { const er = emErr(emD.v); if (er) return this.setState({ myEm: { ...emD, msg: er, ok: false } }); this.setState({ pInfo: { ...(this.state.pInfo || {}), [myName]: { ...inf, email: emD.v.trim() } }, myEm: { who: myName, v: emD.v.trim(), msg: 'Saved', ok: true }, ...logIt('Changed own email ID') }); },
+        emailMsg: emD.msg, emailFg: emD.ok ? '#166534' : '#B42318',
+        pwNote: 'You sign in with your mobile and this password' + (otpOn ? ', and an OTP sent to your mobile' : '') + '. Last changed ' + pwWhen + '.',
+        pw: { cur: pwS.cur, nw: pwS.nw, again: pwS.again, msg: pwS.msg, fg: pwS.ok ? '#166534' : '#B42318',
+          onCur: (e) => setPw({ cur: e.target.value }), onNw: (e) => setPw({ nw: e.target.value }), onAgain: (e) => setPw({ again: e.target.value }),
+          save: () => { const er = !pwS.cur ? 'Enter your current password' : (pwS.nw.length < 8 || !/[a-z]/i.test(pwS.nw) || !/\d/.test(pwS.nw) ? 'The new password needs at least 8 characters, with a letter and a number' : (pwS.nw !== pwS.again ? 'The two new passwords are not the same' : (pwS.nw === pwS.cur ? 'Pick a password you have not used just now' : '')));
+            if (er) return this.setState({ myPw: { ...pwS, msg: er, ok: false } });
+            this.setState({ myPw: { who: myName, cur: '', nw: '', again: '', msg: 'Password changed. Your other devices are signed out.', ok: true }, pwAt: { ...(this.state.pwAt || {}), [myName]: 'today' }, devOut: { ...(this.state.devOut || {}), [myName]: true }, ...logIt('Changed own password') }); } },
+        langs: LANGS.map(([id, label]) => ({ label, press: id === myLang ? 'true' : 'false', pick: () => this.setState({ uiLang: { ...(this.state.uiLang || {}), [myName]: id } }) })),
+        langNote: myLang === 'en' ? 'English is on.' : 'Saved. In this sample version the screens stay in English.',
+        idleNote: 'You are signed out after ' + sc.idle + ' minutes without use' + (sc.office ? ', and can sign in from the office only.' : '.'),
+        devices: [{ what: 'This computer · Chrome', when: 'Now' }].concat(others ? [{ what: 'Phone · Autoprism app', when: 'Today 9:02 am' }] : []),
+        otherShow: others ? 'inline-flex' : 'none', signOutOthers: () => this.setState({ devOut: { ...(this.state.devOut || {}), [myName]: true }, ...logIt('Signed out own other devices') }),
+        outShow: so ? 'flex' : 'none',
+        si: so ? { step1: so.step === 1 ? 'flex' : 'none', step2: so.step === 2 ? 'flex' : 'none', title: so.step === 2 ? 'Enter the OTP' : 'Sign in to Autoprism', sub: so.step === 2 ? 'Sent by SMS to ' + fmtMob(pinfo(ROLES[siMob].name).mob) + '. Managers need it on every sign-in.' : 'You are signed out. Sign in with your mobile and password.',
+          mob: so.mob, pw: so.pw, otp: so.otp, err: so.err, btn: so.step === 2 ? 'Verify and sign in' : 'Sign in',
+          onMob: (e) => setSo({ mob: e.target.value }), onPw: (e) => setSo({ pw: e.target.value }), onOtp: (e) => setSo({ otp: e.target.value }), go: siGo, back: () => setSo({ step: 1, otp: '' }),
+          demo: 'Sample version: use a team mobile, such as ' + fmtMob(pinfo('Anitha').mob) + ' (Anitha) or ' + fmtMob(pinfo('Vikram').mob) + ' (Vikram). Any password and any 6-digit OTP work.' }
+          : { step1: 'none', step2: 'none', title: '', sub: '', mob: '', pw: '', otp: '', err: '', btn: '', onMob: () => {}, onPw: () => {}, onOtp: () => {}, go: () => {}, back: () => {}, demo: '' } };
+    }
+    // ---- Dec 2026 · left menu: All leads and Recent calls (as in the sales CRM's Leads menu)
+    {
+      const nm = (k) => leads[k].name.replace(' +1 vehicle', ' (+1 car)');
+      const carOf = (k) => [extra[k].model, extra[k].reg].filter(Boolean).join(' · ');
+      const openL = (k) => () => go(k, { view: 'today', tab: 'all', q: '', sel: k, open: true, s1: null, out: null, exposed: null, unm: { m: false, e: false }, msg: null, qview: null });
+      const logOf = (k) => ((this.state.hadd || {})[k] || []).concat(callLog[k] || []).filter(e => !e.msg);
+      const selO2 = (pairs, cur) => pairs.map(([val, label]) => ({ val, label, on: val === cur }));
+      const visK = leads.map((_, k) => k).filter(k => inQ(k));
+      const ST_TONE = { Hot: ['#FDE7F1', '#A3134F'], Callback: ['#FFF4EE', '#9A3412'], 'Follow-up': ['#ECEEFE', '#2A37B8'], 'Not connected': ['#EEF0F6', '#3A4466'], 'Not contacted': ['#F1F2F6', '#5B6482'], Renewed: ['#E7F6EC', '#166534'] };
+      const ST_ORDER = ['Hot', 'Callback', 'Follow-up', 'Not connected', 'Not contacted', 'Renewed'];
+      const stOfL = (k) => renDone(k) ? 'Renewed' : extra[k].status;
+      const alF = { q: '', st: 'all', own: 'all', exp: 'all', sort: 'end', ...(this.state.alF || {}) };
+      const setAl = (p) => this.setState({ alF: { ...alF, ...p } });
+      const expOk = (k) => { const d = extra[k].dn; return alF.exp === 'all' || (alF.exp === 'gone' ? d < 0 : (alF.exp === '15' ? d >= 0 && d <= 15 : (alF.exp === '30' ? d > 15 && d <= 30 : d > 30))); };
+      const qOk = (k) => { const q = alF.q.trim().toLowerCase(); return !q || [leads[k].name, extra[k].model, extra[k].reg, phones10[k], policyNos[k]].some(v => String(v || '').toLowerCase().replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) >= 0); };
+      const ownOk = (k) => !isTL || alF.own === 'all' || ownerOf(k) === alF.own;
+      const pre = visK.filter(k => qOk(k) && ownOk(k) && expOk(k));
+      const shownK = pre.filter(k => alF.st === 'all' || stOfL(k) === alF.st).sort((a, b) => alF.sort === 'name' ? leads[a].name.localeCompare(leads[b].name) : (alF.sort === 'status' ? ST_ORDER.indexOf(stOfL(a)) - ST_ORDER.indexOf(stOfL(b)) || extra[a].dn - extra[b].dn : extra[a].dn - extra[b].dn));
+      const owners = [...new Set(visK.map(ownerOf))];
+      const alRows = shownK.map(k => { const x = extra[k], st = stOfL(k), lg = logOf(k)[0], tone = ST_TONE[st] || ST_TONE['Not contacted'];
+        return { k, name: nm(k), car: carOf(k) || 'No reg no yet', end: leads[k].end + ' 2026', days: x.dn < 0 ? 'Expired ' + (-x.dn) + ' days ago' : x.dn + ' days left', daysFg: x.dn < 0 ? '#A3134F' : (x.dn <= 15 ? '#9A3412' : '#5B6482'),
+          ins: x.ins, ptype: x.ptype, src: x.src, ren: x.ren, status: st, stBg: tone[0], stFg: tone[1], owner: ownerOf(k) === meR.name ? 'You' : ownerOf(k),
+          last: lg ? lg.t : 'No call yet', lastWhen: lg ? lg.when + ' · ' + (lg.by === 'AI' ? 'AI' : (lg.by === 'You' || lg.by === meR.name ? (isOwn(k) ? 'you' : ownerOf(k)) : lg.by)) : '',
+          next: renDone(k) ? 'Nothing: renewed' : x.nextTxt, nextFg: !renDone(k) && (x.nxt === 'Due now' || x.nxt === 'Overdue') ? '#9A3412' : '#0B1A47', open: openL(k) }; });
+      const alDl = () => { const name = 'All leads ' + dLabel(TODAY_I) + '.csv';
+        const csv = '\ufeff' + [['Customer', 'Car', 'Policy ends', 'Days left', 'Insurer', 'Policy type', 'Source', 'Renewal', 'Status', 'Telecaller', 'Last call', 'Next']].concat(alRows.map(r => [r.name, r.car, r.end, extra[r.k].dn, r.ins, r.ptype, r.src, r.ren, r.status, ownerOf(r.k), r.last, r.next])).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+        try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { /* no file system in this preview */ }
+        this.setState({ ...logIt('Downloaded All leads (' + alRows.length + ')'), mToast: 'Saved to Downloads: ' + name }); };
+      alVals = { show: view === 'leads' ? 'flex' : 'none', count: shownK.length + (shownK.length === visK.length ? '' : ' of ' + visK.length),
+        blurb: isTL ? 'Every renewal lead in the team, renewed ones too. Today shows only who to call next.' : 'Every lead given to you, renewed ones too. Today shows only who to call next.',
+        dlShow: dlCan ? 'inline-flex' : 'none', dl: alDl,
+        tabs: [{ id: 'all', label: 'All', n: pre.length }].concat(ST_ORDER.map(s => ({ id: s, label: s, n: pre.filter(k => stOfL(k) === s).length })).filter(s => s.n || s.id === alF.st)).map(s => ({ ...s, press: s.id === alF.st ? 'true' : 'false', pick: () => setAl({ st: s.id }) })),
+        q: alF.q, onQ: (e) => setAl({ q: e.target.value }),
+        ownShow: isTL ? 'inline-block' : 'none', ownCol: isTL ? 'table-cell' : 'none', ownOpts: selO2([['all', 'All telecallers']].concat(owners.map(n => [n, n === meR.name ? n + ' (you)' : n])), alF.own), onOwn: (e) => setAl({ own: e.target.value }),
+        expOpts: selO2([['all', 'Any end date'], ['gone', 'Already expired'], ['15', 'Ends in 15 days'], ['30', 'Ends in 16 to 30 days'], ['later', 'Ends after 30 days']], alF.exp), onExp: (e) => setAl({ exp: e.target.value }),
+        sortOpts: selO2([['end', 'Sort: policy end, soonest'], ['status', 'Sort: status'], ['name', 'Sort: name']], alF.sort), onSort: (e) => setAl({ sort: e.target.value }),
+        clearShow: alF.q || alF.st !== 'all' || alF.own !== 'all' || alF.exp !== 'all' ? 'inline-block' : 'none', clear: () => this.setState({ alF: { sort: alF.sort } }),
+        rows: alRows, noneShow: alRows.length ? 'none' : 'block' };
+      // Recent calls: every call on these leads, by people and by the AI, newest first. Messages are left out.
+      const whenKey = (w) => { const m = /^(Today|Yesterday|(\d+) (\w{3}))\s+(\d+):(\d+)\s*(am|pm)/i.exec(w || ''); if (!m) return 0; const day = m[1] === 'Today' ? 0 : (m[1] === 'Yesterday' ? 1 : (m[3] === 'Oct' ? 39 - Number(m[2]) : 8 - Number(m[2]))); return day * 1440 + 1440 - ((Number(m[4]) % 12 + (m[6].toLowerCase() === 'pm' ? 12 : 0)) * 60 + Number(m[5])); };
+      const byOf = (e, k) => e.by === 'AI' ? 'AI' : (e.by === 'You' ? ownerOf(k) : e.by);
+      const kindOf = (e) => e.pending ? 'Not logged' : (/not answered|no answer|missed|not reached|busy|switched off|wrong number/i.test(e.t) ? 'Not reached' : 'Spoke');
+      const allC = [].concat(...visK.map(k => logOf(k).map((e, j) => ({ e, k, j, key: whenKey(e.when), by: byOf(e, k), kind: kindOf(e) })))).sort((a, b) => a.key - b.key || a.k - b.k || a.j - b.j);
+      const rcF = { q: '', out: 'all', who: 'all', day: 'all', ...(this.state.rcF || {}) };
+      const setRc = (p) => this.setState({ rcF: { ...rcF, ...p } });
+      const dayOf = (c) => c.key < 1440 ? 'today' : (c.key < 2880 ? 'yday' : 'older');
+      const preC = allC.filter(c => { const q = rcF.q.trim().toLowerCase(); return (!q || (leads[c.k].name + ' ' + (c.e.rmk || '') + ' ' + c.e.t).toLowerCase().indexOf(q) >= 0) && (rcF.who === 'all' || c.by === rcF.who) && (rcF.day === 'all' || dayOf(c) === rcF.day); });
+      const shownC = preC.filter(c => rcF.out === 'all' || c.kind === rcF.out);
+      const KT = { Spoke: ['#E7F6EC', '#166534'], 'Not reached': ['#EEF0F6', '#3A4466'], 'Not logged': ['#FFF4EE', '#9A3412'] };
+      const callers = [...new Set(allC.map(c => c.by))].sort((a, b) => (a === meR.name ? -1 : b === meR.name ? 1 : 0) || (a === 'AI' ? 1 : b === 'AI' ? -1 : 0) || a.localeCompare(b));
+      rcVals = { show: view === 'calls' ? 'flex' : 'none', count: shownC.length + (shownC.length === allC.length ? '' : ' of ' + allC.length),
+        blurb: isTL ? 'Every call on the team’s leads, by telecallers and by the AI, newest first.' : 'Every call on your leads, by you and by the AI, newest first. Open one to call back or log what happened.',
+        outs: [{ id: 'all', label: 'All', n: preC.length }].concat(['Spoke', 'Not reached', 'Not logged'].map(s => ({ id: s, label: s, n: preC.filter(c => c.kind === s).length })).filter(s => s.n || s.id === rcF.out)).map(s => ({ ...s, press: s.id === rcF.out ? 'true' : 'false', pick: () => setRc({ out: s.id }) })),
+        q: rcF.q, onQ: (e) => setRc({ q: e.target.value }),
+        whoOpts: selO2([['all', 'Called by anyone']].concat(callers.map(n => [n, n === meR.name ? 'You' : (n === 'AI' ? 'The AI' : n)])), rcF.who), onWho: (e) => setRc({ who: e.target.value }),
+        dayOpts: selO2([['all', 'Any day'], ['today', 'Today'], ['yday', 'Yesterday'], ['older', 'Earlier']], rcF.day), onDay: (e) => setRc({ day: e.target.value }),
+        clearShow: rcF.q || rcF.out !== 'all' || rcF.who !== 'all' || rcF.day !== 'all' ? 'inline-block' : 'none', clear: () => this.setState({ rcF: null }),
+        rows: shownC.map(c => ({ when: c.e.when, dur: c.e.dur ? Math.floor(c.e.dur / 60) + ' min ' + (c.e.dur % 60) + ' s' : '', name: nm(c.k), car: carOf(c.k), t: c.e.t, rmk: c.e.rmk || '', rmkShow: c.e.rmk ? 'block' : 'none',
+          kind: c.kind, bg: KT[c.kind][0], fg: KT[c.kind][1], by: c.by === meR.name ? 'You' : c.by, byFg: c.by === 'AI' ? '#6A26D0' : '#3A4466', open: openL(c.k) })),
+        noneShow: shownC.length ? 'none' : 'block' };
+    }
     // ---- V38 · service desk: what a service advisor may see of each lead (no numbers, no quotes), who gets a new lead, when
     svcVals = { allotD, method: lrMethod, staff: PEOPLE.filter(p => pkOf(p) && stOf(p.n) === 'Active').map(p => p.n), callers: TCS.filter(n => stOf(n) === 'Active'), open: TCS.reduce((o, n) => ({ ...o, [n]: openOf(n) }), {}),
       leads: leads.map((l, k) => ({ k, name: l.name.replace(' +1 vehicle', ''), model: extra[k].model, reg: extra[k].reg, end: l.end, dn: extra[k].dn, ins: extra[k].ins, ptype: extra[k].ptype, src: extra[k].src, owner: ownerOf(k), status: extra[k].status, last: extra[k].hist, mob: phones10[k] || '', ncb: String(l.ncb || '').split('→')[0].replace(/\D/g, ''), idv: (/₹([\d.]+) L/.exec(l.idvLast || '') || [])[1] || '', polNo: policyNos[k] === 'Not known' ? '' : policyNos[k] || '', renewed: renDone(k), kyc: extra[k].kyc })) };
@@ -3643,7 +3862,7 @@ class Component extends DCLogic {
       ...sheetVals,
       srch, me: meVals,
       ...contactVals,
-      st: stVals, nav: navVals, ln: lnVals, hs: hsVals, adm: adVals, svc: svcVals, aprShow: view === 'appr' ? 'flex' : 'none', homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
+      st: stVals, allL: alVals, recC: rcVals, acct: acctVals, nav: navVals, ln: lnVals, hs: hsVals, adm: adVals, svc: svcVals, aprShow: view === 'appr' ? 'flex' : 'none', homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
       ...queueVals,
       ...layoutVals,
       ...panelVals,
