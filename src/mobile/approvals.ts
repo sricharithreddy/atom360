@@ -118,7 +118,10 @@ export interface Req {
   dBy?: string; dAt?: string; dDisc?: number; dCps?: string[]; note?: string;
   /** Own damage only (third party already paid): the whole premium before GST is own damage and add-ons. */
   od?: boolean;
+  /** A request to remove an issued coupon (coupons.ts), not a discount or coupon offer. `code` is the coupon's. */
+  kind?: 'remove'; code?: string;
 }
+const isOffer = (r: Req) => r.kind !== 'remove';
 
 /** The sample queue: what Ravi and Vikram see on a normal working day. */
 export const SEED: Req[] = [
@@ -145,8 +148,12 @@ export const MONTH_APPROVED: Record<'branch' | 'all', { n: number; no: number; d
 export function listOf(state: any): Req[] { return Array.isArray(state && state.aprQ) ? state.aprQ : SEED; }
 
 /** What the approver may decide: the manager those sent to the manager, the admin everything. */
-export function canDecide(role: Role, r: Req, lim: Limits): boolean {
+export function canDecide(role: Role, r: Req, lim: Limits, me = ''): boolean {
   if (r.st !== 'wait') return false;
+  // nobody approves their own request
+  if (me && r.by === me) return false;
+  // removing an issued coupon: any manager who did not ask
+  if (r.kind === 'remove') return role === 'Manager' || role === 'Admin';
   if (role === 'Admin') return true;
   return role === 'Manager' && tierOf(r, lim) === 'Manager';
 }
@@ -188,7 +195,7 @@ export const discAmount = (prem: number, pct: number, car = '', od = false) => {
   return Math.round(base * Math.max(0, pct) / 100);
 };
 /** Who decides a request now: the manager limit may have been lowered since it was sent. */
-export const tierOf = (r: Req, lim: Limits): 'Manager' | 'Admin' => (r.to === 'Admin' || r.disc > lim.tl ? 'Admin' : 'Manager');
+export const tierOf = (r: Req, lim: Limits): 'Manager' | 'Admin' => (r.to === 'Admin' || (isOffer(r) && r.disc > lim.tl) ? 'Admin' : 'Manager');
 /** Minutes since 1 Nov, from "Today 12:35 pm", "Yesterday 4:05 pm" or "6 Nov 6:02 pm" (today is 8 Nov). */
 export function minutesOf(at: string): number {
   const m = /^(Today|Yesterday|(\d+) \w+)\s+(\d+):(\d+)\s*(am|pm)/i.exec(String(at || ''));
@@ -215,7 +222,7 @@ export function statusFor(role: Role, me: string, lead: string, pct: number, cps
   if (verdict.level === 'no') return { kind: 'no', verdict };
   // a request belongs to the lead, not to whoever asked: a moved lead or a manager opening it sees the same answer
   void me;
-  const mine = list.filter((r) => r.lead === lead)[0];
+  const mine = list.filter((r) => r.lead === lead && isOffer(r))[0];
   if (!mine) return { kind: 'need', verdict };
   if (covers(mine, pct, cps)) return { kind: 'ok', verdict, req: mine };
   if (sameAsk(mine, pct, cps)) return { kind: 'wait', verdict, req: mine };
@@ -240,6 +247,8 @@ export const approverOf = (state: any, tier: 'Manager' | 'Admin', by = ''): stri
   const a = adminAccess(state);
   return a.vikram ? 'Vikram' : a.ravi ? 'Ravi' : 'Vikram';
 };
+/** Who decides a coupon removal: the asker's manager, or for a manager's own request the other manager. */
+export const removalApprover = (state: any, by: string): string => (by === 'Ravi' ? 'Vikram' : by === 'Vikram' ? 'Ravi' : approverOf(state, 'Manager', by));
 
 /** The limits and rules in force. The discount limits and the discount switch live with the insurer settings (state.payo). */
 export function settingsOf(state: any): { lim: Limits; rules: Rules } {
@@ -248,7 +257,7 @@ export function settingsOf(state: any): { lim: Limits; rules: Rules } {
 }
 
 /** The caller's latest request for a lead: until they change anything, the lead shows what they asked for. */
-const ownLatest = (state: any, lead: string): Req | undefined => (lead ? listOf(state).filter((r) => r.lead === lead)[0] : undefined);
+const ownLatest = (state: any, lead: string): Req | undefined => (lead ? listOf(state).filter((r) => r.lead === lead && isOffer(r))[0] : undefined);
 /** The latest request on a lead, whoever asked. */
 export const latestFor = ownLatest;
 /** The coupons chosen for the selected lead (the board keeps one list, for one lead at a time), else those last asked for. */

@@ -1791,10 +1791,10 @@ class Component extends DCLogic {
       const pq = (sQ && sQ.amt != null) ? sQ : bestQ, pAmt = pq ? fmt(pq.amt) : 'the premium', pIns = pq ? pq.ins : 'The insurer';
       strips.push({ title: 'PAYMENT AND POLICY', bg: '#EEF8F1', line: '#BFE3CB', fg: '#166534',
         head: ['', (i === 1 && payS[i] == null) ? 'Payment link sent today 11:55 am · opened twice, not paid' : 'Payment link sent · not paid yet', 'Paid ' + pAmt + ' · ' + pIns + ' is issuing the policy', 'Policy issued · the copy is ready to send', 'Policy copy sent · lead closed as Renewed'][payStep],
-        sub: ['', 'This updates when the customer pays.', 'Nothing to do. We tell you when the policy is issued.', 'Send the policy copy to close this lead as Renewed.', 'The customer’s ₹1,000 service coupon is now active.'][payStep],
+        sub: ['', 'This updates when the customer pays.', 'Nothing to do. We tell you when the policy is issued.', 'Send the policy copy to close this lead as Renewed.', 'Coupons issued with the policy are in the Coupons tab.'][payStep],
         steps: mkSteps(['Link sent', 'Paid', 'Policy issued', 'Copy sent'], payStep),
         acts: payStep === 1 ? [{ label: 'Resend link', ...btnS, pick: () => logMsg('WhatsApp sent · Payment link (resent)'), msg: true }] : (payStep === 3 ? [{ label: 'Send policy copy', ...btnP, pick: () => logMsg('WhatsApp sent · Policy copy', { pay: { ...payS, [i]: 4 } }) }] : []),
-        demoShow: payStep === 1 || payStep === 2 ? 'inline-flex' : 'none', demoLabel: payStep === 1 ? 'Demo: payment received' : 'Demo: policy issued', demo: () => this.setState({ pay: { ...payS, [i]: payStep + 1 } }) });
+        demoShow: payStep === 1 || payStep === 2 ? 'inline-flex' : 'none', demoLabel: payStep === 1 ? 'Demo: payment received' : 'Demo: policy issued', demo: () => { const cpI = this.cpIssue ? this.cpIssue(i, li.name, payStep + 1) : { line: '' }; this.setState({ pay: { ...payS, [i]: payStep + 1 }, ...(cpI.cpIss ? { cpIss: cpI.cpIss } : {}), ...(cpI.line ? { hadd: { ...hadd, [i]: [{ when: 'Today ' + fmtTime(NOW), by: meR.name, t: 'SMS sent · Coupon codes · ' + cpI.line, msg: true }].concat(hadd[i] || []) } } : {}) }); } });
     }
     strips.forEach(sp => { if (!edI) { sp.acts = sp.acts.filter(a => a.msg); sp.demoShow = 'none'; } });
     const OWNER = ['From a service visit · Naveen', 'From a car sale · Praveen', 'Renewed with us 3 times', 'Renewed with us twice', 'Renewed with us 4 times', 'Moved to Acko last year', 'First renewal', 'From a car sale · Praveen', 'From a service visit · Naveen', 'First renewal', 'Lost customer', 'From bought data'];
@@ -1954,9 +1954,11 @@ class Component extends DCLogic {
     const cpsS = this.state.cps, cpList = cpsS && cpsS.k === i ? cpsS.list : (this.aprCps ? this.aprCps(leads[i].name) : []);
     const cpApplied = cpList.indexOf('₹500 renewal coupon') >= 0, cpApplied2 = cpList.indexOf('₹1,000 service coupon') >= 0;
     const cpExpMap = cpsS && cpsS.k === i && cpsS.exp ? cpsS.exp : {};
-    const cpExp = (n) => cpExpMap[n] || (n === '₹500 renewal coupon' ? '2026-12-31' : ymd(addDays(TODAY, 30)));
+    const cpExp = (n) => cpExpMap[n] || (n === '₹500 renewal coupon' ? '2026-12-31' : ymd(addDays(TODAY, n === 'Free interior cleaning' ? 90 : 180)));
     const cpTill = (n) => fmtD(fromYmd(cpExp(n)));
-    const setCp = (list, exp) => this.setState({ cps: { k: i, list, exp: exp || cpExpMap } });
+    /* issued coupons are changed only through a manager; one the customer already holds goes on the quote with their OTP */
+    const cpGuard = (next) => { if (payOf(i) >= 3) return 'Coupons are issued with the policy now. To remove one, ask your manager from the Coupons tab.'; if (!this.cpLock) return ''; const all = CPN_OPTS.concat(cpList); for (let x = 0; x < all.length; x++) { const n = all[x], was = cpList.indexOf(n) >= 0, now = next.indexOf(n) >= 0; if (was !== now) { const w = this.cpLock(i, li.name, n, was); if (w) return w; } } return ''; };
+    const setCp = (list, exp) => { const w = cpGuard(list); if (w) { this.setState({ toast: w }); return; } this.setState({ cps: { k: i, list, exp: exp || cpExpMap } }); };
     const toggleCp = (n) => () => setCp(cpList.indexOf(n) >= 0 ? cpList.filter(x => x !== n) : cpList.concat([n]));
     // where the ₹500 coupon came from: a renewal with us last year, the new-car policy sold with the car, or a welcome (back) offer
     const cpWhy = ['Earned on the last renewal', 'Came with the new-car policy', 'Earned on the last renewal', 'Earned on the last renewal', 'Earned on the last renewal', 'Welcome-back offer', 'Came with the new-car policy', 'Earned on the last renewal', 'Welcome offer for new customers', 'Came with the new-car policy', 'Welcome-back offer', 'Welcome offer for new customers'];
@@ -1977,7 +1979,7 @@ class Component extends DCLogic {
       { id: 'rel', label: 'Relationship', count: '', bg: '#EEF0F6', fg: '#3A4466' },
       { id: 'docs', label: 'Docs', count: okN + '/' + allDocs.length, bg: okN === allDocs.length ? '#E3F4E8' : '#FFEBDD', fg: okN === allDocs.length ? '#166534' : '#9A3412' },
       { id: 'claims', label: 'Claims', count: claimRows.length ? String(claimRows.length) : '', bg: '#EEF0F6', fg: '#3A4466' },
-      { id: 'cpn', label: 'Coupons', count: String(2 - (cpApplied ? 1 : 0) - (cpApplied2 ? 1 : 0)), bg: '#EEF0F6', fg: '#3A4466' }
+      { id: 'cpn', label: 'Coupons', count: String(this.cpCount ? this.cpCount(i, li.name) : 2 - (cpApplied ? 1 : 0) - (cpApplied2 ? 1 : 0)), bg: '#EEF0F6', fg: '#3A4466' }
     ];
     const recTabs = recDefs.map(r => ({ label: r.label, count: r.count, countBg: r.bg, countFg: r.fg, countShow: r.count && r.count !== '0' ? 'inline' : 'none', selected: r.id === rec ? 'true' : 'false', fw: r.id === rec ? 700 : 500, fg: r.id === rec ? '#0B1A47' : '#5B6482', underOp: r.id === rec ? 1 : 0, pick: () => this.setState({ rec: r.id }) }));
 

@@ -3,7 +3,7 @@ import { plain } from '../profile';
 import { leadRows } from '../leadinfo';
 import { NOW_TEXT } from '../pickup';
 import {
-  type Req, COUPONS, COUPON_VALUE, MONTH_APPROVED, REQ_MY_BRANCH, tierOf, minutesOf, approverOf, inr, inrShort, couponsValue, couponsOf, wantedOf,
+  type Req, COUPONS, COUPON_VALUE, MONTH_APPROVED, REQ_MY_BRANCH, removalApprover, tierOf, minutesOf, approverOf, inr, inrShort, couponsValue, couponsOf, wantedOf,
   askLine, canDecide, discAmount, discountedPremium, listOf, maxFor, nameOf, roleOf, settingsOf, statusFor, judge,
 } from '../approvals';
 
@@ -13,6 +13,8 @@ import {
 const tog = (on: boolean) => ({ press: on ? 'true' : 'false', bg: on ? '#166534' : '#C9CEE0', knob: on ? '18px' : '2px' });
 const NOTES_OK = ['Close it today', 'Send it with the cover side by side', 'Match add-ons before price'];
 const NOTES_NO = ['Get a quote on the lead first', 'Try at your own limit first', 'Too high for this car'];
+const NOTES_RM_OK = ['Tell the customer it is removed'];
+const NOTES_RM_NO = ['It came with the policy, the customer keeps it', 'Cancel the policy first'];
 /** Who a request came from: a manager asking the admin is held to the manager limit. */
 const reqRole = (r: Req) => (r.by === 'Ravi' || r.by === 'Vikram' ? 'Manager' : 'Telecaller');
 const plural = (n: number, a: string, b: string) => n + ' ' + (n === 1 ? a : b);
@@ -36,15 +38,28 @@ export default function (v: any, ctx: MobileCtx): any {
   // most urgent first: expired, then fewest days left, then waiting longest
   const waitAll = visible.filter((r) => r.st === 'wait');
   // limits raised since it was sent: the caller can give it without asking, so it leaves the queue
-  const freed = waitAll.filter((r) => judge(reqRole(r), r.disc, r.cps, lim, rules).level === 'free');
+  const freed = waitAll.filter((r) => r.kind !== 'remove' && judge(reqRole(r), r.disc, r.cps, lim, rules).level === 'free');
   const waiting = waitAll.filter((r) => freed.indexOf(r) < 0).sort((a, b) => (a.days - b.days) || (minutesOf(a.at) - minutesOf(b.at)));
-  const forMe = waiting.filter((r) => canDecide(role, r, lim));
+  const forMe = waiting.filter((r) => canDecide(role, r, lim, me));
   const decided = visible.filter((r) => r.st !== 'wait').sort((a, b) => minutesOf(b.dAt || '') - minutesOf(a.dAt || ''));
   const tab: 'wait' | 'done' = s.aprTab === 'done' ? 'done' : 'wait';
   const ed: Record<string, any> = s.aprEd || {};
   const setEd = (id: string, patch: any) => set({ aprEd: { ...ed, [id]: { ...(ed[id] || {}), ...patch } } });
 
+  const decideRemove = (r: Req, ok: boolean) => {
+    const e = ed[r.id] || {};
+    const note = String(e.note || '').trim();
+    if (!ok && !note) { setEd(r.id, { open: true }); ctx.note('Say why you are keeping the coupon, so ' + r.by + ' knows what to tell the customer.'); return; }
+    const next = list.map((x) => (x.id === r.id ? { ...x, st: ok ? 'ok' : 'no', dBy: me, dAt: when, note } as Req : x));
+    const cpw = { ...(s.cpw || {}) };
+    if (ok) cpw[r.lead] = { ...(cpw[r.lead] || {}), [r.code || '']: { st: 'removed', rm: { by: r.by, why: r.why, dBy: me, when, note } } };
+    const rest = { ...ed }; delete rest[r.id];
+    log((ok ? 'Removed ' : 'Kept ') + r.cps[0] + ' (' + r.code + ') for ' + r.lead + ' (asked by ' + r.by + ')', {
+      aprQ: next, aprEd: rest, cpw, mToast: ok ? 'Coupon removed. It can no longer be redeemed.' : 'Coupon kept. ' + r.by + ' is told.',
+    });
+  };
   const decide = (r: Req, okIn: boolean) => () => {
+    if (r.kind === 'remove') { decideRemove(r, okIn); return; }
     const e = ed[r.id] || {};
     const disc0 = Math.min(maxFor(role, lim), e.disc != null ? e.disc : r.disc);
     const cps0: string[] = e.cps || r.cps;
@@ -74,7 +89,8 @@ export default function (v: any, ctx: MobileCtx): any {
 
   const card = (r: Req) => {
     const e = ed[r.id] || {};
-    const can = canDecide(role, r, lim);
+    const can = canDecide(role, r, lim, me);
+    const rmv = r.kind === 'remove';
     const disc = e.disc != null ? e.disc : r.disc;
     const cps: string[] = e.cps || r.cps;
     // approve up to what was asked: more than that was never asked for
@@ -86,7 +102,7 @@ export default function (v: any, ctx: MobileCtx): any {
       id: r.id, lead: r.lead, car: r.car + (r.reg ? ' · ' + r.reg : ''), ins: r.ins, prem: inr(r.prem), days: dayText(r.days), daysBad: r.days < 0 || r.days <= 7,
       dayCls: r.days < 0 ? '-red' : r.days <= 7 ? '-orange' : '', by: r.by, byLine: isAdmin ? r.by + ', ' + r.br : r.by, at: r.at, ask: askLine(r.disc, r.cps), off: r.disc > 0 ? '≈ ' + inr(offOf(r.prem, r.disc, r.car, r.od)) + ' less for the customer, incl. GST' : '',
       // the rules speak to the caller ("your 5% limit"); the approver reads whose limit it is
-      why: r.why, over: why.lines.map((t) => ({ t: t.replace(/\byour\b/, r.by + '’s') })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + approverOf(s, tier) : '',
+      why: r.why, over: why.lines.map((t) => ({ t: t.replace(/\byour\b/, r.by + '’s') })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + (rmv ? removalApprover(s, r.by) : approverOf(s, tier, r.by)) : '',
       open: openLead(r),
       st: r.st, isWait: r.st === 'wait', isOk: r.st === 'ok', isNo: r.st === 'no', can,
       toTag: tier === 'Admin' ? 'Needs admin access' : 'Manager',
@@ -104,13 +120,21 @@ export default function (v: any, ctx: MobileCtx): any {
       doneLine: r.st === 'ok' ? 'Approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + ' · ' + r.dBy + ' · ' + r.dAt : 'Declined · ' + r.dBy + ' · ' + r.dAt,
       shrunk: r.st === 'ok' && ((r.dDisc != null && r.dDisc < r.disc) || (r.dCps && r.dCps.length < r.cps.length)),
       doneNote: r.note || '', doneCls: r.st === 'ok' ? '-ok' : '-no',
+      // removing an issued coupon: nothing to change, only yes or no
+      ...(rmv ? {
+        ins: 'Coupon ' + r.code, prem: inr(COUPON_VALUE[r.cps[0]] || 0), days: 'Coupon removal', dayCls: '-orange', daysBad: false,
+        ask: 'Remove ' + r.cps[0], off: 'Issued with the policy. Only a manager can remove it.', over: [], hasDisc: false, hasCps: false,
+        chipsOk: NOTES_RM_OK.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })), chipsNo: NOTES_RM_NO.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })),
+        noteNeed: 'needed to keep it', approveLabel: 'Remove coupon', editOpen: true,
+        doneLine: (r.st === 'ok' ? 'Removed · ' : 'Kept · ') + r.dBy + ' · ' + r.dAt, shrunk: false,
+      } : {}),
     };
   };
   const cards = (tab === 'wait' ? waiting : decided).map(card);
   const todayDone = decided.filter((r) => /^Today/.test(r.dAt || '')).length;
   // this month = the sample figures for 1 to 7 Nov plus what the queue holds (all of it is from 7 and 8 Nov)
   const month = MONTH_APPROVED[isAdmin ? 'all' : 'branch'];
-  const okList = decided.filter((r) => r.st === 'ok');
+  const okList = decided.filter((r) => r.st === 'ok' && r.kind !== 'remove');
   const monthN = month.n + okList.length;
   const monthDisc = month.disc + okList.reduce((a, r) => a + offOf(r.prem, r.dDisc != null ? r.dDisc : r.disc, r.car, r.od), 0);
   const monthCps = month.cps + okList.reduce((a, r) => a + couponsValue(r.dCps || r.cps), 0);
@@ -150,7 +174,7 @@ export default function (v: any, ctx: MobileCtx): any {
     if (!(v.send && Number(v.send.amt) > 0)) { ctx.note('Add a quote to the lead first, so ' + to + ' can see the price.'); return; }
     if (rules.reason && !why.trim()) { ctx.note('Say why, so ' + to + ' can decide quickly.'); return; }
     const req: Req = { id: 'r' + (list.length + 1) + String(Date.now()).slice(-4), lead, car: vehicle[0] || '', reg: vehicle[1] || '', ins: (v.send && v.send.ins) || '', prem: amt, days, by: me, br: REQ_MY_BRANCH, at: when, disc: wanted, cps: cps.slice(), why: why.trim(), to: status.verdict.to as 'Manager' | 'Admin', st: 'wait', od };
-    const rest = list.filter((r) => !(r.lead === lead && r.by === me && r.st === 'wait'));
+    const rest = list.filter((r) => r.kind === 'remove' || !(r.lead === lead && r.by === me && r.st === 'wait'));
     set({ aprQ: [req].concat(rest), mToast: 'Sent to ' + to + '. You can send the quote when it is approved.' });
   };
   const withdraw = () => { const req = status && status.req; if (!req) return; set({ aprQ: list.filter((r) => r.id !== req.id), mToast: 'Request withdrawn.' }); };

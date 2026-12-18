@@ -134,9 +134,7 @@
 
 <sc-if value="{{ recIsCpn }}">
 <div class="m-cust-panel" role="tabpanel" aria-label="Coupons">
-<ul class="m-list m-cust-list">
-<sc-for list="{{ m.cust.coupons }}" as="cpr"><li class="m-cust-item"><div class="m-item-main"><span class="m-item-title m-wrap">{{ cpr.name }}</span><span class="m-item-sub">{{ cpr.note }}</span><span class="m-cust-tagline"><span class="m-tag" style="background: {{ cpr.chipBg }}; color: {{ cpr.chipFg }}">{{ cpr.status }}</span></span></div><sc-if value="{{ cpr.canApply }}"><button type="button" class="m-btn -sm m-fixed" aria-label="Apply {{ cpr.name }} to the quote" onClick="{{ cpr.apply }}">Apply</button></sc-if></li></sc-for>
-</ul>
+<!--@coupon-wallet-->
 </div>
 </sc-if>
 </section>

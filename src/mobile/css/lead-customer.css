@@ -61,3 +61,21 @@
 .m-cust-profmini-k { flex: 0 0 auto; font-size: calc(13px * var(--fs)); color: var(--muted, #5B6482); }
 .m-cust-profmini .m-cust-profmini-v { flex: 1 1 0; min-width: 0; font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--ink); }
 .m-cust-acts { gap: 16px; }
+
+/* coupon wallet (tpl/coupon-wallet.html): phone Customer → Coupons and the desktop Coupons tab */
+.cw-head { margin: 0; }
+.cw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cw-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); }
+.cw-row.-quiet { background: #F7F8FB; }
+.cw-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cw-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cw-name { font-weight: 700; color: var(--ink); }
+.cw-val { font-weight: 600; color: var(--muted, #5B6482); }
+.cw-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; letter-spacing: 0.04em; color: var(--muted, #5B6482); }
+.cw-note { margin: 0; }
+.cw-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.cw-btns:empty { display: none; }
+.cw-panel { padding: 10px; border-radius: 10px; background: var(--primary-soft); }
+.cw-otp { max-width: 160px; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
+.cw-err { margin: 0; font-size: 13px; font-weight: 600; color: var(--red); }
+.cw-demo { margin: 0; color: var(--muted, #5B6482); }

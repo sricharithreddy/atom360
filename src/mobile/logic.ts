@@ -25,8 +25,11 @@ import renewal from './renewal';
 import relationship from './relationship';
 import dialer from './dialer';
 import approvals from './vals/approvals';
-import { roleOf, settingsOf, listOf, canDecide, REQ_MY_BRANCH, gateReason, couponsOf, quoteReason, wantedOf } from './approvals';
+import coupons from './vals/coupons';
+import { roleOf, settingsOf, listOf, canDecide, nameOf, REQ_MY_BRANCH, gateReason, couponsOf, quoteReason, wantedOf } from './approvals';
 import adminExtra from './vals/admin-extra';
+import { walletOf, unusedOf, stageOf, heldNames, issuePatch } from './coupons';
+import { plain } from './profile';
 import manager from './vals/manager';
 import leadHistory from './vals/lead-history';
 import service from './vals/service';
@@ -59,7 +62,7 @@ type Section = (v: any, ctx: MobileCtx) => any;
 const SECTIONS: Record<string, Section> = {
   // iss runs before quotes and qcard: it prices the plan that the quote card shows and sends
   today, filters, sum: leadSummary, iss: issue, quotes: leadQuotes, cust: leadCustomer, out: outcome,
-  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, apr: approvals, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship, ad: dialer, sa: service, pk: pickup, fe: field,
+  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, apr: approvals, cpw: coupons, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship, ad: dialer, sa: service, pk: pickup, fe: field,
 };
 
 const shown = (d: any) => d != null && d !== '' && d !== 'none' && d !== false;
@@ -95,7 +98,7 @@ function shellVals(v: any, ctx: MobileCtx) {
   // Dock buttons ignore taps for a moment after the buttons under the thumb have changed (see afterRender).
   const calm = (fn: (e?: any) => void) => (e?: any) => { if (Date.now() < (self.__m.guard || 0)) return; fn(e); };
   const otherLive = !!(call && call.st === 'live' && call.k !== s.sel);
-  const waitN = (() => { const role = roleOf(s), { lim } = settingsOf(s); return role === 'Telecaller' ? 0 : listOf(s).filter((r) => (role === 'Admin' || r.br === REQ_MY_BRANCH) && canDecide(role, r, lim)).length; })();
+  const waitN = (() => { const role = roleOf(s), { lim } = settingsOf(s); return role === 'Telecaller' ? 0 : listOf(s).filter((r) => (role === 'Admin' || r.br === REQ_MY_BRANCH) && canDecide(role, r, lim, nameOf(s))).length; })();
   const nav = (go: (e?: any) => void) => (e?: any) => { go(e); if (typeof window !== 'undefined') window.scrollTo(0, 0); };
   return {
     view, title: titles[view],
@@ -197,6 +200,22 @@ export function withMobile(Base: any): any {
     }
     /** The coupons the caller last asked for on this lead, until they pick coupons themselves. */
     aprCps(lead: string): string[] { try { return couponsOf((this as any).state, lead); } catch { return []; } }
+    /** Coupons the customer can use (issued, not redeemed or removed): the count on the Coupons tab. */
+    cpCount(k: number, lead: string): number { try { return unusedOf(walletOf((this as any).state, k, plain(lead))); } catch { return 0; } }
+    /** Why the quote's coupon pick cannot change, or ''. Issued coupons are only removed through a manager; a coupon
+     *  the customer already holds goes on the quote only with their OTP (from the Coupons tab). */
+    cpLock(k: number, lead: string, name: string, on: boolean): string {
+      try {
+        const st = (this as any).state, who = plain(lead);
+        if (stageOf(st, k) >= 3) return 'Coupons are issued with the policy now. To remove one, ask your manager from the Coupons tab.';
+        if (heldNames(who).indexOf(name) < 0) return '';
+        const c = walletOf(st, k, who).filter((x) => x.name === name)[0];
+        if (on) return c && c.st === 'redeemed' ? 'Already used on this renewal with the customer’s OTP.' : '';
+        return c && c.st === 'unused' ? 'The customer holds this coupon. Use it from the Coupons tab: they get an OTP to confirm.' : (c ? 'This coupon is ' + (c.st === 'redeemed' ? 'already used' : c.st) + '.' : '');
+      } catch { return ''; }
+    }
+    /** The state to merge when the board marks a policy issued: the quote's coupons are issued with it. */
+    cpIssue(k: number, lead: string, stage: number): { cpIss?: any; line: string } { try { return issuePatch((this as any).state, k, plain(lead), stage); } catch { return { line: '' }; } }
 
     renderVals() {
       const self: any = this;

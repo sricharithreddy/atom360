@@ -29,6 +29,7 @@ import pickupTeam from '../mobile/tpl/pickup-team.html?raw';
 import approvals from '../mobile/tpl/approvals.html?raw';
 import approvalStrip from '../mobile/tpl/approval-strip.html?raw';
 import approvalsSettings from '../mobile/tpl/approvals-settings.html?raw';
+import couponWallet from '../mobile/tpl/coupon-wallet.html?raw';
 import { assemble } from '../mobile/assemble';
 
 /** The text between `start` (included) and the matching end tag of its element. */
@@ -106,6 +107,8 @@ const RULES: Rule[] = [
   { name: 'approvals: settings tab', anchor: '<div class="ad-sec" style="display: {{ adm.walShow }}">', at: 'before', html: approvalsSettings },
   { name: 'send bar: discount is a real field', anchor: '<input id="dc12" type="text" value="0%"', at: 'replace', html: '<input id="dc12" type="text" inputmode="numeric" value="{{ m.apr.lead.disc }}" onChange="{{ m.apr.lead.onDisc }}" placeholder="0"' },
   { name: 'send bar: approval status and ask', anchor: '<button type="button" disabled="{{ send.cant }}" onClick="{{ send.open }}"', at: 'before', html: wrap('dk-inline ap-sendstrip', approvalStrip) },
+  // issued coupons, used with the customer's OTP, removed only with a manager's approval (replaces the board's list)
+  { name: 'records: coupon wallet', anchor: /<sc-for list="\{\{ cpnRows \}\}"[^\n]*<\/sc-for>/, at: 'replace', html: wrap('dk-inline cw-desk', couponWallet) },
 ];
 RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ m.dk.onStage }}"><sc-for list="{{ m.dk.stageOpts }}" as="so"><option value="{{ so.val }}" selected="{{ so.on }}">{{ so.label }}</option></sc-for></select></label>\n';
 void CHEV;

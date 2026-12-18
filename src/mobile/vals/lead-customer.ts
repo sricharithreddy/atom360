@@ -25,7 +25,7 @@ export default function (v: any, ctx: MobileCtx): any {
   const histSel = !!v.recIsHist || !!v.recIsRel;
   const tabs = (v.recTabs || []).filter((t: any) => t.label !== 'Calls' && t.label !== 'Relationship').map((t: any) => {
     const has = ctx.shown(t.countShow), n = String(t.count);
-    const extra = !has ? '' : t.label === 'Docs' ? n.replace('/', ' of ') + ' accepted' : t.label === 'Coupons' ? n + (canEdit ? ' to apply' : ' unused') : t.label === 'History' ? n + (n === '1' ? ' entry' : ' entries') : n + ' on record';
+    const extra = !has ? '' : t.label === 'Docs' ? n.replace('/', ' of ') + ' accepted' : t.label === 'Coupons' ? n + ' ready to use' : t.label === 'History' ? n + (n === '1' ? ' entry' : ' entries') : n + ' on record';
     return {
       label: t.label, say: (t.label === 'Docs' ? 'Documents' : t.label) + (extra ? ', ' + extra : ''),
       selected: histSel && t.label === 'Docs' ? 'true' : t.selected, pick: t.pick, count: t.count, hasCount: has, countBg: t.countBg, countFg: t.countFg,
@@ -39,11 +39,6 @@ export default function (v: any, ctx: MobileCtx): any {
     note: d.status === 'Requested' ? 'Waiting for the customer to send it' : d.status === 'Accepted' ? '' : d.note,
   }));
   const hist = (v.histRows || []).map((h: any) => ({ when: h.when, by: h.by, t: h.t, meta: h.meta, bg: h.bg, fg: h.fg }));
-  const coupons = (v.cpnRows || []).map((c: any) => ({
-    name: c.name, note: c.note, status: c.status, chipBg: c.chipBg, chipFg: c.chipFg,
-    canApply: canEdit && ctx.shown(c.applyShow),
-    apply: () => { c.apply(); ctx.note(c.name + ' applied to the quote. Remove it from the Quotes tab.'); },
-  }));
   const claimAsked = (v.claimOpts || []).some((o: any) => o.press === 'true');
 
   // ---- arriving from "Record the answer" (Quotes) or "See history" (Overview): bring Records into view.
@@ -132,7 +127,7 @@ export default function (v: any, ctx: MobileCtx): any {
     adHas: ad.editLabel === 'Edit', adEditing: canEdit && ctx.shown(ad.editShow), adView: !(canEdit && ctx.shown(ad.editShow)),
     adErr: ctx.shown(ad.errShow), adInvalid: ctx.shown(ad.errShow) ? 'true' : 'false',
     // records
-    tabs, docs, hist, coupons,
+    tabs, docs, hist,
     histEmpty: ctx.shown(v.histEmptyShow), claimNone: ctx.shown(v.claimNoneShow), claimAsked,
     addOpen, addBtn: canEdit && !addOpen, docCustom: ctx.shown(v.docCustomShow),
     addCls: v.cantAddDoc ? '-off' : '-primary', addOff: v.cantAddDoc ? 'true' : 'false',

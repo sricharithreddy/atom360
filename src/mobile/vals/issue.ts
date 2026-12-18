@@ -3,6 +3,7 @@ import { allOptions, nextPeriod, type Opt } from './quote-card';
 import { vehicleOf, fetchVahan, editVehicle } from './lead-summary';
 import { iibFor, iibOf, runIib, vahanOf } from '../registry';
 import { profileOf, plain, dobText } from '../profile';
+import { issuePatch } from '../coupons';
 import { INSURERS, DEMO_TODAY } from '../added';
 import { addonsFor, isEv, PA_PREMIUM, tpFor, calibrate, price, addonPrice, addonIds, inr, lakh, rupees, idvOf, pctOf, type Cal, type Pick } from '../premium';
 
@@ -442,8 +443,13 @@ export default function (v: any, ctx: MobileCtx): any {
     const cur = self.state.mIss; if (!cur || cur.k !== k) return;
     const now = self.state, pay = now.pay || {}, was = pay[k] != null ? pay[k] : (k === 1 ? 1 : 0), hadd = now.hadd || {};
     const next = { ...cur, ...keep };
+    // the quote's coupons are issued with the policy, each with its own code, sent to the customer by SMS
+    const cp = issuePatch(now, k, name, Math.max(was, stage));
+    const entries = [{ when: 'Today ' + when, by: meName, t: text, msg: true }];
+    if (cp.line) entries.unshift({ when: 'Today ' + when, by: meName, t: 'SMS sent · Coupon codes · ' + cp.line, msg: true });
     ctx.set({ mIss: next, mIssKept: { ...(now.mIssKept || {}), [k]: { step: next.step, payBy: next.payBy, sentAt: next.sentAt, sent: next.sent, polNo: next.polNo, cust: next.cust } },
-      pay: { ...pay, [k]: Math.max(was, stage) }, hadd: { ...hadd, [k]: [{ when: 'Today ' + when, by: meName, t: text, msg: true }].concat(hadd[k] || []) } });
+      ...(cp.cpIss ? { cpIss: cp.cpIss } : {}),
+      pay: { ...pay, [k]: Math.max(was, stage) }, hadd: { ...hadd, [k]: entries.concat(hadd[k] || []) } });
   };
   const insName = opt ? opt.name : '';
   // the same holds as Send: an approval still open, a discount not yet on the quote, or a lapsed policy before its inspection

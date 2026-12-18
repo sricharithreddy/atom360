@@ -493,3 +493,29 @@ Three reviews (telecaller journey, manager and admin, insurance practice) found 
 ### Admin is access, not a login (Dec 2026)
 
 There is no separate Admin login. Admin is an entitlement added to a manager's own login, as in a sales CRM. Vikram and Ravi are both managers; Vikram has admin access by default. Admin → Team has an "Admin access" switch on each manager's row (only someone with admin access can change it, and at least one person must keep it). State: `state.admAcc`. The board derives the effective role from it (`meR.role` is `Admin` for a manager with the entitlement), so every admin-only screen and the top approval tier follow the switch. The demo picker reads "Vikram · Manager · admin access". The domain model and mock backend follow the same idea: `Role` is `telecaller | manager`, and `User.adminAccess` is the entitlement. "Team lead" is now "Manager" everywhere: it was the same login.
+
+## Coupon wallet (Dec 2026)
+
+Rules in `src/mobile/coupons.ts`, screen in `src/mobile/vals/coupons.ts` (`m.cpw`) and `tpl/coupon-wallet.html`. The same
+wallet shows on the phone (Customer → Coupons) and on the desktop Coupons tab (inject rule "records: coupon wallet").
+
+- **Issued with the policy.** Coupons picked on a quote are only a promise ("On the quote"). When the policy is issued
+  (pay stage 3, from the Issue sheet or the board's demo button) they are issued: each gets its own code (`KKP-XXXXX`),
+  an expiry (180 days; 90 for interior cleaning; or the date the caller set), and an SMS with the codes is logged in
+  History. The issued list is kept per lead (`state.cpIss`), so another lead's pick cannot change it. After issue the
+  quote's coupon picker is locked.
+- **Used with the customer's OTP.** Redeem (or "Use on this renewal" for the ₹500 renewal coupon the customer already
+  holds) sends a 6-digit OTP by SMS to the registered mobile. Staff type the OTP the customer reads out and, for service
+  coupons, the job card or bill number. Three wrong tries lock it until a new OTP is sent; at most three sends in one go.
+  A redeemed coupon shows when, who and against what. The renewal coupon can no longer be ticked on the quote directly:
+  it goes on only after the OTP, and cannot come off after. Demo: the OTP is shown under the box.
+- **Removed only by a manager.** Nobody can delete an issued coupon. Anyone working the lead can ask to remove one, with a
+  reason; the request goes to the Approvals queue as "Coupon removal". Any manager except the one who asked decides
+  (a manager's own request goes to the other manager). Keeping it needs a note. While a removal is pending the coupon
+  cannot be used; the asker can withdraw. Removal requests do not count in the month's approved figures and are never read
+  as a discount request on the lead. Nobody can approve their own request of any kind.
+- Sample wallets: customers who renewed or bought with us hold last year's ₹500 renewal coupon; Priya, Sunita, Ramesh and
+  Venkat also show a redeemed free car wash.
+
+Not done yet: real SMS sending and OTP expiry (the backend), the service desk's own redeem button on a car card, and a
+"Coupon OTP" DLT template in Admin → Messages.

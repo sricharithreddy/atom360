@@ -40,7 +40,7 @@ export default function (v: any, ctx: MobileCtx): any {
   // counts and value follow the Stats period and filters (same data as the team summary); discounts are still samples
   const own: any[] = (v.st && Array.isArray(v.st.cpOwn)) ? v.st.cpOwn : [];
   // approved requests (Approvals) are quotes too: fold them into the highest discount and the count over the limit
-  const okd = listOf(s).filter((r) => r.st === 'ok');
+  const okd = listOf(s).filter((r) => r.st === 'ok' && r.kind !== 'remove');
   const coupons = COUPONS.map((c0) => ({ ...c0, ...(own.filter((o) => o.who === c0.who)[0] || {}) })).map((c) => {
     const mine = okd.map((r) => (r.by === c.who ? (r.dDisc != null ? r.dDisc : r.disc) : 0));
     // above the caller's limit only ever happens with an approval (Approvals), so it is not a breach: show it plainly

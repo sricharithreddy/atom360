@@ -80,7 +80,7 @@ export default function (v: any, ctx: MobileCtx): any {
   // discounts and coupons: a caller hears back from the approver (the approver sees the requests on their Approvals screen)
   const apr = roleOf(self.state) !== 'Telecaller' ? [] : listOf(self.state).filter((r) => r.by === nameOf(self.state) && r.st !== 'wait' && /^Today/.test(r.dAt || '')).map((r) => {
     const c = cards.filter((x) => String(x.name || '').replace(/ \(\+1 car\)$/, '') === r.lead)[0];
-    return { name: r.lead, car: r.car, cls: r.st === 'ok' ? '-green' : '-orange', text: (r.st === 'ok' ? r.dBy + ' approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + '. You can send the quote.' : r.dBy + ' declined ' + askLine(r.disc, r.cps) + (r.note ? ': ' + r.note : '.')), open: c ? open(c.pick) : () => ctx.set({ mSheet: null }) };
+    return { name: r.lead, car: r.car, cls: r.st === 'ok' ? '-green' : '-orange', text: r.kind === 'remove' ? (r.st === 'ok' ? r.dBy + ' removed ' + r.cps[0] + ' (' + r.code + ').' : r.dBy + ' kept ' + r.cps[0] + ' (' + r.code + ')' + (r.note ? ': ' + r.note : '.')) : (r.st === 'ok' ? r.dBy + ' approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + '. You can send the quote.' : r.dBy + ' declined ' + askLine(r.disc, r.cps) + (r.note ? ': ' + r.note : '.')), open: c ? open(c.pick) : () => ctx.set({ mSheet: null }) };
   });
   const count = apr.length + (due.show ? 1 : 0) + here.length + pks.length + pending.length + ai.length + checks.length;
   const none = !apr.length && !due.show && !snoozed && !here.length && !pks.length && !pending.length && !ai.length && !later.length && !checks.length;
