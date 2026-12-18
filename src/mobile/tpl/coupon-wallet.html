@@ -2,39 +2,7 @@
 <p class="m-small cw-head">{{ m.cpw.head }}</p>
 <ul class="cw-list">
 <sc-for list="{{ m.cpw.rows }}" as="cw">
-<li class="cw-row {{ cw.cls }}">
-<div class="cw-top">
-<div class="cw-main"><span class="cw-name">{{ cw.name }} <span class="cw-val">{{ cw.value }}</span></span><span class="m-small">{{ cw.line }}</span><span class="cw-code">{{ cw.code }}</span></div>
-<span class="m-tag {{ cw.tagCls }}">{{ cw.status }}</span>
-</div>
-<sc-if value="{{ cw.note }}"><p class="m-small cw-note">{{ cw.note }}</p></sc-if>
-<div class="cw-btns"><sc-if value="{{ cw.canUse }}"><button type="button" class="m-btn -sm" onClick="{{ cw.use }}">{{ cw.useLabel }}</button></sc-if><sc-if value="{{ cw.canRm }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.rmAsk }}">Ask to remove</button></sc-if><sc-if value="{{ cw.canWd }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.withdraw }}">Withdraw request</button></sc-if></div>
-<sc-if value="{{ cw.otpOpen }}">
-<div class="cw-panel m-stack -tight" role="group" aria-label="Customer OTP for {{ cw.name }}">
-<sc-if value="{{ cw.otpFresh }}">
-<p class="m-small">{{ cw.otpText }}</p>
-<div class="cw-btns"><button type="button" class="m-btn -sm" onClick="{{ cw.sendOtp }}">Send OTP</button><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.cancel }}">Cancel</button></div>
-</sc-if>
-<sc-if value="{{ cw.otpSent }}">
-<p class="m-small">{{ cw.otpSentText }}</p>
-<sc-if value="{{ cw.renewalText }}"><p class="m-small">{{ cw.renewalText }}</p></sc-if>
-<sc-if value="{{ cw.needRef }}"><div class="m-field"><label for="{{ cw.refId }}">Job card or bill number</label><input id="{{ cw.refId }}" class="m-input" type="text" autocomplete="off" value="{{ cw.refVal }}" onChange="{{ cw.onRef }}" placeholder="JC-2611-0042"></div></sc-if>
-<sc-if value="{{ cw.locked }}" not><div class="m-field"><label for="{{ cw.otpId }}">OTP the customer read out</label><input id="{{ cw.otpId }}" class="m-input cw-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ cw.otpVal }}" onChange="{{ cw.onOtp }}" placeholder="6 digits"></div></sc-if>
-<sc-if value="{{ cw.err }}"><p class="cw-err" role="alert">{{ cw.err }}</p></sc-if>
-<div class="cw-btns"><sc-if value="{{ cw.locked }}" not><button type="button" class="m-btn -good -sm" onClick="{{ cw.verify }}">Check OTP and redeem</button></sc-if><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.resend }}">{{ cw.resendLabel }}</button><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.cancel }}">Cancel</button></div>
-<sc-if value="{{ cw.demo }}"><p class="m-tiny cw-demo">{{ cw.demo }}</p></sc-if>
-</sc-if>
-</div>
-</sc-if>
-<sc-if value="{{ cw.rmOpen }}">
-<div class="cw-panel m-stack -tight" role="group" aria-label="Ask to remove {{ cw.name }}">
-<div class="ap-chips" role="group" aria-label="Reasons"><sc-for list="{{ cw.rmChips }}" as="rc"><button type="button" class="m-chip" aria-pressed="{{ rc.on }}" onClick="{{ rc.pick }}">{{ rc.label }}</button></sc-for></div>
-<div class="m-field"><label for="{{ cw.rmId }}">Why should it be removed?</label><input id="{{ cw.rmId }}" class="m-input" type="text" autocomplete="off" aria-invalid="{{ cw.rmBad }}" value="{{ cw.rmVal }}" onChange="{{ cw.onRm }}" placeholder="Reason for the manager"></div>
-<p class="m-small">{{ cw.rmTo }}</p>
-<div class="cw-btns"><button type="button" class="m-btn -sm" onClick="{{ cw.rmSend }}">Send for approval</button><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.rmCancel }}">Cancel</button></div>
-</div>
-</sc-if>
-</li>
+<!--@coupon-row-->
 </sc-for>
 </ul>
 </div>

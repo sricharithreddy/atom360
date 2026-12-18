@@ -446,7 +446,7 @@ export default function (v: any, ctx: MobileCtx): any {
     // the quote's coupons are issued with the policy, each with its own code, sent to the customer by SMS
     const cp = issuePatch(now, k, name, Math.max(was, stage));
     const entries = [{ when: 'Today ' + when, by: meName, t: text, msg: true }];
-    if (cp.line) entries.unshift({ when: 'Today ' + when, by: meName, t: 'SMS sent · Coupon codes · ' + cp.line, msg: true });
+    if (cp.line) entries.unshift({ when: 'Today ' + when, by: meName, t: 'SMS sent · Coupon issued · ' + cp.line, msg: true });
     ctx.set({ mIss: next, mIssKept: { ...(now.mIssKept || {}), [k]: { step: next.step, payBy: next.payBy, sentAt: next.sentAt, sent: next.sent, polNo: next.polNo, cust: next.cust } },
       ...(cp.cpIss ? { cpIss: cp.cpIss } : {}),
       pay: { ...pay, [k]: Math.max(was, stage) }, hadd: { ...hadd, [k]: entries.concat(hadd[k] || []) } });

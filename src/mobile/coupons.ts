@@ -42,20 +42,38 @@ export const OTP_TRIES = 3;
  * What customers already hold: coupons issued with last year's policy (renewed with us, or the new-car policy sold
  * with the car). Leads lost to others or new to us hold none. Sample until the backend keeps the wallet.
  */
-const S = (lead: string, issued: string, pol: string, used?: { when: string; by: string; ref: string }): Coupon[] => [
-  { code: codeFor(lead, '₹500 renewal coupon'), name: '₹500 renewal coupon', value: 500, from: 'Issued with policy ' + pol, issued, till: '31 Dec 2026', st: 'unused' },
-  ...(used ? [{ code: codeFor(lead, 'Free car wash'), name: 'Free car wash', value: 300, from: 'Issued with policy ' + pol, issued, till: '30 Sep 2026', st: 'redeemed' as CpState, used }] : []),
+/** One coupon issued earlier (its code includes the issue date, so a second coupon of the same kind gets its own). */
+const P = (lead: string, name: string, value: number, from: string, issued: string, till: string, used?: { when: string; by: string; ref: string }): Coupon =>
+  ({ code: codeFor(lead, name + '|' + issued), name, value, from, issued, till, st: used ? 'redeemed' : 'unused', ...(used ? { used } : {}) });
+const S = (lead: string, issued: string, pol: string, used?: { when: string; by: string; ref: string }, more: Coupon[] = []): Coupon[] => [
+  ...more,
+  P(lead, '₹500 renewal coupon', 500, 'Issued with policy ' + pol, issued, '31 Dec 2026'),
+  ...(used ? [P(lead, 'Free car wash', 300, 'Issued with policy ' + pol, issued, '30 Sep 2026', used)] : []),
 ];
 export const SAMPLE: Record<string, Coupon[]> = {
-  'Priya Sharma': S('Priya Sharma', '21 Nov 2025', '10110182226262', { when: '12 Aug 2026', by: 'Naresh', ref: 'JC-2608-1187' }),
-  'Mohammed Irfan': S('Mohammed Irfan', '26 Nov 2025', '20240371155820'),
+  'Priya Sharma': S('Priya Sharma', '21 Nov 2025', '10110182226262', { when: '12 Aug 2026', by: 'Naresh', ref: 'JC-2608-1187' },
+    [P('Priya Sharma', 'Free interior cleaning', 600, 'Given at the service visit · JC-2609-0904', '22 Sep 2026', '21 Dec 2026')]),
+  'Mohammed Irfan': S('Mohammed Irfan', '26 Nov 2025', '20240371155820', undefined,
+    [P('Mohammed Irfan', '₹1,000 service coupon', 1000, 'Issued with policy 20240371155820', '26 Nov 2025', '25 Nov 2026')]),
   'Sunita Rao': S('Sunita Rao', '5 Nov 2025', '31008827614492', { when: '2 Jul 2026', by: 'Naresh', ref: 'JC-2607-0412' }),
-  'Ramesh Kumar': S('Ramesh Kumar', '15 Nov 2025', '10110234118801', { when: '19 Aug 2026', by: 'Naresh', ref: 'JC-2608-1530' }),
-  'Suresh Babu': S('Suresh Babu', '16 Nov 2025', '40227719300456'),
-  'Kavya Nair': S('Kavya Nair', '7 Dec 2025', '51200683447712'),
-  'Venkat Swamy': S('Venkat Swamy', '2 Dec 2025', '10110245560098', { when: '24 Sep 2026', by: 'Naresh', ref: 'JC-2609-0877' }),
-  'Rahul Verma': S('Rahul Verma', '23 Nov 2025', '10110199207734'),
+  'Ramesh Kumar': S('Ramesh Kumar', '15 Nov 2025', '10110234118801', { when: '19 Aug 2026', by: 'Naresh', ref: 'JC-2608-1530' },
+    [P('Ramesh Kumar', '₹1,000 service coupon', 1000, 'Issued with policy 10110234118801', '15 Nov 2025', '14 Nov 2026')]),
+  'Suresh Babu': S('Suresh Babu', '16 Nov 2025', '40227719300456', undefined,
+    [P('Suresh Babu', 'Free interior cleaning', 600, 'Issued with policy 40227719300456', '16 Nov 2025', '14 Feb 2026')]),
+  'Kavya Nair': S('Kavya Nair', '7 Dec 2025', '51200683447712', undefined,
+    [P('Kavya Nair', 'Accessories ₹750', 750, 'Came with the new car', '7 Dec 2025', '6 Dec 2026')]),
+  'Venkat Swamy': S('Venkat Swamy', '2 Dec 2025', '10110245560098', { when: '24 Sep 2026', by: 'Naresh', ref: 'JC-2609-0877' },
+    [P('Venkat Swamy', 'Accessories ₹750', 750, 'Issued with policy 10110245560098', '2 Dec 2025', '1 Dec 2026')]),
+  'Rahul Verma': S('Rahul Verma', '23 Nov 2025', '10110199207734', undefined,
+    [P('Rahul Verma', '₹1,000 service coupon', 1000, 'Issued with policy 10110199207734', '23 Nov 2025', '22 Nov 2026')]),
 };
+/** "31 Dec 2026" → days from today (8 Nov 2026); NaN if not a date. */
+export function daysLeft(till: string): number {
+  const m = /^(\d{1,2}) (\w{3}) (\d{4})$/.exec(till || '');
+  if (!m) return NaN;
+  const d = new Date(Number(m[3]), MON.indexOf(m[2]), Number(m[1]));
+  return Math.round((d.getTime() - TODAY.getTime()) / 86400000);
+}
 
 /** The pay stage of a lead (board state.pay: 0 none, 1 link sent, 2 paid, 3 policy issued, 4 copy sent). */
 export const stageOf = (state: any, k: number) => { const p = (state && state.pay) || {}; return p[k] != null ? p[k] : (k === 1 ? 1 : 0); };
@@ -69,8 +87,9 @@ export function promisedOf(state: any, k: number, lead: string): string[] {
 /** Removal requests for coupons (in the Approvals queue). */
 export const removals = (state: any): Req[] => listOf(state).filter((r) => r.kind === 'remove');
 
-/** Names of the coupons the customer already holds (issued with an earlier policy). */
-export const heldNames = (lead: string) => (SAMPLE[lead] || []).map((c) => c.name);
+/** The renewal coupon the customer already holds (issued with last year's policy): it is used on this renewal from the
+ *  wallet, with their OTP, never issued again. Other earlier coupons (service, accessories) do not stop a new one. */
+export const heldNames = (lead: string) => (SAMPLE[lead] || []).filter((c) => c.name === '₹500 renewal coupon').map((c) => c.name);
 /** "2026-12-31" → "31 Dec 2026" */
 const fromYmd = (t: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || ''); return m ? Number(m[3]) + ' ' + MON[Number(m[2]) - 1] + ' ' + m[1] : ''; };
 
@@ -106,7 +125,8 @@ export function walletOf(state: any, k: number, lead: string): Coupon[] {
   const asks = removals(state).filter((r) => r.lead === lead);
   return fresh.concat((SAMPLE[lead] || []).map((c) => ({ ...c }))).map((c) => {
     const x = kept[c.code];
-    const out: Coupon = x ? { ...c, ...x } : c;
+    let out: Coupon = x ? { ...c, ...x } : c;
+    if (out.st === 'unused' && daysLeft(out.till) < 0) out = { ...out, st: 'expired' };
     if (out.st === 'unused') {
       const ask = asks.filter((r) => r.code === c.code)[0];
       if (ask && ask.st === 'wait') return { ...out, st: 'removing', rm: { by: ask.by, why: ask.why, to: removalApprover(state, ask.by) } };

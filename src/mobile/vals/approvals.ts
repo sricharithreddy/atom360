@@ -54,8 +54,11 @@ export default function (v: any, ctx: MobileCtx): any {
     const cpw = { ...(s.cpw || {}) };
     if (ok) cpw[r.lead] = { ...(cpw[r.lead] || {}), [r.code || '']: { st: 'removed', rm: { by: r.by, why: r.why, dBy: me, when, note } } };
     const rest = { ...ed }; delete rest[r.id];
+    // the customer is told when a coupon of theirs is withdrawn (SMS and WhatsApp, Admin → Messages → Coupons)
+    const row = ok ? leadRows(ctx).filter((x) => x.name === r.lead)[0] : null;
+    const hadd = row ? { ...(s.hadd || {}), [row.k]: [{ when, by: me, t: 'SMS sent · Coupon withdrawn · ' + r.code + ' (removal approved by ' + me + ')', msg: true }].concat((s.hadd || {})[row.k] || []) } : null;
     log((ok ? 'Removed ' : 'Kept ') + r.cps[0] + ' (' + r.code + ') for ' + r.lead + ' (asked by ' + r.by + ')', {
-      aprQ: next, aprEd: rest, cpw, mToast: ok ? 'Coupon removed. It can no longer be redeemed.' : 'Coupon kept. ' + r.by + ' is told.',
+      aprQ: next, aprEd: rest, cpw, ...(hadd ? { hadd } : {}), mToast: ok ? 'Coupon removed. ' + r.lead + ' gets an SMS that it is withdrawn.' : 'Coupon kept. ' + r.by + ' is told.',
     });
   };
   const decide = (r: Req, okIn: boolean) => () => {

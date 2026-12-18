@@ -517,5 +517,39 @@ wallet shows on the phone (Customer → Coupons) and on the desktop Coupons tab 
 - Sample wallets: customers who renewed or bought with us hold last year's ₹500 renewal coupon; Priya, Sunita, Ramesh and
   Venkat also show a redeemed free car wash.
 
-Not done yet: real SMS sending and OTP expiry (the backend), the service desk's own redeem button on a car card, and a
-"Coupon OTP" DLT template in Admin → Messages.
+- **Redeem anywhere, any year.** Every usable coupon has Redeem, for anyone signed in (the customer's OTP is the check),
+  including coupons from earlier policies, car sales and service visits (sample: Ramesh's service coupon ends 14 Nov,
+  Kavya's accessories coupon came with the car, Suresh's cleaning coupon has expired). The renewal coupon asks what it
+  is used on: this renewal (before payment, on a quote) or a job card or bill. Coupons past their date show Expired.
+  Codes include the issue date, so two coupons of the same kind each have their own.
+- **Service desk: Redeem a coupon.** A card on the service desk finds a customer's coupons by code, reg no, name or the
+  last 4 digits of the mobile; with nothing typed it lists coupons ending in the next 7 days.
+- **Reminders.** Coupons within 30 days of their end show "Ends in N days" and a Remind customer button (WhatsApp
+  "Coupon reminder", or "Coupon ending soon" in the last week). Telecallers get "Coupons ending this week" in Alerts.
+
+### Coupon messages (Admin → Messages)
+
+A new journey stage, **Coupons**, with 12 steps and 17 templates (10 WhatsApp, 7 SMS) (search "coupon" in Templates):
+
+| When | WhatsApp | SMS (DLT) | Mode |
+| --- | --- | --- | --- |
+| Policy issued with coupons | Coupons issued with the policy | Coupon issued | Automatic |
+| Staff tap Send OTP | Coupon OTP (authentication; WhatsApp Business only, wording fixed by WhatsApp) | Coupon OTP (OTP category) | Always on |
+| Coupon redeemed | Coupon used ("This was not me" button) | Coupon used | Always on |
+| Wrong OTP 3 times | | Coupon OTP tried 3 times | Always on |
+| 30 days before a coupon ends | Coupon reminder | | Automatic |
+| 7 days before | Coupon ending soon | Coupon ending · 7 days | Automatic |
+| 1 day before | | Coupon ends tomorrow | Automatic |
+| Service due, coupon unused | Service due · coupon to use | | Automatic |
+| Renewal coupon held, 15 days before expiry | Renewal coupon to use | | Automatic |
+| A manager removes a coupon | Coupon withdrawn | Coupon withdrawn | Always on |
+| New or lost customer, first call | Welcome offer | | One tap |
+| 2 days after a coupon is used | Thanks for using your coupon | | Off |
+
+"Always on" steps protect the customer, so they cannot be switched off. The OTP never goes from a telecaller's own
+WhatsApp: with own-number WhatsApp the SMS goes alone. Reminders and offers are Marketing templates on WhatsApp, so
+they follow the quiet hours and caps in Sending rules. Each event is logged in the lead's History under the template's
+name (Coupon OTP, Coupon used, Coupon issued, Coupon withdrawn, Coupon reminder).
+
+Not done yet: real SMS sending and OTP expiry (the backend), automatic sending of the dated reminders (the journey
+shows them; the backend schedules them), and the service desk's redeem button on a car card.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { codeFor, otpFor, checkOtp, walletOf, unusedOf, removalReq, issuePatch, heldNames, OTP_TRIES } from './coupons';
+import { codeFor, otpFor, checkOtp, walletOf, unusedOf, removalReq, issuePatch, heldNames, daysLeft, SAMPLE, OTP_TRIES } from './coupons';
 import { canDecide, statusFor, removalApprover, LIMITS0, RULES0, type Req } from './approvals';
 
 const base = (extra: any = {}) => ({ me: 'anitha', aprQ: [], pay: {}, ...extra });
@@ -63,6 +63,26 @@ describe('the wallet', () => {
     expect(kept.rm && kept.rm.note).toBe('Cancel the policy first');
     const gone = walletOf(base({ aprQ: [{ ...req, st: 'ok' }], cpw: { 'Ramesh Kumar': { [c.code]: { st: 'removed' } } } }), 3, 'Ramesh Kumar').filter((x) => x.code === c.code)[0];
     expect(gone.st).toBe('removed');
+  });
+});
+
+describe('coupons from earlier policies', () => {
+  it('are in the wallet, usable until they end, and expire after', () => {
+    const w = walletOf(base(), 3, 'Ramesh Kumar');
+    const svc = w.filter((c) => c.name === '₹1,000 service coupon')[0];
+    expect(svc.st).toBe('unused');
+    expect(daysLeft(svc.till)).toBe(6);
+    const old = walletOf(base(), 4, 'Suresh Babu').filter((c) => c.name === 'Free interior cleaning')[0];
+    expect(old.st).toBe('expired');
+  });
+  it('give every coupon its own code, even two of the same kind', () => {
+    const codes = Object.keys(SAMPLE).reduce((a: string[], n) => a.concat(SAMPLE[n].map((c) => c.code)), []);
+    expect(new Set(codes).size).toBe(codes.length);
+    // a new service coupon on Ramesh's renewal is issued alongside last year's
+    const st = base({ cps: { k: 3, list: ['₹1,000 service coupon'] }, pay: { 3: 3 } });
+    const svc = walletOf(st, 3, 'Ramesh Kumar').filter((c) => c.name === '₹1,000 service coupon');
+    expect(svc).toHaveLength(2);
+    expect(svc[0].code).not.toBe(svc[1].code);
   });
 });
 

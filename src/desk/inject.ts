@@ -30,6 +30,8 @@ import approvals from '../mobile/tpl/approvals.html?raw';
 import approvalStrip from '../mobile/tpl/approval-strip.html?raw';
 import approvalsSettings from '../mobile/tpl/approvals-settings.html?raw';
 import couponWallet from '../mobile/tpl/coupon-wallet.html?raw';
+import couponRow from '../mobile/tpl/coupon-row.html?raw';
+import couponRedeem from '../mobile/tpl/coupon-redeem.html?raw';
 import { assemble } from '../mobile/assemble';
 
 /** The text between `start` (included) and the matching end tag of its element. */
@@ -108,7 +110,7 @@ const RULES: Rule[] = [
   { name: 'send bar: discount is a real field', anchor: '<input id="dc12" type="text" value="0%"', at: 'replace', html: '<input id="dc12" type="text" inputmode="numeric" value="{{ m.apr.lead.disc }}" onChange="{{ m.apr.lead.onDisc }}" placeholder="0"' },
   { name: 'send bar: approval status and ask', anchor: '<button type="button" disabled="{{ send.cant }}" onClick="{{ send.open }}"', at: 'before', html: wrap('dk-inline ap-sendstrip', approvalStrip) },
   // issued coupons, used with the customer's OTP, removed only with a manager's approval (replaces the board's list)
-  { name: 'records: coupon wallet', anchor: /<sc-for list="\{\{ cpnRows \}\}"[^\n]*<\/sc-for>/, at: 'replace', html: wrap('dk-inline cw-desk', couponWallet) },
+  { name: 'records: coupon wallet', anchor: /<sc-for list="\{\{ cpnRows \}\}"[^\n]*<\/sc-for>/, at: 'replace', html: wrap('dk-inline cw-desk', assemble(couponWallet, { 'coupon-row': couponRow })) },
 ];
 RULES[3].html = '<label class="dk-stage"><span>Stage</span><select onChange="{{ m.dk.onStage }}"><sc-for list="{{ m.dk.stageOpts }}" as="so"><option value="{{ so.val }}" selected="{{ so.on }}">{{ so.label }}</option></sc-for></select></label>\n';
 void CHEV;
@@ -152,6 +154,6 @@ export function injectDesk(board: string): InjectResult {
     else { let e = out.indexOf('\n', m.index); e = e < 0 ? out.length : e + 1; out = out.slice(0, e) + html + out.slice(e); }
   }
   // A service advisor or field executive signs in to the service desk app, not the board (same app as on the phone)
-  const desk = '<sc-if value="{{ m.sa.on }}">' + wrap('dk-sa', assemble(service, { 'service-car': serviceCar, 'pickup-list': pickupList, 'pickup-card': pickupCard, 'pickup-collect': pickupCollect })) + '</sc-if>\n';
+  const desk = '<sc-if value="{{ m.sa.on }}">' + wrap('dk-sa', assemble(service, { 'service-car': serviceCar, 'pickup-list': pickupList, 'pickup-card': pickupCard, 'pickup-collect': pickupCollect, 'coupon-redeem': couponRedeem, 'coupon-row': couponRow })) + '</sc-if>\n';
   return { template: desk + '<sc-if value="{{ m.sa.on }}" not>\n' + out + '\n</sc-if>\n' + OVERLAYS + '\n', missing };
 }

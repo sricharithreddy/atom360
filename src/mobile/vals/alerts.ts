@@ -3,6 +3,8 @@ import { hereFor } from '../service';
 import { pkOfCard } from './today';
 import { inr } from '../pickup';
 import { listOf, nameOf, roleOf, askLine } from '../approvals';
+import { walletOf, daysLeft } from '../coupons';
+import { leadRows } from '../leadinfo';
 
 /** Notifications (m.alerts.*): callback reminders and the other things that need the caller now.
  *  They are read from the whole queue, whatever tab or filter Today shows. */
@@ -82,9 +84,23 @@ export default function (v: any, ctx: MobileCtx): any {
     const c = cards.filter((x) => String(x.name || '').replace(/ \(\+1 car\)$/, '') === r.lead)[0];
     return { name: r.lead, car: r.car, cls: r.st === 'ok' ? '-green' : '-orange', text: r.kind === 'remove' ? (r.st === 'ok' ? r.dBy + ' removed ' + r.cps[0] + ' (' + r.code + ').' : r.dBy + ' kept ' + r.cps[0] + ' (' + r.code + ')' + (r.note ? ': ' + r.note : '.')) : (r.st === 'ok' ? r.dBy + ' approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + '. You can send the quote.' : r.dBy + ' declined ' + askLine(r.disc, r.cps) + (r.note ? ': ' + r.note : '.')), open: c ? open(c.pick) : () => ctx.set({ mSheet: null }) };
   });
-  const count = apr.length + (due.show ? 1 : 0) + here.length + pks.length + pending.length + ai.length + checks.length;
-  const none = !apr.length && !due.show && !snoozed && !here.length && !pks.length && !pending.length && !ai.length && !later.length && !checks.length;
+  // coupons on the caller's leads that end within a week and nobody has reminded the customer about
+  const rem: Record<string, string> = self.state.cpRem || {};
+  const kOf: Record<string, number> = {};
+  leadRows(ctx).forEach((r) => { kOf[r.name] = r.k; });
+  const cpEnd = cards.map((c) => {
+    const name = String(c.name || '').replace(/ \(\+1 car\)$/, ''), k = kOf[name];
+    if (k == null) return null;
+    const soon = walletOf(self.state, k, name).filter((x) => x.st === 'unused' && !rem[x.code] && daysLeft(x.till) >= 0 && daysLeft(x.till) <= 7)[0];
+    if (!soon) return null;
+    const d = daysLeft(soon.till);
+    return { name, car: c.model + ' · ' + c.reg, cls: '-orange', text: soon.name + ' ends ' + (d === 0 ? 'today' : d === 1 ? 'tomorrow' : soon.till + ' (' + d + ' days)') + '. Remind them, or redeem it on a visit.',
+      open: () => { if (self.state.view && self.state.view !== 'today') self.setState({ view: 'today' }); c.pick(); ctx.set({ mSheet: null, mTab: 'cust', rec: 'cpn' }); } };
+  }).filter(Boolean);
+  const count = cpEnd.length + apr.length + (due.show ? 1 : 0) + here.length + pks.length + pending.length + ai.length + checks.length;
+  const none = !cpEnd.length && !apr.length && !due.show && !snoozed && !here.length && !pks.length && !pending.length && !ai.length && !later.length && !checks.length;
   return {
+    cpEnd, hasCpEnd: cpEnd.length > 0,
     apr, hasApr: apr.length > 0, due, here, hasHere: here.length > 0, pks, hasPks: pks.length > 0, pending, ai, later, checks, hasChecks: checks.length > 0,
     hasPending: pending.length > 0, hasAi: ai.length > 0, hasLater: later.length > 0,
     count: count > 9 ? '9+' : count ? String(count) : '',

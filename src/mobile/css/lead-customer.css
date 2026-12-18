@@ -79,3 +79,7 @@
 .cw-otp { max-width: 160px; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
 .cw-err { margin: 0; font-size: 13px; font-weight: 600; color: var(--red); }
 .cw-demo { margin: 0; color: var(--muted, #5B6482); }
+.cw-find .sa-search { margin: 0; }
+.cw-find-h { margin: 4px 0 0; }
+.cw-group { display: flex; flex-direction: column; gap: 6px; }
+.cw-gname { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; color: var(--ink); }
