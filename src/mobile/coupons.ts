@@ -10,7 +10,9 @@
 //    in Approvals. A used or expired coupon cannot be removed.
 import { type Req, COUPON_VALUE, listOf, latestFor, removalApprover, nameOf } from './approvals';
 
-export type CpState = 'promised' | 'unused' | 'removing' | 'redeemed' | 'removed' | 'expired';
+/** held: confirmed with the customer's OTP for this renewal; it counts as used when the customer pays, and comes off
+ *  again if they do not renew with us. */
+export type CpState = 'promised' | 'unused' | 'held' | 'removing' | 'redeemed' | 'removed' | 'expired';
 export interface Coupon {
   code: string; name: string; value: number;
   /** Where it came from: the policy it was issued with. */
@@ -25,7 +27,7 @@ export interface Coupon {
 }
 
 /** How long a coupon issued today is valid. */
-export const VALID_DAYS: Record<string, number> = { '₹1,000 service coupon': 180, 'Accessories ₹750': 180, 'Free interior cleaning': 90, '₹500 renewal coupon': 365 };
+export const VALID_DAYS: Record<string, number> = { '₹1,000 service coupon': 365, 'Accessories ₹750': 365, 'Free interior cleaning': 90, '₹500 renewal coupon': 365 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const TODAY = new Date(2026, 10, 8);
 const fmtD = (d: Date) => d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear();
@@ -57,7 +59,7 @@ export const SAMPLE: Record<string, Coupon[]> = {
     [P('Mohammed Irfan', '₹1,000 service coupon', 1000, 'Issued with policy 20240371155820', '26 Nov 2025', '25 Nov 2026')]),
   'Sunita Rao': S('Sunita Rao', '5 Nov 2025', '31008827614492', { when: '2 Jul 2026', by: 'Naresh', ref: 'JC-2607-0412' }),
   'Ramesh Kumar': S('Ramesh Kumar', '15 Nov 2025', '10110234118801', { when: '19 Aug 2026', by: 'Naresh', ref: 'JC-2608-1530' },
-    [P('Ramesh Kumar', '₹1,000 service coupon', 1000, 'Issued with policy 10110234118801', '15 Nov 2025', '14 Nov 2026')]),
+    [P('Ramesh Kumar', '₹1,000 service coupon', 1000, 'Issued with policy 10110234118801', '15 Nov 2025', '15 Nov 2026')]),
   'Suresh Babu': S('Suresh Babu', '16 Nov 2025', '40227719300456', undefined,
     [P('Suresh Babu', 'Free interior cleaning', 600, 'Issued with policy 40227719300456', '16 Nov 2025', '14 Feb 2026')]),
   'Kavya Nair': S('Kavya Nair', '7 Dec 2025', '51200683447712', undefined,
@@ -117,7 +119,7 @@ export function walletOf(state: any, k: number, lead: string): Coupon[] {
   // a coupon the customer already holds (the renewal coupon) is used from the wallet; the rest of the quote's are new
   const names: string[] = iss ? iss.list : promisedOf(state, k, lead).filter((n) => held.indexOf(n) < 0);
   const fresh: Coupon[] = names.map((n) => ({
-    code: codeFor(lead, n), name: n, value: COUPON_VALUE[n] || 0,
+    code: codeFor(lead, n + '|' + fmtD(TODAY)), name: n, value: COUPON_VALUE[n] || 0,
     from: issuedNow ? 'Issued with this year’s policy' : 'Offered on the quote', issued: issuedNow ? fmtD(TODAY) : '', till: issuedNow ? fromYmd(exp[n]) || tillFor(n) : '',
     st: issuedNow ? 'unused' : 'promised',
   }));
@@ -126,6 +128,8 @@ export function walletOf(state: any, k: number, lead: string): Coupon[] {
   return fresh.concat((SAMPLE[lead] || []).map((c) => ({ ...c }))).map((c) => {
     const x = kept[c.code];
     let out: Coupon = x ? { ...c, ...x } : c;
+    // held on this renewal: used once the customer pays
+    if (out.st === 'held' && stageOf(state, k) >= 2) out = { ...out, st: 'redeemed' };
     if (out.st === 'unused' && daysLeft(out.till) < 0) out = { ...out, st: 'expired' };
     if (out.st === 'unused') {
       const ask = asks.filter((r) => r.code === c.code)[0];
@@ -136,7 +140,7 @@ export function walletOf(state: any, k: number, lead: string): Coupon[] {
   });
 }
 /** Issued and still usable: the count on the Coupons tab. */
-export const unusedOf = (w: Coupon[]) => w.filter((c) => c.st === 'unused' || c.st === 'removing').length;
+export const unusedOf = (w: Coupon[]) => w.filter((c) => c.st === 'unused').length;
 
 /** A request to remove an issued coupon. Any manager but the one who asked decides it. */
 export function removalReq(state: any, lead: string, c: Coupon, why: string, when: string, extra: Partial<Req> = {}): Req {
@@ -147,6 +151,14 @@ export function removalReq(state: any, lead: string, c: Coupon, why: string, whe
     disc: 0, cps: [c.name], why, to: 'Manager', st: 'wait', ...extra,
   };
 }
+
+/** Reminders the journey already sent by itself (Admin → Messages → Sent log), so nobody sends a second one. */
+export const AUTO_REMINDED: Record<string, string> = {
+  [codeFor('Ramesh Kumar', '₹1,000 service coupon|15 Nov 2025')]: 'today 11:00 am (automatic, 7 days before)',
+  [codeFor('Kavya Nair', 'Accessories ₹750|7 Dec 2025')]: '6 Nov 11:00 am (automatic, 30 days before)',
+};
+/** When the customer was last reminded about each coupon: automatic sends and the ones staff sent by hand. */
+export const remindedOf = (state: any): Record<string, string> => ({ ...AUTO_REMINDED, ...((state && state.cpRem) || {}) });
 
 /** Can this coupon be used, or asked to be removed? */
 export const canUse = (c: Coupon) => c.st === 'unused';

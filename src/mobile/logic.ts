@@ -210,8 +210,8 @@ export function withMobile(Base: any): any {
         if (stageOf(st, k) >= 3) return 'Coupons are issued with the policy now. To remove one, ask your manager from the Coupons tab.';
         if (heldNames(who).indexOf(name) < 0) return '';
         const c = walletOf(st, k, who).filter((x) => x.name === name)[0];
-        if (on) return c && c.st === 'redeemed' ? 'Already used on this renewal with the customer’s OTP.' : '';
-        return c && c.st === 'unused' ? 'The customer holds this coupon. Use it from the Coupons tab: they get an OTP to confirm.' : (c ? 'This coupon is ' + (c.st === 'redeemed' ? 'already used' : c.st) + '.' : '');
+        if (on) return c && c.st === 'held' ? 'It is on this renewal with the customer’s OTP. Take it off from the Coupons tab.' : c && c.st === 'redeemed' ? 'Already used on this renewal with the customer’s OTP.' : '';
+        return c && c.st === 'unused' ? 'The customer holds this coupon. Use it from the Coupons tab: they get an OTP to confirm.' : c && c.st === 'held' ? '' : (c ? 'This coupon is ' + (c.st === 'redeemed' ? 'already used' : c.st) + '.' : '');
       } catch { return ''; }
     }
     /** The state to merge when the board marks a policy issued: the quote's coupons are issued with it. */

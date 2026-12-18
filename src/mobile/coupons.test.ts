@@ -66,12 +66,22 @@ describe('the wallet', () => {
   });
 });
 
+describe('the renewal coupon on this renewal', () => {
+  it('is held until the customer pays, then used', () => {
+    const c = walletOf(base(), 3, 'Ramesh Kumar').filter((x) => x.name === '₹500 renewal coupon')[0];
+    const held = base({ cpw: { 'Ramesh Kumar': { [c.code]: { st: 'held', used: { when: 'Today 1:10 pm', by: 'Anitha', ref: 'This renewal' } } } } });
+    expect(walletOf(held, 3, 'Ramesh Kumar').filter((x) => x.code === c.code)[0].st).toBe('held');
+    expect(unusedOf(walletOf(held, 3, 'Ramesh Kumar'))).toBe(1); // only the service coupon is ready to use
+    expect(walletOf({ ...held, pay: { 3: 2 } }, 3, 'Ramesh Kumar').filter((x) => x.code === c.code)[0].st).toBe('redeemed');
+  });
+});
+
 describe('coupons from earlier policies', () => {
   it('are in the wallet, usable until they end, and expire after', () => {
     const w = walletOf(base(), 3, 'Ramesh Kumar');
     const svc = w.filter((c) => c.name === '₹1,000 service coupon')[0];
     expect(svc.st).toBe('unused');
-    expect(daysLeft(svc.till)).toBe(6);
+    expect(daysLeft(svc.till)).toBe(7);
     const old = walletOf(base(), 4, 'Suresh Babu').filter((c) => c.name === 'Free interior cleaning')[0];
     expect(old.st).toBe('expired');
   });

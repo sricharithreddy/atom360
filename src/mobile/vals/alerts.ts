@@ -3,7 +3,7 @@ import { hereFor } from '../service';
 import { pkOfCard } from './today';
 import { inr } from '../pickup';
 import { listOf, nameOf, roleOf, askLine } from '../approvals';
-import { walletOf, daysLeft } from '../coupons';
+import { walletOf, daysLeft, remindedOf } from '../coupons';
 import { leadRows } from '../leadinfo';
 
 /** Notifications (m.alerts.*): callback reminders and the other things that need the caller now.
@@ -85,7 +85,7 @@ export default function (v: any, ctx: MobileCtx): any {
     return { name: r.lead, car: r.car, cls: r.st === 'ok' ? '-green' : '-orange', text: r.kind === 'remove' ? (r.st === 'ok' ? r.dBy + ' removed ' + r.cps[0] + ' (' + r.code + ').' : r.dBy + ' kept ' + r.cps[0] + ' (' + r.code + ')' + (r.note ? ': ' + r.note : '.')) : (r.st === 'ok' ? r.dBy + ' approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + '. You can send the quote.' : r.dBy + ' declined ' + askLine(r.disc, r.cps) + (r.note ? ': ' + r.note : '.')), open: c ? open(c.pick) : () => ctx.set({ mSheet: null }) };
   });
   // coupons on the caller's leads that end within a week and nobody has reminded the customer about
-  const rem: Record<string, string> = self.state.cpRem || {};
+  const rem: Record<string, string> = remindedOf(self.state);
   const kOf: Record<string, number> = {};
   leadRows(ctx).forEach((r) => { kOf[r.name] = r.k; });
   const cpEnd = cards.map((c) => {

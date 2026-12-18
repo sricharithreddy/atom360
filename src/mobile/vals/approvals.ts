@@ -14,7 +14,7 @@ const tog = (on: boolean) => ({ press: on ? 'true' : 'false', bg: on ? '#166534'
 const NOTES_OK = ['Close it today', 'Send it with the cover side by side', 'Match add-ons before price'];
 const NOTES_NO = ['Get a quote on the lead first', 'Try at your own limit first', 'Too high for this car'];
 const NOTES_RM_OK = ['Tell the customer it is removed'];
-const NOTES_RM_NO = ['It came with the policy, the customer keeps it', 'Cancel the policy first'];
+const NOTES_RM_NO = ['The customer keeps it: it was given correctly', 'Remove it only if the policy is cancelled'];
 /** Who a request came from: a manager asking the admin is held to the manager limit. */
 const reqRole = (r: Req) => (r.by === 'Ravi' || r.by === 'Vikram' ? 'Manager' : 'Telecaller');
 const plural = (n: number, a: string, b: string) => n + ' ' + (n === 1 ? a : b);
@@ -126,7 +126,7 @@ export default function (v: any, ctx: MobileCtx): any {
       // removing an issued coupon: nothing to change, only yes or no
       ...(rmv ? {
         ins: 'Coupon ' + r.code, prem: inr(COUPON_VALUE[r.cps[0]] || 0), days: 'Coupon removal', dayCls: '-orange', daysBad: false,
-        ask: 'Remove ' + r.cps[0], off: 'Issued with the policy. Only a manager can remove it.', over: [], hasDisc: false, hasCps: false,
+        ask: 'Remove ' + r.cps[0], off: 'An issued coupon. Only a manager can remove it.', over: [], hasDisc: false, hasCps: false,
         chipsOk: NOTES_RM_OK.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })), chipsNo: NOTES_RM_NO.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })),
         noteNeed: 'needed to keep it', approveLabel: 'Remove coupon', editOpen: true,
         doneLine: (r.st === 'ok' ? 'Removed · ' : 'Kept · ') + r.dBy + ' · ' + r.dAt, shrunk: false,

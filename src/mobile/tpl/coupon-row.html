@@ -4,7 +4,7 @@
 <span class="m-tag {{ cw.tagCls }}">{{ cw.status }}</span>
 </div>
 <sc-if value="{{ cw.note }}"><p class="m-small cw-note">{{ cw.note }}</p></sc-if>
-<div class="cw-btns"><sc-if value="{{ cw.canUse }}"><button type="button" class="m-btn -sm" onClick="{{ cw.use }}">{{ cw.useLabel }}</button></sc-if><sc-if value="{{ cw.canRemind }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.remind }}">Remind customer</button></sc-if><sc-if value="{{ cw.canRm }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.rmAsk }}">Ask to remove</button></sc-if><sc-if value="{{ cw.canWd }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.withdraw }}">Withdraw request</button></sc-if></div>
+<div class="cw-btns"><sc-if value="{{ cw.canUse }}"><button type="button" class="m-btn -sm" onClick="{{ cw.use }}">{{ cw.useLabel }}</button></sc-if><sc-if value="{{ cw.canRemind }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.remind }}">Remind customer</button></sc-if><sc-if value="{{ cw.canRm }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.rmAsk }}">Ask to remove</button></sc-if><sc-if value="{{ cw.canRelease }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.release }}">Take it off this renewal</button></sc-if><sc-if value="{{ cw.canWd }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.withdraw }}">Withdraw request</button></sc-if></div>
 <sc-if value="{{ cw.otpOpen }}">
 <div class="cw-panel m-stack -tight" role="group" aria-label="Customer OTP for {{ cw.name }}">
 <sc-if value="{{ cw.hasOn }}"><div class="ap-chips" role="group" aria-label="Use it on"><span class="m-tiny ap-chipk">Use it on</span><sc-for list="{{ cw.onOpts }}" as="uo"><button type="button" class="m-chip" aria-pressed="{{ uo.on }}" onClick="{{ uo.pick }}">{{ uo.label }}</button></sc-for></div></sc-if>
@@ -12,13 +12,14 @@
 <p class="m-small">{{ cw.otpText }}</p>
 <div class="cw-btns"><button type="button" class="m-btn -sm" onClick="{{ cw.sendOtp }}">Send OTP</button><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.cancel }}">Cancel</button></div>
 </sc-if>
+<sc-if value="{{ cw.capped }}"><p class="cw-err" role="alert">{{ cw.cappedText }}</p><div class="cw-btns"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.cancel }}">Close</button></div></sc-if>
 <sc-if value="{{ cw.otpSent }}">
 <p class="m-small">{{ cw.otpSentText }}</p>
 <sc-if value="{{ cw.renewalText }}"><p class="m-small">{{ cw.renewalText }}</p></sc-if>
 <sc-if value="{{ cw.needRef }}"><div class="m-field"><label for="{{ cw.refId }}">Job card or bill number</label><input id="{{ cw.refId }}" class="m-input" type="text" autocomplete="off" value="{{ cw.refVal }}" onChange="{{ cw.onRef }}" placeholder="JC-2611-0042"></div></sc-if>
 <sc-if value="{{ cw.locked }}" not><div class="m-field"><label for="{{ cw.otpId }}">OTP the customer read out</label><input id="{{ cw.otpId }}" class="m-input cw-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{ cw.otpVal }}" onChange="{{ cw.onOtp }}" placeholder="6 digits"></div></sc-if>
 <sc-if value="{{ cw.err }}"><p class="cw-err" role="alert">{{ cw.err }}</p></sc-if>
-<div class="cw-btns"><sc-if value="{{ cw.locked }}" not><button type="button" class="m-btn -good -sm" onClick="{{ cw.verify }}">Check OTP and redeem</button></sc-if><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.resend }}">{{ cw.resendLabel }}</button><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.cancel }}">Cancel</button></div>
+<div class="cw-btns"><sc-if value="{{ cw.locked }}" not><button type="button" class="m-btn -good -sm" onClick="{{ cw.verify }}">Check OTP and redeem</button></sc-if><sc-if value="{{ cw.canResend }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.resend }}">{{ cw.resendLabel }}</button></sc-if><button type="button" class="m-btn -quiet -sm" onClick="{{ cw.cancel }}">Cancel</button></div>
 <sc-if value="{{ cw.demo }}"><p class="m-tiny cw-demo">{{ cw.demo }}</p></sc-if>
 </sc-if>
 </div>

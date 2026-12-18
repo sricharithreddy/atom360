@@ -501,14 +501,19 @@ wallet shows on the phone (Customer → Coupons) and on the desktop Coupons tab 
 
 - **Issued with the policy.** Coupons picked on a quote are only a promise ("On the quote"). When the policy is issued
   (pay stage 3, from the Issue sheet or the board's demo button) they are issued: each gets its own code (`KKP-XXXXX`),
-  an expiry (180 days; 90 for interior cleaning; or the date the caller set), and an SMS with the codes is logged in
+  an expiry (a year; 90 days for interior cleaning; or the date the caller set), and an SMS with the codes is logged in
   History. The issued list is kept per lead (`state.cpIss`), so another lead's pick cannot change it. After issue the
   quote's coupon picker is locked.
 - **Used with the customer's OTP.** Redeem (or "Use on this renewal" for the ₹500 renewal coupon the customer already
   holds) sends a 6-digit OTP by SMS to the registered mobile. Staff type the OTP the customer reads out and, for service
-  coupons, the job card or bill number. Three wrong tries lock it until a new OTP is sent; at most three sends in one go.
+  coupons, the job card or bill number. Three wrong tries lock it until a new OTP is sent; after three sends the coupon
+  is locked for 30 minutes. The counts are kept per coupon, so closing the panel does not reset them, and every new OTP
+  differs from the earlier ones. The OTP goes only to the mobile on the customer record; a changed number must be
+  verified before it is used for OTPs. (The backend must use random OTPs that expire in 10 minutes.)
   A redeemed coupon shows when, who and against what. The renewal coupon can no longer be ticked on the quote directly:
-  it goes on only after the OTP, and cannot come off after. Demo: the OTP is shown under the box.
+  it goes on only after the OTP, and only before the payment link is sent. It is then **held** ("On this renewal") and
+  counts as used when the customer pays; until then "Take it off this renewal" puts it back in the wallet (say the
+  customer renews elsewhere). Demo: the OTP is shown under the box.
 - **Removed only by a manager.** Nobody can delete an issued coupon. Anyone working the lead can ask to remove one, with a
   reason; the request goes to the Approvals queue as "Coupon removal". Any manager except the one who asked decides
   (a manager's own request goes to the other manager). Keeping it needs a note. While a removal is pending the coupon
@@ -520,34 +525,34 @@ wallet shows on the phone (Customer → Coupons) and on the desktop Coupons tab 
 - **Redeem anywhere, any year.** Every usable coupon has Redeem, for anyone signed in (the customer's OTP is the check),
   including coupons from earlier policies, car sales and service visits (sample: Ramesh's service coupon ends 14 Nov,
   Kavya's accessories coupon came with the car, Suresh's cleaning coupon has expired). The renewal coupon asks what it
-  is used on: this renewal (before payment, on a quote) or a job card or bill. Coupons past their date show Expired.
+  is used on: this renewal (before the payment link, on a quote) or a job card or bill. Coupons past their date show Expired.
   Codes include the issue date, so two coupons of the same kind each have their own.
 - **Service desk: Redeem a coupon.** A card on the service desk finds a customer's coupons by code, reg no, name or the
   last 4 digits of the mobile; with nothing typed it lists coupons ending in the next 7 days.
 - **Reminders.** Coupons within 30 days of their end show "Ends in N days" and a Remind customer button (WhatsApp
-  "Coupon reminder", or "Coupon ending soon" in the last week). Telecallers get "Coupons ending this week" in Alerts.
+  "Coupon reminder", or "Coupon ending soon" in the last week). Telecallers get "Coupons ending this week" in Alerts. Automatic reminders already sent count, so nobody reminds twice.
 
 ### Coupon messages (Admin → Messages)
 
-A new journey stage, **Coupons**, with 12 steps and 17 templates (10 WhatsApp, 7 SMS) (search "coupon" in Templates):
+A new journey stage, **Coupons**, with 12 steps and 16 templates (9 WhatsApp, 7 SMS) (search "coupon" in Templates):
 
 | When | WhatsApp | SMS (DLT) | Mode |
 | --- | --- | --- | --- |
 | Policy issued with coupons | Coupons issued with the policy | Coupon issued | Automatic |
-| Staff tap Send OTP | Coupon OTP (authentication; WhatsApp Business only, wording fixed by WhatsApp) | Coupon OTP (OTP category) | Always on |
+| Staff tap Send OTP | (none: WhatsApp's fixed OTP wording says never to share the code, but here the customer reads it out) | Coupon OTP: "Share it only at our counter or on a call from {desk number}" | Always on |
 | Coupon redeemed | Coupon used ("This was not me" button) | Coupon used | Always on |
 | Wrong OTP 3 times | | Coupon OTP tried 3 times | Always on |
 | 30 days before a coupon ends | Coupon reminder | | Automatic |
-| 7 days before | Coupon ending soon | Coupon ending · 7 days | Automatic |
-| 1 day before | | Coupon ends tomorrow | Automatic |
+| 7 days before | Coupon ending soon | Coupon ending · 7 days (service explicit: needs consent) | Automatic |
+| 1 day before | | Coupon ends tomorrow (service explicit) | Automatic |
 | Service due, coupon unused | Service due · coupon to use | | Automatic |
 | Renewal coupon held, 15 days before expiry | Renewal coupon to use | | Automatic |
 | A manager removes a coupon | Coupon withdrawn | Coupon withdrawn | Always on |
-| New or lost customer, first call | Welcome offer | | One tap |
+| New or lost customer, first call | Welcome offer (only with WhatsApp consent) | | One tap |
 | 2 days after a coupon is used | Thanks for using your coupon | | Off |
 
-"Always on" steps protect the customer, so they cannot be switched off. The OTP never goes from a telecaller's own
-WhatsApp: with own-number WhatsApp the SMS goes alone. Reminders and offers are Marketing templates on WhatsApp, so
+"Always on" steps protect the customer, so they cannot be switched off. The OTP goes by SMS only. The "Coupon
+withdrawn" message gives no reason (the reason is the staff's note to the manager). Reminders and offers are Marketing templates on WhatsApp, so
 they follow the quiet hours and caps in Sending rules. Each event is logged in the lead's History under the template's
 name (Coupon OTP, Coupon used, Coupon issued, Coupon withdrawn, Coupon reminder).
 
