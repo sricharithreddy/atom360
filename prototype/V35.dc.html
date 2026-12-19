@@ -2856,7 +2856,7 @@ class Component extends DCLogic {
       news, readAll: () => this.setState({ nwRead: { ...(this.state.nwRead || {}), [meK]: NEWS.reduce((o, n) => ({ ...o, [n.id]: true }), {}) } }), readAllShow: unread ? 'inline' : 'none'
     };
     // ---- V32 · Admin: team, targets and rules, messages, activity
-    const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
+    const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'loc', label: 'Locations' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
     const AD_ONLY = { pay: 1, wal: 1, sec: 1 };   // payouts, the wallet and security: admin access only
     const canUp = this.loc().personPrivs(this.state, meR.name).indexOf('upload') >= 0;   // Data upload needs the Uploader privilege
@@ -3786,7 +3786,7 @@ class Component extends DCLogic {
         devices: [{ what: 'This computer · Chrome', when: 'Now' }].concat(others ? [{ what: 'Phone · Autoprism app', when: 'Today 9:02 am' }] : []),
         otherShow: others ? 'inline-flex' : 'none', signOutOthers: () => this.setState({ devOut: { ...(this.state.devOut || {}), [myName]: true }, ...logIt('Signed out own other devices') }),
         outShow: so ? 'flex' : 'none',
-        si: so ? { step1: so.step === 1 ? 'flex' : 'none', step2: so.step === 2 ? 'flex' : 'none', title: so.step === 2 ? 'Enter the OTP' : 'Sign in to Autoprism', sub: so.step === 2 ? 'Sent by SMS to ' + fmtMob(pinfo(ROLES[siMob].name).mob) + '. Managers need it on every sign-in.' : 'You are signed out. Sign in with your mobile and password.',
+        si: so ? { step1: so.step === 1 ? 'flex' : 'none', step2: so.step === 2 ? 'flex' : 'none', title: so.step === 2 ? 'Enter the OTP' : 'Sign in to Autoprism', sub: so.step === 2 ? 'Sent by SMS to ' + (siMob ? fmtMob(pinfo(ROLES[siMob].name).mob) : 'your mobile') + '. Managers need it on every sign-in.' : 'You are signed out. Sign in with your mobile and password.',
           mob: so.mob, pw: so.pw, otp: so.otp, err: so.err, btn: so.step === 2 ? 'Verify and sign in' : 'Sign in',
           onMob: (e) => setSo({ mob: e.target.value }), onPw: (e) => setSo({ pw: e.target.value }), onOtp: (e) => setSo({ otp: e.target.value }), go: siGo, back: () => setSo({ step: 1, otp: '' }),
           demo: 'Sample version: use a team mobile, such as ' + fmtMob(pinfo('Anitha').mob) + ' (Anitha) or ' + fmtMob(pinfo('Vikram').mob) + ' (Vikram). Any password and any 6-digit OTP work.' }

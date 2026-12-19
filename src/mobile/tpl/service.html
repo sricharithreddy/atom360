@@ -90,7 +90,8 @@
 <div class="m-sheet-head"><h2 class="m-h2" id="saMenuT">Menu</h2><button type="button" class="m-iconbtn" aria-label="Close menu" onClick="{{ m.sa.closeMenu }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
 <div class="m-sheet-body">
 <img class="m-menu-brand" src="/brand/autoprism-lockup.png" width="146" height="30" alt="Autoprism">
-<div class="m-inline"><span class="m-avatar -lg" aria-hidden="true">{{ m.sa.initial }}</span><span class="m-grow m-strong">{{ me.label }}</span></div>
+<button type="button" class="m-acc-row" onClick="{{ m.acc.openIt }}"><span class="m-avatar -lg" aria-hidden="true">{{ m.sa.initial }}</span><span class="m-grow m-acc-row-main"><span class="m-strong m-clip">{{ acct.name }}</span><span class="m-small m-clip">{{ acct.roleLine }}</span><span class="m-tiny">My profile, password, language</span></span><svg class="m-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+<button type="button" class="m-btn -danger -block" onClick="{{ m.acc.logout }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Log out</button>
 <div class="m-card -tint m-stack">
 <p class="m-label">Demo controls</p>
 <div class="m-field"><label for="saMe">View the app as</label><select id="saMe" class="m-select" onChange="{{ m.pickMe }}"><sc-for list="{{ me.opts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>

@@ -162,7 +162,33 @@ function* states(): Generator<{ name: string; vals: any }> {
       if (view === 'today') for (const mSheet of ['alerts', 'menu', 'search']) { app.state = { ...app.state, mSheet, q: 'ka' }; yield { name: `${me}/today/${mSheet}`, vals: app.renderVals() }; }
       if (view === 'stats') for (const stTab of ['leads', 'calls', 'board']) { app.state = { ...app.state, stTab, stPer: 'custom' }; yield { name: `${me}/stats/${stTab}`, vals: app.renderVals() }; }
       if (view === 'learn') for (const lnTab of ['play', 'less', 'news']) { app.state = { ...app.state, lnTab }; yield { name: `${me}/learn/${lnTab}`, vals: app.renderVals() }; }
+      if (view === 'admin') {
+        // Dec 2026: Locations tab, and the person and location forms that open as pages
+        app.state = { ...app.state, adTab: 'loc' }; yield { name: `${me}/admin/loc`, vals: app.renderVals() };
+        const lc = app.renderVals().adm.lc; if (lc && lc.addOpen) lc.addOpen();
+        yield { name: `${me}/admin/loc/add`, vals: app.renderVals() };
+        const lrow = (app.renderVals().adm.lc.rows || [])[9]; app.state = { ...app.state, lcEd: null }; if (lrow && lrow.edit) lrow.edit();
+        yield { name: `${me}/admin/loc/edit`, vals: app.renderVals() };
+        app.state = { ...app.state, lcEd: null, adTab: 'team' };
+        const ad = app.renderVals().adm; if (ad.pAdd) ad.pAdd();
+        yield { name: `${me}/admin/person/add`, vals: app.renderVals() };
+        app.state = { ...app.state, pEd: null };
+        const per = (app.renderVals().adm.people || [])[5]; if (per && per.edit) per.edit();
+        yield { name: `${me}/admin/person/edit`, vals: app.renderVals() };
+        app.state = { ...app.state, pEd: null };
+      }
       if (view === 'admin') for (const adTab of ['rules', 'msg', 'log']) for (const msTab of ['journey', 'tpl', 'sent', 'rules']) { app.state = { ...app.state, adTab, msTab }; yield { name: `${me}/admin/${adTab}/${msTab}`, vals: app.renderVals() }; }
+    }
+    // Dec 2026: All leads, Recent calls, My account, and the sign-in screen (both steps)
+    for (const [nm, st] of [
+      ['leads', { view: 'leads' }], ['leads/hot', { view: 'leads', alF: { st: 'Hot', q: 'zz' } }], ['calls', { view: 'calls' }], ['calls/ai', { view: 'calls', rcF: { who: 'AI', q: 'zz' } }],
+      ['account', { view: 'today', mAcct: true, myPw: null }], ['account/msgs', { view: 'today', mAcct: true, myEm: { who: 'x', v: 'a', msg: 'Bad', ok: false } }],
+      ['signin', { view: 'today', signOut: { step: 1, mob: '', pw: '', otp: '', err: 'Enter your 10-digit mobile number' } }],
+      ['signin/otp', { view: 'today', signOut: { step: 2, mob: '9848012300', pw: 'x', otp: '', err: '' } }],
+    ] as [string, any][]) {
+      const app = makeApp();
+      app.state = { ...app.state, me, ...st };
+      yield { name: `${me}/${nm}`, vals: app.renderVals() };
     }
     for (let sel = 0; sel < 12; sel++) {
       const app = makeApp();

@@ -1,0 +1,58 @@
+/* All leads, Recent calls, My account, sign-in, and the Admin forms and Locations tab (Dec 2026) */
+
+/* lists */
+.m-lst-n { color: var(--primary); }
+.m-lst-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--pad)); padding: 2px var(--pad); }
+.m-lst-chips::-webkit-scrollbar { display: none; }
+.m-lst-chips > .m-chip { flex: 0 0 auto; }
+.m-lst-list { list-style: none; margin: 0; padding: 0; }
+.m-lst-card { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 14px; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+.m-lst-card:active { background: var(--tint); }
+.m-lst-who { display: flex; flex-direction: column; gap: 2px; }
+.m-lst-meta { display: flex; flex-direction: column; gap: 2px; font-size: calc(13px * var(--fs)); color: var(--text); }
+.m-lst-meta b { font-weight: 700; }
+.m-lst-last { display: flex; flex-direction: column; gap: 1px; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: calc(13px * var(--fs)); color: var(--ink); }
+.m-lst-next { font-size: calc(13px * var(--fs)); font-weight: 700; }
+.m-lst-when { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: calc(13px * var(--fs)); color: var(--muted); white-space: nowrap; }
+.m-lst-out { display: block; font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--ink); }
+.m-lst-rmk { display: block; line-height: 1.45; color: var(--text); }
+
+/* menu: who is signed in, opens My account */
+.m-acc-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line-soft); border-radius: var(--r-lg); background: var(--card); text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+.m-acc-row:active { background: var(--tint); }
+.m-acc-row-main { display: flex; flex-direction: column; gap: 1px; }
+.m-acc-row .m-tiny { color: var(--primary); font-weight: 600; }
+
+/* My account */
+.m-acc { display: flex; flex-direction: column; gap: var(--gap); padding-bottom: calc(24px + var(--safe-b)); }
+.m-acc dl { margin: 0; }
+.m-acc-sub { display: block; font-weight: 500; }
+.m-acc-ok { color: var(--green); font-weight: 600; }
+
+/* sign-in screen: covers the whole app until someone signs in */
+.m-signin { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: calc(20px + var(--safe-t)) 16px calc(20px + var(--safe-b)); overflow-y: auto;
+  background: radial-gradient(600px 400px at 0% -10%, #DCE1FF 0%, rgba(220, 225, 255, 0) 60%), radial-gradient(500px 360px at 100% 0%, #F9DDEB 0%, rgba(249, 221, 235, 0) 55%), var(--page); }
+.m-signin-card { width: 100%; max-width: 400px; padding: 24px 20px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line-soft); box-shadow: 0 18px 44px rgba(11, 26, 71, 0.14); }
+.m-signin-card img { align-self: flex-start; }
+
+/* Admin: People and Locations headings with an action on the right */
+.m-admin-sec.m-inline { flex-direction: row; }
+.m-admin-edit { align-self: flex-start; margin-top: 8px; }
+.m-loc-flow { list-style: none; margin: 0; padding: 0; }
+.m-loc-flow > li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
+.m-loc-flow > li + li { border-top: 1px solid var(--line-soft); }
+.m-loc-un { color: #7A2A0E; font-weight: 600; }
+.m-loc-card { list-style: none; }
+
+/* Admin forms (person, location) */
+.m-adf { padding-bottom: calc(24px + var(--safe-b)); }
+.m-adf-group { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.m-adf-group > legend { padding: 0 0 6px; font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--ink); }
+.m-adf-group > legend > span { font-weight: 500; color: var(--muted); }
+.m-adf-opt { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: var(--tap); padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.m-adf-opt strong { display: block; font-size: calc(15px * var(--fs)); }
+.m-adf-opt span > span { display: block; font-size: calc(13px * var(--fs)); color: var(--muted); }
+.m-adf-box { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 1px; border: 2px solid var(--line-strong); border-radius: 6px; background: #FFFFFF; }
+.m-adf-opt[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.m-adf-opt[aria-pressed="true"] .m-adf-box { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center / 16px no-repeat; }
+.m-adf-opt[disabled] { opacity: 0.55; cursor: not-allowed; }

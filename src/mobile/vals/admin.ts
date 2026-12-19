@@ -56,6 +56,7 @@ export default function (v: any, ctx: MobileCtx): any {
       hasHint: ctx.shown(p.hintShow),
       pkOn: ctx.shown(p.pkShow), pkFlip: () => { const now = list(freshAdm().people)[i]; if (now) { now.pkFlip(); ctx.note((p.pkPress === 'true' ? 'Payment pickups off for ' : 'Payment pickups on for ') + nm); } },
       openLabel: openN === '1' ? 'open lead' : 'open leads',
+      edOn: ctx.shown(p.edShow), edit: () => { if (p.edit) p.edit(); if (typeof window !== 'undefined') window.scrollTo(0, 0); },
       repLine: p.repText && p.repText !== '—' ? 'Reports to ' + p.repText : '',
       onSt: (e: any) => {
         const val = String(e.target.value);
@@ -141,6 +142,46 @@ export default function (v: any, ctx: MobileCtx): any {
   const tgRows = list(adm.tgRows).map((r: any) => ({ ...r, polN: numField('pol' + r.name, r.pol, r.onPol), callsN: numField('calls' + r.name, r.calls, r.onCalls) }));
   const aiOn = list(adm.aiFirst).filter((a: any) => a.checked).map((a: any) => a.label);
 
+  // ---- locations (Dec 2026): where each showroom and workshop sends its leads; the board's own handlers and guards ----
+  const lc = adm.lc || {};
+  const phone = !!ctx.self.__alt;   // on the desktop these forms sit inside the page, not over it
+  const lcRows = list(lc.rows).map((l: any, i: number) => {
+    const to = picked(l.tos);
+    return {
+      ...l, i, show: ctx.shown(l.rowShow), toOn: ctx.shown(l.toShow), fromOn: ctx.shown(l.fromShow), unmapped: ctx.shown(l.toShow) && !to.val,
+      toText: to.val ? 'Leads go to ' + to.label : 'Not mapped: its leads wait',
+      onTo: (e: any) => {
+        const val = String(e.target.value);
+        if (val === String(to.val || '')) return;
+        const now = list((freshAdm().lc || {}).rows)[i];
+        if (now) { now.onTo({ target: { value: val } }); ctx.note(lastLog() || 'Saved'); }
+      },
+    };
+  }).filter((l: any) => l.show);
+  const lcE = lc.e || {};
+  const loc = {
+    rows: lcRows, warnOn: ctx.shown(lc.warnShow), unOn: ctx.shown(lc.unShow),
+    // the add / edit form opens over the list, as a page of its own
+    formOpen: phone && ctx.shown(adm.locShow) && ctx.shown(lc.edShow), toOn: ctx.shown(lcE.toShow), errOn: ctx.shown(lcE.errShow),
+    save: () => { lcE.save(); const now = (freshAdm().lc || {}); if (!ctx.shown(now.edShow)) ctx.note(lastLog() || 'Saved'); },
+  };
+
+  // ---- add / edit a person: the board's form (privileges, modules, locations, deactivate) as a page ----
+  const pe = adm.pe || {};
+  const pDone = () => { const now = freshAdm().pe || {}; if (!ctx.shown(now.show)) ctx.note(lastLog() || 'Saved'); };
+  const person = {
+    open: phone && ctx.shown(adm.teamShow) && ctx.shown(pe.show), isNew: ctx.shown(pe.newShow), repOn: ctx.shown(pe.repShow),
+    hasState: ctx.shown(pe.stateShow), errOn: ctx.shown(pe.errShow), deOn: ctx.shown(pe.deShow),
+    addOn: ctx.shown(adm.pAddShow),
+    save: () => { pe.save(); pDone(); },
+    deact: () => {
+      const off = /^Deactivate/.test(String(pe.deLabel || ''));
+      if (!off) { pe.deact(); pDone(); return; }
+      ctx.confirm({ title: String(pe.deLabel) + '?', body: 'They cannot sign in until an admin reactivates them. Their history is kept. Use Move leads for their open leads.', yes: String(pe.deLabel), danger: true, run: () => { const now = freshAdm().pe || {}; if (now.deact) now.deact(); pDone(); } });
+    },
+    privs: list(pe.privs).map((c: any) => ({ ...c, isOff: !!c.off })),
+  };
+
   return {
     isAdmin, isLead: !isAdmin,
     tabs,
@@ -157,5 +198,10 @@ export default function (v: any, ctx: MobileCtx): any {
     /** Number fields snap to their lowest value when emptied, so select the old number on focus: typing replaces it. */
     selAll: (e: any) => { const el = e && e.target; if (el && el.select) { try { el.select(); } catch { /* not selectable */ } } },
     logEmpty: list(adm.log).length === 0,
+    loc, person,
+    layers: [
+      { id: 'adm-person', open: person.open, close: () => { if (pe.cancel) pe.cancel(); } },
+      { id: 'adm-loc', open: loc.formOpen, close: () => { if (lcE.cancel) lcE.cancel(); } },
+    ],
   };
 }

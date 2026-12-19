@@ -1,0 +1,48 @@
+<!-- My account (opened from the menu): profile, password, language, devices, log out. As in the sales CRM's My Account. -->
+<sc-if value="{{ m.acc.open }}">
+<section class="m-layer -z2" role="dialog" aria-modal="true" aria-labelledby="maccT" data-m-layer="account" tabindex="-1">
+<div class="m-layer-head">
+<button type="button" class="m-iconbtn" aria-label="Close my account" onClick="{{ m.acc.close }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="m-layer-title"><strong id="maccT">My account</strong><span>{{ acct.name }}</span></div>
+</div>
+<div class="m-layer-body m-acc">
+<section class="m-card m-stack" aria-labelledby="maccP">
+<div class="m-inline"><span class="m-avatar -lg" aria-hidden="true">{{ me.initial }}</span><div class="m-grow"><h2 class="m-h2" id="maccP">{{ acct.name }}</h2><p class="m-small">{{ acct.roleLine }}</p></div><span class="m-tag -green m-fixed">{{ acct.status }}</span></div>
+<dl>
+<div class="m-kv"><dt>Mobile<span class="m-tiny m-acc-sub">You sign in with it</span></dt><dd class="m-num">{{ acct.mob }}</dd></div>
+<div class="m-kv"><dt>Reports to</dt><dd>{{ acct.rep }}</dd></div>
+<div class="m-kv"><dt>Modules</dt><dd>{{ acct.mods }}</dd></div>
+<div class="m-kv"><dt>Locations</dt><dd>{{ acct.locs }}</dd></div>
+<div class="m-kv"><dt>Privileges</dt><dd>{{ acct.privs }}</dd></div>
+</dl>
+<div class="m-field"><label for="maccE">Email ID</label><input id="maccE" class="m-input" type="email" inputmode="email" autocomplete="email" value="{{ acct.email }}" onChange="{{ acct.onEmail }}"><span class="m-hint">For reports and alerts.</span></div>
+<sc-if value="{{ m.acc.hasEmailMsg }}"><sc-if value="{{ m.acc.emailOk }}"><p class="m-small m-acc-ok" role="status">{{ acct.emailMsg }}</p></sc-if><sc-if value="{{ m.acc.emailOk }}" not><p class="m-error" role="alert">{{ acct.emailMsg }}</p></sc-if></sc-if>
+<button type="button" class="m-btn -block" disabled="{{ m.acc.emailOff }}" onClick="{{ acct.saveEmail }}">Save email ID</button>
+<p class="m-tiny">{{ acct.adminNote }}</p>
+</section>
+
+<section class="m-card m-stack" aria-labelledby="maccPw">
+<div><h2 class="m-h2" id="maccPw">Password</h2><p class="m-small">{{ acct.pwNote }}</p></div>
+<div class="m-field"><label for="maccPw1">Current password</label><input id="maccPw1" class="m-input" type="password" autocomplete="current-password" value="{{ acct.pw.cur }}" onChange="{{ acct.pw.onCur }}"></div>
+<div class="m-field"><label for="maccPw2">New password</label><input id="maccPw2" class="m-input" type="password" autocomplete="new-password" value="{{ acct.pw.nw }}" onChange="{{ acct.pw.onNw }}"><span class="m-hint">At least 8 characters, with a letter and a number.</span></div>
+<div class="m-field"><label for="maccPw3">New password again</label><input id="maccPw3" class="m-input" type="password" autocomplete="new-password" value="{{ acct.pw.again }}" onChange="{{ acct.pw.onAgain }}"></div>
+<sc-if value="{{ m.acc.pwHasMsg }}"><sc-if value="{{ m.acc.pwOk }}"><p class="m-small m-acc-ok" role="status">{{ acct.pw.msg }}</p></sc-if><sc-if value="{{ m.acc.pwOk }}" not><p class="m-error" role="alert">{{ acct.pw.msg }}</p></sc-if></sc-if>
+<button type="button" class="m-btn -primary -block" onClick="{{ acct.pw.save }}">Change password</button>
+</section>
+
+<section class="m-card m-stack" aria-labelledby="maccL">
+<div><h2 class="m-h2" id="maccL">Language</h2><p class="m-small">For the menus and buttons. Messages to customers still go in the customer’s language.</p></div>
+<div class="m-inline -wrap" role="group" aria-label="App language"><sc-for list="{{ acct.langs }}" as="mlg"><button type="button" class="m-chip" aria-pressed="{{ mlg.press }}" onClick="{{ mlg.pick }}">{{ mlg.label }}</button></sc-for></div>
+<p class="m-tiny">{{ acct.langNote }}</p>
+</section>
+
+<section class="m-card m-stack" aria-labelledby="maccD">
+<div><h2 class="m-h2" id="maccD">Signed in on</h2><p class="m-small">{{ acct.idleNote }}</p></div>
+<dl><sc-for list="{{ m.acc.devices }}" as="mdv"><div class="m-kv"><dt>{{ mdv.what }}</dt><dd>{{ mdv.when }}</dd></div></sc-for></dl>
+<sc-if value="{{ m.acc.othersOn }}"><button type="button" class="m-btn -block" onClick="{{ acct.signOutOthers }}">Sign out of other devices</button></sc-if>
+</section>
+
+<button type="button" class="m-btn -danger -block" onClick="{{ m.acc.logout }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Log out</button>
+</div>
+</section>
+</sc-if>

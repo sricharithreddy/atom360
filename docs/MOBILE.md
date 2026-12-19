@@ -563,7 +563,7 @@ shows them; the backend schedules them), and the service desk's redeem button on
 
 Rules live in `src/mobile/locations.ts` (tested in `locations.test.ts`). The board reads them via `this.loc()`.
 
-**Locations** (Admin → Locations, desktop). Every location has a **type**: Showroom, Workshop or Insurance. The sample has a showroom, a workshop and an insurance desk in each of Kukatpally, Gachibowli and Secunderabad. Miyapur workshop opened in Oct 2026.
+**Locations** (Admin → Locations, desktop and phone). Every location has a **type**: Showroom, Workshop or Insurance. The sample has a showroom, a workshop and an insurance desk in each of Kukatpally, Gachibowli and Secunderabad. Miyapur workshop opened in Oct 2026.
 - A showroom or workshop makes renewal leads (cars sold, cars serviced). It **sends them to one insurance location** ("Leads go to"). The telecallers mapped to that insurance location then call them, by the lead rules.
 - Miyapur workshop starts unmapped, so its leads wait. The page warns about this, and Lead rules and Data upload say why the leads are waiting.
 - Where a lead comes from: service leads come from the area's workshop, sales leads from its showroom, and the rest (own renewals, winbacks) from its insurance desk. An area without that kind of location uses the one it has.
@@ -664,4 +664,29 @@ Modelled on the sales CRM's Leads menu (All Leads, Call Queue, Follow-Ups, Recen
 
 **Log out** shows the sign-in screen. Sign-in uses mobile and password. A manager also enters an OTP when Admin → Security has "OTP for managers" on. Signing in with another team member's mobile signs in as that person. An unknown mobile or a deactivated login is refused with a reason.
 
-The phone keeps its own Menu sheet; the account menu, All leads and Recent calls are desktop only for now.
+The phone has all of this too; see the next section.
+
+## Phone: lists, account and admin locations (Dec 2026)
+
+What moved to the phone from the desktop work above, and what did not.
+
+**Menu.** The top of the Menu sheet shows who is signed in (initial, name, role and location) with "My profile, password, language". Tapping it opens **My account**. Below Today (Approvals for managers) come **All leads** and **Recent calls**, then Stats, Learn and Admin. A red **Log out** sits under the list. The service desk app (service advisors and field executives) has the same account row and Log out in its own menu.
+
+**All leads** (phone page). Search, status chips with counts, telecaller (managers only), policy end and order. Cards show the name, car, status tag, policy end with days left, insurer, type and source, the telecaller for managers, the last call and the next step. Clear filters and Download (Reports privilege) work as on the desktop. Tapping a card opens the lead; Back returns to All leads, not to Today.
+
+**Recent calls** (phone page). Search, outcome chips (All, Spoke, Not reached, and Not logged when there are any), called by and when. Cards show the outcome and caller as tags, the outcome text and the remark. Tapping one opens the lead; Back returns to Recent calls.
+
+Selects on these two pages drop "Sort:" and "Called by" from their options, because the label above the select already says it.
+
+**My account** (phone page). The same profile, email ID, password, language and devices as the desktop, with "This phone · Autoprism app" listed first. **Log out** asks first ("Log out?"), then shows the sign-in screen.
+
+**Sign-in** (phone). Full screen: mobile and password, then the OTP for a manager when Admin → Security asks for it. "Use another number" goes back. Signing in closes any open lead, sheet or menu so the new person starts on their own home.
+
+**Admin → Locations** (phone tab, after Team). The warning when a workshop or showroom is not mapped, "Where leads go" (each insurance desk, its leads this week, what feeds it and who calls), type chips and a card per location with its address, contacts and people. An admin sets **Leads go to** right on the card and can **Edit** or **+ Add** a location in a full-page form with every field the desktop has. A manager without admin access sees the same page read-only.
+
+**Admin → Team on the phone.** "+ Add" opens a full-page **Add a person** form (name, role, reports to, mobile, email ID, privileges, modules and locations), and each person card has **Edit details**. The form checks the same things as the desktop (name, 10-digit mobile, at least one location) and Deactivate asks first.
+
+**Desktop only, on purpose:**
+- **Bulk changes** (tick many people or locations, then change them together). They need a wide table to see what you are changing; on a phone the risk of changing the wrong rows is high, and admins do this rarely, at a desk.
+- **Downloads** other than All leads: a spreadsheet is not much use on a phone.
+- The Insurers, Data upload, Wallet, Security and Daily report admin tabs (as before).

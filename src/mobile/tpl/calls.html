@@ -1,0 +1,21 @@
+<!-- Recent calls: every call on your leads (the team's, for a manager), by people and by the AI, newest first. -->
+<section class="m-stack m-lst" aria-labelledby="mrcH">
+<div><h2 class="m-h2" id="mrcH">Recent calls <span class="m-lst-n">({{ recC.count }})</span></h2><p class="m-small">{{ recC.blurb }}</p></div>
+<label for="mrcQ" class="m-sr">Search calls</label>
+<input id="mrcQ" class="m-input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Customer or remark" value="{{ recC.q }}" onChange="{{ recC.onQ }}">
+<div class="m-lst-chips" role="group" aria-label="Outcome"><sc-for list="{{ recC.outs }}" as="mro"><button type="button" class="m-chip" aria-pressed="{{ mro.press }}" onClick="{{ mro.pick }}">{{ mro.label }} <span class="m-chip-count">{{ mro.n }}</span></button></sc-for></div>
+<div class="m-grid2">
+<div class="m-field"><label for="mrcW">Called by</label><select id="mrcW" class="m-select" onChange="{{ recC.onWho }}"><sc-for list="{{ m.lst.rc.whoOpts }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
+<div class="m-field"><label for="mrcD">When</label><select id="mrcD" class="m-select" onChange="{{ recC.onDay }}"><sc-for list="{{ recC.dayOpts }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
+</div>
+<sc-if value="{{ m.lst.rc.clearOn }}"><div><button type="button" class="m-btn -quiet -sm" onClick="{{ recC.clear }}">Clear filters</button></div></sc-if>
+<ul class="m-stack -tight m-lst-list">
+<sc-for list="{{ m.lst.rc.rows }}" as="mrr"><li><button type="button" class="m-card m-lst-card" onClick="{{ mrr.open }}">
+<span class="m-inline -between -top"><span class="m-grow m-lst-who"><strong class="m-h3 m-clip">{{ mrr.name }}</strong><span class="m-small m-clip">{{ mrr.car }}</span></span><span class="m-fixed m-lst-when"><span>{{ mrr.when }}</span><sc-if value="{{ mrr.hasDur }}"><span class="m-tiny">{{ mrr.dur }}</span></sc-if></span></span>
+<span class="m-inline -wrap"><span class="m-tag {{ mrr.kindCls }}">{{ mrr.kind }}</span><span class="m-tag {{ mrr.byCls }}">{{ mrr.by }}</span></span>
+<span class="m-lst-out">{{ mrr.t }}</span>
+<sc-if value="{{ mrr.hasRmk }}"><span class="m-small m-lst-rmk">{{ mrr.rmk }}</span></sc-if>
+</button></li></sc-for>
+</ul>
+<sc-if value="{{ m.lst.rc.none }}"><p class="m-empty">No call matches these filters.</p></sc-if>
+</section>

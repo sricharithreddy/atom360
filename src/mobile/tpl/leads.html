@@ -1,0 +1,25 @@
+<!-- All leads: every lead you can see, renewed ones too (as in the sales CRM's Leads menu). Today stays the call queue. -->
+<section class="m-stack m-lst" aria-labelledby="mlstH">
+<div><h2 class="m-h2" id="mlstH">All leads <span class="m-lst-n">({{ allL.count }})</span></h2><p class="m-small">{{ allL.blurb }}</p></div>
+<label for="mlstQ" class="m-sr">Search leads</label>
+<input id="mlstQ" class="m-input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Name, model, reg no, mobile or policy no" value="{{ allL.q }}" onChange="{{ allL.onQ }}">
+<div class="m-lst-chips" role="group" aria-label="Status"><sc-for list="{{ allL.tabs }}" as="mlt"><button type="button" class="m-chip" aria-pressed="{{ mlt.press }}" onClick="{{ mlt.pick }}">{{ mlt.label }} <span class="m-chip-count">{{ mlt.n }}</span></button></sc-for></div>
+<div class="m-grid2">
+<sc-if value="{{ m.lst.al.ownOn }}"><div class="m-field"><label for="mlstO">Telecaller</label><select id="mlstO" class="m-select" onChange="{{ allL.onOwn }}"><sc-for list="{{ allL.ownOpts }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div></sc-if>
+<div class="m-field"><label for="mlstE">Policy ends</label><select id="mlstE" class="m-select" onChange="{{ allL.onExp }}"><sc-for list="{{ allL.expOpts }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
+<div class="m-field"><label for="mlstS">Order</label><select id="mlstS" class="m-select" onChange="{{ allL.onSort }}"><sc-for list="{{ m.lst.al.sortOpts }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
+</div>
+<div class="m-inline -between">
+<sc-if value="{{ m.lst.al.clearOn }}"><button type="button" class="m-btn -quiet -sm" onClick="{{ allL.clear }}">Clear filters</button></sc-if>
+<sc-if value="{{ m.lst.al.dlOn }}"><button type="button" class="m-btn -sm" onClick="{{ allL.dl }}">Download</button></sc-if>
+</div>
+<ul class="m-stack -tight m-lst-list">
+<sc-for list="{{ m.lst.al.rows }}" as="mlr"><li><button type="button" class="m-card m-lst-card" onClick="{{ mlr.open }}">
+<span class="m-inline -between -top"><span class="m-grow m-lst-who"><strong class="m-h3 m-clip">{{ mlr.name }}</strong><span class="m-small m-clip">{{ mlr.car }}</span></span><span class="m-tag m-fixed" style="background: {{ mlr.stBg }}; color: {{ mlr.stFg }}">{{ mlr.status }}</span></span>
+<span class="m-lst-meta"><span>Ends {{ mlr.end }} · <b style="color: {{ mlr.daysFg }}">{{ mlr.days }}</b></span><span>{{ mlr.ins }} · {{ mlr.ptype }} · {{ mlr.src }}</span><sc-if value="{{ mlr.ownOn }}"><span>Telecaller: {{ mlr.owner }}</span></sc-if></span>
+<span class="m-lst-last"><span class="m-tiny">Last call</span><span class="m-clip2">{{ mlr.lastLine }}</span></span>
+<span class="m-lst-next" style="color: {{ mlr.nextFg }}">{{ mlr.next }}</span>
+</button></li></sc-for>
+</ul>
+<sc-if value="{{ m.lst.al.none }}"><p class="m-empty">No lead matches these filters.</p></sc-if>
+</section>

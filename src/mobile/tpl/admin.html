@@ -7,7 +7,7 @@
 <!-- ============ Team ============ -->
 <sc-if value="{{ adm.teamShow }}" eq="flex">
 <section class="m-stack" aria-labelledby="madPeopleH">
-<div class="m-admin-sec"><h2 class="m-h2" id="madPeopleH">People</h2><p class="m-small">Status decides who gets new leads.</p></div>
+<div class="m-admin-sec m-inline -between -top"><div class="m-grow"><h2 class="m-h2" id="madPeopleH">People</h2><p class="m-small">Status decides who gets new leads. Modules, locations and privileges are under Edit.</p></div><sc-if value="{{ m.admin.person.addOn }}"><button type="button" class="m-btn -sm -primary m-fixed" onClick="{{ adm.pAdd }}">+ Add</button></sc-if></div>
 <ul class="m-stack m-admin-people">
 <sc-for list="{{ m.admin.people }}" as="per">
 <li class="m-card m-admin-person">
@@ -25,6 +25,7 @@
 </sc-if>
 <sc-if value="{{ per.canEdit }}" not><sc-if value="{{ per.repLine }}"><p class="m-small">{{ per.repLine }}</p></sc-if></sc-if>
 <sc-if value="{{ per.pkOn }}"><button type="button" class="pk-switch" role="switch" aria-checked="{{ per.pkPress }}" onClick="{{ per.pkFlip }}"><span class="m-grow"><strong>Payment pickups</strong><span class="m-small">Callers can send {{ per.nm }} to collect a payment</span></span><span class="pk-switch-knob" aria-hidden="true"></span></button></sc-if>
+<sc-if value="{{ per.edOn }}"><button type="button" class="m-btn -sm -soft m-admin-edit" aria-label="Edit {{ per.nm }}" onClick="{{ per.edit }}">Edit details</button></sc-if>
 </li>
 </sc-for>
 </ul>
@@ -43,6 +44,34 @@
 <button type="button" class="m-btn -primary -block" disabled="{{ m.admin.mvOff }}" onClick="{{ m.admin.doMove }}">{{ adm.mvBtn }}</button>
 </section>
 <!--@admin-move-->
+</sc-if>
+
+<!-- ============ Locations: where each showroom and workshop sends its leads ============ -->
+<sc-if value="{{ adm.locShow }}" eq="flex">
+<section class="m-stack" aria-labelledby="madLocH">
+<div class="m-admin-sec m-inline -between -top"><div class="m-grow"><h2 class="m-h2" id="madLocH">Locations</h2><p class="m-small">{{ adm.lc.blurb }}</p></div><sc-if value="{{ m.admin.isAdmin }}"><button type="button" class="m-btn -sm -primary m-fixed" onClick="{{ adm.lc.addOpen }}">+ Add</button></sc-if></div>
+<sc-if value="{{ m.admin.loc.warnOn }}"><div class="m-banner -warn" role="note">{{ adm.lc.warn }}</div></sc-if>
+<section class="m-card m-stack -tight" aria-labelledby="madFlowH">
+<h3 class="m-h3" id="madFlowH">Where leads go</h3>
+<p class="m-small">Then the lead rules decide which telecaller at the insurance location gets each lead.</p>
+<ul class="m-stack -tight m-loc-flow"><sc-for list="{{ adm.lc.flow }}" as="mfl"><li><div class="m-inline -between -top"><strong class="m-grow">{{ mfl.name }}</strong><span class="m-tag m-fixed">{{ mfl.n }}</span></div><p class="m-small">From {{ mfl.from }}</p><p class="m-small">Called by {{ mfl.by }}</p></li></sc-for></ul>
+<sc-if value="{{ m.admin.loc.unOn }}"><p class="m-small m-loc-un">{{ adm.lc.un }}</p></sc-if>
+</section>
+<div class="m-lst-chips" role="group" aria-label="Show"><sc-for list="{{ adm.lc.tf }}" as="mtf"><button type="button" class="m-chip" aria-pressed="{{ mtf.press }}" onClick="{{ mtf.pick }}">{{ mtf.label }}</button></sc-for></div>
+<ul class="m-stack -tight">
+<sc-for list="{{ m.admin.loc.rows }}" as="mlc"><li class="m-card m-stack -tight m-loc-card">
+<div class="m-inline -between -top"><div class="m-grow"><h3 class="m-h3">{{ mlc.name }}</h3><p class="m-small">{{ mlc.sub }}</p></div><sc-if value="{{ m.admin.isAdmin }}"><button type="button" class="m-btn -sm -soft m-fixed" aria-label="Edit {{ mlc.name }}" onClick="{{ mlc.edit }}">Edit</button></sc-if></div>
+<p class="m-small m-wrap">{{ mlc.addr }}</p>
+<p class="m-tiny m-wrap">{{ mlc.contact }}</p>
+<sc-if value="{{ mlc.toOn }}">
+<sc-if value="{{ m.admin.isAdmin }}"><label class="m-field"><span class="m-field-label">Leads go to</span><select class="m-select m-admin-ctl" aria-label="Where {{ mlc.name }} sends its leads" onChange="{{ mlc.onTo }}" style="color: {{ mlc.toFg }}"><sc-for list="{{ mlc.tos }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></label></sc-if>
+<sc-if value="{{ m.admin.isAdmin }}" not><p class="m-strong m-small" style="color: {{ mlc.toFg }}">{{ mlc.toText }}</p></sc-if>
+</sc-if>
+<sc-if value="{{ mlc.fromOn }}"><p class="m-strong m-small">{{ mlc.from }}</p></sc-if>
+<p class="m-tiny">People: {{ mlc.people }}</p>
+</li></sc-for>
+</ul>
+</section>
 </sc-if>
 
 <!-- ============ Targets and rules ============ -->

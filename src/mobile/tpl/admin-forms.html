@@ -1,0 +1,49 @@
+<!-- Admin forms as pages: add or edit a person, add or edit a location. The board's own forms, checks and log. -->
+<sc-if value="{{ m.admin.person.open }}">
+<section class="m-layer -z2" role="dialog" aria-modal="true" aria-labelledby="mpeT" data-m-layer="adm-person" tabindex="-1">
+<div class="m-layer-head">
+<button type="button" class="m-iconbtn" aria-label="Back to people" onClick="{{ adm.pe.cancel }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="m-layer-title"><strong id="mpeT">{{ adm.pe.title }}</strong><span>{{ adm.pe.sum }}</span></div>
+</div>
+<div class="m-layer-body m-stack m-adf">
+<sc-if value="{{ m.admin.person.hasState }}"><div class="m-banner" role="note">{{ adm.pe.state }}</div></sc-if>
+<sc-if value="{{ m.admin.person.isNew }}">
+<div class="m-field"><label for="mpeN">Name</label><input id="mpeN" class="m-input" autocomplete="off" value="{{ adm.pe.n }}" onChange="{{ adm.pe.onN }}"></div>
+<div class="m-field"><label for="mpeR">Role</label><select id="mpeR" class="m-select" onChange="{{ adm.pe.onRole }}"><sc-for list="{{ adm.pe.roles }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
+<sc-if value="{{ m.admin.person.repOn }}"><div class="m-field"><label for="mpeRp">Reports to</label><select id="mpeRp" class="m-select" onChange="{{ adm.pe.onRep }}"><sc-for list="{{ adm.pe.reps }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div></sc-if>
+</sc-if>
+<div class="m-field"><label for="mpeM">Mobile (they sign in with it)</label><input id="mpeM" class="m-input" type="tel" inputmode="numeric" autocomplete="off" placeholder="98480 12345" value="{{ adm.pe.mob }}" onChange="{{ adm.pe.onMob }}"></div>
+<div class="m-field"><label for="mpeE">Email ID</label><input id="mpeE" class="m-input" type="email" inputmode="email" autocomplete="off" placeholder="name@autoprismmotors.in" value="{{ adm.pe.email }}" onChange="{{ adm.pe.onEmail }}"></div>
+<fieldset class="m-adf-group"><legend>Privileges <span>On top of the role</span></legend>
+<sc-for list="{{ m.admin.person.privs }}" as="mpv"><button type="button" class="m-adf-opt" aria-pressed="{{ mpv.press }}" disabled="{{ mpv.isOff }}" onClick="{{ mpv.pick }}"><span class="m-adf-box" aria-hidden="true"></span><span class="m-grow"><strong>{{ mpv.label }}</strong><span>{{ mpv.sub }}</span></span></button></sc-for>
+</fieldset>
+<fieldset class="m-adf-group"><legend>Modules <span>One login. Switch on what they use</span></legend>
+<sc-for list="{{ adm.pe.mods }}" as="mmd"><button type="button" class="m-adf-opt" aria-pressed="{{ mmd.press }}" onClick="{{ mmd.pick }}"><span class="m-adf-box" aria-hidden="true"></span><span class="m-grow"><strong>{{ mmd.label }}</strong><span>{{ mmd.sub }}</span></span></button></sc-for>
+</fieldset>
+<sc-for list="{{ adm.pe.groups }}" as="mpg"><fieldset class="m-adf-group"><legend>{{ mpg.label }} <span>{{ mpg.sum }}</span></legend><div class="m-inline -wrap"><sc-for list="{{ mpg.chips }}" as="mpc"><button type="button" class="m-chip" aria-pressed="{{ mpc.press }}" onClick="{{ mpc.pick }}">{{ mpc.label }}</button></sc-for></div></fieldset></sc-for>
+<sc-if value="{{ m.admin.person.errOn }}"><p class="m-error" role="alert">{{ adm.pe.err }}</p></sc-if>
+<button type="button" class="m-btn -primary -block" onClick="{{ m.admin.person.save }}">{{ adm.pe.saveLabel }}</button>
+<sc-if value="{{ m.admin.person.deOn }}"><button type="button" class="m-btn -danger -block" onClick="{{ m.admin.person.deact }}">{{ adm.pe.deLabel }}</button></sc-if>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ m.admin.loc.formOpen }}">
+<section class="m-layer -z2" role="dialog" aria-modal="true" aria-labelledby="mlcT" data-m-layer="adm-loc" tabindex="-1">
+<div class="m-layer-head">
+<button type="button" class="m-iconbtn" aria-label="Back to locations" onClick="{{ adm.lc.e.cancel }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<div class="m-layer-title"><strong id="mlcT">{{ adm.lc.e.title }}</strong><span>{{ adm.lc.e.sub }}</span></div>
+</div>
+<div class="m-layer-body m-stack m-adf">
+<div class="m-field"><label for="mlcN">Name</label><input id="mlcN" class="m-input" autocomplete="off" placeholder="Miyapur showroom" value="{{ adm.lc.e.name }}" onChange="{{ adm.lc.e.onName }}"></div>
+<div class="m-grid2">
+<div class="m-field"><label for="mlcTy">Type</label><select id="mlcTy" class="m-select" onChange="{{ adm.lc.e.onType }}"><sc-for list="{{ adm.lc.e.types }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div>
+<div class="m-field"><label for="mlcA">Area</label><input id="mlcA" class="m-input" autocomplete="off" placeholder="Miyapur" value="{{ adm.lc.e.area }}" onChange="{{ adm.lc.e.onArea }}"></div>
+</div>
+<sc-if value="{{ m.admin.loc.toOn }}"><div class="m-field"><label for="mlcTo">Leads go to</label><select id="mlcTo" class="m-select" onChange="{{ adm.lc.e.onTo }}"><sc-for list="{{ adm.lc.e.tos }}" as="opt"><option value="{{ opt.val }}" selected="{{ opt.on }}">{{ opt.label }}</option></sc-for></select></div></sc-if>
+<sc-for list="{{ adm.lc.e.fields }}" as="mlf"><label class="m-field"><span class="m-field-label">{{ mlf.label }}</span><input class="m-input" autocomplete="off" inputmode="{{ mlf.mode }}" placeholder="{{ mlf.hint }}" value="{{ mlf.val }}" onChange="{{ mlf.on }}"></label></sc-for>
+<sc-if value="{{ m.admin.loc.errOn }}"><p class="m-error" role="alert">{{ adm.lc.e.err }}</p></sc-if>
+<button type="button" class="m-btn -primary -block" onClick="{{ m.admin.loc.save }}">{{ adm.lc.e.saveLabel }}</button>
+</div>
+</section>
+</sc-if>

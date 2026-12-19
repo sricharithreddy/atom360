@@ -36,6 +36,8 @@ import leadHistory from './vals/lead-history';
 import service from './vals/service';
 import pickup from './vals/pickup';
 import field from './vals/field';
+import lists from './vals/lists';
+import account from './vals/account';
 
 /** Phones and small tablets get the phone layout; the desktop board needs about 900 px. */
 export const MOBILE_QUERY = '(max-width: 899px)';
@@ -63,7 +65,7 @@ type Section = (v: any, ctx: MobileCtx) => any;
 const SECTIONS: Record<string, Section> = {
   // iss runs before quotes and qcard: it prices the plan that the quote card shows and sends
   today, filters, sum: leadSummary, iss: issue, quotes: leadQuotes, cust: leadCustomer, out: outcome,
-  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, apr: approvals, cpw: coupons, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship, ad: dialer, sa: service, pk: pickup, fe: field,
+  msg: message, stats, learn, admin, admMsg: adminMessages, alerts, hist: leadHistory, add: addPolicy, qcard: quoteCard, adx: adminExtra, mgr: manager, apr: approvals, cpw: coupons, dk: desk, ved: vehEdit, qs: quoteSent, ren: renewal, rel: relationship, ad: dialer, sa: service, pk: pickup, fe: field, lst: lists, acc: account,
 };
 
 const shown = (d: any) => d != null && d !== '' && d !== 'none' && d !== false;
@@ -73,7 +75,7 @@ const TAP_GUARD_MS = 450;
 function shellVals(v: any, ctx: MobileCtx) {
   const { self, set } = ctx;
   const s = self.state;
-  const view = shown(v.st && v.st.show) ? 'stats' : shown(v.ln && v.ln.show) ? 'learn' : shown(v.adm && v.adm.show) ? 'admin' : shown(v.aprShow) ? 'appr' : 'today';
+  const view = shown(v.st && v.st.show) ? 'stats' : shown(v.ln && v.ln.show) ? 'learn' : shown(v.adm && v.adm.show) ? 'admin' : shown(v.allL && v.allL.show) ? 'leads' : shown(v.recC && v.recC.show) ? 'calls' : shown(v.aprShow) ? 'appr' : 'today';
   const isLead = !!v.detailOpen;
   const tab: string = s.mTab || 'sum';
   const sheet: string | null = s.mSheet || null;
@@ -81,7 +83,7 @@ function shellVals(v: any, ctx: MobileCtx) {
   const liveHere = !!(call && call.st === 'live' && call.k === s.sel);
   const endedHere = !!(call && call.st === 'ended' && call.k === s.sel);
   const liveElsewhere = !!(call && call.st === 'live' && !(isLead && call.k === s.sel));
-  const titles: Record<string, string> = { today: 'Today', appr: 'Approvals', stats: 'Stats', learn: 'Learn', admin: 'Admin' };
+  const titles: Record<string, string> = { today: 'Today', appr: 'Approvals', stats: 'Stats', learn: 'Learn', admin: 'Admin', leads: 'All leads', calls: 'Recent calls' };
   const toast = s.mToast || s.toast || '';
   const leadTab = (id: string, label: string) => ({ id, label, on: tab === id, cur: tab === id ? 'true' : 'false', pick: () => set({ mTab: id }) });
   const closeSheet = () => set({ mSheet: null });
@@ -103,7 +105,7 @@ function shellVals(v: any, ctx: MobileCtx) {
   const nav = (go: (e?: any) => void) => (e?: any) => { go(e); if (typeof window !== 'undefined') window.scrollTo(0, 0); };
   return {
     view, title: titles[view],
-    isToday: view === 'today', isAppr: view === 'appr', hasBack: view === 'stats' || view === 'learn' || view === 'admin', isStats: view === 'stats', isLearn: view === 'learn', isAdmin: view === 'admin',
+    isToday: view === 'today', isAppr: view === 'appr', hasBack: view === 'stats' || view === 'learn' || view === 'admin' || view === 'leads' || view === 'calls', isStats: view === 'stats', isLearn: view === 'learn', isAdmin: view === 'admin', isLeads: view === 'leads', isCalls: view === 'calls',
     todayCur: view === 'today' ? 'page' : 'false', statsCur: view === 'stats' ? 'page' : 'false',
     learnCur: view === 'learn' ? 'page' : 'false', adminCur: view === 'admin' ? 'page' : 'false',
     goToday: nav(v.nav.today), goAppr: nav(v.nav.appr), goStats: nav(v.nav.stats), goLearn: nav(v.nav.learn), goAdmin: nav(v.nav.admin),
@@ -130,6 +132,9 @@ function shellVals(v: any, ctx: MobileCtx) {
       shown(v.adm && v.adm.navShow)
         ? { id: 'appr', label: 'Approvals', sub: 'Discounts and coupons callers ask for', go: () => { set({ mSheet: null }); nav(v.nav.appr)(); }, cur: view === 'appr' ? 'page' : 'false', dot: waitN ? waitN + ' waiting' : '' }
         : { id: 'today', label: 'Today', sub: 'Your lead queue', go: () => { set({ mSheet: null }); nav(v.nav.today)(); }, cur: view === 'today' ? 'page' : 'false', dot: '' },
+      // as in the sales CRM's Leads menu: every lead, and every call
+      { id: 'leads', label: 'All leads', sub: 'Every lead, renewed ones too', go: () => { set({ mSheet: null }); nav(v.nav.leads)(); }, cur: view === 'leads' ? 'page' : 'false', dot: '' },
+      { id: 'calls', label: 'Recent calls', sub: 'Calls by people and the AI, newest first', go: () => { set({ mSheet: null }); nav(v.nav.calls)(); }, cur: view === 'calls' ? 'page' : 'false', dot: '' },
       { id: 'stats', label: 'Stats', sub: 'Targets, calls and the leaderboard', go: () => { set({ mSheet: null }); nav(v.nav.stats)(); }, cur: view === 'stats' ? 'page' : 'false', dot: '' },
       { id: 'learn', label: 'Learn', sub: 'Coaching, playbook and lessons', go: () => { set({ mSheet: null }); nav(v.nav.learn)(); }, cur: view === 'learn' ? 'page' : 'false', dot: shown(v.nav.learnDot) ? 'New' : '' },
     ].concat(shown(v.adm && v.adm.navShow) ? [{ id: 'admin', label: 'Admin', sub: 'Team, targets, rules and messages', go: () => { set({ mSheet: null }); nav(v.nav.admin)(); }, cur: view === 'admin' ? 'page' : 'false', dot: '' },
