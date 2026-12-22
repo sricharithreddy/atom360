@@ -20,10 +20,10 @@
 <td class="ap-why"><sc-if value="{{ c.hasWhy }}"><span class="ap-clamp" title="{{ c.why }}">{{ c.why }}</span></sc-if><small class="db-blk ap-by">{{ c.byLine }} · {{ c.at }}</small></td>
 <td class="ap-actcol" onClick="{{ m.apr.screen.stop }}">
 <sc-if value="{{ c.isWait }}">
-<sc-if value="{{ c.can }}"><span class="db-acts">
-<sc-if value="{{ c.isIdle }}"><button type="button" class="db-btn -quiet" onClick="{{ c.openEdit }}">Change</button><button type="button" class="db-btn -danger" onClick="{{ c.decline }}">{{ c.declineLabel }}</button><button type="button" class="db-btn -primary" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></sc-if>
-<sc-if value="{{ c.isChg }}"><button type="button" class="db-btn -quiet" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="db-btn -primary" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></sc-if>
-<sc-if value="{{ c.isDecl }}"><button type="button" class="db-btn -quiet" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="db-btn -danger -solid" onClick="{{ c.decline }}">{{ c.declineLabel }}</button></sc-if>
+<sc-if value="{{ c.can }}"><span class="db-acts ap-acts {{ c.actsCls }}">
+<sc-if value="{{ c.isIdle }}"><sc-if value="{{ c.canChange }}"><button type="button" class="db-btn" onClick="{{ c.openEdit }}">Change</button></sc-if><button type="button" class="db-btn -danger" onClick="{{ c.decline }}">{{ c.declineLabel }}</button><button type="button" class="db-btn -primary" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></sc-if>
+<sc-if value="{{ c.isChg }}"><button type="button" class="db-btn" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="db-btn -primary ap-wide" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></sc-if>
+<sc-if value="{{ c.isDecl }}"><button type="button" class="db-btn" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="db-btn -danger -solid" onClick="{{ c.decline }}">{{ c.declineLabel }}</button></sc-if>
 </span></sc-if>
 <sc-if value="{{ c.can }}" not><span class="db-tag">{{ c.waitFor }}</span></sc-if>
 </sc-if>

@@ -120,7 +120,7 @@ export default function (v: any, ctx: MobileCtx): any {
       // the rules speak to the caller ("your 5% limit"); the approver reads whose limit it is
       why: r.why, over: why.lines.map((t) => ({ t: t.replace(/\byour\b/, r.by + '’s') })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + (rmv ? removalApprover(s, r.by) : approverOf(s, tier, r.by)) : '',
       open: openLead(r),
-      st: r.st, isWait: r.st === 'wait', isOk: r.st === 'ok', isNo: r.st === 'no', can,
+      canChange: true, actsCls: '', st: r.st, isWait: r.st === 'wait', isOk: r.st === 'ok', isNo: r.st === 'no', can,
       toTag: tier === 'Admin' ? 'Needs admin access' : 'Manager',
       // approve with changes
       hasDisc: r.disc > 0, disc: String(disc), max, discId: 'apd' + r.id,
@@ -154,7 +154,7 @@ export default function (v: any, ctx: MobileCtx): any {
         ask: 'Remove ' + r.cps[0], off: 'An issued coupon. Only a manager can remove it.', over: [], hasDisc: false, hasCps: false,
         chips: NOTES_RM_NO.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })), chipsLabel: 'Reasons to keep it',
         noteLabel: 'Why the customer keeps it (' + r.by + ' sees this)', notePh: 'What should ' + r.by + ' tell the customer?',
-        approveLabel: 'Remove coupon', declineLabel: 'Keep coupon', isChg: false, editOpen: e.mode === 'decline', editCls: '-decl', isDecl: e.mode === 'decline', isIdle: e.mode !== 'decline',
+        canChange: false, actsCls: '-two', approveLabel: 'Remove coupon', declineLabel: 'Keep coupon', isChg: false, editOpen: e.mode === 'decline', editCls: '-decl', isDecl: e.mode === 'decline', isIdle: e.mode !== 'decline',
         doneLine: (r.st === 'ok' ? 'Removed · ' : 'Kept · ') + r.dBy + ' · ' + r.dAt, shrunk: false,
       } : {}),
     };

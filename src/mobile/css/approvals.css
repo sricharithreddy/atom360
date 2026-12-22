@@ -19,6 +19,7 @@
 .ap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ap-chipk { align-self: center; min-width: 52px; color: var(--m-sub, #5B6482); font-weight: 600; }
 .ap-btns { display: flex; gap: 8px; }
+.ap-btns .m-btn { min-width: 0; padding-left: 6px; padding-right: 6px; }
 .ap-open { align-self: flex-start; }
 .ap-done { margin: 0; font-size: 13px; font-weight: 600; }
 .ap-done.-ok { color: var(--green); }

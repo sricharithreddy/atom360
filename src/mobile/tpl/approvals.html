@@ -31,9 +31,9 @@
 <div class="ap-chips" role="group" aria-label="{{ c.chipsLabel }}"><sc-for list="{{ c.chips }}" as="ch"><button type="button" class="m-chip" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
 </div>
 </sc-if>
-<sc-if value="{{ c.isIdle }}"><div class="ap-btns"><button type="button" class="m-btn -danger -grow" onClick="{{ c.decline }}">{{ c.declineLabel }}</button><button type="button" class="m-btn -quiet" aria-expanded="false" onClick="{{ c.openEdit }}">Change</button><button type="button" class="m-btn -good -grow" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></div></sc-if>
-<sc-if value="{{ c.isChg }}"><div class="ap-btns"><button type="button" class="m-btn -quiet -grow" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="m-btn -good -grow" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></div></sc-if>
-<sc-if value="{{ c.isDecl }}"><div class="ap-btns"><button type="button" class="m-btn -quiet -grow" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="m-btn -danger -grow" onClick="{{ c.decline }}">{{ c.declineLabel }}</button></div></sc-if>
+<sc-if value="{{ c.isIdle }}"><div class="ap-btns"><sc-if value="{{ c.canChange }}"><button type="button" class="m-btn -grow" aria-expanded="false" onClick="{{ c.openEdit }}">Change</button></sc-if><button type="button" class="m-btn -danger -grow" onClick="{{ c.decline }}">{{ c.declineLabel }}</button><button type="button" class="m-btn -good -grow" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></div></sc-if>
+<sc-if value="{{ c.isChg }}"><div class="ap-btns"><button type="button" class="m-btn -grow" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="m-btn -good -grow" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></div></sc-if>
+<sc-if value="{{ c.isDecl }}"><div class="ap-btns"><button type="button" class="m-btn -grow" onClick="{{ c.cancel }}">Cancel</button><button type="button" class="m-btn -danger -grow" onClick="{{ c.decline }}">{{ c.declineLabel }}</button></div></sc-if>
 </sc-if>
 <sc-if value="{{ c.can }}" not><p class="m-banner -info">{{ c.waitFor }}</p></sc-if>
 <button type="button" class="m-btn -quiet -sm ap-open" onClick="{{ c.open }}">Open lead</button>
