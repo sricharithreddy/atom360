@@ -2603,6 +2603,7 @@ class Component extends DCLogic {
           const lost = !issued && (contacted ? rnd() < 0.3 * f2 : (age > 25 && rnd() < 0.3)) && lostAt <= TODAY_I;
           const aiq = ai && interested && conns.some(c => c.ai) && rnd() < 0.6;
           const cbP = contacted && rnd() < 0.35;
+          if (!contacted && !issued && !lost && (L.length * 31 + d) % 100 < 40) calls.length = 0;   // some leads are still waiting for their first call
           const cv = (L.length * 53 + d * 7) % 100, cu = (L.length * 29 + d * 3) % 100;   // coupon given with the policy, and whether it was used: again without touching the random sequence
           const cp = issued && cv < 46 ? ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'][cv < 18 ? 0 : cv < 31 ? 1 : cv < 40 ? 2 : 3] : '';
           const cpUseAt = offSun(issAt + 2 + (cu * 7) % 50), cpUseD = cp && cu < 72 && cpUseAt <= TODAY_I ? cpUseAt : -1;   // the day it was used at the service centre, often a later month
@@ -2662,7 +2663,7 @@ class Component extends DCLogic {
       const bdF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
       const bdPer = ['today', 'this', 'last', 'custom'].indexOf(this.state.stPer) >= 0 ? this.state.stPer : 'this';
       const bdC0 = isoI(this.state.stFrom || '2026-10-15'), bdC1 = isoI(this.state.stTo || '2026-11-08');
-      const bdBr = MYBR;   // as the other Stats tabs: the outlet in detail (All outlets compares them)
+      const bdBr = isAdmin ? 'all' : MYBR;   // admin access sees every outlet; a manager sees their own
       const crewAll = TEAM.filter(t => bdBr === 'all' || t.br === bdBr);
       const bdOwn = crewAll.some(t => t.n === bdF.own) ? bdF.own : 'all';
       const bdBy = ['src', 'yr', 'pt', 'own', 'br'].indexOf(this.state.bdBy) >= 0 && (this.state.bdBy !== 'br' || (isAdmin && bdBr === 'all')) ? this.state.bdBy : 'src';
@@ -2680,52 +2681,50 @@ class Component extends DCLogic {
         const tone = (v, t) => v >= t ? 'good' : (v >= t * 0.85 ? 'warn' : 'bad');
         const pctN = (n, d) => d ? n / d * 100 : 0;
         // targets: policies a month per telecaller; a period's share by working days
-        const polM = crew.reduce((s, t) => s + tgOf(t.n).pol, 0), polT = bdPer === 'this' ? polM : Math.max(1, Math.round(polM / NOV_WD * wdB));
-        const proj = bdPer === 'this' ? Math.round(ISS.length / wdB * NOV_WD) : null;
+        const tgtPol = (arr) => { const m = arr.reduce((s, t) => s + tgOf(t.n).pol, 0); return bdPer === 'this' ? m : Math.max(1, Math.round(m / NOV_WD * wdB)); };
+        const polT = tgtPol(crew), proj = bdPer === 'this' ? Math.round(ISS.length / wdB * NOV_WD) : null;
         const rateTgt = (arr) => arr.length ? arr.reduce((s, l) => s + (rrt[l.src] || 0), 0) / arr.length : 0;   // weighted by what fell due
-        const dueRen = DUE.filter(l => l.issued).length, rNow = pctN(dueRen, DUE.length), rT = rateTgt(DUE);
-        const prem = sumOf(ISS, l => l.prem), aoN = sumOf(ISS, l => (l.ao || []).length), aoP = sumOf(ISS, l => l.aoP || 0), zdN = ISS.filter(l => (l.ao || []).indexOf('zd') >= 0).length;
+        const prem = sumOf(ISS, l => l.prem), aoP = sumOf(ISS, l => l.aoP || 0), tax = sumOf(ISS, l => l.prem - Math.round(l.prem / 1.18));
         const lw = {}; LOST.forEach(l => { lw[l.lostWhy] = (lw[l.lostWhy] || 0) + 1; });
         const lwK = Object.keys(lw).sort((x, y) => lw[y] - lw[x]);
         const fmtPct = (v) => (v > 0 && v < 10 ? v.toFixed(1) : Math.round(v)) + '%';
-        const kpis = [
-          { k: 'Policies issued', v: nf(ISS.length), of: '/ ' + nf(polT), bar: Math.min(100, Math.round(pctN(ISS.length, polT))) + '%', barShow: true, sweep: true,
-            s: proj != null ? 'At this pace ' + nf(proj) + ' by 30 Nov' : fmtPct(pctN(ISS.length, polT)) + ' of target', tone: tone(proj != null ? proj : ISS.length, polT) },
-          { k: 'Renewal rate', v: DUE.length ? fmtPct(rNow) : '—', of: 'target ' + Math.round(rT) + '%', bar: Math.min(100, Math.round(rNow)) + '%', tick: Math.round(rT) + '%', barShow: DUE.length > 0, sweep: false,
-            s: nf(dueRen) + ' of ' + nf(DUE.length) + ' due were renewed', tone: DUE.length ? tone(rNow, rT) : '' },
-          { k: 'Premium collected', v: rs(prem), of: '', barShow: false, s: 'Avg ' + avgR(prem, ISS.length) + ' a policy', tone: '' },
-          { k: 'Add-ons a policy', v: avg1(aoN, ISS.length), of: '', barShow: false, s: avgR(aoP, ISS.length) + ' add-on premium a policy', tone: '' }
-        ].map(x => ({ ...x, cls: x.tone ? '-' + x.tone : '', sweepCls: x.sweep ? '-sweep' : '', tickShow: !!x.tick }));
 
-        // renewals by lead type: what fell due in the period, where it stands now, and the renewal rate against its target
-        const later = bdPer === 'this' ? P.filter(l => l.exp > TODAY_I && l.exp <= 90 && !l.issued && !l.lost) : [];
-        const stat = (arr) => { const o = { due: arr.length, ren: 0, lost: 0, prog: 0, none: 0 }; arr.forEach(l => { if (l.issued) o.ren++; else if (l.lost) o.lost++; else if (l.contacted) o.prog++; else o.none++; }); return o; };
-        const srcRow = (label, arr, tgt, laterN) => {
-          const o = stat(arr), r = pctN(o.ren, o.due), ach = tgt ? r / tgt * 100 : 0;
-          return { label, due: nf(o.due), ren: nf(o.ren), lost: nf(o.lost), prog: nf(o.prog), none: nf(o.none), noneCls: o.none ? '-bad' : '', later: bdPer === 'this' ? nf(laterN) : '—',
-            rate: o.due ? fmtPct(r) : '—', tgt: Math.round(tgt) + '%', w: Math.min(100, Math.round(r)) + '%', tick: Math.min(100, Math.round(tgt)) + '%', ach: o.due && tgt ? fmtPct(ach) : '—', cls: o.due ? '-' + tone(r, tgt) : '' };
+        // key numbers: policies issued, and premium collected split into gross premium, add-ons and taxes (premiums include GST)
+        const issToday = P.filter(l => l.issD === TODAY_I).length;
+        const part = (k, v, c) => ({ k, v: rs(v), p: prem ? Math.round(v / prem * 100) + '%' : '—', w: prem ? (v / prem * 100).toFixed(1) + '%' : '0%', c });
+        const km = {
+          n: nf(ISS.length), of: 'of ' + nf(polT) + (bdPer === 'this' ? ' target this month · ' + nf(issToday) + ' today' : ' target'),
+          w: Math.min(100, Math.round(pctN(ISS.length, polT))) + '%',
+          pace: proj != null ? 'At this pace ' + nf(proj) + ' by 30 Nov' : fmtPct(pctN(ISS.length, polT)) + ' of target', cls: '-' + tone(proj != null ? proj : ISS.length, polT),
+          prem: rs(prem), avg: ISS.length ? avgR(prem, ISS.length) + ' a policy' : 'No policy in this period',
+          split: [part('Gross premium', prem - aoP - tax, '-gross'), part('Add-ons', aoP, '-addon'), part('Taxes (GST)', tax, '-tax')]
         };
-        const srcRows = SRC.map(sv => srcRow(sv, DUE.filter(l => l.src === sv), rrt[sv] || 0, later.filter(l => l.src === sv).length)).filter(r => r.due !== '0' || r.later !== '0');
-        const srcTot = srcRow('All lead types', DUE, rT, later.length);
 
-        // funnel of what fell due
-        // what happened to the policies that fell due (Dec 2026: the manager's stages)
-        const open = (l) => !l.issued && !l.lost;
-        const F = { due: DUE.length };
-        const pW = (n) => F.due ? Math.round(n / F.due * 100) + '%' : '—';
-        const fw = (n) => F.due ? Math.max(1.5, n / F.due * 100).toFixed(1) + '%' : '0%';
-        const fRow = (k, n, c, hint) => ({ k, n: nf(n), p: '(' + pW(n) + ')', w: fw(n), c, hint });
-        const funnel = [
-          fRow('Due', F.due, '-n0', 'Policies that ended in the period'),
-          fRow('Attempted', DUE.filter(l => (l.calls || []).length > 0).length, '-n1', 'Called at least once'),
-          fRow('Contacted', DUE.filter(l => l.contacted).length, '-n2', 'Spoke to the customer')
+        // lead status of the policies that fell due: every number also as a share of Due
+        const open = (l) => !l.issued && !l.lost, tried = (l) => (l.calls || []).length > 0;
+        const STAGES = [
+          { k: 'Due', hint: 'Policies that ended in the period', f: () => true },
+          { k: 'Attempted', hint: 'Called at least once', f: tried },
+          { k: 'Contacted', hint: 'Spoke to the customer', f: (l) => l.contacted },
+          { k: 'Follow-up', hint: 'Spoke, still open', f: (l) => l.contacted && open(l), c: '-warn' },
+          { k: 'Converted', hint: 'Policy issued', f: (l) => l.issued, c: '-good' },
+          { k: 'Lost', hint: 'Renewed elsewhere or said no', f: (l) => l.lost, c: '-lost' },
+          { k: 'Not reachable', hint: 'Called, never answered', f: (l) => tried(l) && !l.contacted && open(l), c: '-bad' }
         ];
-        const funnelOut = [
-          fRow('Follow-up', DUE.filter(l => l.contacted && open(l)).length, '-warn', 'Spoke, still open: callback or in talks'),
-          fRow('Converted', DUE.filter(l => l.issued).length, '-good', 'Policy issued'),
-          fRow('Lost', DUE.filter(l => l.lost).length, '-lost', 'Renewed elsewhere or said no'),
-          fRow('Not reachable', DUE.filter(l => (l.calls || []).length > 0 && !l.contacted && open(l)).length, '-bad', 'Called, never answered')
-        ];
+        const share = (n, d) => !d ? '—' : (n && Math.round(n / d * 100) === 0 ? '<1%' : Math.round(n / d * 100) + '%');
+        const stageCells = (arr) => STAGES.map(st => { const n = arr.filter(st.f).length; return { k: st.k, n: nf(n), p: '(' + share(n, arr.length) + ')', v: nf(n) + ' (' + share(n, arr.length) + ')', c: st.c || '', hint: st.hint }; });
+        const typeRow = (label, arr, tgt) => {
+          const r = pctN(arr.filter(l => l.issued).length, arr.length);
+          return { label, cells: stageCells(arr), tgt: Math.round(tgt) + '%', ach: arr.length && tgt ? Math.round(r / tgt * 100) + '%' : '—', cls: arr.length ? '-' + tone(r, tgt) : '' };
+        };
+        const typeRows = SRC.map(sv => ({ sv, arr: DUE.filter(l => l.src === sv) })).filter(x => x.arr.length).map(x => typeRow(x.sv, x.arr, rrt[x.sv] || 0));
+        const typeTot = typeRow('All lead types', DUE, rateTgt(DUE));
+        const notCalled = DUE.filter(l => open(l) && !l.contacted && !tried(l)).length;
+
+        // outlets (admin access): the same columns, one row an outlet
+        const outRow = (name, ts, iss, due) => ({ name, issued: nf(iss.length), of: 'of ' + nf(tgtPol(ts)), prem: rs(sumOf(iss, l => l.prem)), cells: stageCells(due) });
+        const outRows = BRS3.map(b => outRow(b, crew.filter(t => t.br === b), ISS.filter(l => l.br === b), DUE.filter(l => l.br === b)));
+        const outTot = outRow('All outlets', crew, ISS, DUE);
 
         // mix and upsell of the policies issued, by the chosen view
         const YRS = ['1st year', '2nd year', '3rd year', '4th year', '5th year', '6th year', '7th year'];
@@ -2745,13 +2744,11 @@ class Component extends DCLogic {
 
         const opt2 = (vals, cur) => vals.map(v => ({ val: v[0], label: v[1], on: v[0] === cur }));
         this.__bd[bdKey] = {
-          isAdmin, title: 'Board', scope: (bdBr === 'all' ? 'All outlets' : bdBr) + (bdOwn === 'all' ? '' : ' · ' + bdOwn) + ' · ' + (bdPer === 'today' ? 'Today, ' + dLabel(TODAY_I) : (bdPer === 'last' ? 'October 2026' : 'November 2026, ' + perTxt + ' so far')),
-          periods: [['today', 'Today'], ['this', 'This month'], ['last', 'Last month']].map(p => ({ label: p[1], sel: p[0] === bdPer ? 'true' : 'false', pick: () => this.setState({ bdPer: p[0] }) })),
-          brOpts: opt2([['all', 'All outlets']].concat(BRS3.map(b => [b, b])), bdBr), onBr: (e) => this.setState({ bdBr: e.target.value, bdOwn: 'all', bdBy: this.state.bdBy === 'br' ? 'src' : this.state.bdBy }),
-          ownOpts: opt2([['all', 'All telecallers']].concat(crewAll.map(t => [t.n, t.n + (isAdmin && bdBr === 'all' ? ' · ' + t.br : '')])), bdOwn), onOwn: (e) => this.setState({ bdOwn: e.target.value }),
-          kpis, perTxt,
-          srcRows, srcTot, srcNote: 'Policies that ended ' + perTxt + ', and where each stands now.' + (bdPer === 'this' ? ' Due later this month: not renewed yet.' : ''), laterShow: bdPer === 'this',
-          funnel, funnelOut, funnelNote: nf(F.due) + ' policies fell due ' + perTxt,
+          isAdmin, km, stageCols: STAGES.map(st => ({ t: st.k, hint: st.hint })), stages: typeTot.cells, typeRows, typeTot,
+          scope: (bdBr === 'all' ? 'All ' + BRS3.length + ' outlets' : bdBr + ' outlet') + (bdOwn === 'all' ? '' : ' · ' + bdOwn) + ' · ' + (bdPer === 'today' ? 'Today, ' + dLabel(TODAY_I) : (bdPer === 'last' ? 'October 2026' : dLabel(b0) + ' to ' + dLabel(b1) + (bdPer === 'this' ? ' (so far)' : ''))),
+          lsNote: nf(DUE.length) + ' policies due ' + perTxt,
+          lsFoot: 'Percentages are of Due. Follow-up: spoke, still open. Not reachable: called, never answered. ' + (notCalled ? nf(notCalled) + ' not called yet.' : 'Every due policy has been called.') + ' Converted counts only policies due in this period; policies issued above also counts renewals due on other dates.',
+          outShow: bdBr === 'all' && bdOwn === 'all', outRows, outTot,
           byOpts, mixRows, mixTot, byLabel: (byOpts.find(o => o.sel === 'true') || byOpts[0]).label, mixNote: nf(ISS.length) + ' policies issued ' + perTxt,
           aoRows, aoNote: 'Share of ' + nf(elig.length) + ' policies with own-damage cover',
           lostRows: lostRows2, lostNone: LOST.length === 0, lostNote: nf(LOST.length) + ' leads lost ' + perTxt
@@ -2761,9 +2758,9 @@ class Component extends DCLogic {
 
       // the team's day (always today), for the outlet chosen above
       this.__tm = this.__tm || {};
-      const tmKey = meK + bdBr + JSON.stringify(tgS) + Object.keys(this.state.renSet || {}).length;
+      const tmKey = meK + MYBR + JSON.stringify(tgS) + Object.keys(this.state.renSet || {}).length;
       if (!this.__tm[tmKey]) {
-        const crew = crewAll, wdSoFar = wDays(61, TODAY_I);
+        const crew = TEAM.filter(t => t.br === MYBR), wdSoFar = wDays(61, TODAY_I);   // the Calling tab is the outlet in detail
         const blank = () => ({ calls: 0, conn: 0, ai: 0, aiConn: 0, ren: 0, lost: 0, mon: 0, prem: 0, cbMiss: 0, exp3: 0, warm: 0, noOut: 0, callsT: 0, monT: 0 });
         const by = {}; crew.forEach(t => { by[t.n] = { ...blank(), callsT: tgOf(t.n).calls, monT: tgOf(t.n).pol }; });
         SD.forEach(l => { const o = by[l.own]; if (!o) return;
@@ -2786,15 +2783,15 @@ class Component extends DCLogic {
         ].map(a => ({ k: a.k, n: nf(tot[a.key]), who: who(a.key) || 'Nobody', tone: !tot[a.key] ? 'good' : (a.bad ? 'bad' : 'warn') }));
         this.__tm[tmKey] = {
           rows: crew.map(t => ({ ...rowOf2(t.n, t.br, by[t.n]), open: () => this.setState({ view: 'stats', open: false, msg: null, stTab: 'calls', stPer: 'today', stF: { src: 'all', ai: 'all', pt: 'all', own: isAdmin ? 'all' : t.n } }) })),
-          total: rowOf2('Team', crew.length + ' callers', tot), att: attTm, asOf: 'Today, ' + dLabel(TODAY_I) + ' · till 1:00 pm'
+          total: rowOf2('Team', crew.length + ' callers', tot), att: attTm, asOf: MYBR + ' outlet · Today, ' + dLabel(TODAY_I) + ' · till 1:00 pm'
         };
       }
       tmVals = this.__tm[tmKey];
     }
 
-    const stTabs0 =(isAdmin ? [{ id: 'own', label: 'All outlets' }] : []).concat([{ id: 'over', label: 'Lead status' }, { id: 'calls', label: 'Calling performance' }]);   // Dec 2026: two clear sections; Lead funnel sits in Lead status, Leaderboard in Calling performance
+    const stTabs0 =(isAdmin && this.__alt ? [{ id: 'own', label: 'All outlets' }] : []).concat([{ id: 'over', label: 'Lead status' }, { id: 'calls', label: 'Calling performance' }]);   // Dec 2026: two clear sections; Lead funnel sits in Lead status, Leaderboard in Calling performance
     const stTab0 = ({ leads: 'over', board: 'calls' })[this.state.stTab] || this.state.stTab;
-    const stTab = stTabs0.some(t => t.id === stTab0) ? stTab0 : (isAdmin ? 'own' : 'over'), stPer = this.state.stPer || 'this';
+    const stTab = stTabs0.some(t => t.id === stTab0) ? stTab0 : (isAdmin && this.__alt ? 'own' : 'over'), stPer = this.state.stPer || 'this';
     const stF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
     const stKey = JSON.stringify([meK, tgS, stTab, stPer, this.state.stFrom, this.state.stTo, stF, this.state.stBy, this.state.lbBy, this.state.lbScope, this.state.stExp]);
     if (this.__stKey !== stKey) {
@@ -3755,26 +3752,25 @@ class Component extends DCLogic {
     const owTg = (b) => sumT(TEAM.filter(t => t.br === b).map(t => t.n), 'pol'), owTgAll = OUTLETS.reduce((a, b) => a + owTg(b), 0);
     const owInc = TEAM.reduce((a, t) => a + incAmt(pyD.perOwn[t.n] || 0, pyD.perOwnB[t.n] || 0, tgOf(t.n).pol), 0);   // incentive the callers have earned so far
     const owSpend = wlSpent + owSum('cp') + owInc, owPace = Math.round(owSum('mon') * wdFac);
-    const owPer = pyTot / Math.max(1, owSpend), owFg = (n, t) => n >= t ? '#166534' : (n >= t * 0.85 ? '#9A3412' : '#A3134F');
+    const owFg = (n, t) => n >= t ? '#166534' : (n >= t * 0.85 ? '#9A3412' : '#A3134F');
     const owRange = dLabel(MON1) + ' to ' + dLabel(TODAY_I);
     const owTiles = [
       { id: 'today', k: 'Renewed today', v: nf(owSum('today')), s: nf(owSum('mon')) + ' of ' + nf(owTgAll) + ' this month. On pace for ' + nf(owPace) + '.', fg: owFg(owPace, owTgAll) },
       { id: 'prem', k: 'Premium this month', v: rs(owSum('prem')), s: rs(owSum('prem') / Math.max(1, owSum('mon'))) + ' a policy', fg: '#3A4466' },
-      { id: 'inc', k: 'Your income this month', v: rs(pyTot), s: 'Before TDS, via your broker' + (octShort ? '. ' + rs(octShort) + ' of October still due.' : '.'), fg: octShort ? '#9A3412' : '#3A4466' },
-      { id: 'kept', k: 'Own customers kept', v: pc(owSum('kept'), owSum('due')), s: nf(owSum('kept')) + ' of ' + nf(owSum('due')) + ' whose policy ended this month', fg: '#3A4466' },
+      { id: 'kept', k: 'Renewal rate, own customers', v: pc(owSum('kept'), owSum('due')), s: nf(owSum('kept')) + ' of ' + nf(owSum('due')) + ' own, service and sales customers due this month renewed', fg: '#3A4466' },
       { id: 'lost', k: 'Lost this month', v: nf(owSum('lost')), s: nf(owSum('online')) + ' online, ' + nf(owSum('agent')) + ' other dealer or agent. ' + rs(owSum('lostPrem')) + ' premium.', fg: '#3A4466' },
       { id: 'exp3', k: 'Ending in 3 days, not called', v: nf(owSum('exp3')), s: owSum('exp3') ? 'Call these first.' : 'None right now', fg: owSum('exp3') ? '#A3134F' : '#166534' },
-      { id: 'spend', k: 'Spent this month', v: rs(owSpend), s: 'Wallet ₹' + nf(wlSpent) + ' · coupons ₹' + nf(owSum('cp')) + ' · incentive ₹' + nf(owInc) + '. ₹' + nf(owPer) + ' earned per ₹1.', fg: '#3A4466' }
+      { id: 'spend', k: 'Spent this month', v: rs(owSpend), s: 'Wallet ₹' + nf(wlSpent) + ' · coupons ₹' + nf(owSum('cp')) + ' · incentive ₹' + nf(owInc) + '.', fg: '#3A4466' }
     ];
     const owWorst = Math.max(...OUTLETS.map(b => owBy[b].exp3));   // red marks the one outlet with the most uncalled, not every row
-    const owCells = (o, tg, pay, row) => [nf(o.today), nf(o.mon) + ' of ' + nf(tg), rs(o.prem), rs(pay), pc(o.kept, o.due), nf(o.lost), nf(o.exp3)].map((v, i) => ({ v, fg: i === 6 && row && o.exp3 && o.exp3 === owWorst ? '#A3134F' : '#0B1A47',
+    const owCells = (o, tg, row) => [nf(o.today), nf(o.mon) + ' of ' + nf(tg), rs(o.prem), pc(o.kept, o.due), nf(o.lost), nf(o.exp3)].map((v, i) => ({ v, fg: i === 5 && row && o.exp3 && o.exp3 === owWorst ? '#A3134F' : '#0B1A47',
       bd: i === 1 ? 'block' : 'none', bw: Math.min(100, Math.round(o.mon / Math.max(1, tg) * 100)) + '%', bc: o.mon / Math.max(1, tg) >= 0.85 * wdGone / NOV_WD ? '#166534' : '#9A3412' }));   // green when level with the month so far
     const owTot = {}; ['today', 'mon', 'prem', 'due', 'kept', 'lost', 'exp3'].forEach(k => { owTot[k] = owSum(k); });
     const owVals = {
       head: 'All ' + OUTLETS.length + ' outlets · ' + owRange + ' (so far)', tiles: owTiles,
-      cols: ['Renewed today', 'This month', 'Premium', 'Your income', 'Own customers kept', 'Lost', 'Ending in 3 days, not called'].map(t => ({ t })),
-      rows: OUTLETS.map(b => ({ name: b, sub: TEAM.filter(t => t.br === b).length + ' callers', cells: owCells(owBy[b], owTg(b), pyD.perBr[b] || 0, true) })),
-      total: { name: 'All outlets', sub: TEAM.length + ' callers', cells: owCells(owTot, owTgAll, pyTot) },
+      cols: ['Renewed today', 'This month', 'Premium', 'Own renewal rate', 'Lost', 'Ending in 3 days, not called'].map(t => ({ t })),
+      rows: OUTLETS.map(b => ({ name: b, sub: TEAM.filter(t => t.br === b).length + ' callers', cells: owCells(owBy[b], owTg(b), true) })),
+      total: { name: 'All outlets', sub: TEAM.length + ' callers', cells: owCells(owTot, owTgAll) },
       note: 'The other Stats tabs show the ' + MYBR + ' outlet in detail.'
     };
     // ---- Download what is on the Stats screen as a spreadsheet file. Who may: Admin → Security → Downloads.
@@ -3784,7 +3780,11 @@ class Component extends DCLogic {
       const leadsRows = () => [[c.byLabel].concat(c.cols.map(x => x.t))].concat(c.rows.concat([c.total]).map(r => [r.label].concat(r.cells.map(cell))));
       const boardRows = () => [['Rank', 'Caller', 'Outlet'].concat(c.lbCols.map(x => x.t))].concat(c.lbRows.map(r => [r.rank, r.name, r.br].concat(r.cells.map(cell))));
       if (stTab === 'calls') return [['Caller'].concat(c.pCols.map(x => x.t))].concat(c.pRows.map(r => [r.name].concat(r.cells.map(cell)))).concat([[]], boardRows());
-      return [['Measure', 'Value', 'Note']].concat(c.oTiles.map(t => [t.k, t.v + (t.of ? ' ' + t.of : ''), t.s])).concat(c.att.map(a => ['Needs attention: ' + a.k, a.n, 'Today'])).concat(c.lostRows.map(l => ['Lost: ' + l.k, l.n, l.p])).concat([[]], leadsRows()); };
+      const head = bdVals ? [['Measure', 'Value', 'Note'], ['Total policies issued', bdVals.km.n, bdVals.km.of], ['Premium collected', bdVals.km.prem, bdVals.km.avg]].concat(bdVals.km.split.map(x => [x.k, x.v, x.p]))
+        .concat([[], ['Lead type'].concat(bdVals.stageCols.map(x => x.t), ['Target', 'Achieved'])], bdVals.typeRows.concat([bdVals.typeTot]).map(r => [r.label].concat(r.cells.map(x => x.v), [r.tgt, r.ach])),
+          bdVals.outShow ? [[], ['Outlet', 'Policies issued', 'Premium collected'].concat(bdVals.stageCols.map(x => x.t))].concat(bdVals.outRows.concat([bdVals.outTot]).map(r => [r.name, r.issued, r.prem].concat(r.cells.map(x => x.v)))) : [], [[]])
+        : [['Measure', 'Value', 'Note']].concat(c.oTiles.map(t => [t.k, t.v + (t.of ? ' ' + t.of : ''), t.s]));
+      return head.concat(c.att.map(a => ['Needs attention: ' + a.k, a.n, 'Today'])).concat(c.lostRows.map(l => ['Lost: ' + l.k, l.n, l.p])).concat([[]], leadsRows()); };
     const stDl = () => { const tabName = (stTabs0.find(t => t.id === stTab) || stTabs0[0]).label, name = 'Stats ' + tabName + ' ' + dLabel(TODAY_I) + '.csv';
       const csv = '﻿' + [[tabName + ' · ' + (stTab === 'own' ? owVals.head : this.__stCore.overNote)]].concat(dlRows()).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
       try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { /* no file system in this preview: the note below still shows */ }
@@ -3931,7 +3931,6 @@ class Component extends DCLogic {
         (rp.at === '9 am' ? 'Yesterday: ' : 'Today: ') + rpD.tN + ' policies issued, ' + rs(rpD.tP) + ' premium.',
         'November so far: ' + nf(rpD.mN) + ' policies, ' + rs(rpD.mP) + ' · renewal rate ' + rpD.rate + '%.',
         rpD.nr + ' policies end in ' + rpEsc + (rpEsc === 1 ? ' day' : ' days') + ' and no one has reached the customer.',
-        'Your income this month: ' + rs(pyTot) + '. ' + rs(octShort) + ' of October payout has not come through the broker yet.',
         'Lost this month: ' + nf(owSum('lost')) + ' (' + nf(owSum('online')) + ' online, ' + nf(owSum('agent')) + ' to another dealer or agent).',
         'Spent this month: ' + rs(owSpend) + '. Wallet balance ₹' + nf(wl.bal) + '.'
       ].map(t => ({ t })),

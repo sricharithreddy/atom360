@@ -1,6 +1,4 @@
 import type { MobileCtx } from '../logic';
-import { DEMO_TODAY } from '../added';
-import { pickupsOf, inr } from '../pickup';
 
 /** Phone-only values for the Stats screen (m.stats.*). Nothing here changes a number: it only regroups
  *  what the board computed (pairs table headers with their cells) and keeps a few open/closed flags. */
@@ -84,19 +82,10 @@ export default function (v: any, ctx: MobileCtx): any {
     pick: () => { if (typeof st.onLbScope === 'function') st.onLbScope({ target: { value: o.val } }); },
   }));
 
-  // ---- all outlets (Admin): the board's tiles, plus the cash and cheques field staff still hold ----
+  // ---- all outlets (Admin, phone) ----
   const isOwn = ctx.shown(st.ownShow);
   const ow = st.ow || {};
-  const held = pickupsOf(ctx).filter((p) => p.status === 'collected' && !p.recd && p.got && p.got.mode !== 'UPI');
-  const heldAmt = held.reduce((a, p) => a + (p.got ? p.got.amt : 0), 0);
-  const oldest = held.reduce((a, p) => Math.max(a, Math.round((Date.parse(DEMO_TODAY) - Date.parse(p.day)) / 86400000)), 0);
-  const cash = {
-    id: 'cash', k: 'Cash not yet with accounts', v: held.length ? inr(heldAmt) : '₹0',
-    s: held.length ? one(held.length, 'payment', 'payments') + ' with field staff. ' + (oldest > 0 ? 'Oldest ' + one(oldest, 'day', 'days') + '.' : 'All from today.') : 'Accounts has everything.',
-    fg: oldest > 0 ? '#A3134F' : held.length ? '#9A3412' : '#166534',
-  };
-  const owT = list(ow.tiles);
-  const ownTiles = owT.slice(0, 6).concat(owT.length ? [cash] : []).concat(owT.slice(6));
+  const ownTiles = list(ow.tiles);
   const outlets = list(ow.rows).concat(ow.total ? [{ ...ow.total, cls: '-total' }] : []).map((r: any) => {
     const pairs = zip(ow.cols, r.cells).map((p: any) => ({ k: p.k, v: p.v }));
     return { name: r.name, sub: r.sub, cls: r.cls || '', head: pairs[1] || { k: '', v: '' }, rest: [pairs[0]].concat(pairs.slice(2)).filter(Boolean) };

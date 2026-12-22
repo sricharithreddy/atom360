@@ -698,14 +698,18 @@ Stats dashboard instead of building on it. It is replaced by this:
 
 - **Board is the Stats dashboard.** For the manager and the admin the rail shows **Board** (it opens Stats; the separate Stats link is hidden)
   and **Approvals**. They land on Board. Telecallers keep Today and Stats as before.
-- **Two tabs:** **Lead status** (the overview tiles, then Renewals by lead type with the renewal rate against its target, Where the due policies
-  stand, the existing Needs attention, Why we lost, Coupons, Payment pickups, Lead funnel and Breakdown, then Policies issued: mix and upsell and
-  Add-on take-up) and **Calling performance** (Team today, then the existing Calling and Leaderboard). The admin also keeps All outlets.
-  Old links to the Overview, Lead funnel, Calling or Leaderboard tabs open the tab that now holds them.
-- **Every filter applies to the new tables:** Today, This month, Last month and **Custom** dates, lead type, AI assisted, policy type and caller.
-- **Where the due policies stand** counts the policies that fell due in the period: Due, Attempted (called at least once), Contacted, then
-  Follow-up (spoke, still open), Converted (renewed), Lost and Not reachable (called, never answered). Each shows the number and its share of Due,
-  for example 188 (100%), 84 (45%).
+- **Two tabs:** **Lead status** and **Calling performance** (Team today, Calling, Leaderboard; Kukatpally outlet). The admin's separate All outlets
+  tab is gone from the desktop; the phone keeps it. Old tab links open the tab that now holds them.
+- **Lead status, top to bottom:** two key numbers (**Total policies issued** against target; **Premium collected** split into Gross premium,
+  Add-ons and Taxes; premiums include GST, so tax is premium minus premium ÷ 1.18), then **Lead status** of the policies due (Due, Attempted,
+  Contacted, Follow-up, Converted, Lost, Not reachable, each as number and share of Due, in total and by lead type, with target renewal rate
+  and achievement), then **Outlets** (admin access, same columns), then mix and upsell and add-on take-up, then the older overview sections
+  (for the admin under "Kukatpally outlet in detail"). The admin's numbers cover all three outlets; a manager's cover their own.
+- **Attempted** is at least one call; **Follow-up** is spoke and still open; **Not reachable** is called, never answered. Due = Converted + Lost +
+  Follow-up + Not reachable + not called yet. Converted counts policies due in the period; policies issued also counts early and late renewals.
+- **Every filter applies:** Today, This month, Last month, **Custom** dates, lead type, AI assisted, policy type and caller.
+- **No income or cash-with-accounts figures** are shown (desktop and phone): the product does not have that data. Payment pickups keep
+  their rows and the "Accounts has it" action.
 - **Approvals is its own page**, a table: Customer, Policy (insurer, premium, days to expiry), Asked for, Why it needs approval, Caller's reason
   (with who asked and when), and the decision (Approve, Decline, Change; or who it waits for). Clicking a row opens the lead.
 - **One panel per action.** Nothing to fill in until a button is pressed. **Decline** opens the reason box with reasons for declining only, and
@@ -713,9 +717,9 @@ Stats dashboard instead of building on it. It is replaced by this:
   required once you change something, and notes for approvals only. Cancel closes either. The phone cards work the same way.
 - Ready-made notes name the action or condition ("Offer up to your own 5% first, then ask again"), and only appear when they apply.
   Waiting and Decided tabs; the approved-this-month line at the bottom.
-- Both pages sit in a centred column (up to 1320px) with space on each side. Below about 1480px the approvals table wraps text and the buttons.
+- Both pages sit in a centred white sheet (up to 1320px) with the page tint on each side. Below about 1480px the approvals table wraps text and the buttons.
 - On the phone the manager's home is the dashboard; Back on it does not bounce to Today.
-- Files: `src/desk/lead-status.html`, `upsell.html`, `team-today.html` and `approvals-page.html`, placed by rules in `src/desk/inject.ts`; numbers
+- Telecallers keep their four overview tiles. Files: `src/desk/lead-status.html`, `upsell.html`, `team-today.html` and `approvals-page.html`, placed by rules in `src/desk/inject.ts`; numbers
   from the `bd` block in `prototype/V35.dc.html` (it follows `stPer`, `stFrom`, `stTo` and `stF`).
 
 ## Admin brought in line with the sales CRM (Dec 2026)

@@ -137,7 +137,6 @@ export default function (v: any, ctx: MobileCtx): any {
   const vis = all.filter((x) => x.status !== 'cancelled');
   const today = vis.filter((x) => x.status === 'new' || x.day === DEMO_TODAY || (x.status === 'collected' && !x.recd));
   const got = vis.filter((x) => x.status === 'collected');
-  const withExec = got.filter((x) => !x.recd);   // not confirmed by accounts yet, whoever holds it
   const confirmRecd = (x: Pickup) => ctx.confirm({
     title: 'Accounts has received it?', body: (x.got ? x.got.mode + ' ' + inr(x.got.amt) : 'The payment') + ' from ' + x.name + ', collected by ' + x.exec + '. Confirm only after accounts has counted it or holds the cheque.', yes: 'Accounts has it',
     run: () => {
@@ -152,7 +151,6 @@ export default function (v: any, ctx: MobileCtx): any {
     kpis: [
       { k: 'To collect', v: String(open.length), s: inr(open.reduce((a, x) => a + x.amt, 0)) },
       { k: 'Collected', v: String(got.length), s: inr(got.reduce((a, x) => a + (x.got ? x.got.amt : 0), 0)) },
-      { k: 'Not yet with accounts', v: String(withExec.length), s: withExec.length ? inr(withExec.reduce((a, x) => a + (x.got ? x.got.amt : 0), 0)) : 'Accounts has confirmed all' },
     ],
     rows: today.slice().sort((a, b) => rank(a) - rank(b)).map((x) => ({
       name: x.name, car: x.car, who: x.exec + ' · for ' + x.owner,
