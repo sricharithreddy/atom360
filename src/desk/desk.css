@@ -731,17 +731,39 @@ section[aria-label="Stats"], .dk-page { background: #FFFFFF; min-height: calc(10
 .db-splitbar .-gross, .db-sk i.-gross { background: #3B4CE8; }
 .db-splitbar .-addon, .db-sk i.-addon { background: #16A34A; }
 .db-splitbar .-tax, .db-sk i.-tax { background: #F59E0B; }
-.db-stages { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
-.db-stage { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; background: #F3F5FD; }
-.db-stage span { font-size: 12.5px; font-weight: 600; color: #3A4466; }
-.db-stage strong { font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.db-stage small { font-size: 13px; font-weight: 600; color: #3A4466; }
-.db-stage.-warn { background: #FFF6E8; } .db-stage.-good { background: #EAF8EF; } .db-stage.-lost { background: #FDEFF6; } .db-stage.-bad { background: #FDEEEC; }
+.db-stages { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-bottom: 10px; border: 1px solid rgba(11,26,71,0.12); border-radius: 12px; overflow: hidden; background: #FFFFFF; }
+.db-stage { display: flex; flex-direction: column; padding: 10px 14px 11px; }
+.db-stage + .db-stage { border-left: 1px solid rgba(11,26,71,0.08); }
+.db-stage + .db-stage.-grp { border-left-color: rgba(11,26,71,0.24); }
+.db .db-stage { color: #0B1A47; }
+.db-stage.-hi { background: #EEF8F1; }
+.db-stage span { font-size: 12px; font-weight: 600; color: #5B6482; }
+.db-stage strong { margin-top: 2px; font-size: 22px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.db-stage.-hi strong { color: #166534; }
+.db-stage small { font-size: 12px; font-weight: 500; color: #5B6482; font-variant-numeric: tabular-nums; }
 .db-table.db-ls th, .db-table.db-ls td { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
 .db-table.db-ls .-good { color: #166534; font-weight: 700; } .db-table.db-ls .-warn { color: #9A3412; } .db-table.db-ls .-lost { color: #A3134F; } .db-table.db-ls .-bad { color: #B42318; }
 .db-table.db-ls .-sep { border-left: 1px solid rgba(11,26,71,0.14); padding-left: 12px; }
 .db-table.db-ls small { font-size: 11.5px; color: #5B6482; font-weight: 500; }
-@media (max-width: 1500px) { .db-table.db-ls { font-size: 12.5px; } .db-stage { padding: 8px; } .db-stage strong { font-size: 18px; } .db-stage small { font-size: 11.5px; } .db-keys { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
+@media (max-width: 1500px) { .db-table.db-ls { font-size: 12.5px; } .db-stage { padding: 8px 10px; } .db-stage strong { font-size: 21px; } .db-keys { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
+/* Lead status and outlets: the number first, its share under it; colour only on Converted and on the result against target */
+.db-table.db-lead th, .db-table.db-lead td { padding-top: 5px; padding-bottom: 5px; border-top-color: rgba(11,26,71,0.07); }
+.db-table.db-lead thead th { padding-top: 6px; border-top: 0; }
+.db-table.db-lead tbody th { font-size: 13.5px; }
+.db-table.db-lead tfoot th, .db-table.db-lead tfoot td { border-top: 1px solid rgba(11,26,71,0.24); }
+.db-lead .db-num { display: block; font-size: 14.5px; font-weight: 600; line-height: 1.2; }
+.db-lead .db-pct { display: block; font-size: 11px; font-weight: 500; line-height: 1.25; color: #5B6482; }
+.db-table.db-lead .db-num.-warn, .db-table.db-lead .db-num.-lost, .db-table.db-lead .db-num.-bad { color: inherit; }
+.db-table.db-lead .db-num.-zero { font-weight: 500; color: #7C85A6; }
+.db-table.db-lead .-hi { background: #EEF8F1; }
+.db-table.db-lead thead .-hi { color: #166534; border-radius: 10px 10px 0 0; }
+.db-table.db-lead tfoot .-hi { background: #E2F2E7; }
+.db-table.db-lead .-grp { border-left: 1px solid rgba(11,26,71,0.14); }
+.db-lead .db-ach { display: inline-block; min-width: 54px; padding: 3px 9px; border-radius: 999px; font-size: 13px; text-align: right; }
+.db-table.db-lead .db-ach.-good { background: #E2F2E7; }
+.db-table.db-lead .db-ach.-warn { background: #FDEFD9; }
+.db-table.db-lead .db-ach.-bad { background: #FCE7E5; }
+@media (max-width: 1180px) { .db-table.db-lead th, .db-table.db-lead td { padding-left: 4px; padding-right: 4px; } .db-table.db-ls.db-lead thead th { white-space: normal; line-height: 1.25; vertical-align: bottom; } .db-lead .db-ach { min-width: 0; padding: 3px 6px; } }
 
 /* Dec 2026 · Board → Coupons */
 .db-keys.-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }

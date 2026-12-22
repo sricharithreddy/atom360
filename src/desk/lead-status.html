@@ -17,20 +17,20 @@
 </div>
 <section class="db-card" aria-labelledby="dbL">
 <div class="db-card-h"><h2 id="dbL">Lead status</h2><span>{{ bd.lsNote }}</span></div>
-<div class="db-stages"><sc-for list="{{ bd.stages }}" as="sg"><div class="db-stage {{ sg.c }}" title="{{ sg.hint }}"><span>{{ sg.k }}</span><strong>{{ sg.n }} <small>{{ sg.p }}</small></strong></div></sc-for></div>
-<div class="db-scroll"><table class="db-table db-ls">
-<thead><tr><th scope="col">Lead type</th><sc-for list="{{ bd.stageCols }}" as="sh"><th scope="col" class="-n" title="{{ sh.hint }}">{{ sh.t }}</th></sc-for><th scope="col" class="-n -sep">Target renewal</th><th scope="col" class="-n">Achieved of target</th></tr></thead>
-<tbody><sc-for list="{{ bd.typeRows }}" as="lr"><tr><th scope="row">{{ lr.label }}</th><sc-for list="{{ lr.cells }}" as="lc"><td class="-n"><span class="{{ lc.c }}">{{ lc.v }}</span></td></sc-for><td class="-n -sep">{{ lr.tgt }}</td><td class="-n"><strong class="{{ lr.cls }}">{{ lr.ach }}</strong></td></tr></sc-for></tbody>
-<tfoot><tr><th scope="row">{{ bd.typeTot.label }}</th><sc-for list="{{ bd.typeTot.cells }}" as="lt"><td class="-n"><span class="{{ lt.c }}">{{ lt.v }}</span></td></sc-for><td class="-n -sep">{{ bd.typeTot.tgt }}</td><td class="-n"><strong class="{{ bd.typeTot.cls }}">{{ bd.typeTot.ach }}</strong></td></tr></tfoot>
+<div class="db-stages"><sc-for list="{{ bd.stages }}" as="sg"><div class="db-stage {{ sg.c }} {{ sg.col }}" title="{{ sg.hint }}"><span>{{ sg.k }}</span><strong>{{ sg.n }}</strong><small>{{ sg.p }}</small></div></sc-for></div>
+<div class="db-scroll"><table class="db-table db-ls db-lead">
+<thead><tr><th scope="col">Lead type</th><sc-for list="{{ bd.stageCols }}" as="sh"><th scope="col" class="-n {{ sh.col }}" title="{{ sh.hint }}">{{ sh.t }}</th></sc-for><th scope="col" class="-n -sep">Target renewal</th><th scope="col" class="-n">Achieved of target</th></tr></thead>
+<tbody><sc-for list="{{ bd.typeRows }}" as="lr"><tr><th scope="row">{{ lr.label }}</th><sc-for list="{{ lr.cells }}" as="lc"><td class="-n {{ lc.col }}"><span class="db-num {{ lc.c }} {{ lc.z }}">{{ lc.n }}</span><span class="db-pct">{{ lc.p }}</span></td></sc-for><td class="-n -sep">{{ lr.tgt }}</td><td class="-n"><strong class="db-ach {{ lr.cls }}">{{ lr.ach }}</strong></td></tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ bd.typeTot.label }}</th><sc-for list="{{ bd.typeTot.cells }}" as="lt"><td class="-n {{ lt.col }}"><span class="db-num {{ lt.c }} {{ lt.z }}">{{ lt.n }}</span><span class="db-pct">{{ lt.p }}</span></td></sc-for><td class="-n -sep">{{ bd.typeTot.tgt }}</td><td class="-n"><strong class="db-ach {{ bd.typeTot.cls }}">{{ bd.typeTot.ach }}</strong></td></tr></tfoot>
 </table></div>
 <p class="db-foot-note">{{ bd.lsFoot }}</p>
 </section>
 <sc-if value="{{ bd.outShow }}"><section class="db-card" aria-labelledby="dbOut">
 <div class="db-card-h"><h2 id="dbOut">Outlets</h2><span>Same period and filters</span></div>
-<div class="db-scroll"><table class="db-table db-ls">
-<thead><tr><th scope="col">Outlet</th><th scope="col" class="-n">Policies issued</th><th scope="col" class="-n">Premium collected</th><sc-for list="{{ bd.stageCols }}" as="oh"><th scope="col" class="-n" title="{{ oh.hint }}">{{ oh.t }}</th></sc-for></tr></thead>
-<tbody><sc-for list="{{ bd.outRows }}" as="orw"><tr><th scope="row">{{ orw.name }}</th><td class="-n"><strong>{{ orw.issued }}</strong> <small>{{ orw.of }}</small></td><td class="-n">{{ orw.prem }}</td><sc-for list="{{ orw.cells }}" as="oc"><td class="-n"><span class="{{ oc.c }}">{{ oc.v }}</span></td></sc-for></tr></sc-for></tbody>
-<tfoot><tr><th scope="row">{{ bd.outTot.name }}</th><td class="-n"><strong>{{ bd.outTot.issued }}</strong> <small>{{ bd.outTot.of }}</small></td><td class="-n">{{ bd.outTot.prem }}</td><sc-for list="{{ bd.outTot.cells }}" as="ot2"><td class="-n"><span class="{{ ot2.c }}">{{ ot2.v }}</span></td></sc-for></tr></tfoot>
+<div class="db-scroll"><table class="db-table db-ls db-lead">
+<thead><tr><th scope="col">Outlet</th><th scope="col" class="-n">Policies issued</th><th scope="col" class="-n">Premium collected</th><sc-for list="{{ bd.stageCols }}" as="oh"><th scope="col" class="-n {{ oh.col }}" title="{{ oh.hint }}">{{ oh.t }}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{ bd.outRows }}" as="orw"><tr><th scope="row">{{ orw.name }}</th><td class="-n"><span class="db-num">{{ orw.issued }}</span><span class="db-pct">{{ orw.of }}</span></td><td class="-n">{{ orw.prem }}</td><sc-for list="{{ orw.cells }}" as="oc"><td class="-n {{ oc.col }}"><span class="db-num {{ oc.c }} {{ oc.z }}">{{ oc.n }}</span><span class="db-pct">{{ oc.p }}</span></td></sc-for></tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ bd.outTot.name }}</th><td class="-n"><span class="db-num">{{ bd.outTot.issued }}</span><span class="db-pct">{{ bd.outTot.of }}</span></td><td class="-n">{{ bd.outTot.prem }}</td><sc-for list="{{ bd.outTot.cells }}" as="ot2"><td class="-n {{ ot2.col }}"><span class="db-num {{ ot2.c }} {{ ot2.z }}">{{ ot2.n }}</span><span class="db-pct">{{ ot2.p }}</span></td></sc-for></tr></tfoot>
 </table></div>
 </section></sc-if>
 </div>

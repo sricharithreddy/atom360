@@ -2701,8 +2701,10 @@ class Component extends DCLogic {
           { k: 'Lost', hint: 'Renewed elsewhere or said no', f: (l) => l.lost, c: '-lost' },
           { k: 'Not reachable', hint: 'Called, never answered', f: (l) => tried(l) && !l.contacted && open(l), c: '-bad' }
         ];
+        // on screen: one column carries the outcome (Converted), and a rule parts how far the calling got from where each lead stands
+        const colOf = (st) => st.k === 'Converted' ? '-hi' : (st.k === 'Follow-up' ? '-grp' : '');
         const share = (n, d) => !d ? '—' : (n && Math.round(n / d * 100) === 0 ? '<1%' : Math.round(n / d * 100) + '%');
-        const stageCells = (arr) => STAGES.map(st => { const n = arr.filter(st.f).length; return { k: st.k, n: nf(n), p: '(' + share(n, arr.length) + ')', v: nf(n) + ' (' + share(n, arr.length) + ')', c: st.c || '', hint: st.hint }; });
+        const stageCells = (arr) => STAGES.map(st => { const n = arr.filter(st.f).length; return { k: st.k, n: nf(n), p: share(n, arr.length), v: nf(n) + ' (' + share(n, arr.length) + ')', c: st.c || '', z: n ? '' : '-zero', col: colOf(st), hint: st.hint }; });
         const typeRow = (label, arr, tgt) => {
           const r = pctN(arr.filter(l => l.issued).length, arr.length);
           return { label, cells: stageCells(arr), tgt: Math.round(tgt) + '%', ach: arr.length && tgt ? Math.round(r / tgt * 100) + '%' : '—', cls: arr.length ? '-' + tone(r, tgt) : '' };
@@ -2778,7 +2780,7 @@ class Component extends DCLogic {
           viewLabel: (views.find(v => v.id === view) || views[0]).label, rows: vRows, total: vRow('All', cm)
         };
         this.__bd[bdKey] = {
-          cpd, isAdmin, km, stageCols: STAGES.map(st => ({ t: st.k, hint: st.hint })), stages: typeTot.cells, typeRows, typeTot,
+          cpd, isAdmin, km, stageCols: STAGES.map(st => ({ t: st.k, hint: st.hint, col: colOf(st) })), stages: typeTot.cells, typeRows, typeTot,
           scope: (bdBr === 'all' ? 'All ' + BRS3.length + ' outlets' : bdBr + ' outlet') + (bdOwn === 'all' ? '' : ' · ' + bdOwn) + ' · ' + (bdPer === 'today' ? 'Today, ' + dLabel(TODAY_I) : (bdPer === 'last' ? 'October 2026' : dLabel(b0) + ' to ' + dLabel(b1) + (bdPer === 'this' ? ' (so far)' : ''))),
           lsNote: nf(DUE.length) + ' policies due ' + perTxt,
           lsFoot: 'Percentages are of Due. Follow-up: spoke, still open. Not reachable: called, never answered. ' + (notCalled ? nf(notCalled) + ' not called yet.' : 'Every due policy has been called.') + ' Converted counts only policies due in this period; policies issued above also counts renewals due on other dates.',
