@@ -105,6 +105,9 @@
 .m-stats-hour-plot > span { display: block; width: 9px; border-radius: 3px 3px 0 0; }
 .m-stats-hour-n { font-size: calc(13px * var(--fs)); line-height: 1.2; font-weight: 600; color: var(--ink); }
 .m-stats-hour-ap { font-size: 12px; line-height: 1.2; color: var(--muted); }
+.m-stats-hour-c { font-size: 11px; line-height: 1.35; font-weight: 600; white-space: nowrap; letter-spacing: -0.02em; }
+.m-stats-hour-c.-calls { margin-top: 4px; color: var(--text); }
+.m-stats-hour-c.-conn { color: var(--primary-dark); }
 .m-stats-hrs th, .m-stats-hrs td { padding: 9px 0 9px 8px; text-align: left; border-top: 1px solid var(--line-soft); font-weight: 500; color: var(--text); }
 .m-stats-hrs thead th { font-size: 12px; font-weight: 700; color: var(--muted); border-top: 0; padding-top: 0; }
 .m-stats-hrs th:first-child { padding-left: 0; white-space: nowrap; color: var(--ink); font-weight: 600; }
