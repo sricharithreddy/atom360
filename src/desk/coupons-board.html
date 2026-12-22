@@ -1,0 +1,37 @@
+<div class="db db-in">
+<p class="db-scope">{{ bd.cpd.scope }}</p>
+<div class="db-keys -four"><sc-for list="{{ bd.cpd.tiles }}" as="cpk"><div class="db-key {{ cpk.c }}"><h2>{{ cpk.k }}</h2><p class="db-big">{{ cpk.v }}</p><p class="db-ksub">{{ cpk.s }}</p></div></sc-for></div>
+<section class="db-card" aria-labelledby="dbCpI">
+<div class="db-card-h"><h2 id="dbCpI">Did coupons win renewals?</h2><span>{{ bd.cpd.impNote }}</span></div>
+<div class="db-scroll"><table class="db-table db-cpimp">
+<thead><tr><th scope="col">Customers</th><th scope="col" class="-n">Policies due</th><th scope="col" class="-n">Renewed</th><th scope="col">Renewal rate</th><th scope="col" class="-n">Avg premium</th><th scope="col" class="-n">Premium collected</th></tr></thead>
+<tbody><sc-for list="{{ bd.cpd.imp }}" as="cpm"><tr><th scope="row">{{ cpm.k }}</th><td class="-n">{{ cpm.due }}</td><td class="-n">{{ cpm.won }}</td><td><span class="db-rate {{ cpm.c }}"><span class="db-sbar"><span style="width: {{ cpm.w }}"></span></span><strong>{{ cpm.rate }}</strong></span></td><td class="-n">{{ cpm.avg }}</td><td class="-n">{{ cpm.prem }}</td></tr></sc-for></tbody>
+</table></div>
+<p class="db-foot-note">{{ bd.cpd.impFoot }}</p>
+</section>
+<section class="db-card" aria-labelledby="dbCpC">
+<div class="db-card-h"><h2 id="dbCpC">What the coupons cost</h2><span>{{ bd.cpd.costNote }}</span></div>
+<p class="db-cpcost"><strong>{{ bd.cpd.givenV }}</strong> given, {{ bd.cpd.givenPct }}</p>
+<span class="db-splitbar" aria-hidden="true"><sc-for list="{{ bd.cpd.split }}" as="cps"><span class="{{ cps.c }}" style="width: {{ cps.w }}"></span></sc-for></span>
+<div class="db-split"><sc-for list="{{ bd.cpd.split }}" as="cpl"><div><span class="db-sk"><i class="{{ cpl.c }}"></i>{{ cpl.k }}</span><strong>{{ cpl.v }}</strong><small>{{ cpl.n }}</small></div></sc-for></div>
+<p class="db-foot-note">{{ bd.cpd.usedLine }}</p>
+</section>
+<section class="db-card" aria-labelledby="dbCpW">
+<div class="db-card-h"><h2 id="dbCpW">Where coupons work</h2><span>Difference is against customers not offered one</span>
+<div class="db-seg" role="group" aria-label="View by"><sc-for list="{{ bd.cpd.views }}" as="cpv"><button type="button" aria-pressed="{{ cpv.sel }}" onClick="{{ cpv.pick }}">{{ cpv.label }}</button></sc-for></div></div>
+<div class="db-scroll"><table class="db-table db-ls">
+<thead><tr><th scope="col">{{ bd.cpd.viewLabel }}</th><th scope="col" class="-n">Offered</th><th scope="col" class="-n">Renewed</th><th scope="col" class="-n">Renewal rate</th><th scope="col" class="-n">Without coupon</th><th scope="col" class="-n">Difference</th><th scope="col" class="-n -sep">Coupons on renewals</th><th scope="col" class="-n">Redeemed so far</th><th scope="col" class="-n">Premium per ₹1</th></tr></thead>
+<tbody><sc-for list="{{ bd.cpd.rows }}" as="cpw"><tr><th scope="row">{{ cpw.k }}</th><td class="-n">{{ cpw.off }}</td><td class="-n">{{ cpw.won }}</td><td class="-n">{{ cpw.rate }}</td><td class="-n">{{ cpw.without }}</td><td class="-n"><strong class="{{ cpw.cls }}">{{ cpw.gap }}</strong></td><td class="-n -sep">{{ cpw.val }}</td><td class="-n">{{ cpw.red }}</td><td class="-n"><strong>{{ cpw.per }}</strong></td></tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ bd.cpd.total.k }}</th><td class="-n">{{ bd.cpd.total.off }}</td><td class="-n">{{ bd.cpd.total.won }}</td><td class="-n">{{ bd.cpd.total.rate }}</td><td class="-n">{{ bd.cpd.total.without }}</td><td class="-n"><strong class="{{ bd.cpd.total.cls }}">{{ bd.cpd.total.gap }}</strong></td><td class="-n -sep">{{ bd.cpd.total.val }}</td><td class="-n">{{ bd.cpd.total.red }}</td><td class="-n"><strong>{{ bd.cpd.total.per }}</strong></td></tr></tfoot>
+</table></div>
+<p class="db-foot-note">"Too few": under 10 policies on one side, so no comparison is made.</p>
+</section>
+<section class="db-card" aria-labelledby="dbCpD">
+<div class="db-card-h"><h2 id="dbCpD">Discounts by caller, Kukatpally</h2><span>The other money given away. Limit on a quote: {{ m.mgr.limit }}</span></div>
+<div class="db-scroll"><table class="db-table db-ls">
+<thead><tr><th scope="col">Telecaller</th><th scope="col" class="-n">Average discount</th><th scope="col" class="-n">Highest</th><th scope="col">Above the limit</th></tr></thead>
+<tbody><sc-for list="{{ m.mgr.coupons }}" as="dsc"><tr><th scope="row">{{ dsc.who }}</th><td class="-n">{{ dsc.avg }}</td><td class="-n">{{ dsc.max }}</td><td>{{ dsc.over }}</td></tr></sc-for></tbody>
+</table></div>
+<p class="db-foot-note">Discount figures are samples.</p>
+</section>
+</div>

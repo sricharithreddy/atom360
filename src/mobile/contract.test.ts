@@ -160,7 +160,7 @@ function* states(): Generator<{ name: string; vals: any }> {
       app.state = { ...app.state, me, view };
       yield { name: `${me}/${view}`, vals: app.renderVals() };
       if (view === 'today') for (const mSheet of ['alerts', 'menu', 'search']) { app.state = { ...app.state, mSheet, q: 'ka' }; yield { name: `${me}/today/${mSheet}`, vals: app.renderVals() }; }
-      if (view === 'stats') for (const stTab of ['leads', 'calls', 'board']) { app.state = { ...app.state, stTab, stPer: 'custom' }; yield { name: `${me}/stats/${stTab}`, vals: app.renderVals() }; }
+      if (view === 'stats') for (const stTab of ['leads', 'calls', 'board', 'cp']) { app.state = { ...app.state, stTab, stPer: 'custom' }; yield { name: `${me}/stats/${stTab}`, vals: app.renderVals() }; }
       if (view === 'learn') for (const lnTab of ['play', 'less', 'news']) { app.state = { ...app.state, lnTab }; yield { name: `${me}/learn/${lnTab}`, vals: app.renderVals() }; }
       if (view === 'admin') {
         // Dec 2026: Locations tab, and the person and location forms that open as pages

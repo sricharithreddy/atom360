@@ -105,18 +105,6 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <sc-for list="{{ st.lostRows }}" as="lr" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 70px; align-items: center; gap: 10px; min-height: 30px"><span style="font-size: 13px; font-weight: 600">{{ lr.k }}</span><span aria-hidden="true" style="height: 12px; border-radius: 6px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 12px; width: {{ lr.w }}; border-radius: 6px; background: #E58BB4"></span></span><span style="text-align: right; font-size: 13px"><strong>{{ lr.n }}</strong> <span style="color: #5B6482">{{ lr.p }}</span></span></div></sc-for>
 </div>
 </div>
-<section aria-labelledby="stCpH" style="display: {{ st.cpShow }}; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px"><h2 id="stCpH" style="margin: 0; font-size: 15px; font-weight: 700">Coupons</h2><span style="font-size: 12px; color: #5B6482">Issued and used are counted on their own dates · {{ st.cpNote }}</span></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px"><sc-for list="{{ st.cpTiles }}" as="cpt" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 12px; background: #FFF7EB; border: 1px solid #F6DDB4"><span style="font-size: 12px; font-weight: 600; color: #8A5A14">{{ cpt.k }}</span><strong style="font-size: 22px; color: #0B1A47">{{ cpt.v }}</strong><span style="font-size: 12px; color: #5B6482">{{ cpt.s }}</span></div></sc-for></div>
-<div class="st-cpimp" aria-label="Coupon impact">
-<div class="st-cpimp-h"><strong>Coupon impact</strong><span>{{ st.cpImp.total }} policies renewed · {{ st.cpImp.totalPrem }} premium collected</span></div>
-<div class="st-cpimp-bar" aria-hidden="true"><span style="width: {{ st.cpImp.wCp }}; background: #EDA94A"></span><span style="width: {{ st.cpImp.wNo }}; background: #C9CEE0"></span></div>
-<div class="st-cpimp-cols"><sc-for list="{{ st.cpImp.cols }}" as="ci" hint-placeholder-count="2"><div class="st-cpimp-col"><span class="st-cpimp-k"><i style="background: {{ ci.dot }}"></i>{{ ci.k }}</span><dl><div><dt>Policies</dt><dd><strong>{{ ci.n }}</strong><small>{{ ci.share }}</small></dd></div><div><dt>Premium collected</dt><dd><strong>{{ ci.prem }}</strong><small>{{ ci.premShare }}</small></dd></div><div><dt>Average premium</dt><dd><strong>{{ ci.avg }}</strong></dd></div></dl></div></sc-for></div>
-<span class="st-cpimp-cost">{{ st.cpImp.cost }}</span>
-</div>
-<sc-for list="{{ st.cpRows }}" as="cr" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 150px; align-items: center; gap: 10px; min-height: 32px"><span style="font-size: 13px; font-weight: 600">{{ cr.k }}</span><span aria-hidden="true" style="display: flex; flex-direction: column; gap: 3px"><span style="height: 8px; border-radius: 4px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 8px; width: {{ cr.w }}; border-radius: 4px; background: #EDA94A"></span></span><span style="height: 8px; border-radius: 4px; background: rgba(11,26,71,0.07); overflow: hidden"><span style="display: block; height: 8px; width: {{ cr.wu }}; border-radius: 4px; background: #3FA36B"></span></span></span><span style="text-align: right; font-size: 13px"><strong>{{ cr.n }}</strong> <span style="color: #5B6482">· {{ cr.u }}</span></span></div></sc-for>
-<div aria-hidden="true" style="display: flex; gap: 16px; font-size: 12px; color: #5B6482"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #EDA94A; vertical-align: -1px"></span> Issued</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #3FA36B; vertical-align: -1px"></span> Used</span></div>
-</section>
 </div>
 
 <div style="display: {{ st.leadsShow }}; flex-direction: column; gap: 12px">
@@ -2608,7 +2596,9 @@ class Component extends DCLogic {
           const cp = issued && cv < 46 ? ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'][cv < 18 ? 0 : cv < 31 ? 1 : cv < 40 ? 2 : 3] : '';
           const cpUseAt = offSun(issAt + 2 + (cu * 7) % 50), cpUseD = cp && cu < 72 && cpUseAt <= TODAY_I ? cpUseAt : -1;   // the day it was used at the service centre, often a later month
           const cpValid = { '₹500 renewal coupon': 365, '₹1,000 service coupon': 365, 'Accessories ₹750': 180, 'Free interior cleaning': 90 }[cp] || 0, cpExpD = cp ? issAt + (cu % 3 === 0 ? 30 : cpValid) : -1;   // each coupon has its own expiry, set when it is given (30 days to a year)
-          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpUseD, cpExpD, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
+          const ov = (L.length * 41 + d * 13) % 100, ot = (L.length * 17 + d * 5) % 100;
+          const cpOf = cp || (contacted && !issued && ov < 50 ? ['₹500 renewal coupon', '₹1,000 service coupon', 'Accessories ₹750', 'Free interior cleaning'][ot < 39 ? 0 : ot < 67 ? 1 : ot < 87 ? 2 : 3] : '');
+          L.push({ d, own: o.n, br: o.br, src, pt, ai, yr, cp, cpOf, cpUseD, cpExpD, calls, contacted, interested, issued, lost, aiq, cbP, cbKept: cbP && rnd() < o.ok, cbDay: lastConn, lastConn,
             issD: issued ? issAt : -1, lostD: lost ? lostAt : -1,
             lostWhy: lost ? (contacted ? pick(LOSTWHY, [30, 22, 20, 4, 10, 6]) : 'Could not reach') : '', prem: pt === 'OD only' ? 6000 + Math.floor(rnd() * 16) * 500 : pt === 'TP only' ? 3800 + Math.floor(rnd() * 5) * 100 : 11000 + Math.floor(rnd() * 26) * 1000, exp: d + 12 + Math.floor(rnd() * 34) });
         }
@@ -2669,7 +2659,7 @@ class Component extends DCLogic {
       const bdBy = ['src', 'yr', 'pt', 'own', 'br'].indexOf(this.state.bdBy) >= 0 && (this.state.bdBy !== 'br' || (isAdmin && bdBr === 'all')) ? this.state.bdBy : 'src';
       const rrt = { ...RRT0, ...(this.state.tgRate || {}) };   // renewal rate targets by lead type, set in Admin → Targets
       this.__bd = this.__bd || {};
-      const bdKey = JSON.stringify([meK, tgS, rrt, bdPer, bdC0, bdC1, bdF, bdBr, bdOwn, bdBy, Object.keys(this.state.renSet || {}).length]);
+      const bdKey = JSON.stringify([meK, tgS, rrt, bdPer, bdC0, bdC1, bdF, bdBr, bdOwn, bdBy, this.state.cpView, Object.keys(this.state.renSet || {}).length]);
       if (!this.__bd[bdKey]) {
         const [b0, b1] = bdPer === 'today' ? [TODAY_I, TODAY_I] : (bdPer === 'last' ? [30, 60] : (bdPer === 'custom' ? [Math.min(bdC0, bdC1), Math.max(bdC0, bdC1)] : [61, TODAY_I]));
         const inB = (x) => x >= b0 && x <= b1, wdB = Math.max(1, wDays(b0, b1)), perTxt = bdPer === 'today' ? 'today' : (bdPer === 'last' ? 'in October' : (b0 === b1 ? 'on ' + dLabel(b0) : dLabel(b0) + ' to ' + dLabel(b1)));
@@ -2743,8 +2733,52 @@ class Component extends DCLogic {
         const lostRows2 = lwK.map(k => ({ k, n: nf(lw[k]), p: fmtPct(pctN(lw[k], LOST.length)), w: Math.max(2, Math.round(lw[k] / lw[lwK[0]] * 100)) + '%' }));
 
         const opt2 = (vals, cur) => vals.map(v => ({ val: v[0], label: v[1], on: v[0] === cur }));
+
+        // Dec 2026 · coupons as a dealer principal reads them: did they win renewals, what did they cost, what came back, what is still owed
+        const CPW = { '₹500 renewal coupon': 500, '₹1,000 service coupon': 1000, 'Accessories ₹750': 750, 'Free interior cleaning': 600 };
+        const cpVal = (arr) => sumOf(arr, l => CPW[l.cp] || 0), premSum = (arr) => sumOf(arr, l => l.prem);
+        // renewal rate of policies that fell due, offered a coupon against not; "extra" is that difference applied to those offered
+        const cpCmp = (off, no) => {
+          const won = off.filter(l => l.issued), wonNo = no.filter(l => l.issued), rw = pctN(won.length, off.length), rn = pctN(wonNo.length, no.length);
+          const few = off.length < 10 || no.length < 10, extra = few ? 0 : Math.max(0, Math.round((rw - rn) / 100 * off.length)), val = cpVal(won), extraPrem = won.length ? extra * premSum(won) / won.length : 0;
+          return { off, no, won, wonNo, rw, rn, few, extra, val, extraPrem, per: val && extra ? extraPrem / val : 0 };
+        };
+        const gap = (c) => Math.round(c.rw) - Math.round(c.rn);
+        const gapTx = (c) => c.few ? '—' : (gap(c) > 0 ? '+' : (gap(c) < 0 ? '−' : '')) + Math.abs(gap(c)) + ' points';
+        const perTx = (c) => c.few ? 'Too few' : (c.per ? '₹' + nf(c.per) : 'No lift');
+        const cTone = (c) => c.few ? '' : (gap(c) >= 5 ? '-good' : (gap(c) >= 0 ? '-warn' : '-bad'));
+        const rateTx = (n, d) => d ? fmtPct(pctN(n, d)) : '—';
+        const ofD = DUE.filter(l => l.cpOf), noD = DUE.filter(l => !l.cpOf), cm = cpCmp(ofD, noD);
+        const given = ISS.filter(l => l.cp), redeemed = given.filter(l => l.cpUseD >= 0), expired = given.filter(l => l.cpUseD < 0 && l.cpExpD < TODAY_I), live = given.filter(l => l.cpUseD < 0 && l.cpExpD >= TODAY_I);
+        const owed = P.filter(l => l.cp && l.issD >= 0 && l.issD <= TODAY_I && l.cpUseD < 0 && l.cpExpD >= TODAY_I), soon = owed.filter(l => l.cpExpD - TODAY_I <= 30);
+        const usedNow = P.filter(l => l.cp && inB(l.cpUseD));
+        const cpShare = (k, arr, c) => ({ k, v: rs(cpVal(arr)), n: nf(arr.length) + (arr.length === 1 ? ' coupon' : ' coupons'), w: given.length ? (pctN(cpVal(arr), cpVal(given))).toFixed(1) + '%' : '0%', c });
+        const impRow = (k, arr, won, c) => ({ k, c, due: nf(arr.length), won: nf(won.length), rate: rateTx(won.length, arr.length), w: Math.round(pctN(won.length, arr.length)) + '%', avg: avgR(premSum(won), won.length), prem: rs(premSum(won)) });
+        const views = [{ id: 'cp', label: 'Coupon' }, { id: 'own', label: 'Telecaller' }].concat(bdBr === 'all' && bdOwn === 'all' ? [{ id: 'br', label: 'Outlet' }] : []);
+        const view = views.some(v => v.id === this.state.cpView) ? this.state.cpView : 'cp';
+        const vKeys = view === 'cp' ? Object.keys(CPW) : (view === 'br' ? BRS3 : crew.map(t => t.n));
+        const vRow = (k, c) => ({ k, off: nf(c.off.length), won: nf(c.won.length), rate: rateTx(c.won.length, c.off.length), without: rateTx(c.wonNo.length, c.no.length), gap: gapTx(c), cls: cTone(c), val: rs(c.val), red: rs(cpVal(c.won.filter(l => l.cpUseD >= 0))), per: perTx(c) });
+        const vRows = vKeys.map(k => vRow(k, view === 'cp' ? cpCmp(ofD.filter(l => l.cpOf === k), noD) : cpCmp(ofD.filter(l => l[view] === k), noD.filter(l => l[view] === k))));
+        const cpd = {
+          scope: (bdBr === 'all' ? 'All ' + BRS3.length + ' outlets' : bdBr + ' outlet') + (bdOwn === 'all' ? '' : ' · ' + bdOwn) + ' · ' + (bdPer === 'today' ? 'Today, ' + dLabel(TODAY_I) : (bdPer === 'last' ? 'October 2026' : dLabel(b0) + ' to ' + dLabel(b1) + (bdPer === 'this' ? ' (so far)' : ''))),
+          tiles: [
+            { k: 'Premium for each ₹1 of coupon', v: cm.few ? '—' : (cm.per ? '₹' + nf(cm.per) : 'No lift'), s: cm.extra ? rs(cm.extraPrem) + ' extra premium from ' + rs(cm.val) + ' of coupons' : (cm.few ? 'Too few policies due to compare' : 'Coupons did not lift renewals here'), c: '-iss' },
+            { k: 'Renewal rate with a coupon', v: ofD.length ? fmtPct(cm.rw) : '—', s: rateTx(cm.wonNo.length, noD.length) + ' without one · ' + gapTx(cm), c: '-prem' },
+            { k: 'Coupon cost per extra renewal', v: cm.extra ? rs(cm.val / cm.extra) : '—', s: 'About ' + nf(cm.extra) + ' extra renewals from ' + nf(ofD.length) + ' offers', c: '-plain' },
+            { k: 'Still to be honoured', v: rs(cpVal(owed)), s: nf(owed.length) + ' live coupons · ' + nf(soon.length) + ' expire in 30 days', c: '-owed' }
+          ],
+          impNote: nf(DUE.length) + ' policies due ' + perTxt,
+          imp: [impRow('Offered a coupon', ofD, cm.won, '-cp'), impRow('Not offered', noD, cm.wonNo, '-no')],
+          impFoot: 'An estimate: it compares customers who were offered a coupon with those who were not. The two groups may differ in other ways.',
+          costNote: nf(given.length) + ' of ' + nf(ISS.length) + ' policies issued ' + perTxt + ' carried a coupon',
+          givenV: rs(cpVal(given)), givenPct: premSum(ISS) ? (cpVal(given) / premSum(ISS) * 100).toFixed(1) + '% of the premium collected' : 'No premium in this period',
+          split: [cpShare('Redeemed', redeemed, '-used'), cpShare('Still live', live, '-live'), cpShare('Expired unused', expired, '-gone')],
+          usedLine: nf(usedNow.length) + ' coupons redeemed at the service centre ' + perTxt + ' (issued at any time), worth ' + rs(cpVal(usedNow)) + '.',
+          views: views.map(v => ({ label: v.label, sel: v.id === view ? 'true' : 'false', pick: () => this.setState({ cpView: v.id }) })),
+          viewLabel: (views.find(v => v.id === view) || views[0]).label, rows: vRows, total: vRow('All', cm)
+        };
         this.__bd[bdKey] = {
-          isAdmin, km, stageCols: STAGES.map(st => ({ t: st.k, hint: st.hint })), stages: typeTot.cells, typeRows, typeTot,
+          cpd, isAdmin, km, stageCols: STAGES.map(st => ({ t: st.k, hint: st.hint })), stages: typeTot.cells, typeRows, typeTot,
           scope: (bdBr === 'all' ? 'All ' + BRS3.length + ' outlets' : bdBr + ' outlet') + (bdOwn === 'all' ? '' : ' · ' + bdOwn) + ' · ' + (bdPer === 'today' ? 'Today, ' + dLabel(TODAY_I) : (bdPer === 'last' ? 'October 2026' : dLabel(b0) + ' to ' + dLabel(b1) + (bdPer === 'this' ? ' (so far)' : ''))),
           lsNote: nf(DUE.length) + ' policies due ' + perTxt,
           lsFoot: 'Percentages are of Due. Follow-up: spoke, still open. Not reachable: called, never answered. ' + (notCalled ? nf(notCalled) + ' not called yet.' : 'Every due policy has been called.') + ' Converted counts only policies due in this period; policies issued above also counts renewals due on other dates.',
@@ -2789,7 +2823,7 @@ class Component extends DCLogic {
       tmVals = this.__tm[tmKey];
     }
 
-    const stTabs0 =(isAdmin && this.__alt ? [{ id: 'own', label: 'All outlets' }] : []).concat([{ id: 'over', label: 'Lead status' }, { id: 'calls', label: 'Calling performance' }]);   // Dec 2026: two clear sections; Lead funnel sits in Lead status, Leaderboard in Calling performance
+    const stTabs0 =(isAdmin && this.__alt ? [{ id: 'own', label: 'All outlets' }] : []).concat([{ id: 'over', label: 'Lead status' }, { id: 'calls', label: 'Calling performance' }], isTL ? [{ id: 'cp', label: 'Coupons' }] : []);   // Dec 2026: two clear sections; Lead funnel sits in Lead status, Leaderboard in Calling performance
     const stTab0 = ({ leads: 'over', board: 'calls' })[this.state.stTab] || this.state.stTab;
     const stTab = stTabs0.some(t => t.id === stTab0) ? stTab0 : (isAdmin && this.__alt ? 'own' : 'over'), stPer = this.state.stPer || 'this';
     const stF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
@@ -2837,35 +2871,10 @@ class Component extends DCLogic {
       { k: 'Premium collected', v: rs(CB0.prem), of: '', w: '0%', barShow: 'none', s: CB0.iss ? 'Avg ' + rs(CB0.prem / CB0.iss) + ' a policy' : 'No policy in this period', sFg: '#3A4466' },
       { k: 'Renewal rate', v: pc(dueRen, due.length), of: '', w: '0%', barShow: 'none', s: nf(dueRen) + ' of ' + nf(due.length) + ' policies that fell due were renewed', sFg: '#3A4466' }
     ];
-    // ---- coupons given with the policies issued in the period (manager view)
+    // coupons issued in the period by caller (the manager's coupons-and-discounts list)
     const CP_VAL = { '₹500 renewal coupon': 500, '₹1,000 service coupon': 1000, 'Accessories ₹750': 750, 'Free interior cleaning': 600 };
-    // issued and used are counted on their own dates: a coupon issued in October can be used in November
-    const cpIn = B.filter(l => inR(l.issD) && l.cp), cpN = cpIn.length, cpSum = cpIn.reduce((s, l) => s + CP_VAL[l.cp], 0);
-    const cpUse = B.filter(l => l.cp && inR(l.cpUseD)), cpUseN = cpUse.length, cpUseSum = cpUse.reduce((s, l) => s + CP_VAL[l.cp], 0);
-    const cpOpen = B.filter(l => l.cp && l.issD >= 0 && l.issD <= TODAY_I && l.cpExpD >= TODAY_I && l.cpUseD < 0);   // not used, not past its own expiry
-    const cpBy = {};
-    cpIn.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].n++; });
-    cpUse.forEach(l => { cpBy[l.cp] = cpBy[l.cp] || { n: 0, u: 0 }; cpBy[l.cp].u++; });
-    const cpMax = Math.max(1, ...Object.values(cpBy).map(x => Math.max(x.n, x.u)));
-    const cpTiles = [
-      { k: 'Issued', v: nf(cpN), s: cpN ? rs(cpSum) + ' · with ' + pc(cpN, CB0.iss) + ' of the ' + nf(CB0.iss) + ' policies issued' : 'None in this period' },
-      { k: 'Used', v: nf(cpUseN), s: cpUseN ? rs(cpUseSum) + ' · at the service centre, whenever issued' : 'None in this period' },
-      { k: 'Unused', v: nf(cpOpen.length), s: 'Not used, not expired yet (each coupon has its own expiry) · right now' }
-    ];
-    // coupon impact: renewals and premium with a coupon against those without
-    const issIn = B.filter(l => inR(l.issD)), noCpIn = issIn.filter(l => !l.cp), premOf = (a) => a.reduce((s, l) => s + (l.prem || 0), 0);
-    const issPrem = premOf(issIn), cpPrem = premOf(cpIn), noCpPrem = premOf(noCpIn);
-    const cpImp = {
-      total: nf(issIn.length), totalPrem: rs(issPrem),
-      wCp: (issIn.length ? Math.round(cpN / issIn.length * 100) : 0) + '%', wNo: (issIn.length ? 100 - Math.round(cpN / issIn.length * 100) : 0) + '%',
-      cols: [
-        { k: 'Renewed with a coupon', dot: '#EDA94A', n: nf(cpN), share: issIn.length ? pc(cpN, issIn.length) + ' of renewals' : '', prem: rs(cpPrem), premShare: pc(cpPrem, issPrem) + ' of premium', avg: cpN ? rs(Math.round(cpPrem / cpN)) : '—' },
-        { k: 'Renewed without a coupon', dot: '#7B84A6', n: nf(noCpIn.length), share: issIn.length ? pc(noCpIn.length, issIn.length) + ' of renewals' : '', prem: rs(noCpPrem), premShare: pc(noCpPrem, issPrem) + ' of premium', avg: noCpIn.length ? rs(Math.round(noCpPrem / noCpIn.length)) : '—' }
-      ],
-      cost: cpN ? 'Coupons worth ' + rs(cpSum) + ' came with ' + rs(cpPrem) + ' of premium: ' + pc(cpSum, cpPrem) + ' of it.' : 'No renewals with a coupon in this period.'
-    };
+    const cpIn = B.filter(l => inR(l.issD) && l.cp);
     const cpOwn = CALLERS.map(n => { const x = cpIn.filter(l => l.own === n); return { who: n, n: x.length, value: x.reduce((s, l) => s + CP_VAL[l.cp], 0) }; });
-    const cpRows = Object.keys(cpBy).sort((x, y) => cpBy[y].n - cpBy[x].n).map(k => ({ k, n: nf(cpBy[k].n) + ' issued', u: nf(cpBy[k].u) + ' used', w: Math.max(3, Math.round(cpBy[k].n / cpMax * 100)) + '%', wu: Math.max(cpBy[k].u ? 3 : 0, Math.round(cpBy[k].u / cpMax * 100)) + '%' }));
     const lostIn = B.filter(l => inR(l.lostD)), lw = {};
     lostIn.forEach(l => { lw[l.lostWhy] = (lw[l.lostWhy] || 0) + 1; });
     const lwMax = Math.max(1, ...Object.values(lw));
@@ -2975,7 +2984,7 @@ class Component extends DCLogic {
       filters: stTab === 'own' ? [] : fltr, clearShow: stActive && stTab !== 'own' ? 'inline' : 'none', clear: () => setSt({ stF: { src: 'all', ai: 'all', pt: 'all', own: 'all' } }),
       ownShow: stTab === 'own' ? 'flex' : 'none', ctlShow: stTab === 'own' ? 'none' : 'flex', sepShow: stTab === 'own' ? 'none' : 'block',
       overShow: stTab === 'over' ? 'flex' : 'none', leadsShow: stTab === 'over' ? 'flex' : 'none', callsShow: stTab === 'calls' ? 'flex' : 'none', boardShow: stTab === 'calls' ? 'flex' : 'none',
-      overNote: MYBR + ' outlet · ' + who + ' · ' + rangeTxt, oTiles, cpTiles, cpImp, cpRows, cpOwn, cpShow: isTL ? 'flex' : 'none', cpNote: who + ' · ' + rangeTxt, att, lostRows, lostNote: nf(lostIn.length) + ' leads lost ' + rangeTxt, lostEmptyShow: lostRows.length ? 'none' : 'block',
+      overNote: stTab === 'cp' && bdVals ? bdVals.cpd.scope : MYBR + ' outlet · ' + who + ' · ' + rangeTxt, oTiles, cpOwn, cpTabShow: stTab === 'cp' ? 'flex' : 'none', cpNote: who + ' · ' + rangeTxt, att, lostRows, lostNote: nf(lostIn.length) + ' leads lost ' + rangeTxt, lostEmptyShow: lostRows.length ? 'none' : 'block',
       cohortNote: (isTL ? (stF.own === 'all' ? 'Team' : stF.own) : 'Your leads') + ' · allotted ' + rangeTxt + ', and what has happened to them so far.',
       callNote: who + ' · calls made ' + rangeTxt + '. Policies issued counts policies issued in this period.',
       funnel, exits, expWin, ccRows, emptyShow: T.all ? 'none' : 'block',
@@ -3779,6 +3788,8 @@ class Component extends DCLogic {
       if (stTab === 'own') return [['Outlet'].concat(owVals.cols.map(x => x.t))].concat(owVals.rows.concat([owVals.total]).map(r => [r.name].concat(r.cells.map(cell))));
       const leadsRows = () => [[c.byLabel].concat(c.cols.map(x => x.t))].concat(c.rows.concat([c.total]).map(r => [r.label].concat(r.cells.map(cell))));
       const boardRows = () => [['Rank', 'Caller', 'Outlet'].concat(c.lbCols.map(x => x.t))].concat(c.lbRows.map(r => [r.rank, r.name, r.br].concat(r.cells.map(cell))));
+      if (stTab === 'cp' && bdVals) { const d = bdVals.cpd; return [['Measure', 'Value', 'Note']].concat(d.tiles.map(t => [t.k, t.v, t.s]), [[], ['', 'Policies due', 'Renewed', 'Renewal rate', 'Avg premium', 'Premium collected']], d.imp.map(r => [r.k, r.due, r.won, r.rate, r.avg, r.prem]),
+        [[], ['Coupons issued', 'Value', 'Count']], d.split.map(x => [x.k, x.v, x.n]), [[], [d.viewLabel, 'Offered', 'Renewed', 'Renewal rate', 'Without coupon', 'Difference', 'Coupon value', 'Redeemed', 'Premium per ₹1']], d.rows.concat([d.total]).map(r => [r.k, r.off, r.won, r.rate, r.without, r.gap, r.val, r.red, r.per])); }
       if (stTab === 'calls') return [['Caller'].concat(c.pCols.map(x => x.t))].concat(c.pRows.map(r => [r.name].concat(r.cells.map(cell)))).concat([[]], boardRows());
       const head = bdVals ? [['Measure', 'Value', 'Note'], ['Total policies issued', bdVals.km.n, bdVals.km.of], ['Premium collected', bdVals.km.prem, bdVals.km.avg]].concat(bdVals.km.split.map(x => [x.k, x.v, x.p]))
         .concat([[], ['Lead type'].concat(bdVals.stageCols.map(x => x.t), ['Target', 'Achieved'])], bdVals.typeRows.concat([bdVals.typeTot]).map(r => [r.label].concat(r.cells.map(x => x.v), [r.tgt, r.ach])),

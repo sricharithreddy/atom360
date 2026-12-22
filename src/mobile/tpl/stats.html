@@ -97,22 +97,6 @@
 </ul>
 </sc-if>
 </section>
-<sc-if value="{{ m.stats.cpOn }}">
-<section class="m-card m-stats-card" aria-labelledby="mstCpH">
-<div><h2 class="m-h3" id="mstCpH">Coupons</h2><p class="m-small">Issued and used are counted on their own dates · {{ st.cpNote }}</p></div>
-<ul class="m-stats-cp"><sc-for list="{{ st.cpTiles }}" as="cpt"><li><span class="m-stats-cp-k">{{ cpt.k }}</span><strong class="m-num">{{ cpt.v }}</strong><span class="m-stats-cp-s">{{ cpt.s }}</span></li></sc-for></ul>
-<div class="m-stats-cpimp" aria-label="Coupon impact">
-<p class="m-small"><strong>Coupon impact</strong> · {{ st.cpImp.total }} renewed · {{ st.cpImp.totalPrem }}</p>
-<span class="m-stats-cpimp-bar" aria-hidden="true"><span style="width: {{ st.cpImp.wCp }}"></span></span>
-<ul><sc-for list="{{ st.cpImp.cols }}" as="ci"><li><span class="m-stats-cpimp-k"><i style="background: {{ ci.dot }}"></i>{{ ci.k }}</span><span class="m-num"><strong>{{ ci.n }}</strong> · {{ ci.prem }} · avg {{ ci.avg }}</span></li></sc-for></ul>
-</div>
-<ul class="m-stats-bars">
-<sc-for list="{{ st.cpRows }}" as="cr"><li><span class="m-stats-bar-top"><span class="m-stats-bar-k">{{ cr.k }}</span><span class="m-stats-bar-n m-num"><strong>{{ cr.n }}</strong> · {{ cr.u }}</span></span><span class="m-stats-bar -cp" aria-hidden="true"><span style="width: {{ cr.w }}"></span></span><span class="m-stats-bar -cpu" aria-hidden="true"><span style="width: {{ cr.wu }}"></span></span></li></sc-for>
-</ul>
-<p class="m-stats-cpkey" aria-hidden="true"><span class="-i">Issued</span><span class="-u">Used</span></p>
-</section>
-</sc-if>
-<!--@manager-coupons-->
 </sc-if>
 
 <!-- ============ Leads ============ -->
@@ -220,6 +204,35 @@
 </sc-if>
 
 <!-- ============ Leaderboard ============ -->
+<!-- ============ Coupons (manager and admin) ============ -->
+<sc-if value="{{ st.cpTabShow }}" eq="flex">
+<div class="m-stats-own">
+<sc-for list="{{ bd.cpd.tiles }}" as="cpk"><div class="m-stat"><span class="m-stat-k">{{ cpk.k }}</span><span class="m-stat-v">{{ cpk.v }}</span><span class="m-stat-sub">{{ cpk.s }}</span></div></sc-for>
+</div>
+<section class="m-card m-stats-card" aria-labelledby="mcpI">
+<div><h2 class="m-h3" id="mcpI">Did coupons win renewals?</h2><p class="m-small">{{ bd.cpd.impNote }}</p></div>
+<ul class="m-stats-cprows"><sc-for list="{{ bd.cpd.imp }}" as="cpm"><li><span class="m-stats-bar-top"><span class="m-stats-bar-k">{{ cpm.k }}</span><span class="m-num"><strong>{{ cpm.rate }}</strong></span></span><span class="m-stats-bar" aria-hidden="true"><span style="width: {{ cpm.w }}"></span></span><span class="m-small m-num">{{ cpm.won }} of {{ cpm.due }} renewed · avg {{ cpm.avg }} · {{ cpm.prem }}</span></li></sc-for></ul>
+<p class="m-tiny">{{ bd.cpd.impFoot }}</p>
+</section>
+<section class="m-card m-stats-card" aria-labelledby="mcpC">
+<div><h2 class="m-h3" id="mcpC">What the coupons cost</h2><p class="m-small">{{ bd.cpd.costNote }}</p></div>
+<p class="m-small"><strong>{{ bd.cpd.givenV }}</strong> given, {{ bd.cpd.givenPct }}</p>
+<dl class="m-stats-pairs"><sc-for list="{{ bd.cpd.split }}" as="cpl"><div><dt>{{ cpl.k }}</dt><dd class="m-num"><strong>{{ cpl.v }}</strong><br>{{ cpl.n }}</dd></div></sc-for></dl>
+<p class="m-tiny">{{ bd.cpd.usedLine }}</p>
+</section>
+<section class="m-stats-sec" aria-labelledby="mcpW">
+<div class="m-stats-sechead"><h2 class="m-h3" id="mcpW">Where coupons work</h2><p class="m-small">Difference is against customers not offered one.</p></div>
+<div class="m-seg" role="group" aria-label="View by"><sc-for list="{{ bd.cpd.views }}" as="cpv"><button type="button" aria-pressed="{{ cpv.sel }}" aria-selected="{{ cpv.sel }}" onClick="{{ cpv.pick }}">{{ cpv.label }}</button></sc-for></div>
+<sc-for list="{{ bd.cpd.rows }}" as="cpw">
+<div class="m-card m-stats-cpw">
+<div class="m-stats-bar-top"><span class="m-stats-bar-k">{{ cpw.k }}</span><strong class="m-num {{ cpw.cls }}">{{ cpw.gap }}</strong></div>
+<dl class="m-stats-pairs"><div><dt>Renewed with</dt><dd class="m-num"><strong>{{ cpw.rate }}</strong></dd></div><div><dt>Without</dt><dd class="m-num"><strong>{{ cpw.without }}</strong></dd></div><div><dt>Premium per ₹1</dt><dd class="m-num"><strong>{{ cpw.per }}</strong></dd></div><div><dt>Offered</dt><dd class="m-num">{{ cpw.off }}</dd></div><div><dt>Coupons</dt><dd class="m-num">{{ cpw.val }}</dd></div><div><dt>Redeemed</dt><dd class="m-num">{{ cpw.red }}</dd></div></dl>
+</div>
+</sc-for>
+</section>
+<!--@manager-coupons-->
+</sc-if>
+
 <sc-if value="{{ st.boardShow }}" eq="flex">
 <sc-if value="{{ m.stats.hasLbNote }}">
 <p class="m-banner -info m-stats-you"><svg class="m-fixed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"></path></svg><strong>{{ st.lbNote }}</strong></p>

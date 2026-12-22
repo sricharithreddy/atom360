@@ -9,7 +9,6 @@ import relTpl from '../mobile/tpl/relationship.html?raw';
 import relStrip from '../mobile/tpl/rel-strip.html?raw';
 import adminSponsor from '../mobile/tpl/admin-sponsor.html?raw';
 import adminMove from '../mobile/tpl/admin-move.html?raw';
-import managerCoupons from '../mobile/tpl/manager-coupons.html?raw';
 import addPolicy from '../mobile/tpl/add-policy.html?raw';
 import quoteCard from '../mobile/tpl/quote-card.html?raw';
 import issue from '../mobile/tpl/issue.html?raw';
@@ -30,6 +29,7 @@ import approvalsPage from './approvals-page.html?raw';
 import leadStatus from './lead-status.html?raw';
 import upsell from './upsell.html?raw';
 import teamToday from './team-today.html?raw';
+import couponsBoard from './coupons-board.html?raw';
 import approvalStrip from '../mobile/tpl/approval-strip.html?raw';
 import approvalsSettings from '../mobile/tpl/approvals-settings.html?raw';
 import couponWallet from '../mobile/tpl/coupon-wallet.html?raw';
@@ -101,7 +101,8 @@ const RULES: Rule[] = [
   { name: 'lead header: payment pickup', anchor: '<sc-for list="{{ flags }}"', at: 'afterLine', html: wrap('dk-inline dk-pkst', pickupStatus) + '\n' },
   { name: 'card: payment pickup tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dPk }}"><span class="dk-pick {{ c.dPkCls }}" title="{{ c.dPkText }}">{{ c.dPk }}</span></sc-if>' },
   { name: 'stats: payment pickups', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', pickupTeam) + '</sc-if>\n' },
-  { name: 'stats: coupons by caller', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', managerCoupons) + '</sc-if>\n' },
+  // the Board's third section: the coupon dashboard, ending with discounts by caller
+  { name: 'stats: coupons section', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.cpTabShow }}" eq="flex"><sc-if value="{{ bdOn }}">' + couponsBoard + '</sc-if></sc-if>\n' },
   // Board (Dec 2026): the manager and the admin start on their dashboard (Stats, in two sections: Lead status and Calling
   // performance); Approvals is its own page, a table. The separate Stats link is not shown to them: Board is Stats.
   { name: 'rail: no separate Stats link for the manager and admin', anchor: /<a href="#" onClick="\{\{ nav\.stats \}\}"[^\n]*<\/a>/, at: 'replace',

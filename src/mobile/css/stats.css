@@ -156,31 +156,20 @@
 .m-expwin-ends { display: flex; justify-content: space-between; margin-top: -6px; padding: 0 4px; }
 
 /* Coupons issued (manager): three figures, then by coupon type */
-.m-stats-cp { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.m-stats-cp > li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px; padding: 10px 14px; border-radius: 12px; background: #FFF7EB; border: 1px solid #F6DDB4; }
-.m-stats-cp-k { font-size: calc(13px * var(--fs)); font-weight: 600; color: #8A5A14; }
-.m-stats-cp > li > strong { grid-row: span 2; font-size: calc(22px * var(--fs)); color: var(--ink); }
-.m-stats-cp-s { font-size: calc(12px * var(--fs)); color: var(--muted); }
-.m-stats-bar.-cp > span { background: #EDA94A; }
-.m-stats-bar.-cp, .m-stats-bar.-cpu { height: 8px; }
-.m-stats-bar.-cpu > span { background: #3FA36B; }
-.m-stats-bars > li .m-stats-bar.-cpu { margin-top: -2px; }
-.m-stats-cpkey { display: flex; gap: 16px; margin: 0; font-size: calc(12px * var(--fs)); color: var(--muted); }
-.m-stats-cpkey > span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
-.m-stats-cpkey > .-i::before { background: #EDA94A; }
-.m-stats-cpkey > .-u::before { background: #3FA36B; }
 /* coupon impact: renewals and premium with a coupon against those without */
-.m-stats-cpimp { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(11,26,71,0.10); }
-.m-stats-cpimp > p { margin: 0; }
-.m-stats-cpimp-bar { display: block; height: 8px; border-radius: 4px; background: #C9CEE0; overflow: hidden; }
-.m-stats-cpimp-bar > span { display: block; height: 100%; background: #EDA94A; }
-.m-stats-cpimp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.m-stats-cpimp li { display: flex; flex-direction: column; gap: 1px; font-size: calc(13px * var(--fs)); }
-.m-stats-cpimp-k { display: flex; align-items: center; gap: 6px; color: #3A4466; }
-.m-stats-cpimp-k i { width: 9px; height: 9px; border-radius: 3px; }
 
 /* All outlets (Admin): one number to a row, so the sentence under it has room */
 .m-stats-own { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .m-stats-own > .m-stat { gap: 3px; box-shadow: var(--shadow); border-radius: var(--r-lg); padding: 12px 14px; }
 .m-stats-own .m-stat-sub { font-weight: 600; line-height: 1.35; font-size: calc(12px * var(--fs)); }
 .m-stats-own .m-stat-k { min-height: 2.8em; }
+
+/* Coupons (manager and admin) */
+.m-stats-cprows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.m-stats-cprows > li { display: flex; flex-direction: column; gap: 4px; }
+.m-stats-cprows .m-stats-bar > span { background: var(--primary); }
+.m-stats-cprows > li + li .m-stats-bar > span { background: #8A93B3; }
+.m-stats-cpw { display: flex; flex-direction: column; gap: 8px; }
+.m-stats-cpw strong.-good { color: var(--green); }
+.m-stats-cpw strong.-warn { color: var(--orange); }
+.m-stats-cpw strong.-bad { color: var(--red); }
