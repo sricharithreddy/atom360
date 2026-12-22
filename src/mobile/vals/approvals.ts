@@ -11,10 +11,20 @@ import {
  *  lead, and the Admin → Approvals settings. Rules live in ../approvals.ts. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const tog = (on: boolean) => ({ press: on ? 'true' : 'false', bg: on ? '#166534' : '#C9CEE0', knob: on ? '18px' : '2px' });
-const NOTES_OK = ['Close it today', 'Send it with the cover side by side', 'Match add-ons before price'];
-const NOTES_NO = ['Get a quote on the lead first', 'Try at your own limit first', 'Too high for this car'];
-const NOTES_RM_OK = ['Tell the customer it is removed'];
-const NOTES_RM_NO = ['The customer keeps it: it was given correctly', 'Remove it only if the policy is cancelled'];
+/** Ready-made notes. Each set belongs to one action: the approver sees only the set for what they are doing. */
+const notesChange = (r: Req, disc: number, cps: string[]): string[] => [
+  ...(disc < r.disc ? [disc + '% is the most I can give on this policy'] : []),
+  ...(cps.length < r.cps.length ? ['One coupon is enough with this offer'] : []),
+  'Only if the customer pays today',
+];
+const notesDecline = (r: Req, own: number): string[] => [
+  ...(r.disc > 0 ? ['Offer up to your own ' + own + '% first, then ask again'] : []),
+  'Add the other insurer’s or dealer’s quote to the lead first',
+  ...(r.cps.length > 1 ? ['Only one coupon per policy'] : []),
+  ...(r.days < 0 ? ['The policy has lapsed: book the inspection first'] : []),
+  'Ask again once the customer agrees to renew',
+];
+const NOTES_RM_NO = ['It was given correctly, the customer keeps it', 'Remove it only if the policy is cancelled'];
 /** Who a request came from: a manager asking the admin is held to the manager limit. */
 const reqRole = (r: Req) => (r.by === 'Ravi' || r.by === 'Vikram' ? 'Manager' : 'Telecaller');
 const plural = (n: number, a: string, b: string) => n + ' ' + (n === 1 ? a : b);
@@ -49,7 +59,8 @@ export default function (v: any, ctx: MobileCtx): any {
   const decideRemove = (r: Req, ok: boolean) => {
     const e = ed[r.id] || {};
     const note = String(e.note || '').trim();
-    if (!ok && !note) { setEd(r.id, { open: true }); ctx.note('Say why you are keeping the coupon, so ' + r.by + ' knows what to tell the customer.'); return; }
+    if (!ok && e.mode !== 'decline') { setEd(r.id, { mode: 'decline', note: '' }); return; }
+    if (!ok && !note) { ctx.note('Pick a reason or write one, so ' + r.by + ' knows what to tell the customer.'); return; }
     const next = list.map((x) => (x.id === r.id ? { ...x, st: ok ? 'ok' : 'no', dBy: me, dAt: when, note } as Req : x));
     const cpw = { ...(s.cpw || {}) };
     if (ok) cpw[r.lead] = { ...(cpw[r.lead] || {}), [r.code || '']: { st: 'removed', rm: { by: r.by, why: r.why, dBy: me, when, note } } };
@@ -71,9 +82,11 @@ export default function (v: any, ctx: MobileCtx): any {
     const disc = ok ? disc0 : 0;
     const cps: string[] = ok ? cps0 : [];
     const note = String(e.note || '').trim();
-    if (!ok && !note) { setEd(r.id, { open: true }); ctx.note((okIn ? 'That approves nothing, so it is a decline. ' : '') + 'Say why you are declining, so ' + r.by + ' knows what to try next.'); return; }
+    // Decline asks for the reason first, and only then declines
+    if (!ok && e.mode !== 'decline') { setEd(r.id, { mode: 'decline', note: '' }); if (okIn) ctx.note('That approves nothing, so it is a decline. Say why.'); return; }
+    if (!ok && !note) { ctx.note('Pick a reason or write one, so ' + r.by + ' knows what to try next.'); return; }
     const changedAsk = ok && (disc !== r.disc || cps.length !== r.cps.length);
-    if (changedAsk && !note) { setEd(r.id, { open: true }); ctx.note('Say why you changed it, so ' + r.by + ' knows what to tell the customer.'); return; }
+    if (changedAsk && !note) { ctx.note('Say why you changed it, so ' + r.by + ' knows what to tell the customer.'); return; }
     // the rules may have changed since it was sent (approvals switched off, a lower cap)
     const nowV = judge(reqRole(r), disc, cps, lim, rules);
     if (ok && nowV.level === 'no') { ctx.note('This cannot be approved under the current rules: ' + (nowV.lines[0] || 'over the limit')); return; }
@@ -116,9 +129,21 @@ export default function (v: any, ctx: MobileCtx): any {
       hasCps: r.cps.length > 0,
       cps: r.cps.map((c, x) => ({ label: c, val: c.indexOf(inr(COUPON_VALUE[c] || 0)) >= 0 ? '' : inr(COUPON_VALUE[c] || 0), on: cps.indexOf(c) >= 0, id: 'apc' + r.id + x, toggle: () => setEd(r.id, { cps: cps.indexOf(c) >= 0 ? cps.filter((y) => y !== c) : cps.concat([c]) }) })),
       note: String(e.note || ''), noteId: 'apn' + r.id, onNote: (ev: any) => setEd(r.id, { note: ev && ev.target ? ev.target.value : '' }),
-      chipsOk: NOTES_OK.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })), chipsNo: NOTES_NO.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })),
-      editOpen: !!e.open || changed, openEdit: () => setEd(r.id, { open: true }), noteNeed: changed ? 'needed when you change it' : 'needed to decline',
-      approveLabel: changed ? 'Approve with changes' : 'Approve', approve: decide(r, true), decline: decide(r, false),
+      // one panel at a time: Change (what you approve, then an optional note) or Decline (the reason, needed)
+      ...(() => {
+        const mode = e.mode === 'decline' ? 'decline' : e.mode === 'change' || changed ? 'change' : '';
+        const own = reqRole(r) === 'Manager' ? lim.tl : lim.tc;
+        const pick = (t: string) => ({ label: t, pick: () => setEd(r.id, { note: t }) });
+        return {
+          editOpen: !!mode, editCls: mode === 'decline' ? '-decl' : '', isDecl: mode === 'decline', isChg: mode === 'change', isIdle: !mode,
+          chips: (mode === 'decline' ? notesDecline(r, own) : notesChange(r, disc, cps)).map(pick),
+          chipsLabel: mode === 'decline' ? 'Reasons to decline' : 'Notes for an approval with changes',
+          noteLabel: mode === 'decline' ? 'Why you are declining (' + r.by + ' sees this)' : changed ? 'Why you changed it (' + r.by + ' sees this)' : 'Note to ' + r.by + ' (optional)',
+          notePh: mode === 'decline' ? 'What should ' + r.by + ' try next?' : 'What to tell the customer',
+        };
+      })(),
+      openEdit: () => setEd(r.id, { mode: 'change' }), cancel: () => { const rest = { ...ed }; delete rest[r.id]; set({ aprEd: rest }); },
+      approveLabel: changed ? 'Approve with changes' : 'Approve', approve: decide(r, true), decline: decide(r, false), declineLabel: 'Decline',
       // after the decision
       doneLine: r.st === 'ok' ? 'Approved ' + askLine(r.dDisc != null ? r.dDisc : r.disc, r.dCps || r.cps) + ' · ' + r.dBy + ' · ' + r.dAt : 'Declined · ' + r.dBy + ' · ' + r.dAt,
       shrunk: r.st === 'ok' && ((r.dDisc != null && r.dDisc < r.disc) || (r.dCps && r.dCps.length < r.cps.length)),
@@ -127,8 +152,9 @@ export default function (v: any, ctx: MobileCtx): any {
       ...(rmv ? {
         ins: 'Coupon ' + r.code, prem: inr(COUPON_VALUE[r.cps[0]] || 0), days: 'Coupon removal', dayCls: '-orange', daysBad: false,
         ask: 'Remove ' + r.cps[0], off: 'An issued coupon. Only a manager can remove it.', over: [], hasDisc: false, hasCps: false,
-        chipsOk: NOTES_RM_OK.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })), chipsNo: NOTES_RM_NO.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })),
-        noteNeed: 'needed to keep it', approveLabel: 'Remove coupon', editOpen: true,
+        chips: NOTES_RM_NO.map((t) => ({ label: t, pick: () => setEd(r.id, { note: t }) })), chipsLabel: 'Reasons to keep it',
+        noteLabel: 'Why the customer keeps it (' + r.by + ' sees this)', notePh: 'What should ' + r.by + ' tell the customer?',
+        approveLabel: 'Remove coupon', declineLabel: 'Keep coupon', isChg: false, editOpen: e.mode === 'decline', editCls: '-decl', isDecl: e.mode === 'decline', isIdle: e.mode !== 'decline',
         doneLine: (r.st === 'ok' ? 'Removed · ' : 'Kept · ') + r.dBy + ' · ' + r.dAt, shrunk: false,
       } : {}),
     };

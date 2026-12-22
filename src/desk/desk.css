@@ -696,14 +696,14 @@ section[aria-label="Stats"] { box-sizing: border-box; width: 100%; max-width: 13
 .ap-table tr.-other { background: #F7F8FC; }
 .ap-table tr.-done td, .ap-table tr.-done th { color: #3A4466; }
 .ap-editrow > td { background: #F7F8FC; padding: 12px 14px !important; }
-.ap-edit { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
-.ap-edit .ap-note { display: flex; flex-direction: column; gap: 6px; }
+.ap-editrow .ap-edit { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
+.ap-editrow .ap-edit .ap-note { display: flex; flex-direction: column; gap: 6px; }
 .ap-page .db-month { margin: 10px 0 0; }
 .ap-table tbody th { min-width: 170px; }
 .ap-table tbody th small { white-space: nowrap; }
 .ap-table .ap-actcol .db-acts { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; }
 .ap-table .ap-actcol .db-btn { display: inline-flex; align-items: center; }
-.ap-edit .db-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ap-editrow .ap-edit .db-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 @media (max-width: 1400px) { .ap-table .ap-why { min-width: 180px; } .ap-table .ap-over { min-width: 160px; } }
 .ap-table .ap-by { margin-top: 4px; color: #5B6482; font-style: normal; }
 .ap-table .ap-clamp { -webkit-line-clamp: 2; }
@@ -715,3 +715,8 @@ section[aria-label="Stats"] { box-sizing: border-box; width: 100%; max-width: 13
   .ap-table .ap-actcol .db-acts { flex-wrap: wrap; justify-content: flex-end; width: 176px; }
   .ap-table .ap-actcol .db-btn.-quiet { order: 3; height: 26px; padding: 0 6px; }
 }
+/* Decline asks for the reason on its own; Change shows what you approve */
+.ap-editrow.-decl > td { background: #FFF6F5; }
+.ap-editrow .ap-edit > .ap-note:only-child { grid-column: 1 / -1; max-width: 760px; }
+.db-btn.-danger.-solid { background: #B42318; border-color: #B42318; color: #FFFFFF; }
+.ap-table .ap-actcol .db-btn.-quiet { order: 0; }

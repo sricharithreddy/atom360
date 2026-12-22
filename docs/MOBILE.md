@@ -707,8 +707,12 @@ Stats dashboard instead of building on it. It is replaced by this:
   Follow-up (spoke, still open), Converted (renewed), Lost and Not reachable (called, never answered). Each shows the number and its share of Due,
   for example 188 (100%), 84 (45%).
 - **Approvals is its own page**, a table: Customer, Policy (insurer, premium, days to expiry), Asked for, Why it needs approval, Caller's reason
-  (with who asked and when), and the decision (Approve, Decline, Change; or who it waits for). Change opens a row below with the coupons and the
-  note. Clicking a row opens the lead. Waiting and Decided tabs; the approved-this-month line at the bottom.
+  (with who asked and when), and the decision (Approve, Decline, Change; or who it waits for). Clicking a row opens the lead.
+- **One panel per action.** Nothing to fill in until a button is pressed. **Decline** opens the reason box with reasons for declining only, and
+  declines on a second press once a reason is there. **Change** shows the discount and coupons you approve, with an optional note that becomes
+  required once you change something, and notes for approvals only. Cancel closes either. The phone cards work the same way.
+- Ready-made notes name the action or condition ("Offer up to your own 5% first, then ask again"), and only appear when they apply.
+  Waiting and Decided tabs; the approved-this-month line at the bottom.
 - Both pages sit in a centred column (up to 1320px) with space on each side. Below about 1480px the approvals table wraps text and the buttons.
 - On the phone the manager's home is the dashboard; Back on it does not bounce to Today.
 - Files: `src/desk/lead-status.html`, `upsell.html`, `team-today.html` and `approvals-page.html`, placed by rules in `src/desk/inject.ts`; numbers

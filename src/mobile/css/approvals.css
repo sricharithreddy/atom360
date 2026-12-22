@@ -44,3 +44,4 @@
 .m-desk .ap-rqrow { flex-direction: row; flex-wrap: wrap; }
 .m-desk .ap-rqrow .m-field { flex: 1 1 180px; }
 .m-desk .ap-strip .ap-rq { padding: 8px 10px; font-size: 13px; }
+.ap-chips .m-chip { max-width: 100%; height: auto; min-height: 36px; padding-top: 6px; padding-bottom: 6px; white-space: normal; text-align: left; line-height: 1.3; }
