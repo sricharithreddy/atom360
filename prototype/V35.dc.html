@@ -242,6 +242,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div role="tablist" aria-label="Admin views" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,0.75); border: 1px solid rgba(11,26,71,0.12)"><sc-for list="{{ adm.tabsD }}" as="t" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: {{ t.bg }}; color: #0B1A47; font-size: 13px; font-weight: {{ t.fw }}; box-shadow: {{ t.shadow }}; white-space: nowrap">{{ t.label }}</button></sc-for></div>
 <span style="margin-left: auto; font-size: 12px; color: #5B6482">{{ adm.roleNote }}</span>
 </div>
+<div class="ad-ph"><h1>{{ adm.ph.t }}</h1><p>{{ adm.ph.d }}</p></div>
 
 <div style="display: {{ adm.teamShow }}; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
@@ -557,7 +558,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <div class="ad-line -top"><div class="ad-grow"><strong>Add customers who reply STOP</strong><span>On WhatsApp or SMS. They stop getting messages at once.</span></div><button type="button" role="switch" aria-checked="{{ adm.scStop.press }}" aria-label="Add customers who reply STOP" class="ad-sw" style="background: {{ adm.scStop.bg }}" onClick="{{ adm.flipScStop }}"><span style="left: {{ adm.scStop.knob }}"></span></button></div>
 </section>
 <section class="ad-card" aria-labelledby="scH1">
-<div class="ad-head"><h2 id="scH1">Downloads</h2><span class="ad-sub">Every download is noted in Activity.</span></div>
+<div class="ad-head"><h2 id="scH1">Downloads</h2><span class="ad-sub">Every download is listed in Recent changes.</span></div>
 <div class="ad-line"><span>Who can download Stats and lead lists</span><select class="ad-sel" aria-label="Who can download Stats and lead lists" onChange="{{ adm.onScExp }}"><sc-for list="{{ adm.scExp }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
 <div class="ad-dim -top" role="group" aria-label="Hide in downloads"><span class="ad-lab">Hide in downloads</span><div class="ad-chips"><sc-for list="{{ adm.scMask }}" as="c" hint-placeholder-count="6"><button type="button" class="ad-chip" aria-pressed="{{ c.press }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for></div><span class="ad-sm">Hidden numbers show as 98480 ••• 120.</span></div>
 <div class="ad-guard"><strong>Never in a download, whatever the settings</strong><ul><li>Aadhaar, PAN and bank details. Screens show only their last 4 digits.</li><li>Payouts and discount limits, for anyone without admin access.</li><li>Call recordings and KYC documents.</li></ul></div>
@@ -578,6 +579,8 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <tr><th scope="row">Leads with no activity<small>Deleted after this long, unless the policy is with us.</small></th><td><select class="ad-sel" aria-label="Delete inactive lead data after" onChange="{{ adm.onScDel }}"><sc-for list="{{ adm.scDel }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></td></tr>
 </tbody></table>
 <div class="ad-line -top"><span>Grievance officer</span><label class="ad-numin -inl -wide ad-txt"><input type="text" value="{{ adm.scOfficer }}" onChange="{{ adm.onScOfficer }}" onBlur="{{ adm.onScOfficerB }}" aria-label="Grievance officer"></label></div>
+<div class="ad-line"><span>Grievance phone</span><label class="ad-numin -inl -wide ad-txt"><input type="tel" value="{{ adm.scGPhone }}" onChange="{{ adm.onScGPhone }}" aria-label="Grievance phone"></label></div>
+<div class="ad-line"><span>Grievance email</span><label class="ad-numin -inl -wide ad-txt" style="min-width: 260px"><input type="email" value="{{ adm.scGMail }}" onChange="{{ adm.onScGMail }}" aria-label="Grievance email" style="width: 100%"></label></div>
 <p class="ad-note">Named in the privacy notice and in replies to customers who ask for their data or ask us to delete it.</p>
 </section>
 <section class="ad-card" aria-labelledby="scH5">
@@ -609,11 +612,19 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 
 <div style="display: {{ adm.tShow }}; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr); gap: 12px; align-items: start">
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><select aria-label="Channel" onChange="{{ adm.onTplCh }}" style="border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF; height: 30px; height: 30px; font-weight: 600"><sc-for list="{{ adm.tplChs }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><label for="tplQ" class="sr">Search templates</label><input id="tplQ" type="search" value="{{ adm.tplQ }}" onChange="{{ adm.onTplQ }}" autocomplete="off" placeholder="Search" style="flex: 1; min-width: 80px; height: 30px; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 8px; font-size: 13px; color: #0B1A47; background: #FFFFFF"><span style="font-size: 12px; color: #5B6482">{{ adm.tplCount }}</span></div>
-<div style="display: flex; flex-direction: column; max-height: 520px; overflow: auto"><sc-for list="{{ adm.tplRows }}" as="tr" hint-placeholder-count="8"><button type="button" aria-current="{{ tr.cur }}" onClick="{{ tr.pick }}" style="display: flex; align-items: center; gap: 8px; padding: 8px 8px; border: 0; border-bottom: 1px solid rgba(11,26,71,0.12); border-radius: 8px; background: {{ tr.bg }}; text-align: left; color: #0B1A47"><span style="flex: 0 0 auto; padding: 1px 7px; border-radius: 999px; background: {{ tr.chBg }}; font-size: 11px; font-weight: 700; color: {{ tr.chFg }}">{{ tr.ch }}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><strong style="font-size: 13px">{{ tr.name }}</strong><span style="font-size: 12px; color: {{ tr.stFg }}">{{ tr.st }}</span></span></button></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><select aria-label="Channel" onChange="{{ adm.onTplCh }}" style="border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF; height: 30px; height: 30px; font-weight: 600"><sc-for list="{{ adm.tplChs }}" as="o" hint-placeholder-count="3"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select><label for="tplQ" class="sr">Search templates</label><input id="tplQ" type="search" value="{{ adm.tplQ }}" onChange="{{ adm.onTplQ }}" autocomplete="off" placeholder="Search" style="flex: 1; min-width: 80px; height: 30px; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 8px; font-size: 13px; color: #0B1A47; background: #FFFFFF"><span style="font-size: 12px; color: #5B6482">{{ adm.tplCount }}</span><button type="button" class="ad-ib" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}" onClick="{{ adm.tplNew }}">+ New template</button></div>
+<div style="display: flex; flex-direction: column; max-height: 520px; overflow: auto"><sc-for list="{{ adm.tplRows }}" as="tr" hint-placeholder-count="8"><button type="button" aria-current="{{ tr.cur }}" onClick="{{ tr.pick }}" style="opacity: {{ tr.op }}; display: flex; align-items: center; gap: 8px; padding: 8px 8px; border: 0; border-bottom: 1px solid rgba(11,26,71,0.12); border-radius: 8px; background: {{ tr.bg }}; text-align: left; color: #0B1A47"><span style="flex: 0 0 auto; padding: 1px 7px; border-radius: 999px; background: {{ tr.chBg }}; font-size: 11px; font-weight: 700; color: {{ tr.chFg }}">{{ tr.ch }}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><strong style="font-size: 13px">{{ tr.name }}</strong><span style="font-size: 12px; color: {{ tr.stFg }}">{{ tr.st }}</span></span></button></sc-for></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14)">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">{{ adm.tName }}</h2><span style="font-size: 12px; color: #5B6482">{{ adm.tCh }} · {{ adm.tCat }}</span><span style="margin-left: auto; padding: 2px 10px; border-radius: 999px; background: {{ adm.tStBg }}; font-size: 12px; font-weight: 700; color: {{ adm.tStFg }}">{{ adm.tSt }}</span></div>
+<div class="ad-tpl-meta" style="pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<div class="ad-tpl-made" style="display: {{ adm.tMadeShow }}"><label><span>Name</span><input type="text" value="{{ adm.tNameV }}" onChange="{{ adm.onTName }}" maxlength="60" placeholder="For example: Renewal reminder · 30 days"></label>
+<label><span>Channel</span><select class="ad-sel" onChange="{{ adm.onTChM }}"><sc-for list="{{ adm.tChOpts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span>Category</span><select class="ad-sel" onChange="{{ adm.onTCat }}"><sc-for list="{{ adm.tCatOpts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label></div>
+<label class="ad-tpl-f" style="display: {{ adm.tSubjShow }}"><span>Subject</span><input type="text" value="{{ adm.tSubj }}" onChange="{{ adm.onTSubj }}" maxlength="120"></label>
+<label class="ad-tpl-f" style="display: {{ adm.tRegShow }}"><span>{{ adm.tRegLabel }}</span><input type="text" value="{{ adm.tReg }}" onChange="{{ adm.onTReg }}" maxlength="60" spellcheck="false"><small>{{ adm.tRegHint }}</small></label>
+<div class="ad-tpl-acts"><button type="button" class="ad-ib" onClick="{{ adm.tOffFlip }}">{{ adm.tOffLabel }}</button><button type="button" class="ad-ib -danger" style="display: {{ adm.tDelShow }}" onClick="{{ adm.tDel }}">Delete</button></div>
+</div>
 <div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px">
 <div style="display: flex; flex-direction: column; gap: 8px; pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
 <label for="tBody" style="font-size: 12px; font-weight: 600; color: #5B6482">Wording</label>
@@ -626,7 +637,7 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: #5B6482">What the customer sees</span><select aria-label="Language" onChange="{{ adm.onTLang }}" style="border: 1px solid #8A93B3; border-radius: 8px; padding: 0 6px; font-size: 13px; color: #0B1A47; background: #FFFFFF; height: 30px; height: 26px; margin-left: auto"><sc-for list="{{ adm.tLangs }}" as="o" hint-placeholder-count="9"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></div>
-<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 4px 14px 14px 14px; background: {{ adm.tBubble }}; border: 1px solid rgba(11,26,71,0.12)"><span style="font-size: 14px; line-height: 1.5; white-space: pre-wrap">{{ adm.tPrev }}</span><div style="display: {{ adm.tBtnsShow }}; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid rgba(11,26,71,0.12)"><sc-for list="{{ adm.tBtns }}" as="tb" hint-placeholder-count="2"><span style="text-align: center; padding: 5px 0; font-size: 13px; font-weight: 700; color: #2A37B8">{{ tb.b }}</span></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 4px 14px 14px 14px; background: {{ adm.tBubble }}; border: 1px solid rgba(11,26,71,0.12)"><strong style="display: {{ adm.tSubjShow }}; font-size: 14px; padding-bottom: 6px; border-bottom: 1px solid rgba(11,26,71,0.12)">{{ adm.tSubjPrev }}</strong><span style="font-size: 14px; line-height: 1.5; white-space: pre-wrap">{{ adm.tPrev }}</span><div style="display: {{ adm.tBtnsShow }}; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1px solid rgba(11,26,71,0.12)"><sc-for list="{{ adm.tBtns }}" as="tb" hint-placeholder-count="2"><span style="text-align: center; padding: 5px 0; font-size: 13px; font-weight: 700; color: #2A37B8">{{ tb.b }}</span></sc-for></div></div>
 <span style="display: {{ adm.tLangShow }}; font-size: 12px; color: #5B6482">{{ adm.tLangNote }}</span>
 <span style="font-size: 12px; line-height: 1.45; color: #3A4466">{{ adm.tUsed }}</span>
 </div>
@@ -662,10 +673,41 @@ kbd{font-family:inherit;font-size:10px;font-weight:600;padding:1px 5px;border-ra
 <sc-for list="{{ adm.stops }}" as="sp" hint-placeholder-count="4"><div style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; line-height: 1.4"><span aria-hidden="true" style="flex: 0 0 auto; margin-top: 5px; width: 7px; height: 7px; border-radius: 50%; background: #A3134F"></span>{{ sp.t }}</div></sc-for>
 </div>
 </div>
+<div class="ad-sd" style="display: {{ adm.sdShow }}; pointer-events: {{ adm.lockPe }}; opacity: {{ adm.lockOp }}">
+<section class="ad-sd-card" aria-label="SMS"><div class="ad-sd-h"><h2>SMS</h2><span class="ad-sd-tag" style="background: {{ adm.sd.sms.bg }}; color: {{ adm.sd.sms.fg }}">{{ adm.sd.sms.t }}</span></div><p class="ad-sd-why">{{ adm.sd.sms.why }}</p>
+<label><span>Provider</span><select class="ad-sel" onChange="{{ adm.sd.onSmsVia }}"><sc-for list="{{ adm.sd.smsVias }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span>Registered on</span><select class="ad-sel" onChange="{{ adm.sd.onDltOn }}"><sc-for list="{{ adm.sd.dltOns }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span>DLT entity ID</span><input type="text" inputmode="numeric" value="{{ adm.sd.entity }}" onChange="{{ adm.sd.onEntity }}" maxlength="19" spellcheck="false"></label>
+<label><span>Sender ID</span><input type="text" value="{{ adm.sd.header }}" onChange="{{ adm.sd.onHeader }}" maxlength="6" spellcheck="false"></label>
+<p class="ad-sd-note">{{ adm.sd.smsNote }}</p>
+</section>
+<section class="ad-sd-card" aria-label="WhatsApp"><div class="ad-sd-h"><h2>WhatsApp</h2><span class="ad-sd-tag" style="background: {{ adm.sd.wa.bg }}; color: {{ adm.sd.wa.fg }}">{{ adm.sd.wa.t }}</span></div><p class="ad-sd-why">{{ adm.sd.wa.why }}</p>
+<p class="ad-sd-note" style="display: {{ adm.sd.waOwnShow }}">{{ adm.sd.waOwnNote }}</p>
+<div class="ad-sd-f" style="display: {{ adm.sd.waApiShow }}"><label><span>WhatsApp Business account ID</span><input type="text" inputmode="numeric" value="{{ adm.sd.waba }}" onChange="{{ adm.sd.onWaba }}" maxlength="16" spellcheck="false"></label>
+<label><span>Business number</span><input type="tel" value="{{ adm.sd.waNum }}" onChange="{{ adm.sd.onWaNum }}" placeholder="+91 98480 12345"></label>
+<label><span>Display name</span><input type="text" value="{{ adm.sd.waName }}" onChange="{{ adm.sd.onWaName }}" maxlength="60"></label></div>
+</section>
+<section class="ad-sd-card" aria-label="Email"><div class="ad-sd-h"><h2>Email</h2><span class="ad-sd-tag" style="background: {{ adm.sd.em.bg }}; color: {{ adm.sd.em.fg }}">{{ adm.sd.em.t }}</span></div><p class="ad-sd-why">{{ adm.sd.em.why }}</p>
+<label><span>From name</span><input type="text" value="{{ adm.sd.emFromName }}" onChange="{{ adm.sd.onEmFromName }}" maxlength="60"></label>
+<label><span>From address</span><input type="email" value="{{ adm.sd.emFrom }}" onChange="{{ adm.sd.onEmFrom }}"></label>
+<label><span>Replies go to</span><input type="email" value="{{ adm.sd.emReply }}" onChange="{{ adm.sd.onEmReply }}"></label>
+<p class="ad-sd-note" style="color: {{ adm.sd.emDomainFg }}">{{ adm.sd.emDomainText }}</p>
+<button type="button" class="ad-ib" style="display: {{ adm.sd.emCheckShow }}; align-self: flex-start" onClick="{{ adm.sd.emCheck }}">Check domain</button>
+</section>
 </div>
 
-<div style="display: {{ adm.logShow }}; flex-direction: column; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,0.85); border: 1px solid rgba(11,26,71,0.14); padding-top: 6px; padding-bottom: 6px">
-<sc-for list="{{ adm.log }}" as="lg" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 150px 80px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(11,26,71,0.12); font-size: 13px"><span style="color: #5B6482; white-space: nowrap">{{ lg.when }}</span><strong>{{ lg.by }}</strong><span style="line-height: 1.4">{{ lg.t }}</span></div></sc-for>
+</div>
+
+<div class="ad-log" style="display: {{ adm.logShow }}">
+<div class="ad-log-h">
+<div class="ad-log-ctl"><label><span>Area</span><select class="ad-sel" aria-label="Area" onChange="{{ adm.lg.onArea }}"><sc-for list="{{ adm.lg.areas }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<label><span>Who</span><select class="ad-sel" aria-label="Who" onChange="{{ adm.lg.onBy }}"><sc-for list="{{ adm.lg.people }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></label>
+<button type="button" class="ad-ib" style="display: {{ adm.lg.clearShow }}" onClick="{{ adm.lg.clear }}">Clear filters</button>
+<span class="ad-log-n">{{ adm.lg.count }}</span><button type="button" class="ad-log-dl" onClick="{{ adm.lg.dl }}">Download</button></div></div>
+<table class="ad-log-t"><caption class="sr-only">Recent changes</caption><thead><tr><th scope="col">When</th><th scope="col">Who</th><th scope="col">Area</th><th scope="col">Change</th></tr></thead>
+<tbody><sc-for list="{{ adm.lg.rows }}" as="lg" hint-placeholder-count="5"><tr><td class="-when">{{ lg.when }}</td><td class="-who">{{ lg.by }}</td><td><span class="ad-log-a">{{ lg.area }}</span></td><td>{{ lg.t }}</td></tr></sc-for></tbody></table>
+<p class="ad-log-none" style="display: {{ adm.lg.none }}">No changes match these filters.</p>
+<button type="button" class="ad-log-more" style="display: {{ adm.lg.moreShow }}" onClick="{{ adm.lg.more }}">{{ adm.lg.moreLabel }}</button>
 </div>
 </section>
 <section aria-label="My account" style="display: {{ acct.show }}; flex-direction: column; gap: 12px; padding: 14px 20px 24px; max-width: 980px">
@@ -3016,7 +3058,7 @@ class Component extends DCLogic {
       news, readAll: () => this.setState({ nwRead: { ...(this.state.nwRead || {}), [meK]: NEWS.reduce((o, n) => ({ ...o, [n.id]: true }), {}) } }), readAllShow: unread ? 'inline' : 'none'
     };
     // ---- V32 · Admin: team, targets and rules, messages, activity
-    const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'loc', label: 'Locations' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Activity' }];
+    const adTabs0 = [{ id: 'team', label: 'Team' }, { id: 'loc', label: 'Locations' }, { id: 'rules', label: 'Targets and rules' }, { id: 'msg', label: 'Messages' }, { id: 'log', label: 'Recent changes' }];
     const adTab = adTabs0.some(t => t.id === this.state.adTab) ? this.state.adTab : 'team';
     const AD_ONLY = { pay: 1, wal: 1, sec: 1 };   // payouts, the wallet and security: admin access only
     const canUp = this.loc().personPrivs(this.state, meR.name).indexOf('upload') >= 0;   // Data upload needs the Uploader privilege
@@ -3031,8 +3073,32 @@ class Component extends DCLogic {
       { when: '30 Jun 6:10 pm', by: 'Ravi', t: 'Marked Kiran as left. 41 open leads were shared among the others' }
     ];
     const logS = this.state.adLog || [];
-    const logIt = (t) => ({ adLog: [{ when: 'Today ' + fmtTime(NOW), by: meR.name, t }].concat(logS), mToast: 'Saved.' });   // every change is logged, and says so
-    const nowLog = logS.concat(LOG0).map(l => ({ when: l.when, by: l.by === meR.name ? 'You' : l.by, t: l.t }));
+    const AREA = { team: 'Users and roles', loc: 'Locations', alloc: 'Lead rules', apr: 'Approvals', ai: 'AI calling', rules: 'Targets and alerts', pay: 'Insurers', up: 'Data upload', msg: 'Messages', wal: 'Wallet', sec: 'Security', log: 'Recent changes' };
+    const logArea = () => this.state.view === 'admin' ? AREA[adTabD] : (this.state.view === 'stats' ? 'Stats' : 'Leads');
+    const logIt = (t) => ({ adLog: [{ when: 'Today ' + fmtTime(NOW), by: meR.name, t, area: logArea() }].concat(logS), mToast: 'Saved.' });   // every change is logged, and says so
+    // Dec 2026 · one confirm for every step that is hard to undo (the same dialog as the phone; as in the sales CRM)
+    const askSure = (q) => { this.__m = this.__m || {}; this.__m.run = q.run; this.setState({ mConfirm: { title: q.title, body: q.body, yes: q.yes, danger: q.danger !== false } }); };
+    const openN = (n) => typeof openOf === 'function' ? openOf(n) : 0;
+    const offBody = (n, role) => { const k = role === 'Telecaller' ? openN(n) : 0; return n + ' can no longer sign in. Their calls, notes and history are kept.' + (k ? ' ' + k + (k === 1 ? ' open lead goes' : ' open leads go') + ' to the other telecallers by the allocation rules. To choose who gets them, use Move leads first.' : '') + ' You can reactivate the login later.'; };
+    // entries from before areas were recorded (and the approvals desk) get one from their wording
+    const guessArea = (t) => /discount|coupon/i.test(t) ? 'Approvals' : /target/i.test(t) ? 'Targets and alerts' : /template|WhatsApp|SMS|message/i.test(t) ? 'Messages' : /rule/i.test(t) ? 'Lead rules' : /^Downloaded/.test(t) ? 'Stats' : /lead|left|login|access|module|location|reports to/i.test(t) ? 'Users and roles' : 'Other';
+    const nowLog = logS.concat(LOG0).map(l => ({ when: l.when, by: l.by === meR.name ? 'You' : l.by, t: l.t, area: l.area || guessArea(l.t) }));
+    // Recent changes (as in the sales CRM): filter by area and person, 25 at a time, download what is shown
+    const lgF = { area: 'all', by: 'all', n: 25, ...(this.state.lgF || {}) };
+    const lgHits = nowLog.filter(l => (lgF.area === 'all' || l.area === lgF.area) && (lgF.by === 'all' || l.by === lgF.by));
+    const lgUniq = (k) => nowLog.map(l => l[k]).filter((v, i, a) => a.indexOf(v) === i);
+    const setLg = (k) => (e) => this.setState({ lgF: { ...lgF, [k]: e.target.value, n: 25 } });
+    const lgVals = {
+      areas: [{ val: 'all', label: 'Every area', on: lgF.area === 'all' }].concat(Object.values(AREA).concat(['Stats', 'Leads', 'Other']).filter(a => lgUniq('area').indexOf(a) >= 0).map(a => ({ val: a, label: a, on: lgF.area === a }))),
+      people: [{ val: 'all', label: 'Everyone', on: lgF.by === 'all' }].concat(lgUniq('by').map(b => ({ val: b, label: b, on: lgF.by === b }))),
+      onArea: setLg('area'), onBy: setLg('by'),
+      rows: lgHits.slice(0, lgF.n), count: lgHits.length === nowLog.length ? nowLog.length + (nowLog.length === 1 ? ' change' : ' changes') : lgHits.length + ' of ' + nowLog.length + ' changes',
+      none: lgHits.length ? 'none' : 'block', moreShow: lgHits.length > lgF.n ? 'inline-flex' : 'none', more: () => this.setState({ lgF: { ...lgF, n: lgF.n + 25 } }), moreLabel: 'Show ' + Math.min(25, lgHits.length - lgF.n) + ' more',
+      clearShow: lgF.area !== 'all' || lgF.by !== 'all' ? 'inline-flex' : 'none', clear: () => this.setState({ lgF: { area: 'all', by: 'all', n: 25 } }),
+      dl: () => { const name = 'Recent changes ' + dLabel(TODAY_I) + '.csv', csv = '\ufeff' + [['When', 'Who', 'Area', 'Change']].concat(lgHits.map(l => [l.when, l.by, l.area, l.t])).map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+        try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { /* no file system in this preview */ }
+        this.setState({ mToast: 'Saved to Downloads: ' + name }); }
+    };
 
     // team
     const PEOPLE = [{ n: 'Anitha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Harsha', role: 'Telecaller', rep: 'Ravi' }, { n: 'Meghana', role: 'Telecaller', rep: 'Ravi' }, { n: 'Ravi', role: 'Manager', rep: 'Vikram' }, { n: 'Vikram', role: 'Manager', rep: '' }, { n: 'Naresh', role: 'Service advisor', rep: '' }, { n: 'Prakash', role: 'Field executive', rep: 'Ravi' }, { n: 'Gopi', role: 'Field executive', rep: 'Ravi' }].concat((this.state.pAdd || []).map(x => ({ ...x })));   // plus people an admin added
@@ -3077,7 +3143,8 @@ class Component extends DCLogic {
       deShow: pEd && pEd.who && pEd.who !== meR.name ? 'inline-flex' : 'none', deLabel: pEd && pEd.who && stOf0(pEd.who) === 'Left' ? 'Reactivate' : 'Deactivate', deFg: pEd && pEd.who && stOf0(pEd.who) === 'Left' ? '#166534' : '#A3134F',
       deact: () => { const n = pEd && pEd.who; if (!n || n === meR.name) return; const off = stOf0(n) !== 'Left', pp = PEOPLE.find(x => x.n === n);
         if (off && admOf(pp) && admCount <= 1) { this.setState({ mToast: 'Keep at least one person with admin access.' }); return; }
-        this.setState({ emp: { ...(this.state.emp || {}), [n]: off ? 'Left in Nov 2026' : 'Active' }, pEd: null, ...logIt(off ? 'Deactivated ' + n + '’s login. Their history is kept' + (pp.role === 'Telecaller' ? '. Open leads follow the allocation rules' : '') : 'Reactivated ' + n + '’s login') }); },
+        const doIt = () => this.setState({ emp: { ...(this.state.emp || {}), [n]: off ? 'Left in Nov 2026' : 'Active' }, pEd: null, ...logIt(off ? 'Deactivated ' + n + '’s login. Their history is kept' + (pp.role === 'Telecaller' ? '. Open leads follow the allocation rules' : '') : 'Reactivated ' + n + '’s login') }); if (!off) { doIt(); return; }
+        askSure({ title: 'Deactivate ' + n + '’s login?', body: offBody(n, pp.role), yes: 'Deactivate', run: doIt }); },
       roles: ['Telecaller', 'Manager', 'Service advisor', 'Field executive'].map(r => ({ val: r, label: r, on: r === pD.role })), onRole: (e) => setPEd({ role: e.target.value, mods: LX.ROLE_MODS[e.target.value] || [] }),
       repShow: pD.role === 'Telecaller' || pD.role === 'Field executive' ? 'flex' : 'none', reps: ['Ravi', 'Vikram'].map(v => ({ val: v, label: v, on: v === pD.rep })), onRep: (e) => setPEd({ rep: e.target.value }),
       mods: LX.MODULES.map(m => ({ label: m.id, sub: m.sub, press: pD.mods.indexOf(m.id) >= 0 ? 'true' : 'false', pick: () => setPEd({ mods: flipA(pD.mods, m.id) }) })),
@@ -3163,7 +3230,8 @@ class Component extends DCLogic {
       privs: LX.PRIVS.filter(x => x.id !== 'admin').map(x => { const on = hasPriv(p.n, x.id); return { label: x.label, press: on ? 'true' : 'false', aria: x.label + ' privilege for ' + p.n, pick: () => { if (!isAdmin) return; this.setState({ pPriv: { ...(this.state.pPriv || {}), [p.n]: on ? privs(p.n).filter(k => k !== x.id) : privs(p.n).concat([x.id]) }, ...logIt((on ? 'Took the ' + x.label + ' privilege from ' : 'Gave the ' + x.label + ' privilege to ') + p.n) }); } }; }),
       rowShow: pVis(p.n) ? 'table-row' : 'none', stText: st === 'Left' ? 'Inactive' : st, sel: pSel.indexOf(p.n) >= 0, selFlip: () => this.setState({ pSel: flipA(pSel, p.n), pBulkMsg: '', pEd: null }), edShow: isAdmin ? 'inline-flex' : 'none', edit: () => openPEd(p.n), open: tc ? String(openOf(p.n)) : '—',
       stShow: tc ? 'inline-block' : 'none', stPlain: tc ? 'none' : 'inline', stOpts: ['Active', 'On leave', 'Left'].map(v => ({ val: v, label: v, on: v === st })), stFg: st === 'Active' ? '#166534' : (st === 'Left' ? '#A3134F' : '#9A3412'),
-      onSt: (e) => { const v = e.target.value; if (v === st) return; this.setState({ emp: { ...(this.state.emp || {}), [p.n]: v === 'Left' ? 'Left in Nov 2026' : v }, ...logIt('Marked ' + p.n + ' as ' + v.toLowerCase() + (v === 'Left' ? '. Open leads follow the allocation rules' : '')) }); },
+      onSt: (e) => { const v = e.target.value; if (v === st) return; const doIt = () => this.setState({ emp: { ...(this.state.emp || {}), [p.n]: v === 'Left' ? 'Left in Nov 2026' : v }, ...logIt('Marked ' + p.n + ' as ' + v.toLowerCase() + (v === 'Left' ? '. Open leads follow the allocation rules' : '')) });
+        if (v !== 'Left') { doIt(); return; } e.target.value = st; askSure({ title: 'Mark ' + p.n + ' as left?', body: offBody(p.n, p.role), yes: 'Mark as left', run: doIt }); },
       repShow: tc ? 'inline-block' : 'none', repPlain: tc ? 'none' : 'inline', repText: p.rep || '—', repOpts: ['Ravi', 'Vikram'].map(v => ({ val: v, label: v, on: v === (repS[p.n] || p.rep) })),
       onRep: (e) => { const v = e.target.value; this.setState({ adRep: { ...repS, [p.n]: v }, ...logIt(p.n + ' now reports to ' + v) }); },
       pkShow: pkApp(p) ? 'inline-flex' : 'none', pkPlain: pkApp(p) ? 'none' : 'inline', pkPress: pkOf(p) ? 'true' : 'false', pkText: pkOf(p) ? 'On' : 'Off', pkBg: pkOf(p) ? '#166534' : '#C9CEE0', pkKnob: pkOf(p) ? '18px' : '2px',
@@ -3174,7 +3242,8 @@ class Component extends DCLogic {
     const mvHits = leads.map((_, k) => k).filter(k => ownerOf(k) === mv.from && (mv.src === 'all' || extra[k].src === mv.src) && (mv.exp === 'any' || (mv.exp === 'expired' ? extra[k].dn < 0 : (extra[k].dn >= 0 && extra[k].dn <= Number(mv.exp)))));
     const mvPool = TCS.filter(n => n !== mv.from && stOf(n) === 'Active'), mvTo = mv.to !== 'rr' && mv.to !== mv.from ? mv.to : 'rr';
     const setMv = (k) => (e) => this.setState({ adMv: { ...mv, [k]: e.target.value } });
-    const doMove = () => { if (!mvHits.length || (mvTo === 'rr' && !mvPool.length)) return; const o2 = { ...(this.state.own || {}) }; mvHits.forEach((k, n) => { o2[k] = mvTo === 'rr' ? mvPool[n % mvPool.length] : mvTo; }); this.setState({ own: o2, ...logIt('Moved ' + mvHits.length + (mvHits.length === 1 ? ' lead' : ' leads') + ' from ' + mv.from + ' to ' + (mvTo === 'rr' ? 'the others in turn (' + mvPool.join(', ') + ')' : mvTo)) }); };
+    const doMove = () => { if (!mvHits.length || (mvTo === 'rr' && !mvPool.length)) return; askSure({ title: 'Move ' + mvHits.length + (mvHits.length === 1 ? ' lead' : ' leads') + ' from ' + mv.from + '?', body: 'They go to ' + (mvTo === 'rr' ? mvPool.join(', ') + ' in turn' : mvTo) + ', with their history and any callback already promised. ' + mv.from + ' stops seeing them. To bring them back, move them again.', yes: 'Move ' + mvHits.length + (mvHits.length === 1 ? ' lead' : ' leads'), danger: false, run: doMove0 }); };
+    const doMove0 = () => { const o2 = { ...(this.state.own || {}) }; mvHits.forEach((k, n) => { o2[k] = mvTo === 'rr' ? mvPool[n % mvPool.length] : mvTo; }); this.setState({ own: o2, ...logIt('Moved ' + mvHits.length + (mvHits.length === 1 ? ' lead' : ' leads') + ' from ' + mv.from + ' to ' + (mvTo === 'rr' ? 'the others in turn (' + mvPool.join(', ') + ')' : mvTo)) }); };
     const selO = (vals, cur) => vals.map(v => ({ val: v[0], label: v[1], on: v[0] === cur }));
 
     // targets and rules
@@ -3194,7 +3263,7 @@ class Component extends DCLogic {
 
     // messages
     const VARS = { name: 'Ramesh', car: 'Creta SX Diesel', reg: 'TS09 EX 4521', expiry: '14 Nov', ncb: '50%', ncb_till: '12 Feb', caller: 'Anitha', caller_phone: DESK_PHONE, dealer: DEALER_NAME, insurer: 'Cholamandalam', premium: '₹18,450', idv: '₹8.42 L', addons: 'Zero dep, RSA', link: '[payment link]', link_till: '1:40 pm today', callback_time: 'today, 5 pm', policy_no: '10110234118801', coupon: '₹1,000 service coupon', insp_link: '[inspection link]', coupon_code: 'KKP-5WSC0', coupon_value: '₹1,000', coupon_till: '7 May 2027', coupons: '₹1,000 service coupon (KKP-5WSC0, till 7 May 2027)', otp: '398244', ref: 'job card JC-2611-0042', book_link: '[service booking link]' };
-    const TPLS = [
+    const TPLS0 = [
       { id: 'w_rem45', ch: 'wa', name: 'Renewal reminder · first', cat: 'Utility', body: 'Hi {{name}}, the insurance on your {{car}} ({{reg}}) ends on {{expiry}}. I am {{caller}} from {{dealer}}. Shall I send this year’s renewal quote?', btns: ['Send quote', 'Call me'] },
       { id: 'w_rem15', ch: 'wa', name: 'Renewal reminder · 15 days', cat: 'Utility', body: 'Hi {{name}}, 15 days are left on your {{car}} insurance (ends {{expiry}}). Renew in time to keep your {{ncb}} no-claim bonus. Reply here or call {{caller_phone}}.', btns: ['Send quote', 'Call me'] },
       { id: 'w_rem7', ch: 'wa', name: 'Renewal reminder · 7 days', cat: 'Utility', body: 'Hi {{name}}, your {{car}} insurance ends in 7 days, on {{expiry}}. I can send the quote and the payment link now. It takes 5 minutes.', btns: ['Send quote', 'Call me'] },
@@ -3225,6 +3294,18 @@ class Component extends DCLogic {
       { id: 'w_cp_thanks', ch: 'wa', name: 'Thanks for using your coupon', cat: 'Marketing', body: 'Thank you for visiting {{dealer}}, {{name}}. Renew your {{car}} insurance with us next year and you get a new ₹500 renewal coupon.', btns: [] },
       ...SMS_T
     ];
+    // Dec 2026 · email, as in the sales CRM's templates: the policy copy and the receipt also go by email when the customer gave one
+    const EM_T = [
+      { id: 'e_policy', ch: 'em', name: 'Policy copy by email', cat: 'Utility', subj: 'Your {{insurer}} policy for {{car}} ({{reg}})', body: 'Dear {{name}},\n\nYour payment of {{premium}} is received and the policy for your {{car}} ({{reg}}) is issued. Policy number: {{policy_no}}. The policy copy is attached.\n\nPlease keep a copy in the car. For any claim, call {{caller_phone}}.\n\n{{caller}}, {{dealer}}', btns: [] },
+      { id: 'e_quote', ch: 'em', name: 'Quote by email', cat: 'Utility', subj: 'Renewal quote for your {{car}}', body: 'Dear {{name}},\n\nAs discussed, here is the renewal quote for your {{car}} ({{reg}}): {{insurer}}, {{premium}} including GST, IDV {{idv}}, add-ons {{addons}}.\n\nPay with this secure link: {{link}}\n\n{{caller}}, {{dealer}} · {{caller_phone}}', btns: [] }
+    ];
+    const tplMade = this.state.tplMade || [];   // templates a manager with admin access added
+    const TPLS = TPLS0.concat(EM_T, tplMade);
+    const tplOff = this.state.tplOff || {}, tplReg = this.state.tplReg || {}, tplSubj = this.state.tplSubj || {};
+    const CHN = { wa: 'WhatsApp', sms: 'SMS', em: 'Email' }, CHBG = { wa: '#E3F4E8', sms: '#ECEEFE', em: '#F3ECFD' }, CHFG = { wa: '#166534', sms: '#2A37B8', em: '#6A26D0' };
+    const hashN = (t) => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 1000000007; return h; };
+    // what the template is registered as: SMS needs a DLT template ID; WhatsApp Business needs the template's name at Meta
+    const regOf = (t) => tplReg[t.id] != null ? tplReg[t.id] : (t.made || t.ch === 'em' ? '' : (t.ch === 'sms' ? '1107' + String(160000000000000 + hashN(t.id) * 97).slice(0, 15) : t.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')));
     const tplE = this.state.tplEdit || {}, tplSt = this.state.tplSt || {};
     const bodyOf = (t) => tplE[t.id] != null ? tplE[t.id] : t.body;
     const fillT = (b) => String(b).replace(/\{\{\s*(\w+)\s*\}\}/g, (m, k) => VARS[k] != null ? VARS[k] : m);
@@ -3267,7 +3348,7 @@ class Component extends DCLogic {
     ];
     const GCOL = { 'Before expiry': '#3B4CE8', 'While you are talking': '#9A3412', 'Payment and policy': '#166534', 'After expiry': '#A3134F', 'Coupons': '#6A26D0' };
     const stepM = this.state.stepMode || {}, tById = (id) => TPLS.find(t => t.id === id);
-    const msTab = ['journey', 'tpl', 'sent', 'rules'].indexOf(this.state.msTab) >= 0 ? this.state.msTab : 'journey';
+    const msTab = ['journey', 'tpl', 'sent', 'rules', 'sender'].indexOf(this.state.msTab) >= 0 ? this.state.msTab : 'journey';
     const jG = this.state.jG || 'All';
     const MODES = [['auto', 'Automatic'], ['tap', 'One tap by telecaller'], ['off', 'Off']];
     const steps = STEPS.filter(s => jG === 'All' || s.g === jG).map((s, ix, arr) => {
@@ -3277,7 +3358,7 @@ class Component extends DCLogic {
       return { first: ix === 0 || arr[ix - 1].g !== s.g, gShow: (ix === 0 || arr[ix - 1].g !== s.g) ? 'flex' : 'none', g: s.g, gFg: GCOL[s.g], bar: GCOL[s.g], when: s.when, sub: s.sub,
         tps: s.tp.map(id => { const t = tById(id); return { name: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', open: () => this.setState({ msTab: 'tpl', tplSel: id }) }; }),
         modeOpts: (s.lock ? [['auto', 'Automatic · always on']] : MODES).filter(m => !waOnly || m[0] !== 'auto').map(m => ({ val: m[0], label: m[1], on: m[0] === (waOnly && set === 'auto' ? 'tap' : set) })), onMode: (e) => s.lock ? this.setState({ toast: 'This message protects the customer, so it always goes.' }) : this.setState({ stepMode: { ...stepM, [s.id]: e.target.value }, ...logIt('Message step “' + s.when + '”: ' + MODES.find(m => m[0] === e.target.value)[1]) }),
-        effText: set === 'off' ? 'Not sent' : (eff === 'tap' ? (hasSms && set === 'auto' ? 'SMS goes by itself' : '') : 'Goes by itself'), effFg: set === 'off' ? '#A3134F' : (eff === 'tap' ? '#5B6482' : '#166534'), rowOp: set === 'off' ? 0.55 : 1,
+        effText: s.tp.every(id => tplOff[id]) ? 'Not sent: template turned off' : set === 'off' ? 'Not sent' : (eff === 'tap' ? (hasSms && set === 'auto' ? 'SMS goes by itself' : '') : 'Goes by itself'), effFg: set === 'off' || s.tp.every(id => tplOff[id]) ? '#A3134F' : (eff === 'tap' ? '#5B6482' : '#166534'), rowOp: set === 'off' || s.tp.every(id => tplOff[id]) ? 0.55 : 1,
         stat: set === 'off' ? '—' : (hasWa ? (own ? nf(sent) + ' sent' : nf(sent) + ' sent · ' + (38 + (n * 17) % 45) + '% read · ' + (4 + (n * 7) % 22) + '% replied') : nf(sent) + ' sent · ' + (93 + n % 5) + '% delivered') };
     });
     const tplCh = this.state.tplCh || 'all', tplQ = String(this.state.tplQ || '').trim().toLowerCase();
@@ -3285,9 +3366,9 @@ class Component extends DCLogic {
     const selT = tById(this.state.tplSel) || tplList[0] || TPLS[0], selBody = bodyOf(selT), edited = selBody !== selT.body, stT = tplSt[selT.id];
     const fillS = (b) => smsPlain(fillT(b));
     const segs = (b) => smsParts(fillS(b), false);
-    const needAp = (t) => t.ch === 'sms' || mr.waMode === 'api';
-    const stLabel = (t) => { const e2 = bodyOf(t) !== t.body, s2 = tplSt[t.id]; if (t.api && mr.waMode !== 'api') return ['Needs WhatsApp Business · SMS goes instead', '#FFF4EE', '#9A3412']; if (!needAp(t)) return [e2 ? 'Edited · in use' : 'Ready to use', '#E3F4E8', '#166534']; return s2 === 'pending' ? ['Waiting for approval', '#FFF4EE', '#9A3412'] : (e2 ? ['Edited · not approved yet', '#FDE7F1', '#A3134F'] : [t.ch === 'wa' ? 'Approved by WhatsApp' : 'Registered on DLT', '#E3F4E8', '#166534']); };
-    const tplRows = tplList.map(t => { const sl = stLabel(t); return { name: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', st: sl[0], stFg: sl[2], bg: t.id === selT.id ? '#ECEEFE' : 'transparent', cur: t.id === selT.id ? 'true' : 'false', pick: () => this.setState({ tplSel: t.id }) }; });
+    const needAp = (t) => t.ch === 'sms' || (t.ch === 'wa' && mr.waMode === 'api');
+    const stLabel = (t) => { const e2 = bodyOf(t) !== t.body, s2 = tplSt[t.id]; if (tplOff[t.id]) return ['Turned off', '#F1F3FA', '#5B6482']; if (t.made && !bodyOf(t).trim()) return ['Draft · no wording yet', '#FFF4EE', '#9A3412']; if (t.made && t.ch === 'sms' && !regOf(t)) return ['Draft · needs its DLT template ID', '#FFF4EE', '#9A3412']; if (t.api && mr.waMode !== 'api') return ['Needs WhatsApp Business · SMS goes instead', '#FFF4EE', '#9A3412']; if (!needAp(t)) return [e2 ? 'Edited · in use' : 'Ready to use', '#E3F4E8', '#166534']; return s2 === 'pending' ? ['Waiting for approval', '#FFF4EE', '#9A3412'] : (e2 ? ['Edited · not approved yet', '#FDE7F1', '#A3134F'] : [t.ch === 'wa' ? 'Approved by WhatsApp' : 'Registered on DLT', '#E3F4E8', '#166534']); };
+    const tplRows = tplList.map(t => { const sl = stLabel(t); return { name: t.name || 'Untitled template', ch: CHN[t.ch], chBg: CHBG[t.ch], chFg: CHFG[t.ch], st: sl[0], stFg: sl[2], op: tplOff[t.id] ? 0.6 : 1, bg: t.id === selT.id ? '#ECEEFE' : 'transparent', cur: t.id === selT.id ? 'true' : 'false', pick: () => this.setState({ tplSel: t.id }) }; });
     const sl0 = stLabel(selT), usedIn = STEPS.filter(s => s.tp.indexOf(selT.id) >= 0).map(s => s.when);
     const tplLang = this.state.tplLang || 'English';
     const SENT0 = [
@@ -3301,6 +3382,32 @@ class Component extends DCLogic {
     const slOwn = mr.waMode === 'own', SL_BY = { 'Priya Sharma': 'Anitha', 'Ramesh Kumar': 'Anitha', 'Suresh Babu': 'Anitha', 'Sunita Rao': 'Anitha', 'Venkat Swamy': 'Harsha', 'Arjun Reddy': 'Anitha', 'Lakshmi Devi': 'Anitha', 'Fatima Begum': 'Anitha' };   // the owner of each lead (own-number WhatsApp goes from their phone)
     const sentRows = SENT0.filter(r => (slCh === 'all' || tById(r[2]).ch === slCh) && (slSt === 'all' || (slOwn && tById(r[2]).ch === 'wa' ? 'Sent' : r[3]) === slSt)).map(r => { const t = tById(r[2]), st = slOwn && t.ch === 'wa' ? 'Sent' : r[3]; return { when: r[0], who: r[1], msg: t.name, ch: t.ch === 'wa' ? 'WhatsApp' : 'SMS', chBg: t.ch === 'wa' ? '#E3F4E8' : '#ECEEFE', chFg: t.ch === 'wa' ? '#166534' : '#2A37B8', st: st, stFg: SFG[st], note: slOwn && t.ch === 'wa' ? 'From the telecaller’s phone' : (r[3] === 'Failed' ? 'Number is not on WhatsApp. SMS sent instead.' : (r[3] === 'Replied' ? 'Messages paused. Lead flagged for ' + ownerOf(3) + '.' : '')), by: r[4] === 'Auto' ? (slOwn && t.ch === 'wa' ? SL_BY[r[1]] || 'Anitha' : 'Automatic') : r[4] }; });
     const HOURS = ['7 am', '8 am', '9 am', '10 am', '6 pm', '7 pm', '8 pm', '9 pm', '10 pm'];
+    // Dec 2026 · Sender details (the sales CRM's Provider details): what the operators and Meta need before anything can go out
+    const sd = { smsVia: 'Kaleyra', dltOn: 'Jio', entity: '1201159192837465123', header: 'APRMTR', waba: '', waNum: '', waName: DEALER_NAME, emFromName: DEALER_NAME + ' Insurance', emFrom: 'insurance@autoprismmotors.in', emReply: 'renewals@autoprismmotors.in', emDomain: false, ...(this.state.snd || {}) };
+    const setSd = (k, label, test, bad) => (e) => { const v = String(e.target.value).trim(); if (v === sd[k]) return; if (v && test && !test(v)) { e.target.value = sd[k]; this.setState({ mToast: bad }); return; } aSet({ snd: { ...sd, [k]: v }, ...logIt('Sender details: set ' + label + ' to ' + (v || 'nothing')) }); };
+    const tag = (ok, why) => ({ t: ok ? 'Ready' : 'Incomplete', bg: ok ? '#E3F4E8' : '#FFF4EE', fg: ok ? '#166534' : '#9A3412', why: ok ? '' : why });
+    const smsOk = /^\d{19}$/.test(sd.entity) && /^[A-Z]{6}$/.test(sd.header), waApi = mr.waMode === 'api', waOk = !waApi || (/^\d{15,16}$/.test(sd.waba) && /^\+?91\s?\d{5}\s?\d{5}$/.test(sd.waNum)), emOk = /@/.test(sd.emFrom) && sd.emDomain;
+    const sdVals = {
+      sms: tag(smsOk, 'Needs the 19-digit entity ID and a 6-letter sender ID.'),
+      smsVias: selO(['Kaleyra', 'Gupshup', 'MSG91', 'Route Mobile'].map(v => [v, v]), sd.smsVia), onSmsVia: setSd('smsVia', 'the SMS provider'),
+      dltOns: selO(['Jio', 'Airtel', 'Vodafone Idea', 'BSNL'].map(v => [v, v + ' DLT portal']), sd.dltOn), onDltOn: setSd('dltOn', 'the DLT portal'),
+      entity: sd.entity, onEntity: setSd('entity', 'the DLT entity ID', v => /^\d{19}$/.test(v), 'A DLT entity ID is 19 digits.'),
+      header: sd.header, onHeader: (e) => { e.target.value = String(e.target.value).toUpperCase(); setSd('header', 'the SMS sender ID', v => /^[A-Z]{6}$/.test(v), 'A sender ID is 6 capital letters, as approved on DLT.')(e); },
+      smsNote: 'SMS reaches customers as ' + (/^[A-Z]{6}$/.test(sd.header) ? 'JM-' + sd.header + '-S' : 'the approved sender ID') + '. Each SMS template also needs its own DLT template ID (Templates).',
+      wa: waApi ? tag(waOk, 'Needs the WhatsApp Business account ID and the business number.') : { t: 'Own numbers', bg: '#ECEEFE', fg: '#2A37B8', why: '' },
+      waApiShow: waApi ? 'flex' : 'none', waOwnShow: waApi ? 'none' : 'block',
+      waOwnNote: 'WhatsApp goes from each telecaller’s own number, so there is nothing to set up here. To send automatically, move to WhatsApp Business in Sending rules.',
+      waba: sd.waba, onWaba: setSd('waba', 'the WhatsApp Business account ID', v => /^\d{15,16}$/.test(v), 'The WhatsApp Business account ID is 15 or 16 digits.'),
+      waNum: sd.waNum, onWaNum: setSd('waNum', 'the WhatsApp business number', v => /^\+?91\s?\d{5}\s?\d{5}$/.test(v), 'Give the number as +91 and 10 digits.'),
+      waName: sd.waName, onWaName: setSd('waName', 'the WhatsApp display name'),
+      em: tag(emOk, sd.emDomain ? 'Needs a from address.' : 'The domain is not checked yet, so email may land in spam.'),
+      emFromName: sd.emFromName, onEmFromName: setSd('emFromName', 'the email from name'),
+      emFrom: sd.emFrom, onEmFrom: setSd('emFrom', 'the from address', v => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v), 'That is not an email address.'),
+      emReply: sd.emReply, onEmReply: setSd('emReply', 'the reply-to address', v => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v), 'That is not an email address.'),
+      emDomainText: sd.emDomain ? 'Domain checked: ' + sd.emFrom.split('@')[1] + ' has the SPF and DKIM records.' : 'Add the SPF and DKIM records for ' + (sd.emFrom.split('@')[1] || 'your domain') + ' at your domain provider, then check.',
+      emDomainFg: sd.emDomain ? '#166534' : '#9A3412', emCheckShow: sd.emDomain ? 'none' : 'inline-flex',
+      emCheck: () => aSet({ snd: { ...sd, emDomain: true }, ...logIt('Checked the email domain ' + (sd.emFrom.split('@')[1] || '')) })
+    };
 
     // ---- V36 · Lead rules: who first gets a new lead. Same model as the sales CRM's Lead Rules:
     // a base rule (every active telecaller at the branch) plus exceptions; the most specific rule wins.
@@ -3556,7 +3663,7 @@ class Component extends DCLogic {
     const wlTx = (wl.tx || []).concat(WTX0).slice(0, 12).map(t => ({ when: t.when, what: t.what, amt: (t.amt > 0 ? '+ ₹' : '− ₹') + nf(Math.abs(t.amt)), fg: t.amt > 0 ? '#166534' : '#0B1A47' }));
     const wlAmtOk = wl.amt >= 500 && wl.amt <= 1000000;
 
-    const scS = this.state.secu || {}, sc = { exp: 'admin', mask: ['Phone number', 'Address', 'Policy number'], idle: 30, office: true, otp: true, rec: '3y', kyc: '1y', del: '3y', stop: true, cert: true, officer: 'Vikram Reddy', ...scS };
+    const scS = this.state.secu || {}, sc = { exp: 'admin', mask: ['Phone number', 'Address', 'Policy number'], idle: 30, office: true, otp: true, rec: '3y', kyc: '1y', del: '3y', stop: true, cert: true, officer: 'Vikram Reddy', gPhone: '040 4455 8100', gMail: 'grievance@autoprismmotors.in', ...scS };
     const setSc = (patch, txt) => aSet({ secu: { ...scS, ...patch }, ...(txt ? logIt(txt) : {}) });
     const MASKS = ['Phone number', 'Customer name', 'Address', 'Email', 'Policy number', 'Registration number'];
     const DNC0 = [
@@ -3730,10 +3837,24 @@ class Component extends DCLogic {
     };
     const tgA = { pol: 112, calls: 120, ...(this.state.tgAll || {}) };
     adVals = {
+      ph: { t: AREA[adTabD], d: ({
+        team: 'Who can sign in, their role, where they work and what they may do. Add people, change access, or move their leads.',
+        loc: 'Showrooms, workshops and insurance desks, and which desk calls the leads each of them brings in.',
+        alloc: 'Who gets each new renewal lead first. The base rule covers everyone; an exception wins when it matches.',
+        apr: 'How much a telecaller can give on their own, and what waits for a manager to approve.',
+        ai: 'When the AI calls customers, what it may do, and when it hands the call to a telecaller.',
+        rules: 'Monthly targets for each telecaller, renewal rate targets by lead type, alerts for the manager and the daily report.',
+        pay: 'Which insurers we sell, what each pays us, their monthly targets and what is still owed.',
+        up: 'Add renewal data from a file. Every row is checked before a lead is made.',
+        msg: 'What goes out to customers and when, the wording of each message, and what each channel needs to send.',
+        wal: 'The balance that pays for SMS, WhatsApp and AI calls, and what each of them cost.',
+        sec: 'Who must not be contacted, what can be downloaded, certificates, how long records are kept, and sign-in rules.',
+        log: 'Every change made in Admin, and every download, with who made it.'
+      })[adTabD] },
       show: view === 'admin' ? 'flex' : 'none', navShow: isTL ? 'flex' : 'none', lockPe: lock.pe, lockOp: lock.op, lockNote: lock.noteShow, roleNote: isAdmin ? 'Changes here apply to the whole team.' : 'You can change status and move leads. Targets, rules, messages, payouts, the wallet and security need admin access' + (Object.keys(admAcc).filter((k) => admAcc[k] && ROLES[k]).length ? ' (' + Object.keys(admAcc).filter((k) => admAcc[k] && ROLES[k]).map((k) => ROLES[k].name).join(', ') + ' has it).' : '.'),
       tabs: adTabs0.map(t => ({ label: t.label, selected: t.id === adTab ? 'true' : 'false', bg: t.id === adTab ? '#FFFFFF' : 'transparent', fw: t.id === adTab ? 700 : 500, shadow: t.id === adTab ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       // desktop: lead rules and AI calling get their own tabs (the phone keeps its four)
-      tabsD: [{ id: 'team', label: 'Team' }, { id: 'loc', label: 'Locations' }, { id: 'alloc', label: 'Lead rules' }, { id: 'apr', label: 'Approvals' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Activity' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label + (t.id === 'up' && !canUp ? ' (view)' : ''), selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
+      tabsD: [{ id: 'team', label: 'Users and roles' }, { id: 'loc', label: 'Locations' }, { id: 'alloc', label: 'Lead rules' }, { id: 'apr', label: 'Approvals' }, { id: 'ai', label: 'AI calling' }, { id: 'rules', label: 'Targets and alerts' }, { id: 'pay', label: 'Insurers' }, { id: 'up', label: 'Data upload' }, { id: 'msg', label: 'Messages' }, { id: 'wal', label: 'Wallet' }, { id: 'sec', label: 'Security' }, { id: 'log', label: 'Recent changes' }].filter(t => isAdmin || !AD_ONLY[t.id]).map(t => ({ label: t.label + (t.id === 'up' && !canUp ? ' (view)' : ''), selected: t.id === adTabD ? 'true' : 'false', bg: t.id === adTabD ? '#FFFFFF' : 'transparent', fw: t.id === adTabD ? 700 : 500, shadow: t.id === adTabD ? '0 1px 2px rgba(11,26,71,0.12)' : 'none', pick: () => this.setState({ adTab: t.id }) })),
       allocShow: adTabD === 'alloc' ? 'flex' : 'none', aprShow: adTabD === 'apr' ? 'flex' : 'none', aiShow: adTabD === 'ai' ? 'flex' : 'none',
       lrRows, lrNone: lrRows.length ? 'none' : 'block', lrBase: 'Every active telecaller at the insurance location · ' + (lrMethod === 'load' ? 'fewest open leads first' : 'equal turns'),
       lrAddShow: lrEd ? 'none' : 'flex', lrAdd: () => aSet({ lrEd: { id: null, d: { ...blank } }, lrDel: null }),
@@ -3842,6 +3963,9 @@ class Component extends DCLogic {
       scKyc: selV(SC_KYC, sc.kyc), onScKyc: (e) => setSc({ kyc: e.target.value }, 'Customer documents kept for ' + labOf(SC_KYC, e.target.value)),
       scDel: selV(SC_DEL, sc.del), onScDel: (e) => setSc({ del: e.target.value }, 'Inactive lead data deleted after ' + labOf(SC_DEL, e.target.value)),
       scIdle: selV(SC_IDLE, String(sc.idle)), onScIdle: (e) => setSc({ idle: Number(e.target.value) }, 'Signed out after ' + labOf(SC_IDLE, e.target.value) + ' idle'),
+      scGPhone: sc.gPhone, scGMail: sc.gMail,
+      onScGPhone: (e) => { const v = e.target.value.trim(); if (v === sc.gPhone) return; if (!/^[+\d][\d\s-]{9,15}$/.test(v)) { e.target.value = sc.gPhone; this.setState({ mToast: 'Give a phone number customers can call.' }); return; } setSc({ gPhone: v }, 'Grievance phone set to ' + v); },
+      onScGMail: (e) => { const v = e.target.value.trim(); if (v === sc.gMail) return; if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) { e.target.value = sc.gMail; this.setState({ mToast: 'That is not an email address.' }); return; } setSc({ gMail: v }, 'Grievance email set to ' + v); },
       scOfficer: sc.officer, onScOfficer: (e) => setSc({ officer: e.target.value }), onScOfficerB: () => { const v = sc.officer.trim(), was = sc.offLog || 'Vikram Reddy'; if (!v) setSc({ officer: was }); else if (v !== was) setSc({ officer: v, offLog: v }, 'Grievance officer set to ' + v); },
       scOtp: tog(sc.otp), flipScOtp: () => setSc({ otp: !sc.otp }, 'OTP at sign-in for managers: ' + (sc.otp ? 'off' : 'on')),
       scOffice: tog(sc.office), flipScOffice: () => setSc({ office: !sc.office }, 'Telecallers sign in from the office network only: ' + (sc.office ? 'off' : 'on')),
@@ -3861,20 +3985,38 @@ class Component extends DCLogic {
       allocRules, cap: String(rl.cap), onCap: numIn('cap', 1, 500, v => 'Daily cap set to ' + v + ' new leads a caller'),
       aiDays: String(rl.aiDays), onAiDays: numIn('aiDays', 1, 15, v => 'AI now picks up calls pending more than ' + v + ' days'), aiFirst,
       escDays: String(rl.escDays), onEscDays: numIn('escDays', 1, 30, v => 'Manager is told when a lead expires in ' + v + ' days with no contact'), cbMin: String(rl.cbMin), onCbMin: numIn('cbMin', 5, 240, v => 'Manager is told when a promised callback is ' + v + ' minutes late'),
-      msTabs: [['journey', 'Journey'], ['tpl', 'Templates'], ['sent', 'Sent log'], ['rules', 'Sending rules']].map(t => ({ label: t[1], press: t[0] === msTab ? 'true' : 'false', bg: t[0] === msTab ? '#0B1A47' : 'transparent', fg: t[0] === msTab ? '#FFFFFF' : '#0B1A47', pick: () => this.setState({ msTab: t[0] }) })),
-      jShow: msTab === 'journey' ? 'flex' : 'none', tShow: msTab === 'tpl' ? 'grid' : 'none', sShow: msTab === 'sent' ? 'flex' : 'none', rShow: msTab === 'rules' ? 'grid' : 'none',
+      msTabs: [['journey', 'Journey'], ['tpl', 'Templates'], ['sent', 'Sent log'], ['rules', 'Sending rules'], ['sender', 'Sender details']].map(t => ({ label: t[1], press: t[0] === msTab ? 'true' : 'false', bg: t[0] === msTab ? '#0B1A47' : 'transparent', fg: t[0] === msTab ? '#FFFFFF' : '#0B1A47', pick: () => this.setState({ msTab: t[0] }) })),
+      jShow: msTab === 'journey' ? 'flex' : 'none', tShow: msTab === 'tpl' ? 'grid' : 'none', sShow: msTab === 'sent' ? 'flex' : 'none', rShow: msTab === 'rules' ? 'grid' : 'none', sdShow: msTab === 'sender' ? 'grid' : 'none', sd: sdVals,
       jGs: selO([['All', 'All stages']].concat(Object.keys(GCOL).map(g => [g, g])), jG), onJG: (e) => this.setState({ jG: e.target.value }), steps,
       waBanner: mr.waMode === 'own' ? 'WhatsApp goes from each telecaller’s own number: every WhatsApp step shows on the lead and waits for one tap. SMS goes by itself. Each message ends with the desk number, ' + DESK_PHONE + '.' : 'WhatsApp Business is connected, so automatic steps go by themselves.', waBannerBg: mr.waMode === 'own' ? '#ECEEFE' : '#E3F4E8', waBannerFg: mr.waMode === 'own' ? '#2A37B8' : '#166534', waIsOwn: mr.waMode === 'own',
-      tplChs: selO([['all', 'WhatsApp and SMS'], ['wa', 'WhatsApp only'], ['sms', 'SMS only']], tplCh), onTplCh: (e) => this.setState({ tplCh: e.target.value }), tplQ: this.state.tplQ || '', onTplQ: (e) => this.setState({ tplQ: e.target.value }), tplRows, tplCount: tplRows.length + ' of ' + TPLS.length,
-      tName: selT.name, tCh: selT.ch === 'wa' ? 'WhatsApp' : 'SMS', tCat: selT.ch === 'wa' && mr.waMode === 'own' && !selT.api ? 'Sent by the telecaller' : selT.cat + (selT.ch === 'wa' ? ' template' : ' message'), tSt: sl0[0], tStBg: sl0[1], tStFg: sl0[2], tBody: selBody,
+      tplChs: selO([['all', 'Every channel'], ['wa', 'WhatsApp only'], ['sms', 'SMS only'], ['em', 'Email only']], tplCh), onTplCh: (e) => this.setState({ tplCh: e.target.value }), tplQ: this.state.tplQ || '', onTplQ: (e) => this.setState({ tplQ: e.target.value }), tplRows, tplCount: tplRows.length + ' of ' + TPLS.length,
+      tName: selT.name || 'Untitled template', tCh: CHN[selT.ch], tCat: selT.ch === 'wa' && mr.waMode === 'own' && !selT.api ? 'Sent by the telecaller' : selT.cat + (selT.ch === 'wa' ? ' template' : (selT.ch === 'em' ? ' email' : ' message')),
+      tplNew: () => { const id = 'c_' + (tplMade.length + 1) + '_' + Date.now().toString(36).slice(-4); aSet({ tplMade: tplMade.concat([{ id, ch: 'wa', name: '', cat: 'Utility', body: '', subj: '', btns: [], made: true }]), tplSel: id, tplCh: 'all', tplQ: '' }); },
+      tMade: !!selT.made, tMadeShow: selT.made ? 'grid' : 'none', tNameV: selT.name,
+      onTName: (e) => { const v = e.target.value.trim().slice(0, 60); if (v === selT.name) return; aSet({ tplMade: tplMade.map(t => t.id === selT.id ? { ...t, name: v } : t), ...(v ? logIt((selT.name ? 'Renamed template “' + selT.name + '” to ' : 'Added template ') + '“' + v + '”') : {}) }); },
+      tChOpts: selO([['wa', 'WhatsApp'], ['sms', 'SMS'], ['em', 'Email']], selT.ch), onTChM: (e) => aSet({ tplMade: tplMade.map(t => t.id === selT.id ? { ...t, ch: e.target.value } : t), tplSt: { ...tplSt, [selT.id]: null } }),
+      tCatOpts: selO([['Utility', 'Utility: about their policy'], ['Marketing', 'Marketing: offers, needs consent']], selT.cat), onTCat: (e) => aSet({ tplMade: tplMade.map(t => t.id === selT.id ? { ...t, cat: e.target.value } : t) }),
+      tSubjShow: selT.ch === 'em' ? 'flex' : 'none', tSubj: tplSubj[selT.id] != null ? tplSubj[selT.id] : (selT.subj || ''), tSubjPrev: fillT(tplSubj[selT.id] != null ? tplSubj[selT.id] : (selT.subj || '')),
+      onTSubj: (e) => { const v = e.target.value.slice(0, 120); if (v === (tplSubj[selT.id] != null ? tplSubj[selT.id] : (selT.subj || ''))) return; aSet({ tplSubj: { ...tplSubj, [selT.id]: v }, ...logIt('Changed the subject of “' + (selT.name || 'Untitled template') + '”') }); },
+      tRegShow: selT.ch === 'em' ? 'none' : 'flex', tRegLabel: selT.ch === 'sms' ? 'DLT template ID' : 'WhatsApp template name', tReg: regOf(selT),
+      tRegHint: selT.ch === 'sms' ? '19 digits, from your operator’s DLT portal. SMS without it is blocked by the operator.' : (mr.waMode === 'api' ? 'The name the template is approved under at Meta.' : 'Needed only once you move to WhatsApp Business. From a telecaller’s own number it is not used.'),
+      onTReg: (e) => { const v = e.target.value.trim().slice(0, 60); if (v === regOf(selT)) return; if (selT.ch === 'sms' && v && !/^\d{19}$/.test(v)) { e.target.value = regOf(selT); this.setState({ mToast: 'A DLT template ID is 19 digits.' }); return; } aSet({ tplReg: { ...tplReg, [selT.id]: v }, ...logIt('Set the ' + (selT.ch === 'sms' ? 'DLT template ID' : 'WhatsApp template name') + ' of “' + (selT.name || 'Untitled template') + '” to ' + (v || 'nothing')) }); },
+      tOffLabel: tplOff[selT.id] ? 'Turn on' : 'Turn off',
+      tOffFlip: () => { const on = !!tplOff[selT.id], lockedBy = STEPS.filter(st => st.lock && st.tp.indexOf(selT.id) >= 0);
+        if (!on && lockedBy.length) { this.setState({ mToast: 'This message protects the customer (' + lockedBy[0].when.toLowerCase() + '), so it cannot be turned off.' }); return; }
+        const doIt = () => aSet({ tplOff: { ...tplOff, [selT.id]: !on }, ...logIt((on ? 'Turned on' : 'Turned off') + ' template “' + (selT.name || 'Untitled template') + '”') });
+        if (on || !usedIn.length) { doIt(); return; }
+        askSure({ title: 'Turn off “' + selT.name + '”?', body: 'It stops going out in ' + usedIn.length + (usedIn.length === 1 ? ' journey step' : ' journey steps') + ' (' + usedIn.join(', ') + '). Messages already sent are not affected. You can turn it on again.', yes: 'Turn off', run: doIt }); },
+      tDelShow: selT.made ? 'inline-flex' : 'none',
+      tDel: () => askSure({ title: 'Delete “' + (selT.name || 'Untitled template') + '”?', body: 'The template and its wording are removed. This cannot be undone.', yes: 'Delete', run: () => aSet({ tplMade: tplMade.filter(t => t.id !== selT.id), tplSel: null, ...logIt('Deleted template “' + (selT.name || 'Untitled template') + '”') }) }), tSt: sl0[0], tStBg: sl0[1], tStFg: sl0[2], tBody: selBody,
       onTBody: (e) => { if (selT.fixed) { e.target.value = selT.body; this.setState({ toast: 'WhatsApp fixes the wording of a verification code. It cannot be changed.' }); return; } aSet({ tplEdit: { ...tplE, [selT.id]: e.target.value }, tplSt: { ...tplSt, [selT.id]: null } }); },
       tVars: Object.keys(VARS).map(k => ({ label: k.replace(/_/g, ' '), add: () => aSet({ tplEdit: { ...tplE, [selT.id]: selBody + (/\s$/.test(selBody) || !selBody ? '' : ' ') + '{{' + k + '}}' }, tplSt: { ...tplSt, [selT.id]: null } }) })),
-      tPrev: selT.ch === 'sms' ? fillS(selBody) : fillT(selBody) + (mr.waMode === 'own' && !selT.api ? WA_SIGN : ''), tBubble: selT.ch === 'wa' ? '#E7F8EC' : '#F1F3FA', tBtns: selT.btns.map(b => ({ b })), tBtnsShow: selT.btns.length && mr.waMode !== 'own' ? 'flex' : 'none',
+      tPrev: selT.ch === 'sms' ? fillS(selBody) : fillT(selBody) + (selT.ch === 'wa' && mr.waMode === 'own' && !selT.api ? WA_SIGN : ''), tBubble: selT.ch === 'wa' ? '#E7F8EC' : (selT.ch === 'em' ? '#FFFFFF' : '#F1F3FA'), tBtns: selT.btns.map(b => ({ b })), tBtnsShow: selT.btns.length && mr.waMode !== 'own' ? 'flex' : 'none',
       tCount: selT.ch === 'sms' ? fillS(selBody).length + ' characters · ' + segs(selBody) + (segs(selBody) === 1 ? ' SMS' : ' SMS parts, charged as ' + segs(selBody)) : fillT(selBody).length + ' characters', tCountFg: selT.ch === 'sms' && segs(selBody) > 1 ? '#9A3412' : '#5B6482',
       tUsed: (selT.note ? selT.note + ' ' : '') + (usedIn.length ? 'Used in: ' + usedIn.join(' · ') : 'Not used in the journey. Callers can still send it from a lead.'),
-      tSendShow: edited && needAp(selT) && stT !== 'pending' ? 'inline-flex' : 'none', tSend: () => aSet({ tplSt: { ...tplSt, [selT.id]: 'pending' }, ...logIt('Changed “' + selT.name + '” on ' + (selT.ch === 'wa' ? 'WhatsApp' : 'SMS') + ' and sent it for approval') }),
+      tSendShow: edited && needAp(selT) && stT !== 'pending' ? 'inline-flex' : 'none', tSend: () => aSet({ tplSt: { ...tplSt, [selT.id]: 'pending' }, ...logIt('Changed “' + (selT.name || 'Untitled template') + '” on ' + CHN[selT.ch] + ' and sent it for approval') }),
       tUndoShow: edited ? 'inline-flex' : 'none', tUndo: () => aSet({ tplEdit: { ...tplE, [selT.id]: null }, tplSt: { ...tplSt, [selT.id]: null } }),
-      tWarn: edited && !needAp(selT) ? 'WhatsApp from a telecaller’s own number needs no approval. Telecallers get this wording at once.' : edited ? (stT === 'pending' ? 'The old wording keeps going out until this is approved.' : (selT.ch === 'wa' ? 'WhatsApp must approve changed wording before it can be sent.' : 'Changed SMS wording must be registered on DLT before it can be sent.')) : '', tWarnShow: edited ? 'block' : 'none',
+      tWarn: edited && !needAp(selT) ? (selT.ch === 'em' ? 'Email needs no approval. It goes out with this wording at once.' : 'WhatsApp from a telecaller’s own number needs no approval. Telecallers get this wording at once.') : edited ? (stT === 'pending' ? 'The old wording keeps going out until this is approved.' : (selT.ch === 'wa' ? 'WhatsApp must approve changed wording before it can be sent.' : 'Changed SMS wording must be registered on DLT before it can be sent.')) : '', tWarnShow: edited ? 'block' : 'none',
       tLangs: LANGS.map(l => ({ val: l, label: l, on: l === tplLang })), onTLang: (e) => this.setState({ tplLang: e.target.value }), tLangNote: tplLang === 'English' ? '' : 'Preview stays in English. The ' + tplLang + ' wording is added once and approved separately.', tLangShow: tplLang === 'English' ? 'none' : 'block',
       slChs: selO([['all', 'WhatsApp and SMS'], ['wa', 'WhatsApp only'], ['sms', 'SMS only']], slCh), onSlCh: (e) => this.setState({ slCh: e.target.value }), slSts: selO([['all', 'Any status']].concat(Object.keys(SFG).map(s => [s, s])), slSt), onSlSt: (e) => this.setState({ slSt: e.target.value }), sentRows, sentEmpty: sentRows.length ? 'none' : 'block',
       sentKpis: mr.waMode === 'own' ? [{ k: 'Sent in 30 days', v: '13,700', s: 'SMS 7,500 · WhatsApp 6,200 from telecallers’ phones · all outlets' }, { k: 'SMS delivered', v: '96%', s: '300 failed, mostly numbers that are switched off' }, { k: 'WhatsApp waiting for a tap', v: '184', s: 'Ready on the lead, not sent yet' }, { k: 'WhatsApp read or replied', v: 'Not known', s: 'A personal number does not report it. Replies come to the telecaller’s phone.' }]
@@ -3886,7 +4028,7 @@ class Component extends DCLogic {
       pause: tog(mr.pause), flipPause: () => setMr({ pause: !mr.pause }, 'Pause on reply ' + (mr.pause ? 'off' : 'on')),
       langOpts: selO([['cust', 'Customer’s language, English if not ready'], ['en', 'English only']], mr.lang), onLang: (e) => setMr({ lang: e.target.value }),
       stops: ['The policy is issued (only the policy copy and thank-you go after that)', 'The lead is closed as lost', 'The customer asked not to be contacted, or replied STOP', 'The number is marked as wrong'].map(t => ({ t })),
-      log: nowLog
+      log: nowLog, lg: lgVals
     };
     const goView = (v) => (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ view: v, open: false, fOpen: false, msg: null }); };
     const nv = (v) => ({ cur: view === v ? 'page' : 'false', bg: view === v ? 'rgba(255,255,255,0.14)' : 'transparent', fg: view === v ? '#FFFFFF' : '#AEB6D6', fw: view === v ? 600 : 500 });

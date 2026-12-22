@@ -730,3 +730,40 @@ Files:
 - `m.apr.screen.waitMine`, `waitSub`, `monthLine` and `stop` in `src/mobile/vals/approvals.ts`
 
 The phone keeps its Approvals screen.
+
+## Admin brought in line with the sales CRM (Dec 2026)
+
+A side-by-side review of the sales CRM's admin and ours found that ours goes further in lead rules, locations, AI calling, approvals and insurers, but was missing some basics. This round adds them:
+
+- **Page header on every admin tab**: the tab's name and one line on what it is for, like the sales CRM's page header. "Team" is now **Users and roles**; "Activity" is now **Recent changes** (phone too).
+- **Confirmations for steps that are hard to undo.** They use the same dialog as the rest of the app:
+  - Deactivating a login (from the person form) says how many open leads the person has and where they will go, and suggests Move leads first.
+  - Marking a telecaller as left from the status column does the same.
+  - Move leads says who the leads go to.
+  - Turning off a template used in the journey lists the steps it stops.
+  - Deleting a template.
+- **Recent changes**:
+  - Each entry records the admin area it was made in. Older entries get one from their wording.
+  - Filter by area and by person, 25 at a time with "Show more", and download what is shown as CSV.
+- **Templates**:
+  - **+ New template** (name, channel, category, wording).
+  - An **Email** channel, with a subject line and two built-in emails: the policy copy and the quote.
+  - Each SMS template has its **DLT template ID** (19 digits, checked). Each WhatsApp template has its **WhatsApp template name** (used once on WhatsApp Business).
+  - **Turn off / Turn on**. Messages that protect the customer cannot be turned off. A step whose templates are all off shows "Not sent: template turned off".
+  - Templates you added can be deleted.
+- **Messages → Sender details** (the sales CRM's provider details). Each channel shows Ready or Incomplete, with the reason:
+  - **SMS**: provider, DLT portal, entity ID, sender ID.
+  - **WhatsApp**: own numbers, or the WhatsApp Business account, number and display name.
+  - **Email**: from name, from address, reply-to, and a domain check (SPF and DKIM).
+- **Security**: the grievance officer now has a phone and an email as well as a name.
+- **Targets and alerts**: renewal rate targets by lead type (see the Board).
+
+Still open from the review:
+- bulk user import
+- campaigns to a filtered list
+- signing other people out
+- a dealership details page (broker, MISP, IRDAI)
+- editable add-on and coupon lists
+- leave dates and working hours
+- scheduled reports
+- side sheets in place of inline forms

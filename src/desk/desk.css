@@ -620,3 +620,55 @@ tr.dk-row:hover > *, div.dk-row:hover { background: #F7F8FC; }
   .db-cols { grid-template-columns: minmax(0, 1fr) minmax(310px, 340px); }
   .db-table th, .db-table td { padding: 8px 5px; }
 }
+
+/* Admin → Recent changes (as in the sales CRM's activity panel) */
+.ad-log { flex-direction: column; gap: 10px; padding: 16px 20px; border-radius: 18px; background: #FFFFFF; border: 1px solid rgba(11,26,71,0.14); }
+.ad-log-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.ad-log-h h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.ad-log-h p { margin: 2px 0 0; font-size: 12px; color: #5B6482; }
+.ad-log-ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ad-log-ctl label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5B6482; font-weight: 600; }
+.ad-log-n { font-size: 12px; color: #5B6482; font-variant-numeric: tabular-nums; }
+.ad-log-dl, .ad-log-more { height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid #8A93B3; background: #FFFFFF; color: #0B1A47; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ad-log-more { align-self: center; }
+.ad-log-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ad-log-t th { text-align: left; font-size: 12px; font-weight: 600; color: #5B6482; padding: 6px 10px 6px 0; border-bottom: 1px solid rgba(11,26,71,0.17); }
+.ad-log-t td { padding: 9px 10px 9px 0; border-bottom: 1px solid rgba(11,26,71,0.1); vertical-align: top; line-height: 1.4; }
+.ad-log-t td.-when { white-space: nowrap; color: #5B6482; width: 130px; }
+.ad-log-t td.-who { font-weight: 700; white-space: nowrap; width: 90px; }
+.ad-log-a { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #EEF0FA; color: #3A4466; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.ad-log-none { margin: 8px 0; font-size: 13px; color: #5B6482; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Admin → Messages → Templates: name, channel, subject, registration, turn off */
+.ad-tpl-meta { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(11,26,71,0.1); border-bottom: 1px solid rgba(11,26,71,0.1); }
+.ad-tpl-made { grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.1fr); gap: 10px; }
+.ad-tpl-meta label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482; }
+.ad-tpl-f { flex-direction: column; }
+.ad-tpl-meta input[type=text] { height: 32px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 8px; font-size: 13px; color: #0B1A47; background: #FFFFFF; font-family: inherit; }
+.ad-tpl-meta .ad-sel { width: 100%; }
+.ad-tpl-meta small { font-size: 12px; font-weight: 400; color: #5B6482; }
+.ad-tpl-acts { display: flex; gap: 8px; }
+.ad-ib.-danger { color: #A3134F; border-color: #E9B5C8; }
+
+/* Admin → Messages → Sender details */
+.ad-sd { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.ad-sd-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid rgba(11,26,71,0.14); }
+.ad-sd-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ad-sd-h h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.ad-sd-tag { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.ad-sd-why { margin: -4px 0 0; font-size: 12px; color: #9A3412; }
+.ad-sd-why:empty { display: none; }
+.ad-sd-f { flex-direction: column; gap: 10px; }
+.ad-sd-card label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5B6482; }
+.ad-sd-card input { height: 32px; box-sizing: border-box; border: 1px solid #8A93B3; border-radius: 8px; padding: 0 8px; font-size: 13px; color: #0B1A47; background: #FFFFFF; font-family: inherit; }
+.ad-sd-card .ad-sel { width: 100%; }
+.ad-sd-note { margin: 0; font-size: 12px; line-height: 1.45; color: #3A4466; }
+@media (max-width: 1180px) { .ad-sd { grid-template-columns: minmax(0, 1fr); } }
+
+/* Admin page header: the tab's name and what it is for (the sales CRM's PageHeader) */
+.ad-ph { display: flex; flex-direction: column; gap: 2px; padding: 2px 2px 0; }
+.ad-ph h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: #0B1A47; }
+.ad-ph p { margin: 0; font-size: 13px; color: #5B6482; }
+.ad-tpl-acts { align-items: center; }
+.ad-tpl-acts .ad-ib, .ad-sd-card .ad-ib { display: inline-flex; align-items: center; }

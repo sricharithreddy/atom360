@@ -119,7 +119,7 @@
 
 <!-- Admin: editable. The board saves (and logs) on every change; there is no Save button. -->
 <sc-if value="{{ m.admin.isAdmin }}">
-<p class="m-small m-admin-note">A number saves when you leave its box. Switches save at once. Every change is listed in Activity.</p>
+<p class="m-small m-admin-note">A number saves when you leave its box. Switches save at once. Every change is listed in Recent changes.</p>
 
 <section class="m-card m-admin-card" aria-labelledby="madTgH">
 <div class="m-admin-sec -in"><h2 class="m-h2" id="madTgH">Targets</h2><p class="m-small">Set per telecaller. The team number adds up by itself. Stats and the Today strip use these.</p></div>
@@ -167,7 +167,7 @@
 <!-- ============ Activity ============ -->
 <sc-if value="{{ adm.logShow }}" eq="flex">
 <section class="m-stack" aria-labelledby="madLogH">
-<div class="m-admin-sec"><h2 class="m-h2" id="madLogH">Activity</h2><p class="m-small">Every change made in Admin, newest first.</p></div>
+<div class="m-admin-sec"><h2 class="m-h2" id="madLogH">Recent changes</h2><p class="m-small">Every change made in Admin, newest first.</p></div>
 <sc-if value="{{ m.admin.logEmpty }}"><p class="m-empty">No changes yet. Status changes, lead moves, targets and rules show up here.</p></sc-if>
 <sc-if value="{{ m.admin.logEmpty }}" not>
 <ol class="m-card m-admin-log">
