@@ -1,0 +1,133 @@
+<div class="db">
+<div class="db-head">
+<div class="db-title"><h1 id="dbH">Board</h1><p>{{ bd.scope }}</p></div>
+<div class="db-ctl">
+<div class="db-seg" role="group" aria-label="Period"><sc-for list="{{ bd.periods }}" as="pp"><button type="button" aria-pressed="{{ pp.sel }}" onClick="{{ pp.pick }}">{{ pp.label }}</button></sc-for></div>
+<sc-if value="{{ bd.isAdmin }}"><select class="db-select" aria-label="Outlet" onChange="{{ bd.onBr }}"><sc-for list="{{ bd.brOpts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select></sc-if>
+<select class="db-select" aria-label="Telecaller" onChange="{{ bd.onOwn }}"><sc-for list="{{ bd.ownOpts }}" as="o"><option value="{{ o.val }}" selected="{{ o.on }}">{{ o.label }}</option></sc-for></select>
+</div>
+</div>
+<dl class="db-kpis" aria-label="Key numbers">
+<sc-for list="{{ bd.kpis }}" as="k"><div class="db-kpi">
+<dt>{{ k.k }}</dt>
+<dd class="db-kv"><strong class="{{ k.cls }}">{{ k.v }}</strong> <small>{{ k.of }}</small></dd>
+<sc-if value="{{ k.barShow }}"><dd class="db-kbar {{ k.sweepCls }}"><span style="width: {{ k.bar }}"></span><sc-if value="{{ k.tickShow }}"><i style="left: {{ k.tick }}" title="Target {{ k.tick }}"></i></sc-if></dd></sc-if>
+<dd class="db-ks {{ k.cls }}">{{ k.s }}</dd>
+</div></sc-for>
+</dl>
+<div class="db-cols db-r1">
+<div class="db-col">
+<section class="db-card" aria-labelledby="dbL">
+<div class="db-card-h"><h2 id="dbL">Renewals by lead type</h2><span>{{ bd.srcNote }}</span></div>
+<div class="db-scroll"><table class="db-table">
+<thead><tr><th scope="col">Lead type</th><th scope="col" class="-n">Fell due</th><th scope="col" class="-n">Renewed</th><th scope="col" class="-n">Lost</th><th scope="col" class="-n">In talks</th><th scope="col" class="-n">Not contacted</th><th scope="col" class="db-ratecol">Renewal rate vs target</th><th scope="col" class="-n">Achieved</th><sc-if value="{{ bd.laterShow }}"><th scope="col" class="-n">Due later</th></sc-if></tr></thead>
+<tbody><sc-for list="{{ bd.srcRows }}" as="r"><tr>
+<th scope="row">{{ r.label }}</th><td class="-n">{{ r.due }}</td><td class="-n"><strong class="-good">{{ r.ren }}</strong></td><td class="-n">{{ r.lost }}</td><td class="-n">{{ r.prog }}</td><td class="-n"><span class="{{ r.noneCls }}">{{ r.none }}</span></td>
+<td class="db-ratecol"><span class="db-rate"><span class="db-rbar {{ r.cls }}"><span style="width: {{ r.w }}"></span><i style="left: {{ r.tick }}"></i></span><span class="db-rnum"><strong class="{{ r.cls }}">{{ r.rate }}</strong> <small>/ {{ r.tgt }}</small></span></span></td>
+<td class="-n"><span class="{{ r.cls }}">{{ r.ach }}</span></td><sc-if value="{{ bd.laterShow }}"><td class="-n">{{ r.later }}</td></sc-if>
+</tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ bd.srcTot.label }}</th><td class="-n">{{ bd.srcTot.due }}</td><td class="-n"><strong class="-good">{{ bd.srcTot.ren }}</strong></td><td class="-n">{{ bd.srcTot.lost }}</td><td class="-n">{{ bd.srcTot.prog }}</td><td class="-n"><span class="{{ bd.srcTot.noneCls }}">{{ bd.srcTot.none }}</span></td>
+<td class="db-ratecol"><span class="db-rate"><span class="db-rbar {{ bd.srcTot.cls }}"><span style="width: {{ bd.srcTot.w }}"></span><i style="left: {{ bd.srcTot.tick }}"></i></span><span class="db-rnum"><strong class="{{ bd.srcTot.cls }}">{{ bd.srcTot.rate }}</strong> <small>/ {{ bd.srcTot.tgt }}</small></span></span></td>
+<td class="-n"><span class="{{ bd.srcTot.cls }}">{{ bd.srcTot.ach }}</span></td><sc-if value="{{ bd.laterShow }}"><td class="-n">{{ bd.srcTot.later }}</td></sc-if></tr></tfoot>
+</table></div>
+<p class="db-foot-note">Targets by lead type are set in Admin → Targets. The line on each bar is the target.</p>
+</section>
+<section class="db-card" aria-labelledby="dbF">
+<div class="db-card-h"><h2 id="dbF">Where the due policies went</h2><span>{{ bd.funnelNote }}</span></div>
+<div class="db-fun">
+<sc-for list="{{ bd.funnel }}" as="f"><div class="db-frow"><span class="db-fk">{{ f.k }}</span><span class="db-fbar {{ f.c }}"><span style="width: {{ f.w }}"></span></span><span class="db-fn"><strong>{{ f.n }}</strong> <small>{{ f.p }}</small></span></div></sc-for>
+<div class="db-fsep" role="presentation"></div>
+<sc-for list="{{ bd.funnelOut }}" as="f"><div class="db-frow"><span class="db-fk">{{ f.k }}</span><span class="db-fbar {{ f.c }}"><span style="width: {{ f.w }}"></span></span><span class="db-fn"><strong>{{ f.n }}</strong> <small>{{ f.p }}</small></span></div></sc-for>
+</div>
+</section>
+</div>
+<div class="db-col db-side">
+<section class="db-card db-apr" aria-labelledby="dbR">
+<div class="db-card-h"><h2 id="dbR">Approvals</h2><sc-if value="{{ m.apr.screen.forMeAny }}"><span class="db-tag -promised">{{ m.apr.screen.waitMine }} for you</span></sc-if>
+<div class="db-seg" role="tablist" aria-label="Requests"><sc-for list="{{ m.apr.screen.tabs }}" as="tb"><button type="button" role="tab" aria-selected="{{ tb.sel }}" onClick="{{ tb.pick }}">{{ tb.label }} <span>{{ tb.n }}</span></button></sc-for></div></div>
+<p class="db-hint">{{ m.apr.screen.head }}. {{ m.apr.screen.rule }}</p>
+<sc-if value="{{ m.apr.screen.freed }}"><p class="db-note">{{ m.apr.screen.freed }}</p></sc-if>
+<sc-if value="{{ m.apr.screen.none }}"><p class="db-empty">{{ m.apr.screen.noneText }}</p></sc-if>
+<ul class="db-reqs">
+<sc-for list="{{ m.apr.screen.cards }}" as="c">
+<li class="db-req dk-row {{ c.rowCls }}" onClick="{{ c.open }}" title="Open {{ c.lead }}">
+<div class="db-req-top"><div class="db-req-main"><p class="db-req-name">{{ c.lead }}</p><p class="db-req-meta">{{ c.car }} · {{ c.ins }} · {{ c.prem }}</p></div><span class="db-tag {{ c.dayCls }}">{{ c.days }}</span></div>
+<div class="db-ask"><strong>{{ c.ask }}</strong><span>{{ c.off }}</span></div>
+<sc-for list="{{ c.over }}" as="ol"><p class="db-over">{{ ol.t }}</p></sc-for>
+<sc-if value="{{ c.hasWhy }}"><p class="db-why">“{{ c.why }}”</p></sc-if>
+<sc-if value="{{ c.isWait }}">
+<sc-if value="{{ c.can }}">
+<sc-if value="{{ c.editOpen }}">
+<div class="db-edit" onClick="{{ m.apr.screen.stop }}">
+<sc-if value="{{ c.hasDisc }}"><div class="db-field"><label for="{{ c.discId }}">Discount you approve (%)</label><span class="db-discrow"><input id="{{ c.discId }}" type="text" inputmode="numeric" autocomplete="off" value="{{ c.disc }}" onChange="{{ c.onDisc }}"><small>{{ c.discMax }}</small></span></div></sc-if>
+<sc-if value="{{ c.hasCps }}"><div class="db-field"><span class="db-flabel">Coupons you approve</span><span class="db-cps"><sc-for list="{{ c.cps }}" as="cp"><label class="db-check"><input type="checkbox" checked="{{ cp.on }}" onChange="{{ cp.toggle }}"><span>{{ cp.label }} <small>{{ cp.val }}</small></span></label></sc-for></span></div></sc-if>
+<div class="db-field"><label for="{{ c.noteId }}">Note to {{ c.by }} ({{ c.noteNeed }})</label><input id="{{ c.noteId }}" type="text" autocomplete="off" value="{{ c.note }}" onChange="{{ c.onNote }}" placeholder="Why, or what to do instead"></div>
+<div class="db-chips" role="group" aria-label="Notes for an approval"><span>Approve</span><sc-for list="{{ c.chipsOk }}" as="ch"><button type="button" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
+<div class="db-chips" role="group" aria-label="Notes for a decline"><span>Decline</span><sc-for list="{{ c.chipsNo }}" as="ch"><button type="button" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
+</div>
+</sc-if>
+<div class="db-foot"><span class="db-by">{{ c.byLine }} · {{ c.at }}</span><span class="db-acts" onClick="{{ m.apr.screen.stop }}"><sc-if value="{{ c.editOpen }}" not><button type="button" class="db-btn -quiet" onClick="{{ c.openEdit }}">Change</button></sc-if><button type="button" class="db-btn -danger" onClick="{{ c.decline }}">Decline</button><button type="button" class="db-btn -primary" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></span></div>
+</sc-if>
+<sc-if value="{{ c.can }}" not><div class="db-foot"><span class="db-by">{{ c.byLine }} · {{ c.at }}</span><span class="db-tag">{{ c.waitFor }}</span></div></sc-if>
+</sc-if>
+<sc-if value="{{ c.isWait }}" not>
+<p class="db-done {{ c.doneCls }}">{{ c.doneLine }}</p>
+<sc-if value="{{ c.doneNote }}"><p class="db-why">“{{ c.doneNote }}”</p></sc-if>
+<div class="db-foot"><span class="db-by">Asked by {{ c.byLine }} · {{ c.at }}</span></div>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+<p class="db-month">{{ m.apr.screen.monthLine }}</p>
+</section>
+</div>
+</div>
+<div class="db-cols">
+<section class="db-card" aria-labelledby="dbM">
+<div class="db-card-h"><h2 id="dbM">Policies issued: mix and upsell</h2><span>{{ bd.mixNote }}</span>
+<div class="db-seg" role="group" aria-label="View by"><sc-for list="{{ bd.byOpts }}" as="o"><button type="button" aria-pressed="{{ o.sel }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+<div class="db-scroll"><table class="db-table">
+<thead><tr><th scope="col">{{ bd.byLabel }}</th><th scope="col" class="-n">Policies</th><th scope="col" class="db-sharecol">Share</th><th scope="col" class="-n">Premium</th><th scope="col" class="-n">Avg premium</th><th scope="col" class="-n">Add-ons a policy</th><th scope="col" class="-n">Avg add-on premium</th><th scope="col" class="-n">Zero dep</th><th scope="col" class="-n">Renewal rate</th></tr></thead>
+<tbody><sc-for list="{{ bd.mixRows }}" as="r"><tr><th scope="row">{{ r.label }}</th><td class="-n"><strong>{{ r.n }}</strong></td><td class="db-sharecol"><span class="db-share"><span class="db-sbar"><span style="width: {{ r.w }}"></span></span><small>{{ r.share }}</small></span></td><td class="-n">{{ r.prem }}</td><td class="-n">{{ r.avg }}</td><td class="-n">{{ r.ao }}</td><td class="-n">{{ r.aoP }}</td><td class="-n">{{ r.zd }}</td><td class="-n">{{ r.rate }}</td></tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ bd.mixTot.label }}</th><td class="-n"><strong>{{ bd.mixTot.n }}</strong></td><td class="db-sharecol"></td><td class="-n">{{ bd.mixTot.prem }}</td><td class="-n">{{ bd.mixTot.avg }}</td><td class="-n">{{ bd.mixTot.ao }}</td><td class="-n">{{ bd.mixTot.aoP }}</td><td class="-n">{{ bd.mixTot.zd }}</td><td class="-n">{{ bd.mixTot.rate }}</td></tr></tfoot>
+</table></div>
+</section>
+<div class="db-col">
+<section class="db-card" aria-labelledby="dbO">
+<div class="db-card-h"><h2 id="dbO">Add-on take-up</h2><span>{{ bd.aoNote }}</span></div>
+<div class="db-fun"><sc-for list="{{ bd.aoRows }}" as="a"><div class="db-frow"><span class="db-fk">{{ a.k }}</span><span class="db-fbar -n2"><span style="width: {{ a.w }}"></span></span><span class="db-fn"><strong>{{ a.p }}</strong> <small>{{ a.n }}</small></span></div></sc-for></div>
+</section>
+<section class="db-card" aria-labelledby="dbW">
+<div class="db-card-h"><h2 id="dbW">Why we lost</h2><span>{{ bd.lostNote }}</span></div>
+<sc-if value="{{ bd.lostNone }}"><p class="db-empty">Nothing lost in this period.</p></sc-if>
+<div class="db-fun"><sc-for list="{{ bd.lostRows }}" as="w"><div class="db-frow"><span class="db-fk">{{ w.k }}</span><span class="db-fbar -lost"><span style="width: {{ w.w }}"></span></span><span class="db-fn"><strong>{{ w.n }}</strong> <small>{{ w.p }}</small></span></div></sc-for></div>
+</section>
+</div>
+</div>
+<div class="db-cols">
+<section class="db-card" aria-labelledby="dbT">
+
+<div class="db-card-h"><h2 id="dbT">Team today</h2><span>{{ crew.asOf }} · select a caller for their calls in Stats</span></div>
+<div class="db-scroll"><table class="db-table">
+<thead><tr><th scope="col">Caller</th><th scope="col" class="-n">Calls</th><th scope="col" class="-n">Connected</th><th scope="col" class="-n">Renewed</th><th scope="col" class="-n">Lost</th><th scope="col" class="db-moncol">This month</th><th scope="col" class="-n">Premium</th></tr></thead>
+<tbody><sc-for list="{{ crew.rows }}" as="r"><tr class="dk-row" onClick="{{ r.open }}" title="See {{ r.name }}’s calls in Stats">
+<th scope="row"><button type="button" class="db-who" onClick="{{ r.open }}"><span class="db-av" aria-hidden="true">{{ r.ini }}</span><span class="db-whot"><strong>{{ r.name }}</strong><small>{{ r.br }}</small></span></button></th>
+<td class="-n" title="{{ r.ai }}"><strong>{{ r.calls }}</strong> <small>/ {{ r.callsT }}</small><span class="db-mini"><span style="width: {{ r.callsW }}"></span></span></td>
+<td class="-n">{{ r.conn }}<small class="db-blk">{{ r.connP }}</small></td>
+<td class="-n"><span class="-good">{{ r.ren }}</span></td>
+<td class="-n">{{ r.lost }}</td>
+<td class="db-moncol"><span class="db-monv"><strong>{{ r.mon }}</strong> / {{ r.monT }}</span><span class="db-bar -{{ r.monTone }}"><span style="width: {{ r.monW }}"></span></span><small class="db-blk -{{ r.monTone }}">{{ r.pace }}</small></td>
+<td class="-n">{{ r.prem }}</td>
+</tr></sc-for></tbody>
+<tfoot><tr><th scope="row"><span class="db-whot"><strong>{{ crew.total.name }}</strong><small>{{ crew.total.br }}</small></span></th><td class="-n"><strong>{{ crew.total.calls }}</strong> <small>/ {{ crew.total.callsT }}</small></td><td class="-n">{{ crew.total.conn }}<small class="db-blk">{{ crew.total.connP }}</small></td><td class="-n"><span class="-good">{{ crew.total.ren }}</span></td><td class="-n">{{ crew.total.lost }}</td><td class="db-moncol"><span class="db-monv"><strong>{{ crew.total.mon }}</strong> / {{ crew.total.monT }}</span><small class="db-blk -{{ crew.total.monTone }}">{{ crew.total.pace }}</small></td><td class="-n">{{ crew.total.prem }}</td></tr></tfoot>
+</table></div>
+</section>
+<div class="db-col">
+<section class="db-card" aria-labelledby="dbA">
+<div class="db-card-h"><h2 id="dbA">Needs attention</h2><span>Today, with who has them</span></div>
+<ul class="db-att"><sc-for list="{{ crew.att }}" as="a"><li><strong class="-{{ a.tone }}">{{ a.n }}</strong><span><b>{{ a.k }}</b><small>{{ a.who }}</small></span></li></sc-for></ul>
+</section>
+
+</div>
+</div>
+</div>

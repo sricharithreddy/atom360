@@ -102,7 +102,7 @@ export default function (v: any, ctx: MobileCtx): any {
     const why = judge('Telecaller', r.disc, r.cps, lim, { ...rules, dOn: true });
     const tier = tierOf(r, lim);
     return {
-      id: r.id, lead: r.lead, car: r.car + (r.reg ? ' · ' + r.reg : ''), ins: r.ins, prem: inr(r.prem), days: dayText(r.days), daysBad: r.days < 0 || r.days <= 7,
+      id: r.id, lead: r.lead, rowCls: r.st === 'wait' && !can ? '-other' : (r.st === 'wait' ? '' : '-done'), car: r.car + (r.reg ? ' · ' + r.reg : ''), ins: r.ins, prem: inr(r.prem), days: dayText(r.days), daysBad: r.days < 0 || r.days <= 7,
       dayCls: r.days < 0 ? '-red' : r.days <= 7 ? '-orange' : '', by: r.by, byLine: isAdmin ? r.by + ', ' + r.br : r.by, at: r.at, ask: askLine(r.disc, r.cps), off: r.disc > 0 ? '≈ ' + inr(offOf(r.prem, r.disc, r.car, r.od)) + ' less for the customer, incl. GST' : '',
       // the rules speak to the caller ("your 5% limit"); the approver reads whose limit it is
       why: r.why, over: why.lines.map((t) => ({ t: t.replace(/\byour\b/, r.by + '’s') })), hasWhy: !!r.why, waitFor: r.st === 'wait' && !can ? 'Waiting for ' + (rmv ? removalApprover(s, r.by) : approverOf(s, tier, r.by)) : '',
@@ -155,6 +155,12 @@ export default function (v: any, ctx: MobileCtx): any {
       { k: 'Decided today', v: String(todayDone), sub: 'Approved or declined', cls: '' },
       { k: 'Approved this month', v: String(monthN), sub: '≈ ' + inrShort(monthDisc) + ' off premiums · ' + inrShort(monthCps) + ' in coupons', cls: '' },
     ],
+    // the desktop Board: the count in the strip, and the month line under the list
+    waitMine: String(forMe.length), waitCls: forMe.length ? '-promised' : '', forMeAny: forMe.length > 0,
+    waitSub: waiting.length > forMe.length ? waiting.length - forMe.length + ' for ' + approverOf(s, 'Admin') : (oldest ? 'Oldest ' + oldest.at.replace(/^Today /, '') : 'All clear'),
+    monthLine: monthN + ' approved this month · ≈ ' + inrShort(monthDisc) + ' off premiums · ' + inrShort(monthCps) + ' in coupons',
+    // buttons and fields inside a clickable card do their own job, not "open the lead"
+    stop: (ev: any) => { if (ev && ev.stopPropagation) ev.stopPropagation(); },
     head: role === 'Admin' ? 'Requests from every outlet' : 'Requests from ' + REQ_MY_BRANCH,
     rule: role === 'Admin' ? 'You decide anything up to ' + lim.ad + '%.' : 'You decide up to ' + lim.tl + '%. Bigger ones go to ' + approverOf(s, 'Admin') + '.',
   };

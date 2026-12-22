@@ -690,3 +690,43 @@ Selects on these two pages drop "Sort:" and "Called by" from their options, beca
 - **Bulk changes** (tick many people or locations, then change them together). They need a wide table to see what you are changing; on a phone the risk of changing the wrong rows is high, and admins do this rarely, at a desk.
 - **Downloads** other than All leads: a spreadsheet is not much use on a phone.
 - The Insurers, Data upload, Wallet, Security and Daily report admin tabs (as before).
+
+## Desktop Board for managers (Dec 2026)
+
+A manager, or anyone with admin access, now lands on **Board** (desktop rail; it replaces Approvals as their home). It is modelled on the sales CRM's manager Board and laid out for the full width of the browser. It reads from the same sample data and rules as Stats: a policy counts when it is issued in the period, and the **renewal rate** is the share of the policies that fell due in the period that were renewed. The Board is ordered by what a dealer principal and an insurance manager ask first:
+
+1. **Key numbers**:
+   - policies issued against target, with the month-end pace
+   - renewal rate against the target, weighted by lead type (the line on the bar is the target)
+   - premium collected and the average premium
+   - add-ons a policy and the share with zero dep
+   - average add-on premium and its share of premium
+   - leads lost, with the top reason
+2. **Renewals by lead type**:
+   - what fell due, renewed, lost, still in talks, and not contacted
+   - renewal rate against that lead type's target, and the percentage of the target achieved
+   - for this month, what is due later and not renewed yet
+3. **Approvals** beside it, as compact cards. A card opens its lead; Change, Decline, Approve and the edit fields do their own job and do not open it. The list scrolls inside the column.
+4. **Where the due policies went**:
+   - fell due, contacted, interested, renewed
+   - then lost, still in talks, and not contacted
+5. **Policies issued: mix and upsell** by lead type, renewal year, policy type, telecaller, or outlet (admin, all outlets). Each row shows policies, share, premium, average premium, add-ons a policy, average add-on premium, zero dep share and renewal rate.
+6. **Add-on take-up**: the share of own-damage policies with each add-on.
+7. **Why we lost** in the period.
+8. **Team today**: per caller, calls against the daily target, connected, renewed, lost, the month against target with pace, and premium. A row opens that caller's calls in Stats.
+9. **Needs attention**: four counts, each with who has them.
+
+Filters at the top: **Today**, **This month** or **Last month**; **Outlet** (admin only); **Telecaller**.
+
+**Renewal rate targets** by lead type are set in Admin → Targets and alerts. The defaults are: own renewal 60%, from service 55%, from sales 50%, winback 25%, own lost 20%, other data 15%. Each change is logged. State: `tgRate`.
+
+**Add-ons in the sample data** are generated on their own random sequence, so every earlier number is unchanged. The seven add-ons are zero dep, engine protect, return to invoice, consumables, roadside assistance, key replacement and tyre protect. Each has a chance that varies by caller, lead type and car age. Zero dep and return to invoice stop for older cars. Engine protect and consumables only go with zero dep. Prices are a share of the premium. TP-only policies have none.
+
+**Rows open what they show.** On All leads, Recent calls and the Board, the whole row or card opens the lead; the separate Open buttons are gone. The name stays a button, for the keyboard.
+
+Files:
+- `src/desk/board.html` (template) and the `.db-*` styles in `src/desk/desk.css`
+- values `bd.*` and `crew.*` in the board script, next to the Today strip
+- `m.apr.screen.waitMine`, `waitSub`, `monthLine` and `stop` in `src/mobile/vals/approvals.ts`
+
+The phone keeps its Approvals screen.
