@@ -1,0 +1,19 @@
+<div class="db db-in">
+<section class="db-card" aria-labelledby="dbT">
+
+<div class="db-card-h"><h2 id="dbT">Team today</h2><span>{{ crew.asOf }} · select a caller to see only their numbers</span></div>
+<div class="db-scroll"><table class="db-table">
+<thead><tr><th scope="col">Caller</th><th scope="col" class="-n">Calls</th><th scope="col" class="-n">Connected</th><th scope="col" class="-n">Renewed</th><th scope="col" class="-n">Lost</th><th scope="col" class="db-moncol">This month</th><th scope="col" class="-n">Premium</th></tr></thead>
+<tbody><sc-for list="{{ crew.rows }}" as="r"><tr class="dk-row" onClick="{{ r.open }}" title="See {{ r.name }}’s calls in Stats">
+<th scope="row"><button type="button" class="db-who" onClick="{{ r.open }}"><span class="db-av" aria-hidden="true">{{ r.ini }}</span><span class="db-whot"><strong>{{ r.name }}</strong><small>{{ r.br }}</small></span></button></th>
+<td class="-n" title="{{ r.ai }}"><strong>{{ r.calls }}</strong> <small>/ {{ r.callsT }}</small><span class="db-mini"><span style="width: {{ r.callsW }}"></span></span></td>
+<td class="-n">{{ r.conn }}<small class="db-blk">{{ r.connP }}</small></td>
+<td class="-n"><span class="-good">{{ r.ren }}</span></td>
+<td class="-n">{{ r.lost }}</td>
+<td class="db-moncol"><span class="db-monv"><strong>{{ r.mon }}</strong> / {{ r.monT }}</span><span class="db-bar -{{ r.monTone }}"><span style="width: {{ r.monW }}"></span></span><small class="db-blk -{{ r.monTone }}">{{ r.pace }}</small></td>
+<td class="-n">{{ r.prem }}</td>
+</tr></sc-for></tbody>
+<tfoot><tr><th scope="row"><span class="db-whot"><strong>{{ crew.total.name }}</strong><small>{{ crew.total.br }}</small></span></th><td class="-n"><strong>{{ crew.total.calls }}</strong> <small>/ {{ crew.total.callsT }}</small></td><td class="-n">{{ crew.total.conn }}<small class="db-blk">{{ crew.total.connP }}</small></td><td class="-n"><span class="-good">{{ crew.total.ren }}</span></td><td class="-n">{{ crew.total.lost }}</td><td class="db-moncol"><span class="db-monv"><strong>{{ crew.total.mon }}</strong> / {{ crew.total.monT }}</span><small class="db-blk -{{ crew.total.monTone }}">{{ crew.total.pace }}</small></td><td class="-n">{{ crew.total.prem }}</td></tr></tfoot>
+</table></div>
+</section>
+</div>

@@ -691,45 +691,28 @@ Selects on these two pages drop "Sort:" and "Called by" from their options, beca
 - **Downloads** other than All leads: a spreadsheet is not much use on a phone.
 - The Insurers, Data upload, Wallet, Security and Daily report admin tabs (as before).
 
-## Desktop Board for managers (Dec 2026)
+## Board and Approvals for managers (Dec 2026)
 
-A manager, or anyone with admin access, now lands on **Board** (desktop rail; it replaces Approvals as their home). It is modelled on the sales CRM's manager Board and laid out for the full width of the browser. It reads from the same sample data and rules as Stats: a policy counts when it is issued in the period, and the **renewal rate** is the share of the policies that fell due in the period that were renewed. The Board is ordered by what a dealer principal and an insurance manager ask first:
+A first separate Board page (key numbers, renewals, funnel, upsell, team and approvals on one screen) was too much at once and sat beside the
+Stats dashboard instead of building on it. It is replaced by this:
 
-1. **Key numbers**:
-   - policies issued against target, with the month-end pace
-   - renewal rate against the target, weighted by lead type (the line on the bar is the target)
-   - premium collected and the average premium
-   - add-ons a policy and the share with zero dep
-   - average add-on premium and its share of premium
-   - leads lost, with the top reason
-2. **Renewals by lead type**:
-   - what fell due, renewed, lost, still in talks, and not contacted
-   - renewal rate against that lead type's target, and the percentage of the target achieved
-   - for this month, what is due later and not renewed yet
-3. **Approvals** beside it, as compact cards. A card opens its lead; Change, Decline, Approve and the edit fields do their own job and do not open it. The list scrolls inside the column.
-4. **Where the due policies went**:
-   - fell due, contacted, interested, renewed
-   - then lost, still in talks, and not contacted
-5. **Policies issued: mix and upsell** by lead type, renewal year, policy type, telecaller, or outlet (admin, all outlets). Each row shows policies, share, premium, average premium, add-ons a policy, average add-on premium, zero dep share and renewal rate.
-6. **Add-on take-up**: the share of own-damage policies with each add-on.
-7. **Why we lost** in the period.
-8. **Team today**: per caller, calls against the daily target, connected, renewed, lost, the month against target with pace, and premium. A row opens that caller's calls in Stats.
-9. **Needs attention**: four counts, each with who has them.
-
-Filters at the top: **Today**, **This month** or **Last month**; **Outlet** (admin only); **Telecaller**.
-
-**Renewal rate targets** by lead type are set in Admin → Targets and alerts. The defaults are: own renewal 60%, from service 55%, from sales 50%, winback 25%, own lost 20%, other data 15%. Each change is logged. State: `tgRate`.
-
-**Add-ons in the sample data** are generated on their own random sequence, so every earlier number is unchanged. The seven add-ons are zero dep, engine protect, return to invoice, consumables, roadside assistance, key replacement and tyre protect. Each has a chance that varies by caller, lead type and car age. Zero dep and return to invoice stop for older cars. Engine protect and consumables only go with zero dep. Prices are a share of the premium. TP-only policies have none.
-
-**Rows open what they show.** On All leads, Recent calls and the Board, the whole row or card opens the lead; the separate Open buttons are gone. The name stays a button, for the keyboard.
-
-Files:
-- `src/desk/board.html` (template) and the `.db-*` styles in `src/desk/desk.css`
-- values `bd.*` and `crew.*` in the board script, next to the Today strip
-- `m.apr.screen.waitMine`, `waitSub`, `monthLine` and `stop` in `src/mobile/vals/approvals.ts`
-
-The phone keeps its Approvals screen.
+- **Board is the Stats dashboard.** For the manager and the admin the rail shows **Board** (it opens Stats; the separate Stats link is hidden)
+  and **Approvals**. They land on Board. Telecallers keep Today and Stats as before.
+- **Two tabs:** **Lead status** (the overview tiles, then Renewals by lead type with the renewal rate against its target, Where the due policies
+  stand, the existing Needs attention, Why we lost, Coupons, Payment pickups, Lead funnel and Breakdown, then Policies issued: mix and upsell and
+  Add-on take-up) and **Calling performance** (Team today, then the existing Calling and Leaderboard). The admin also keeps All outlets.
+  Old links to the Overview, Lead funnel, Calling or Leaderboard tabs open the tab that now holds them.
+- **Every filter applies to the new tables:** Today, This month, Last month and **Custom** dates, lead type, AI assisted, policy type and caller.
+- **Where the due policies stand** counts the policies that fell due in the period: Due, Attempted (called at least once), Contacted, then
+  Follow-up (spoke, still open), Converted (renewed), Lost and Not reachable (called, never answered). Each shows the number and its share of Due,
+  for example 188 (100%), 84 (45%).
+- **Approvals is its own page**, a table: Customer, Policy (insurer, premium, days to expiry), Asked for, Why it needs approval, Caller's reason
+  (with who asked and when), and the decision (Approve, Decline, Change; or who it waits for). Change opens a row below with the coupons and the
+  note. Clicking a row opens the lead. Waiting and Decided tabs; the approved-this-month line at the bottom.
+- Both pages sit in a centred column (up to 1320px) with space on each side. Below about 1480px the approvals table wraps text and the buttons.
+- On the phone the manager's home is the dashboard; Back on it does not bounce to Today.
+- Files: `src/desk/lead-status.html`, `upsell.html`, `team-today.html` and `approvals-page.html`, placed by rules in `src/desk/inject.ts`; numbers
+  from the `bd` block in `prototype/V35.dc.html` (it follows `stPer`, `stFrom`, `stTo` and `stF`).
 
 ## Admin brought in line with the sales CRM (Dec 2026)
 

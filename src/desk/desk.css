@@ -672,3 +672,46 @@ tr.dk-row:hover > *, div.dk-row:hover { background: #F7F8FC; }
 .ad-ph p { margin: 0; font-size: 13px; color: #5B6482; }
 .ad-tpl-acts { align-items: center; }
 .ad-tpl-acts .ad-ib, .ad-sd-card .ad-ib { display: inline-flex; align-items: center; }
+
+/* Dec 2026 · Board (Stats) and Approvals: one centred column with room on both sides */
+section[aria-label="Stats"] { box-sizing: border-box; width: 100%; max-width: 1320px; margin: 0 auto; padding-left: 28px !important; padding-right: 28px !important; }
+.dk-page { flex-direction: column; box-sizing: border-box; width: 100%; max-width: 1320px; margin: 0 auto; padding: 18px 28px 32px; }
+.db-in { gap: 12px; }
+.db-in + .db-in { margin-top: 0; }
+
+/* Approvals as a table */
+.ap-page .db-head { align-items: flex-end; }
+.ap-page .db-title p { max-width: 720px; }
+.ap-table th, .ap-table td { vertical-align: top; }
+.ap-table tbody th { white-space: normal; }
+.ap-table tbody th strong { font-size: 14px; }
+.ap-table .ap-nw { white-space: nowrap; }
+.ap-table .ap-over { min-width: 200px; max-width: 280px; font-size: 12px; color: #9A3412; }
+.ap-table .ap-over .db-blk + .db-blk { margin-top: 2px; }
+.ap-table .ap-why { min-width: 220px; max-width: 340px; }
+.ap-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.4; color: #3A4466; }
+.ap-table .ap-actcol { text-align: right; white-space: nowrap; }
+.ap-table .ap-actcol .db-acts { display: inline-flex; gap: 6px; }
+.ap-table .ap-actcol .db-done { margin: 0; font-size: 12.5px; font-weight: 700; white-space: normal; }
+.ap-table tr.-other { background: #F7F8FC; }
+.ap-table tr.-done td, .ap-table tr.-done th { color: #3A4466; }
+.ap-editrow > td { background: #F7F8FC; padding: 12px 14px !important; }
+.ap-edit { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px; align-items: start; }
+.ap-edit .ap-note { display: flex; flex-direction: column; gap: 6px; }
+.ap-page .db-month { margin: 10px 0 0; }
+.ap-table tbody th { min-width: 170px; }
+.ap-table tbody th small { white-space: nowrap; }
+.ap-table .ap-actcol .db-acts { display: inline-flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; }
+.ap-table .ap-actcol .db-btn { display: inline-flex; align-items: center; }
+.ap-edit .db-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 1400px) { .ap-table .ap-why { min-width: 180px; } .ap-table .ap-over { min-width: 160px; } }
+.ap-table .ap-by { margin-top: 4px; color: #5B6482; font-style: normal; }
+.ap-table .ap-clamp { -webkit-line-clamp: 2; }
+.ap-table .ap-actcol { width: 1%; }
+@media (max-width: 1480px) {
+  .ap-table td .ap-nw { white-space: normal; }
+  .ap-table .ap-why { min-width: 170px; }
+  .ap-table .ap-over { min-width: 150px; }
+  .ap-table .ap-actcol .db-acts { flex-wrap: wrap; justify-content: flex-end; width: 176px; }
+  .ap-table .ap-actcol .db-btn.-quiet { order: 3; height: 26px; padding: 0 6px; }
+}

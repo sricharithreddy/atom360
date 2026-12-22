@@ -1,0 +1,15 @@
+<div class="db db-in">
+<section class="db-card" aria-labelledby="dbM">
+<div class="db-card-h"><h2 id="dbM">Policies issued: mix and upsell</h2><span>{{ bd.mixNote }}</span>
+<div class="db-seg" role="group" aria-label="View by"><sc-for list="{{ bd.byOpts }}" as="o"><button type="button" aria-pressed="{{ o.sel }}" onClick="{{ o.pick }}">{{ o.label }}</button></sc-for></div></div>
+<div class="db-scroll"><table class="db-table">
+<thead><tr><th scope="col">{{ bd.byLabel }}</th><th scope="col" class="-n">Policies</th><th scope="col" class="db-sharecol">Share</th><th scope="col" class="-n">Premium</th><th scope="col" class="-n">Avg premium</th><th scope="col" class="-n">Add-ons a policy</th><th scope="col" class="-n">Avg add-on premium</th><th scope="col" class="-n">Zero dep</th><th scope="col" class="-n">Renewal rate</th></tr></thead>
+<tbody><sc-for list="{{ bd.mixRows }}" as="r"><tr><th scope="row">{{ r.label }}</th><td class="-n"><strong>{{ r.n }}</strong></td><td class="db-sharecol"><span class="db-share"><span class="db-sbar"><span style="width: {{ r.w }}"></span></span><small>{{ r.share }}</small></span></td><td class="-n">{{ r.prem }}</td><td class="-n">{{ r.avg }}</td><td class="-n">{{ r.ao }}</td><td class="-n">{{ r.aoP }}</td><td class="-n">{{ r.zd }}</td><td class="-n">{{ r.rate }}</td></tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ bd.mixTot.label }}</th><td class="-n"><strong>{{ bd.mixTot.n }}</strong></td><td class="db-sharecol"></td><td class="-n">{{ bd.mixTot.prem }}</td><td class="-n">{{ bd.mixTot.avg }}</td><td class="-n">{{ bd.mixTot.ao }}</td><td class="-n">{{ bd.mixTot.aoP }}</td><td class="-n">{{ bd.mixTot.zd }}</td><td class="-n">{{ bd.mixTot.rate }}</td></tr></tfoot>
+</table></div>
+</section>
+<section class="db-card" aria-labelledby="dbO">
+<div class="db-card-h"><h2 id="dbO">Add-on take-up</h2><span>{{ bd.aoNote }}</span></div>
+<div class="db-fun"><sc-for list="{{ bd.aoRows }}" as="a"><div class="db-frow"><span class="db-fk">{{ a.k }}</span><span class="db-fbar -n2"><span style="width: {{ a.w }}"></span></span><span class="db-fn"><strong>{{ a.p }}</strong> <small>{{ a.n }}</small></span></div></sc-for></div>
+</section>
+</div>

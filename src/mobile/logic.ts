@@ -105,7 +105,7 @@ function shellVals(v: any, ctx: MobileCtx) {
   const nav = (go: (e?: any) => void) => (e?: any) => { go(e); if (typeof window !== 'undefined') window.scrollTo(0, 0); };
   return {
     view, title: titles[view],
-    isToday: view === 'today', isAppr: view === 'appr', hasBack: view === 'stats' || view === 'learn' || view === 'admin' || view === 'leads' || view === 'calls', isStats: view === 'stats', isLearn: view === 'learn', isAdmin: view === 'admin', isLeads: view === 'leads', isCalls: view === 'calls',
+    isTeam: !!(v.apr && v.apr.isTeam), isToday: view === 'today', isAppr: view === 'appr', hasBack: (view === 'stats' && !(v.apr && v.apr.isTeam)) || view === 'learn' || view === 'admin' || view === 'leads' || view === 'calls', isStats: view === 'stats', isLearn: view === 'learn', isAdmin: view === 'admin', isLeads: view === 'leads', isCalls: view === 'calls',
     todayCur: view === 'today' ? 'page' : 'false', statsCur: view === 'stats' ? 'page' : 'false',
     learnCur: view === 'learn' ? 'page' : 'false', adminCur: view === 'admin' ? 'page' : 'false',
     goToday: nav(v.nav.today), goAppr: nav(v.nav.appr), goStats: nav(v.nav.stats), goLearn: nav(v.nav.learn), goAdmin: nav(v.nav.admin),
@@ -367,7 +367,7 @@ export function withMobile(Base: any): any {
         // Back with nothing open. Never lose a live call; from another tab go home first; otherwise leave.
         const s = self.state, m = self.__mv.m;
         if (s.cs && s.cs.st === 'live') { self.setState({ mToast: 'You are on a call. End it or record the outcome first.' }); return; }
-        if (m.view !== 'today' && m.view !== 'appr') { m.goToday(); return; }
+        if (m.view !== 'today' && m.view !== 'appr' && !(m.view === 'stats' && m.isTeam)) { m.goToday(); return; }   // the manager's home is the dashboard
         // Inside the demo phone frame there is nothing to leave to: stay on Today.
         if (window.self !== window.top) { self.setState({}); return; }
         st.leaving = true;

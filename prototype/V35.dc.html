@@ -2543,9 +2543,10 @@ class Component extends DCLogic {
       pick: (e) => { const dr = this.state.addrEdit != null || this.state.altEdit != null; this.setState({ ...(cs ? park() : {}), me: e.target.value, open: false, q: '', msg: null, exposed: null, tab: 'all' }); if (dr) this.setState({ addrEdit: null, altEdit: null }); } };
     const calling = live;
     // ---- V32 · Stats (overview, leads, calling, leaderboard), Learn, live numbers on the Today strip
-    const view0 = ['stats', 'learn', 'admin', 'leads', 'calls', 'me'].indexOf(this.state.view) >= 0 && (this.state.view !== 'admin' || isTL) ? this.state.view : 'today';
-    // the manager and the admin start on Approvals, not on a call queue; opening a lead (search, Open lead) shows the lead as usual
-    const view = view0 === 'today' && isTL && !isOpen ? 'appr' : view0;
+    const view0 = ['stats', 'learn', 'admin', 'leads', 'calls', 'me', 'appr'].indexOf(this.state.view) >= 0 && (['admin', 'appr'].indexOf(this.state.view) < 0 || isTL) ? this.state.view : 'today';
+    // the manager and the admin start on their dashboard (Board = Stats), not on a call queue; Approvals is its own page.
+    // Opening a lead (search, Open lead) shows the lead as usual
+    const view = view0 === 'today' && isTL && !isOpen ? 'stats' : (view0 === 'appr' && isOpen ? 'today' : view0);
     let stVals, navVals, lnVals, hsVals, adVals, svcVals, alVals, rcVals, acctVals, tmVals = null, bdVals = null;
     {
     const MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -2657,19 +2658,22 @@ class Component extends DCLogic {
     // and outlet; why we lost; then the team's day. Same data and rules as Stats (issued in the period; renewal rate = policies that fell due and were renewed).
     if (isTL) {
       const BRS3 = ['Kukatpally', 'Gachibowli', 'Secunderabad'];
-      const bdPer = ['today', 'this', 'last'].indexOf(this.state.bdPer) >= 0 ? this.state.bdPer : 'this';
-      const bdBr = isAdmin && BRS3.indexOf(this.state.bdBr) >= 0 ? this.state.bdBr : (isAdmin ? 'all' : MYBR);
+      // Dec 2026 · these tables live in Stats → Lead status and follow its filters: period (custom too), lead type, AI, policy type, caller
+      const bdF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
+      const bdPer = ['today', 'this', 'last', 'custom'].indexOf(this.state.stPer) >= 0 ? this.state.stPer : 'this';
+      const bdC0 = isoI(this.state.stFrom || '2026-10-15'), bdC1 = isoI(this.state.stTo || '2026-11-08');
+      const bdBr = MYBR;   // as the other Stats tabs: the outlet in detail (All outlets compares them)
       const crewAll = TEAM.filter(t => bdBr === 'all' || t.br === bdBr);
-      const bdOwn = crewAll.some(t => t.n === this.state.bdOwn) ? this.state.bdOwn : 'all';
+      const bdOwn = crewAll.some(t => t.n === bdF.own) ? bdF.own : 'all';
       const bdBy = ['src', 'yr', 'pt', 'own', 'br'].indexOf(this.state.bdBy) >= 0 && (this.state.bdBy !== 'br' || (isAdmin && bdBr === 'all')) ? this.state.bdBy : 'src';
       const rrt = { ...RRT0, ...(this.state.tgRate || {}) };   // renewal rate targets by lead type, set in Admin → Targets
       this.__bd = this.__bd || {};
-      const bdKey = JSON.stringify([meK, tgS, rrt, bdPer, bdBr, bdOwn, bdBy, Object.keys(this.state.renSet || {}).length]);
+      const bdKey = JSON.stringify([meK, tgS, rrt, bdPer, bdC0, bdC1, bdF, bdBr, bdOwn, bdBy, Object.keys(this.state.renSet || {}).length]);
       if (!this.__bd[bdKey]) {
-        const [b0, b1] = bdPer === 'today' ? [TODAY_I, TODAY_I] : (bdPer === 'last' ? [30, 60] : [61, TODAY_I]);
-        const inB = (x) => x >= b0 && x <= b1, wdB = Math.max(1, wDays(b0, b1)), perTxt = bdPer === 'today' ? 'today' : (bdPer === 'last' ? 'in October' : dLabel(61) + ' to ' + dLabel(TODAY_I));
+        const [b0, b1] = bdPer === 'today' ? [TODAY_I, TODAY_I] : (bdPer === 'last' ? [30, 60] : (bdPer === 'custom' ? [Math.min(bdC0, bdC1), Math.max(bdC0, bdC1)] : [61, TODAY_I]));
+        const inB = (x) => x >= b0 && x <= b1, wdB = Math.max(1, wDays(b0, b1)), perTxt = bdPer === 'today' ? 'today' : (bdPer === 'last' ? 'in October' : (b0 === b1 ? 'on ' + dLabel(b0) : dLabel(b0) + ' to ' + dLabel(b1)));
         const crew = crewAll.filter(t => bdOwn === 'all' || t.n === bdOwn), inCrew = {}; crew.forEach(t => { inCrew[t.n] = true; });
-        const P = SD.filter(l => inCrew[l.own]);
+        const P = SD.filter(l => inCrew[l.own] && (bdF.src === 'all' || l.src === bdF.src) && (bdF.ai === 'all' || (bdF.ai === 'ai' ? l.ai : !l.ai)) && (bdF.pt === 'all' || l.pt === bdF.pt));
         const ISS = P.filter(l => inB(l.issD)), DUE = P.filter(l => inB(l.exp)), LOST = P.filter(l => inB(l.lostD));
         const sumOf = (arr, f) => arr.reduce((s, l) => s + f(l), 0);
         const avgR = (n, d) => d ? rs(n / d) : '—', avg1 = (n, d) => d ? (n / d).toFixed(1) : '—';
@@ -2690,9 +2694,7 @@ class Component extends DCLogic {
           { k: 'Renewal rate', v: DUE.length ? fmtPct(rNow) : '—', of: 'target ' + Math.round(rT) + '%', bar: Math.min(100, Math.round(rNow)) + '%', tick: Math.round(rT) + '%', barShow: DUE.length > 0, sweep: false,
             s: nf(dueRen) + ' of ' + nf(DUE.length) + ' due were renewed', tone: DUE.length ? tone(rNow, rT) : '' },
           { k: 'Premium collected', v: rs(prem), of: '', barShow: false, s: 'Avg ' + avgR(prem, ISS.length) + ' a policy', tone: '' },
-          { k: 'Add-ons a policy', v: avg1(aoN, ISS.length), of: '', barShow: false, s: 'Zero dep on ' + (ISS.length ? fmtPct(pctN(zdN, ISS.length)) : '—') + ' of policies', tone: '' },
-          { k: 'Add-on premium', v: avgR(aoP, ISS.length), of: 'a policy', barShow: false, s: rs(aoP) + ' in all · ' + (prem ? fmtPct(pctN(aoP, prem)) : '—') + ' of premium', tone: '' },
-          { k: 'Lost', v: nf(LOST.length), of: '', barShow: false, s: lwK.length ? 'Most: ' + lwK[0].toLowerCase() + ' (' + nf(lw[lwK[0]]) + ')' : 'None lost', tone: LOST.length ? 'bad' : '' }
+          { k: 'Add-ons a policy', v: avg1(aoN, ISS.length), of: '', barShow: false, s: avgR(aoP, ISS.length) + ' add-on premium a policy', tone: '' }
         ].map(x => ({ ...x, cls: x.tone ? '-' + x.tone : '', sweepCls: x.sweep ? '-sweep' : '', tickShow: !!x.tick }));
 
         // renewals by lead type: what fell due in the period, where it stands now, and the renewal rate against its target
@@ -2707,13 +2709,23 @@ class Component extends DCLogic {
         const srcTot = srcRow('All lead types', DUE, rT, later.length);
 
         // funnel of what fell due
-        const F = { due: DUE.length, con: DUE.filter(l => l.contacted).length, int: DUE.filter(l => l.interested).length, ren: dueRen };
+        // what happened to the policies that fell due (Dec 2026: the manager's stages)
+        const open = (l) => !l.issued && !l.lost;
+        const F = { due: DUE.length };
+        const pW = (n) => F.due ? Math.round(n / F.due * 100) + '%' : '—';
         const fw = (n) => F.due ? Math.max(1.5, n / F.due * 100).toFixed(1) + '%' : '0%';
-        const funnel = [{ k: 'Fell due', n: F.due, c: '-n0' }, { k: 'Contacted', n: F.con, c: '-n1' }, { k: 'Interested', n: F.int, c: '-n2' }, { k: 'Renewed', n: F.ren, c: '-good' }]
-          .map(x => ({ k: x.k, n: nf(x.n), p: F.due ? fmtPct(pctN(x.n, F.due)) : '—', w: fw(x.n), c: x.c }));
-        const so = stat(DUE);
-        const funnelOut = [{ k: 'Lost', n: so.lost, c: '-bad' }, { k: 'Still open, in talks', n: so.prog, c: '-warn' }, { k: 'Still open, not contacted', n: so.none, c: '-bad' }]
-          .map(x => ({ k: x.k, n: nf(x.n), p: F.due ? fmtPct(pctN(x.n, F.due)) : '—', w: fw(x.n), c: x.c }));
+        const fRow = (k, n, c, hint) => ({ k, n: nf(n), p: '(' + pW(n) + ')', w: fw(n), c, hint });
+        const funnel = [
+          fRow('Due', F.due, '-n0', 'Policies that ended in the period'),
+          fRow('Attempted', DUE.filter(l => (l.calls || []).length > 0).length, '-n1', 'Called at least once'),
+          fRow('Contacted', DUE.filter(l => l.contacted).length, '-n2', 'Spoke to the customer')
+        ];
+        const funnelOut = [
+          fRow('Follow-up', DUE.filter(l => l.contacted && open(l)).length, '-warn', 'Spoke, still open: callback or in talks'),
+          fRow('Converted', DUE.filter(l => l.issued).length, '-good', 'Policy issued'),
+          fRow('Lost', DUE.filter(l => l.lost).length, '-lost', 'Renewed elsewhere or said no'),
+          fRow('Not reachable', DUE.filter(l => (l.calls || []).length > 0 && !l.contacted && open(l)).length, '-bad', 'Called, never answered')
+        ];
 
         // mix and upsell of the policies issued, by the chosen view
         const YRS = ['1st year', '2nd year', '3rd year', '4th year', '5th year', '6th year', '7th year'];
@@ -2780,8 +2792,9 @@ class Component extends DCLogic {
       tmVals = this.__tm[tmKey];
     }
 
-    const stTabs0 =(isAdmin ? [{ id: 'own', label: 'All outlets' }] : []).concat([{ id: 'over', label: 'Overview' }, { id: 'leads', label: 'Lead funnel' }, { id: 'calls', label: 'Calling' }, { id: 'board', label: 'Leaderboard' }]);
-    const stTab = stTabs0.some(t => t.id === this.state.stTab) ? this.state.stTab : (isAdmin ? 'own' : 'over'), stPer = this.state.stPer || 'this';
+    const stTabs0 =(isAdmin ? [{ id: 'own', label: 'All outlets' }] : []).concat([{ id: 'over', label: 'Lead status' }, { id: 'calls', label: 'Calling performance' }]);   // Dec 2026: two clear sections; Lead funnel sits in Lead status, Leaderboard in Calling performance
+    const stTab0 = ({ leads: 'over', board: 'calls' })[this.state.stTab] || this.state.stTab;
+    const stTab = stTabs0.some(t => t.id === stTab0) ? stTab0 : (isAdmin ? 'own' : 'over'), stPer = this.state.stPer || 'this';
     const stF = { src: 'all', ai: 'all', pt: 'all', own: 'all', ...(this.state.stF || {}) };
     const stKey = JSON.stringify([meK, tgS, stTab, stPer, this.state.stFrom, this.state.stTo, stF, this.state.stBy, this.state.lbBy, this.state.lbScope, this.state.stExp]);
     if (this.__stKey !== stKey) {
@@ -2964,7 +2977,7 @@ class Component extends DCLogic {
       onFrom: (e) => setSt({ stFrom: e.target.value }), onTo: (e) => setSt({ stTo: e.target.value }),
       filters: stTab === 'own' ? [] : fltr, clearShow: stActive && stTab !== 'own' ? 'inline' : 'none', clear: () => setSt({ stF: { src: 'all', ai: 'all', pt: 'all', own: 'all' } }),
       ownShow: stTab === 'own' ? 'flex' : 'none', ctlShow: stTab === 'own' ? 'none' : 'flex', sepShow: stTab === 'own' ? 'none' : 'block',
-      overShow: stTab === 'over' ? 'flex' : 'none', leadsShow: stTab === 'leads' ? 'flex' : 'none', callsShow: stTab === 'calls' ? 'flex' : 'none', boardShow: stTab === 'board' ? 'flex' : 'none',
+      overShow: stTab === 'over' ? 'flex' : 'none', leadsShow: stTab === 'over' ? 'flex' : 'none', callsShow: stTab === 'calls' ? 'flex' : 'none', boardShow: stTab === 'calls' ? 'flex' : 'none',
       overNote: MYBR + ' outlet · ' + who + ' · ' + rangeTxt, oTiles, cpTiles, cpImp, cpRows, cpOwn, cpShow: isTL ? 'flex' : 'none', cpNote: who + ' · ' + rangeTxt, att, lostRows, lostNote: nf(lostIn.length) + ' leads lost ' + rangeTxt, lostEmptyShow: lostRows.length ? 'none' : 'block',
       cohortNote: (isTL ? (stF.own === 'all' ? 'Team' : stF.own) : 'Your leads') + ' · allotted ' + rangeTxt + ', and what has happened to them so far.',
       callNote: who + ' · calls made ' + rangeTxt + '. Policies issued counts policies issued in this period.',
@@ -3768,10 +3781,10 @@ class Component extends DCLogic {
     const dlCan = sc.exp !== 'none' && hasPriv(meR.name, 'reports');   // the Reports privilege (Admin → Team)
     const dlRows = () => { const c = this.__stCore, cell = (x) => x == null ? '' : (x.n != null ? x.n + (x.p ? ' (' + x.p + ')' : '') : (x.v != null ? x.v : x));
       if (stTab === 'own') return [['Outlet'].concat(owVals.cols.map(x => x.t))].concat(owVals.rows.concat([owVals.total]).map(r => [r.name].concat(r.cells.map(cell))));
-      if (stTab === 'leads') return [[c.byLabel].concat(c.cols.map(x => x.t))].concat(c.rows.concat([c.total]).map(r => [r.label].concat(r.cells.map(cell))));
-      if (stTab === 'calls') return [['Caller'].concat(c.pCols.map(x => x.t))].concat(c.pRows.map(r => [r.name].concat(r.cells.map(cell))));
-      if (stTab === 'board') return [['Rank', 'Caller', 'Outlet'].concat(c.lbCols.map(x => x.t))].concat(c.lbRows.map(r => [r.rank, r.name, r.br].concat(r.cells.map(cell))));
-      return [['Measure', 'Value', 'Note']].concat(c.oTiles.map(t => [t.k, t.v + (t.of ? ' ' + t.of : ''), t.s])).concat(c.att.map(a => ['Needs attention: ' + a.k, a.n, 'Today'])).concat(c.lostRows.map(l => ['Lost: ' + l.k, l.n, l.p])); };
+      const leadsRows = () => [[c.byLabel].concat(c.cols.map(x => x.t))].concat(c.rows.concat([c.total]).map(r => [r.label].concat(r.cells.map(cell))));
+      const boardRows = () => [['Rank', 'Caller', 'Outlet'].concat(c.lbCols.map(x => x.t))].concat(c.lbRows.map(r => [r.rank, r.name, r.br].concat(r.cells.map(cell))));
+      if (stTab === 'calls') return [['Caller'].concat(c.pCols.map(x => x.t))].concat(c.pRows.map(r => [r.name].concat(r.cells.map(cell)))).concat([[]], boardRows());
+      return [['Measure', 'Value', 'Note']].concat(c.oTiles.map(t => [t.k, t.v + (t.of ? ' ' + t.of : ''), t.s])).concat(c.att.map(a => ['Needs attention: ' + a.k, a.n, 'Today'])).concat(c.lostRows.map(l => ['Lost: ' + l.k, l.n, l.p])).concat([[]], leadsRows()); };
     const stDl = () => { const tabName = (stTabs0.find(t => t.id === stTab) || stTabs0[0]).label, name = 'Stats ' + tabName + ' ' + dLabel(TODAY_I) + '.csv';
       const csv = '﻿' + [[tabName + ' · ' + (stTab === 'own' ? owVals.head : this.__stCore.overNote)]].concat(dlRows()).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
       try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { /* no file system in this preview: the note below still shows */ }
@@ -4166,7 +4179,7 @@ class Component extends DCLogic {
       ...sheetVals,
       srch, me: meVals,
       ...contactVals,
-      st: stVals, allL: alVals, recC: rcVals, acct: acctVals, nav: navVals, ln: lnVals, hs: hsVals, crew: tmVals, bd: bdVals, adm: adVals, svc: svcVals, aprShow: view === 'appr' ? 'flex' : 'none', homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
+      st: stVals, allL: alVals, recC: rcVals, acct: acctVals, nav: navVals, ln: lnVals, hs: hsVals, crew: tmVals, bd: bdVals, adm: adVals, svc: svcVals, aprShow: view === 'appr' ? 'flex' : 'none', bdOn: !!bdVals, homeShow: view === 'today' ? 'block' : 'none', homeFlex: view === 'today' ? 'flex' : 'none',
       ...queueVals,
       ...layoutVals,
       ...panelVals,

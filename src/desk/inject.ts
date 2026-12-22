@@ -26,7 +26,10 @@ import pickupCard from '../mobile/tpl/pickup-card.html?raw';
 import pickupList from '../mobile/tpl/pickup-list.html?raw';
 import pickupCollect from '../mobile/tpl/pickup-collect.html?raw';
 import pickupTeam from '../mobile/tpl/pickup-team.html?raw';
-import board from './board.html?raw';
+import approvalsPage from './approvals-page.html?raw';
+import leadStatus from './lead-status.html?raw';
+import upsell from './upsell.html?raw';
+import teamToday from './team-today.html?raw';
 import approvalStrip from '../mobile/tpl/approval-strip.html?raw';
 import approvalsSettings from '../mobile/tpl/approvals-settings.html?raw';
 import couponWallet from '../mobile/tpl/coupon-wallet.html?raw';
@@ -99,11 +102,20 @@ const RULES: Rule[] = [
   { name: 'card: payment pickup tag', anchor: '{{ c.srcLine }}</span>', at: 'after', html: '<sc-if value="{{ c.dPk }}"><span class="dk-pick {{ c.dPkCls }}" title="{{ c.dPkText }}">{{ c.dPk }}</span></sc-if>' },
   { name: 'stats: payment pickups', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', pickupTeam) + '</sc-if>\n' },
   { name: 'stats: coupons by caller', anchor: '{{ st.leadsShow }}', at: 'beforeLine', html: '<sc-if value="{{ st.overShow }}" eq="flex">' + wrap('dk-inline dk-stats', managerCoupons) + '</sc-if>\n' },
-  // Board: the manager and the admin start on the team's day and the requests waiting on them, not on a call queue (as in the sales CRM)
-  { name: 'rail: Board instead of Today for the manager and admin', anchor: /<a href="#" onClick="\{\{ nav\.today \}\}"[^\n]*<\/a>/, at: 'replace',
-    html: (m) => '<sc-if value="{{ m.apr.isTeam }}"><a href="#" onClick="{{ nav.appr }}" aria-current="{{ nav.apprCur }}" style="position: relative; width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.apprBg }}; color: {{ nav.apprFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.apprFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Board<span aria-label="{{ m.apr.sub }}" style="display: {{ m.apr.badgeShow }}; position: absolute; top: 3px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #F472B6; color: #FFFFFF; font-size: 10px; font-weight: 700; align-items: center; justify-content: center">{{ m.apr.badge }}</span></a></sc-if><sc-if value="{{ m.apr.isTeam }}" not>' + m + '</sc-if>' },
-  { name: 'board: the manager\'s home (team today and approvals)', anchor: '<section aria-label="Stats"', at: 'before',
-    html: '<section aria-labelledby="dbH" style="display: {{ aprShow }}; flex-direction: column; padding: 14px 20px 24px">' + board + '</section>\n' },
+  // Board (Dec 2026): the manager and the admin start on their dashboard (Stats, in two sections: Lead status and Calling
+  // performance); Approvals is its own page, a table. The separate Stats link is not shown to them: Board is Stats.
+  { name: 'rail: no separate Stats link for the manager and admin', anchor: /<a href="#" onClick="\{\{ nav\.stats \}\}"[^\n]*<\/a>/, at: 'replace',
+    html: (m) => '<sc-if value="{{ m.apr.isTeam }}" not>' + m + '</sc-if>' },
+  { name: 'rail: Board and Approvals instead of Today for the manager and admin', anchor: /<a href="#" onClick="\{\{ nav\.today \}\}"[^\n]*<\/a>/, at: 'replace',
+    html: (m) => '<sc-if value="{{ m.apr.isTeam }}"><a href="#" onClick="{{ nav.stats }}" aria-current="{{ nav.statsCur }}" style="position: relative; width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.statsBg }}; color: {{ nav.statsFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.statsFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Board</a><a href="#" onClick="{{ nav.appr }}" aria-current="{{ nav.apprCur }}" style="position: relative; width: 52px; padding: 8px 0; border-radius: 10px; background: {{ nav.apprBg }}; color: {{ nav.apprFg }}; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; font-weight: {{ nav.apprFw }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>Approvals<span aria-label="{{ m.apr.sub }}" style="display: {{ m.apr.badgeShow }}; position: absolute; top: 3px; right: 5px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #F472B6; color: #FFFFFF; font-size: 10px; font-weight: 700; align-items: center; justify-content: center">{{ m.apr.badge }}</span></a></sc-if><sc-if value="{{ m.apr.isTeam }}" not>' + m + '</sc-if>' },
+  { name: 'approvals: the requests page, as a table', anchor: '<section aria-label="Stats"', at: 'before',
+    html: '<section aria-labelledby="apH" class="dk-page" style="display: {{ aprShow }}">' + approvalsPage + '</section>\n' },
+  { name: 'stats, lead status: renewals by lead type and where the due policies stand', anchor: /<sc-for list="\{\{ st\.oTiles \}\}"[^\n]*\n<\/div>\n/, at: 'after',
+    html: '<sc-if value="{{ bdOn }}">' + leadStatus + '</sc-if>\n' },
+  { name: 'stats, lead status: mix and upsell', anchor: '<div style="display: {{ st.callsShow }}; flex-direction: column; gap: 12px">', at: 'before',
+    html: '<sc-if value="{{ bdOn }}"><div style="display: {{ st.leadsShow }}; flex-direction: column">' + upsell + '</div></sc-if>\n' },
+  { name: 'stats, calling performance: team today', anchor: '<div style="display: {{ st.callsShow }}; flex-direction: column; gap: 12px">', at: 'afterLine',
+    html: '<sc-if value="{{ bdOn }}">' + teamToday + '</sc-if>\n' },
   { name: 'approvals: settings tab', anchor: '<div class="ad-sec" style="display: {{ adm.walShow }}">', at: 'before', html: approvalsSettings },
   { name: 'send bar: discount is a real field', anchor: '<input id="dc12" type="text" value="0%"', at: 'replace', html: '<input id="dc12" type="text" inputmode="numeric" value="{{ m.apr.lead.disc }}" onChange="{{ m.apr.lead.onDisc }}" placeholder="0"' },
   { name: 'send bar: approval status and ask', anchor: '<button type="button" disabled="{{ send.cant }}" onClick="{{ send.open }}"', at: 'before', html: wrap('dk-inline ap-sendstrip', approvalStrip) },

@@ -1,0 +1,42 @@
+<div class="db ap-page">
+<div class="db-head">
+<div class="db-title"><h1 id="apH">Approvals</h1><p>{{ m.apr.screen.head }}. {{ m.apr.screen.rule }}</p></div>
+<div class="db-ctl"><sc-if value="{{ m.apr.screen.forMeAny }}"><span class="db-tag -promised">{{ m.apr.screen.waitMine }} for you</span></sc-if>
+<div class="db-seg" role="tablist" aria-label="Requests"><sc-for list="{{ m.apr.screen.tabs }}" as="tb"><button type="button" role="tab" aria-selected="{{ tb.sel }}" onClick="{{ tb.pick }}">{{ tb.label }} <span>{{ tb.n }}</span></button></sc-for></div></div>
+</div>
+<sc-if value="{{ m.apr.screen.freed }}"><p class="db-note">{{ m.apr.screen.freed }}</p></sc-if>
+<section class="db-card" aria-labelledby="apH">
+<sc-if value="{{ m.apr.screen.none }}"><p class="db-empty">{{ m.apr.screen.noneText }}</p></sc-if>
+<sc-if value="{{ m.apr.screen.none }}" not>
+<div class="db-scroll"><table class="db-table ap-table">
+<thead><tr><th scope="col">Customer</th><th scope="col">Policy</th><th scope="col">Asked for</th><th scope="col">Why it needs approval</th><th scope="col">Caller’s reason</th><th scope="col" class="ap-actcol"><span class="sr-only">Decision</span></th></tr></thead>
+<tbody>
+<sc-for list="{{ m.apr.screen.cards }}" as="c">
+<tr class="dk-row {{ c.rowCls }}" onClick="{{ c.open }}" title="Open {{ c.lead }}">
+<th scope="row"><strong>{{ c.lead }}</strong><small class="db-blk">{{ c.car }}</small></th>
+<td><span class="ap-nw">{{ c.ins }} · {{ c.prem }}</span><span class="db-blk"><span class="db-tag {{ c.dayCls }}">{{ c.days }}</span></span></td>
+<td><strong class="ap-nw">{{ c.ask }}</strong><small class="db-blk">{{ c.off }}</small></td>
+<td class="ap-over"><sc-for list="{{ c.over }}" as="ol"><span class="db-blk">{{ ol.t }}</span></sc-for></td>
+<td class="ap-why"><sc-if value="{{ c.hasWhy }}"><span class="ap-clamp" title="{{ c.why }}">{{ c.why }}</span></sc-if><small class="db-blk ap-by">{{ c.byLine }} · {{ c.at }}</small></td>
+<td class="ap-actcol" onClick="{{ m.apr.screen.stop }}">
+<sc-if value="{{ c.isWait }}">
+<sc-if value="{{ c.can }}"><span class="db-acts"><sc-if value="{{ c.editOpen }}" not><button type="button" class="db-btn -quiet" onClick="{{ c.openEdit }}">Change</button></sc-if><button type="button" class="db-btn -danger" onClick="{{ c.decline }}">Decline</button><button type="button" class="db-btn -primary" onClick="{{ c.approve }}">{{ c.approveLabel }}</button></span></sc-if>
+<sc-if value="{{ c.can }}" not><span class="db-tag">{{ c.waitFor }}</span></sc-if>
+</sc-if>
+<sc-if value="{{ c.isWait }}" not><span class="db-done {{ c.doneCls }}">{{ c.doneLine }}</span><sc-if value="{{ c.doneNote }}"><small class="db-blk" title="{{ c.doneNote }}">{{ c.doneNote }}</small></sc-if></sc-if>
+</td>
+</tr>
+<sc-if value="{{ c.editOpen }}"><tr class="ap-editrow"><td colspan="6" onClick="{{ m.apr.screen.stop }}"><div class="ap-edit">
+<sc-if value="{{ c.hasDisc }}"><div class="db-field"><label for="{{ c.discId }}">Discount you approve (%)</label><span class="db-discrow"><input id="{{ c.discId }}" type="text" inputmode="numeric" autocomplete="off" value="{{ c.disc }}" onChange="{{ c.onDisc }}"><small>{{ c.discMax }}</small></span></div></sc-if>
+<sc-if value="{{ c.hasCps }}"><div class="db-field"><span class="db-flabel">Coupons you approve</span><span class="db-cps"><sc-for list="{{ c.cps }}" as="cp"><label class="db-check"><input type="checkbox" checked="{{ cp.on }}" onChange="{{ cp.toggle }}"><span>{{ cp.label }} <small>{{ cp.val }}</small></span></label></sc-for></span></div></sc-if>
+<div class="db-field ap-note"><label for="{{ c.noteId }}">Note to {{ c.by }} ({{ c.noteNeed }})</label><input id="{{ c.noteId }}" type="text" autocomplete="off" value="{{ c.note }}" onChange="{{ c.onNote }}" placeholder="Why, or what to do instead">
+<div class="db-chips" role="group" aria-label="Notes for an approval"><span>Approve</span><sc-for list="{{ c.chipsOk }}" as="ch"><button type="button" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div>
+<div class="db-chips" role="group" aria-label="Notes for a decline"><span>Decline</span><sc-for list="{{ c.chipsNo }}" as="ch"><button type="button" onClick="{{ ch.pick }}">{{ ch.label }}</button></sc-for></div></div>
+</div></td></tr></sc-if>
+</sc-for>
+</tbody>
+</table></div>
+</sc-if>
+<p class="db-month">{{ m.apr.screen.monthLine }}</p>
+</section>
+</div>

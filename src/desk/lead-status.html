@@ -1,0 +1,26 @@
+<div class="db db-in">
+<section class="db-card" aria-labelledby="dbL">
+<div class="db-card-h"><h2 id="dbL">Renewals by lead type</h2><span>{{ bd.srcNote }}</span></div>
+<div class="db-scroll"><table class="db-table">
+<thead><tr><th scope="col">Lead type</th><th scope="col" class="-n">Fell due</th><th scope="col" class="-n">Renewed</th><th scope="col" class="-n">Lost</th><th scope="col" class="-n">In talks</th><th scope="col" class="-n">Not contacted</th><th scope="col" class="db-ratecol">Renewal rate vs target</th><th scope="col" class="-n">Achieved</th><sc-if value="{{ bd.laterShow }}"><th scope="col" class="-n">Due later</th></sc-if></tr></thead>
+<tbody><sc-for list="{{ bd.srcRows }}" as="r"><tr>
+<th scope="row">{{ r.label }}</th><td class="-n">{{ r.due }}</td><td class="-n"><strong class="-good">{{ r.ren }}</strong></td><td class="-n">{{ r.lost }}</td><td class="-n">{{ r.prog }}</td><td class="-n"><span class="{{ r.noneCls }}">{{ r.none }}</span></td>
+<td class="db-ratecol"><span class="db-rate"><span class="db-rbar {{ r.cls }}"><span style="width: {{ r.w }}"></span><i style="left: {{ r.tick }}"></i></span><span class="db-rnum"><strong class="{{ r.cls }}">{{ r.rate }}</strong> <small>/ {{ r.tgt }}</small></span></span></td>
+<td class="-n"><span class="{{ r.cls }}">{{ r.ach }}</span></td><sc-if value="{{ bd.laterShow }}"><td class="-n">{{ r.later }}</td></sc-if>
+</tr></sc-for></tbody>
+<tfoot><tr><th scope="row">{{ bd.srcTot.label }}</th><td class="-n">{{ bd.srcTot.due }}</td><td class="-n"><strong class="-good">{{ bd.srcTot.ren }}</strong></td><td class="-n">{{ bd.srcTot.lost }}</td><td class="-n">{{ bd.srcTot.prog }}</td><td class="-n"><span class="{{ bd.srcTot.noneCls }}">{{ bd.srcTot.none }}</span></td>
+<td class="db-ratecol"><span class="db-rate"><span class="db-rbar {{ bd.srcTot.cls }}"><span style="width: {{ bd.srcTot.w }}"></span><i style="left: {{ bd.srcTot.tick }}"></i></span><span class="db-rnum"><strong class="{{ bd.srcTot.cls }}">{{ bd.srcTot.rate }}</strong> <small>/ {{ bd.srcTot.tgt }}</small></span></span></td>
+<td class="-n"><span class="{{ bd.srcTot.cls }}">{{ bd.srcTot.ach }}</span></td><sc-if value="{{ bd.laterShow }}"><td class="-n">{{ bd.srcTot.later }}</td></sc-if></tr></tfoot>
+</table></div>
+<p class="db-foot-note">Renewal rate targets by lead type are set in Admin → Targets and alerts. The line on each bar is the target.</p>
+</section>
+<section class="db-card" aria-labelledby="dbF">
+<div class="db-card-h"><h2 id="dbF">Where the due policies stand</h2><span>{{ bd.funnelNote }}</span></div>
+<div class="db-fun">
+<sc-for list="{{ bd.funnel }}" as="f"><div class="db-frow" title="{{ f.hint }}"><span class="db-fk">{{ f.k }}</span><span class="db-fbar {{ f.c }}"><span style="width: {{ f.w }}"></span></span><span class="db-fn"><strong>{{ f.n }}</strong> <small>{{ f.p }}</small></span></div></sc-for>
+<div class="db-fsep" role="presentation"></div>
+<sc-for list="{{ bd.funnelOut }}" as="f"><div class="db-frow" title="{{ f.hint }}"><span class="db-fk">{{ f.k }}</span><span class="db-fbar {{ f.c }}"><span style="width: {{ f.w }}"></span></span><span class="db-fn"><strong>{{ f.n }}</strong> <small>{{ f.p }}</small></span></div></sc-for>
+</div>
+<p class="db-foot-note">Percentages are of the policies due. Follow-up: spoke, still open. Not reachable: called, never answered.</p>
+</section>
+</div>
