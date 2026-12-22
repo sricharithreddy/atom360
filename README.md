@@ -35,6 +35,10 @@ npm run build      # type check + production build into dist/
 2. Build command `npm run build`, deploy command `npx wrangler deploy`. Set the environment variable `NODE_VERSION=22`.
 3. Deploy. `wrangler.jsonc` serves `dist` as a single-page app, so links to a lead work after a refresh.
 
+## Demo password
+
+The live demo asks for a password before anything is sent to the browser. The check is in `worker/gate.js`, which Cloudflare runs ahead of the files (`run_worker_first` in `wrangler.jsonc`). A visitor stays in for 12 hours, and one address gets ten tries a minute. To change the password without changing code, add a secret named `DEMO_PASSWORD` to the Worker in Cloudflare. `npm run dev` is not gated.
+
 ## How the code is laid out
 
 | Folder | What it holds |
